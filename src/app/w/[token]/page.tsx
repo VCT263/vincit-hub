@@ -65,7 +65,7 @@ export default function PaginaCliente() {
         </div>
         <div className="flex gap-2 ml-auto">
           <div className="inline-flex bg-white rounded-full p-1 border border-[#e3dfda]">
-            {(["phone", "desk"] as const).map((m) => <button key={m} onClick={() => setModo(m)} className={`px-3 py-1 rounded-full text-sm ${modo === m ? "bg-[#1d1b19] text-white" : "text-[#6d6760]"}`}>{m === "phone" ? "Celular" : "Computador"}</button>)}
+            {(["phone", "desk"] as const).map((m) => <button key={m} onClick={() => setModo(m)} className={`px-3 py-1 rounded-full text-sm ${modo === m ? "bg-[#1d1b19] text-white" : "text-[#6d6760]"}`}>{m === "phone" ? "Celular" : "Notebook"}</button>)}
           </div>
           <button onClick={() => { setComentar((c) => !c); setNovo(null); }} className={`${btn} ${comentar ? "bg-[#1d1b19] text-white border-[#1d1b19]" : "bg-white border-[#e3dfda]"}`}>{comentar ? "Sair dos comentários" : "Comentar"}</button>
         </div>
