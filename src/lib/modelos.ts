@@ -59,7 +59,7 @@ const CLIENTE_BASE = ["creator:perfis", "creator:desempenho", "creator:producao"
 export const MODELOS: Modelo[] = [
   {
     k: "varejo",
-    nome: "Varejo: e-commerce + loja física",
+    nome: "Marketing para varejo (e-commerce + loja física)",
     curto: "Varejo",
     desc: "Loja que vende online (Nuvemshop ou parecido) e no balcão. Conteúdo mensal, campanhas por data forte, plano do trimestre e fechamento com o total de vendas.",
     exemplo: "Base: ISYS (moda feminina).",
@@ -76,7 +76,7 @@ export const MODELOS: Modelo[] = [
   },
   {
     k: "audiovisual",
-    nome: "Audiovisual: produção de vídeo",
+    nome: "Audiovisual: gravação e edição",
     curto: "Audiovisual",
     desc: "Empresa ou criador que contrata gravação e edição: vídeos mensais para redes, institucionais, aulas e eventos. Roteiro, gravação, edição e entrega no Drive.",
     exemplo: "Ex.: clínica, escola, produtora parceira.",

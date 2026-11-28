@@ -89,18 +89,19 @@ export default function NovoCliente() {
 
   return (
     <>
-      <PageHead kicker="GESTOR · CLIENTES" title="Novo cliente" desc="Escolha o tipo de negócio e o HUB monta tudo: contrato, perfil, ficha de marca, pastas no Drive e o acesso do cliente.">
+      <PageHead kicker="GESTOR · CLIENTES" title="Novo cliente" desc="Para os clientes que você atende. Escolha o serviço que vai prestar e o HUB monta contrato, perfil, ficha de marca, pastas no Drive e o acesso do cliente, que já entra com as telas certas para esse serviço.">
         <Link href="/agency/clientes" className="btn btn-ghost btn-sm"><I.back className="w-3.5 h-3.5" />Clientes</Link>
       </PageHead>
 
       {!passos && (
         <ol className="flex gap-1.5 mb-6 text-[11px] font-mono tracking-widest uppercase overflow-x-auto [scrollbar-width:none]">
-          {["Modelo", "Cliente", "Contrato", "Acesso"].map((t, i) => (
+          {["Serviço", "Cliente", "Contrato", "Acesso"].map((t, i) => (
             <li key={t} className={`px-2.5 py-1 rounded-full border whitespace-nowrap ${i === step ? "border-mint text-mint" : i < step ? "border-line text-paper" : "border-line text-fog"}`}>{i + 1} · {t}</li>
           ))}
         </ol>
       )}
 
+      {!passos && step === 0 && <p className="text-sm text-fog mb-3 max-w-2xl">Qual serviço você vai prestar a este cliente? Isso define o escopo do contrato, o que o Gestor conta como entrega e o que o cliente vê quando entrar no HUB.</p>}
       {!passos && step === 0 && (
         <div className="grid md:grid-cols-3 gap-3">
           {MODELOS.map((x) => (
@@ -116,7 +117,7 @@ export default function NovoCliente() {
 
       {!passos && step === 1 && m && (
         <div className="card p-5 max-w-2xl space-y-3">
-          <p className="text-xs text-fog">Modelo: <b className="text-paper">{m.nome}</b> <button className="text-mint ml-1" onClick={() => setStep(0)}>trocar</button></p>
+          <p className="text-xs text-fog">Serviço: <b className="text-paper">{m.nome}</b> <button className="text-mint ml-1" onClick={() => setStep(0)}>trocar</button></p>
           <div className="grid sm:grid-cols-2 gap-3">
             <div><label className="label">Contato principal</label><input className="input" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder="Nome e sobrenome" /></div>
             <div><label className="label">Empresa ou marca</label><input className="input" value={f.company} onChange={(e) => setF({ ...f, company: e.target.value })} placeholder="Como aparece no Instagram" /></div>

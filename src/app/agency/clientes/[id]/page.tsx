@@ -128,7 +128,7 @@ export default function Cliente() {
 
       {aba === "contrato" && ct && (
         <div className="card p-5 max-w-2xl space-y-3">
-          <div><label className="label">Tipo de negócio</label>
+          <div><label className="label">Serviço prestado</label>
             <div className="grid sm:grid-cols-3 gap-2">{MODELOS.map((m) => (
               <button key={m.k} onClick={() => patch({ modelo: m.k })} className={`rounded-lg border p-2.5 text-left text-sm ${c.modelo === m.k ? "border-mint bg-mint/5" : "border-line hover:border-slate"}`}>{m.curto}</button>
             ))}</div>
@@ -214,7 +214,7 @@ export default function Cliente() {
               </button>
             ))}
             <button onClick={() => fecharMes(mesAnterior(mesAtual()))} className="btn btn-ghost btn-sm w-full">Fechar {nomeMes(mesAnterior(mesAtual())).split(" ")[0]}</button>
-            <p className="text-[11px] text-fog">Todo dia 1º o HUB fecha o mês anterior de cada cliente com contrato e te avisa.</p>
+            <p className="text-[11px] text-fog">Na última sexta do mês o HUB faz o fechamento (rascunho para você conferir) e no dia 1º conclui com os números do mês inteiro e te avisa.</p>
           </aside>
           {!rep ? <p className="text-sm text-fog">Escolha um mês ou feche o mês na aba Mês.</p> : (
             <div className="card p-5 space-y-4">
