@@ -87,7 +87,8 @@ export default function Conta() {
         )}
         <BrandSettings />
         {acc && hubAllowed(acc.tools, "agency") && <CompanySettings />}
-        {acc && hubAllowed(acc.tools, "agency") && <GoogleSettings />}
+        {/* Google (Drive e Agenda) é requisito de todo cadastro, não só do Gestor (28/11) */}
+        {acc && <GoogleSettings />}
         <SyncSettings code={p?.sync_code || ""} />
         <ClaudeSettings />
         <PushSettings />

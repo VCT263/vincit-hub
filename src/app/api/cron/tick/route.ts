@@ -5,6 +5,7 @@ import { runFrom, log, publishStep } from "@/lib/flows";
 import { gget, mediaRow, MEDIA_FIELDS } from "@/lib/meta";
 import { pushPending } from "@/lib/push";
 import { fotoDiaria, preencherQuadrimestre } from "@/lib/igHistorico";
+import { mesAnterior, mesAtual, mesDoCliente, nomeMes } from "@/lib/relatorio";
 
 export const maxDuration = 300;
 
@@ -67,7 +68,32 @@ export async function POST(req: Request) {
       }
     } catch {}
   }
+  // dia 1º, 9h de Brasília: fecha o mês anterior de cada cliente ativo com contrato (relatório em rascunho) e avisa quem atende
+  const agora = new Date();
+  if (agora.getUTCDate() === 1 && agora.getUTCHours() === 12 && agora.getUTCMinutes() === 0) {
+    try { (out as any).relatorios = await fecharMesClientes(db); } catch {}
+  }
   // avisos novos viram notificação push para quem ativou (erro aqui não trava o resto)
   try { out.pushed = await pushPending(db); } catch {}
   return NextResponse.json(out);
+}
+
+async function fecharMesClientes(db: any) {
+  const mes = mesAnterior(mesAtual());
+  const { data: clientes } = await db.from("ag_clients").select("id,owner_id,name,company,contract,modelo").eq("status", "ativo");
+  const { data: feitos } = await db.from("ag_reports").select("client_id").eq("month", mes);
+  const ja = new Set((feitos || []).map((r: any) => r.client_id));
+  let n = 0;
+  for (const c of (clientes || []).filter((x: any) => Number(x.contract?.valor_mensal) > 0 && !ja.has(x.id))) {
+    try {
+      const data = await mesDoCliente(db, c, mes, c.owner_id);
+      const { data: rep } = await db.from("ag_reports").insert({ owner_id: c.owner_id, client_id: c.id, month: mes, data }).select("id").single();
+      if (!rep) continue;
+      await db.from("notifications").insert({ owner_id: c.owner_id, kind: "relatorio", title: `Relatório de ${nomeMes(mes)}: ${c.company || c.name}`,
+        body: `${data.entregues.length} entregue(s)${data.pctEntrega !== null ? `, ${Math.round(data.pctEntrega)}% do combinado` : ""}. Peça a leitura ao Claude e libere o link para o cliente.`,
+        href: `/agency/clientes/${c.id}?aba=relatorios`, source_type: "ag_report", source_id: rep.id, dedup_key: `relatorio:${c.id}:${mes}` });
+      n++;
+    } catch {}
+  }
+  return n;
 }

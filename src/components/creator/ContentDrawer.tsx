@@ -58,6 +58,8 @@ export default function ContentDrawer({ item, statuses, accounts, clients, pilla
     }
     const all = { ...next, ...extra };
     const row: any = {}; for (const k of [...fields, ...Object.keys(extra)]) row[k] = all[k] === "" ? null : all[k];
+    // card de outra conta (editor/cliente): o status mostrado é o equivalente meu; grava o status real do dono (mudar etapa é pelo arrastar no Quadro)
+    if (item._status_real && "status_id" in row) row.status_id = item._status_real;
     const { error } = await s().from("content_ideas").update(row).eq("id", item.id);
     setBusy(false);
     if (error) { setErr([error.message]); return false; }
