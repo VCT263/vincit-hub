@@ -127,12 +127,12 @@ export default function Clientes() {
               ))}
             </div>
             <div className="grid grid-cols-2 gap-2 mt-2 text-sm">
-              <div className="bg-panel2 rounded-lg p-3"><p className="text-[11px] text-fog">Total recebido</p><p className="font-mono text-mint">{brl(paid)}</p></div>
-              <div className="bg-panel2 rounded-lg p-3"><p className="text-[11px] text-fog">Em aberto</p><p className="font-mono">{brl(open)}</p></div>
+              <div className="bg-panel2 rounded-lg p-3"><p className="text-[11px] text-fog">Total recebido</p><p className="tabular-nums text-mint">{brl(paid)}</p></div>
+              <div className="bg-panel2 rounded-lg p-3"><p className="text-[11px] text-fog">Em aberto</p><p className="tabular-nums">{brl(open)}</p></div>
             </div>
             <div className="grid grid-cols-2 gap-2 mt-2 text-sm">
-              <div className="bg-panel2 rounded-lg p-3"><p className="text-[11px] text-fog">Recebido em 12 meses</p><p className="font-mono">{brl(paid12)}</p></div>
-              <div className="bg-panel2 rounded-lg p-3"><p className="text-[11px] text-fog">Peso na receita</p><p className={`font-mono ${share >= 50 ? "text-danger" : ""}`}>{Math.round(share)}%</p></div>
+              <div className="bg-panel2 rounded-lg p-3"><p className="text-[11px] text-fog">Recebido em 12 meses</p><p className="tabular-nums">{brl(paid12)}</p></div>
+              <div className="bg-panel2 rounded-lg p-3"><p className="text-[11px] text-fog">Peso na receita</p><p className={`tabular-nums ${share >= 50 ? "text-danger" : ""}`}>{Math.round(share)}%</p></div>
             </div>
             {sel.notes && <p className="text-sm text-fog mt-4 whitespace-pre-wrap">{sel.notes}</p>}
 
@@ -157,7 +157,7 @@ export default function Clientes() {
               </div>
             ) : k ? (
               <div className="bg-panel2 rounded-xl p-4 text-sm">
-                <div className="flex flex-wrap gap-x-6 gap-y-1"><p><span className="text-fog">Mensal </span><b className="font-mono">{brl(k.valor_mensal)}</b></p>{k.dia_vencimento && <p><span className="text-fog">Vence dia </span>{k.dia_vencimento}</p>}{k.inicio && <p><span className="text-fog">Desde </span>{dtShort(k.inicio)}</p>}{k.fim && <p className={diasFim !== null && diasFim <= 30 ? "text-danger" : ""}><span className="text-fog">Até </span>{dtShort(k.fim)}{diasFim !== null && diasFim <= 30 ? ` · renovar (${Math.max(0, diasFim)} dias)` : ""}</p>}</div>
+                <div className="flex flex-wrap gap-x-6 gap-y-1"><p><span className="text-fog">Mensal </span><b className="tabular-nums">{brl(k.valor_mensal)}</b></p>{k.dia_vencimento && <p><span className="text-fog">Vence dia </span>{k.dia_vencimento}</p>}{k.inicio && <p><span className="text-fog">Desde </span>{dtShort(k.inicio)}</p>}{k.fim && <p className={diasFim !== null && diasFim <= 30 ? "text-danger" : ""}><span className="text-fog">Até </span>{dtShort(k.fim)}{diasFim !== null && diasFim <= 30 ? ` · renovar (${Math.max(0, diasFim)} dias)` : ""}</p>}</div>
                 {!!k.escopo?.length && <ul className="mt-3 flex flex-wrap gap-1.5">{k.escopo.map((e2, i) => <li key={i} className="chip">{e2.qtd}× {e2.item}</li>)}</ul>}
                 {k.observacoes && <p className="text-xs text-fog mt-2 whitespace-pre-wrap">{k.observacoes}</p>}
               </div>
@@ -176,7 +176,7 @@ export default function Clientes() {
             <ul className="space-y-1.5">
               {detail.projects.map((p) => (
                 <li key={p.id}><Link href={`/projetos/${p.id}`} className="flex items-center gap-3 bg-panel2 rounded-lg px-3 py-2 text-sm hover:text-mint">
-                  <span className="flex-1 truncate">{p.title}</span><span className="chip">{stageLabel(p.stage)}</span><span className="font-mono text-xs">{brl(p.value)}</span></Link></li>
+                  <span className="flex-1 truncate">{p.title}</span><span className="chip">{stageLabel(p.stage)}</span><span className="tabular-nums text-xs">{brl(p.value)}</span></Link></li>
               ))}
               {!detail.projects.length && <p className="text-fog text-sm">Nenhum projeto ainda.</p>}
             </ul>

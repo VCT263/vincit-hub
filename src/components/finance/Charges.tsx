@@ -97,11 +97,15 @@ export default function Charges({ fin, prefill }: { fin: any; prefill?: any }) {
               <tr key={c.id} className="border-b border-line/60 hover:bg-panel2/40">
                 <td className="p-3"><p className="font-medium">{c.description}{c.installment ? <span className="text-fog font-normal"> · {c.installment}</span> : ""}</p><p className="text-xs text-fog">{c.ag_clients?.name || c.customer_name || "Sem cliente"}{c.viewed_at ? " · visualizada" : ""}{c.payer_note ? ` · “${c.payer_note}”` : ""}</p></td>
                 <td className={`p-3 text-xs ${st === "vencida" ? "text-danger" : "text-fog"}`}>{fmtD(c.due_date)}</td>
-                <td className="p-3 font-mono">{brl(Number(c.amount))}</td>
+                <td className="p-3 tabular-nums">{brl(Number(c.amount))}</td>
                 <td className="p-3"><span className="text-[11px] font-semibold px-2 py-0.5 rounded-full whitespace-nowrap" style={{ background: ST[st].c + "22", color: ST[st].c }}>{ST[st].l}</span></td>
                 <td className="p-3 text-right whitespace-nowrap">
+                  {c.payment_link?.includes("asaas.com/i/") ? <>
+                    <a href={c.payment_link} target="_blank" rel="noopener noreferrer" className="btn btn-ghost btn-sm">Fatura no Asaas</a>
+                    {fin.tx.find((t: any) => t.id === c.transaction_id)?.receipt_url && <a href={fin.tx.find((t: any) => t.id === c.transaction_id).receipt_url} target="_blank" rel="noopener noreferrer" className="btn btn-ghost btn-sm ml-1">Comprovante</a>}
+                  </> : <>
                   <CopyButton text={link(c)} label="Link" />
-                  <a href={link(c)} target="_blank" rel="noopener noreferrer" className="btn btn-ghost btn-sm ml-1">Ver</a>
+                  <a href={link(c)} target="_blank" rel="noopener noreferrer" className="btn btn-ghost btn-sm ml-1">Ver</a></>}
                   {["pendente", "informado"].includes(c.status) && <><button onClick={() => whats(c)} className="btn btn-ghost btn-sm ml-1">WhatsApp</button><button onClick={() => confirm(c)} className="btn btn-mint btn-sm ml-1">Confirmar recebimento</button><button onClick={() => setStatus(c, "cancelado")} className="text-fog hover:text-danger ml-2 text-xs">Cancelar</button></>}
                 </td>
               </tr>

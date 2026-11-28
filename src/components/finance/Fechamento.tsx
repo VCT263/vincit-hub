@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { brl, brlShort } from "@/lib/agency";
 import { ALOC_INFO, alocDe, resumo, semNota, type Aloc, type Nota } from "@/lib/gestao";
+import { Dinheiro, Ponto } from "@/components/agency/Num";
 
 /** Fechamento do mês do negócio: o que entrou, como dividir (Profit First), o que foi feito e o que falta. */
 export default function Fechamento({ fin, month, saldo, notas }: { fin: any; month: string; saldo: number; notas: Nota[] }) {
@@ -27,10 +28,10 @@ export default function Fechamento({ fin, month, saldo, notas }: { fin: any; mon
   return (
     <div className="space-y-5">
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="card p-4"><p className="text-xs text-fog">Entrou no mês</p><p className="font-display text-2xl font-bold mt-1 text-mint tabular-nums">{brl(r.receita)}</p><p className="valor text-[11px] text-fog mt-1">{r.clientes.length} cliente(s)</p></div>
-        <div className="card p-4"><p className="text-xs text-fog">Saiu no mês</p><p className="font-display text-2xl font-bold mt-1 text-danger tabular-nums">{brl(r.gasto)}</p><p className="valor text-[11px] text-fog mt-1">pró-labore, impostos e operação</p></div>
-        <div className="card p-4"><p className="text-xs text-fog">Ficou na empresa</p><p className={`font-display text-2xl font-bold mt-1 tabular-nums ${r.saida.lucro < 0 ? "text-danger" : ""}`}>{brl(r.saida.lucro)}</p><p className="valor text-[11px] text-fog mt-1">{r.receita ? `${Math.round((r.saida.lucro / r.receita) * 100)}% do que entrou` : "–"}</p></div>
-        <div className="card p-4"><p className="text-xs text-fog">Meses de caixa</p><p className={`font-display text-2xl font-bold mt-1 tabular-nums ${mesesCaixa !== null && mesesCaixa < 3 ? "text-danger" : ""}`}>{mesesCaixa === null ? "–" : mesesCaixa.toFixed(1)}</p><p className="valor text-[11px] text-fog mt-1">saldo hoje {brlShort(saldo)}</p></div>
+        <div className="card p-4"><p className="text-xs text-fog">Entrou no mês</p><p className="font-display text-[26px] md:text-3xl font-extrabold tracking-tight mt-1"><Dinheiro v={r.receita} semCentavos /></p><p className="valor text-[11px] text-fog mt-1">{r.clientes.length} cliente(s)</p></div>
+        <div className="card p-4"><p className="text-xs text-fog">Saiu no mês</p><p className="font-display text-[26px] md:text-3xl font-extrabold tracking-tight mt-1"><Dinheiro v={r.gasto} semCentavos /></p><p className="valor text-[11px] text-fog mt-1">pró-labore, impostos e operação</p></div>
+        <div className="card p-4"><p className="text-xs text-fog">Ficou na empresa</p><p className="font-display text-[26px] md:text-3xl font-extrabold tracking-tight mt-1"><Dinheiro v={r.saida.lucro} semCentavos /></p><p className="valor text-[11px] text-fog mt-1">{r.receita ? `${Math.round((r.saida.lucro / r.receita) * 100)}% do que entrou` : "–"}</p></div>
+        <div className="card p-4"><p className="text-xs text-fog flex items-center gap-1.5"><Ponto ok={mesesCaixa === null ? null : mesesCaixa >= 3} />Meses de caixa</p><p className="font-display text-[26px] md:text-3xl font-extrabold tracking-tight mt-1 valor tabular-nums">{mesesCaixa === null ? "–" : mesesCaixa.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}</p><p className="valor text-[11px] text-fog mt-1">saldo hoje {brlShort(saldo)}</p></div>
       </div>
 
       <section className="card p-5">
@@ -45,8 +46,8 @@ export default function Fechamento({ fin, month, saldo, notas }: { fin: any; mon
               <div className="flex items-center justify-between"><p className="text-sm font-semibold">{a.l}</p>
                 {editando ? <span className="flex items-center gap-1"><input type="number" min={0} max={100} className="input !py-0.5 !w-16 text-xs" value={aloc[a.k]} onChange={(e) => setAloc({ ...aloc, [a.k]: Number(e.target.value) || 0 })} />%</span> : <span className="chip">{aloc[a.k]}%</span>}</div>
               <p className="text-[11px] text-fog mt-1 min-h-8">{a.d}</p>
-              <p className="text-[11px] text-fog mt-3">Separar</p><p className="font-mono">{brl(alvo)}</p>
-              <p className="text-[11px] text-fog mt-2">{a.k === "lucro" ? "Sobrou de fato" : "Foi de fato"}</p><p className={`font-mono ${bom ? "text-mint" : "text-danger"}`}>{brl(real)}</p>
+              <p className="text-[11px] text-fog mt-3">Separar</p><p className="tabular-nums">{brl(alvo)}</p>
+              <p className="text-[11px] text-fog mt-2">{a.k === "lucro" ? "Sobrou de fato" : "Foi de fato"}</p><p className={`tabular-nums ${bom ? "text-mint" : "text-danger"}`}>{brl(real)}</p>
             </div>
           ); })}
         </div>
@@ -58,7 +59,7 @@ export default function Fechamento({ fin, month, saldo, notas }: { fin: any; mon
         <section className="card p-5">
           <p className="font-display font-bold mb-3">Quem pagou</p>
           {!r.clientes.length ? <p className="text-sm text-fog">Nenhum recebimento no mês.</p> : <ul className="space-y-2">{r.clientes.map((c) => (
-            <li key={c.id}><div className="flex justify-between text-sm mb-1"><span className="truncate">{c.nome}</span><span className="font-mono text-xs">{brl(c.v)} · {Math.round((c.v / (r.receita || 1)) * 100)}%</span></div><div className="h-1.5 bg-panel2 rounded-full"><div className="h-full bg-mint rounded-full" style={{ width: `${(c.v / (r.receita || 1)) * 100}%` }} /></div></li>
+            <li key={c.id}><div className="flex justify-between text-sm mb-1"><span className="truncate">{c.nome}</span><span className="tabular-nums text-xs">{brl(c.v)} · {Math.round((c.v / (r.receita || 1)) * 100)}%</span></div><div className="h-1.5 bg-panel2 rounded-full"><div className="h-full bg-mint rounded-full" style={{ width: `${(c.v / (r.receita || 1)) * 100}%` }} /></div></li>
           ))}</ul>}
         </section>
         <section className="card p-5">
@@ -66,7 +67,7 @@ export default function Fechamento({ fin, month, saldo, notas }: { fin: any; mon
           <p className="text-sm">{notasMes.length} emitida(s) · {brl(notasMes.reduce((a, x) => a + Number(x.amount), 0))}</p>
           {!faltam.length ? <p className="text-sm text-fog mt-2">Todo recebimento de cliente tem nota.</p> : (
             <><p className="text-sm text-danger mt-2">{faltam.length} recebimento(s) sem nota</p>
-              <ul className="mt-2 space-y-1">{faltam.map((t: any) => <li key={t.id} className="flex justify-between text-xs bg-panel2 rounded-lg px-3 py-2"><span className="truncate">{t.ag_clients?.name || t.description}</span><span className="font-mono">{brl(Number(t.amount))}</span></li>)}</ul></>
+              <ul className="mt-2 space-y-1">{faltam.map((t: any) => <li key={t.id} className="flex justify-between text-xs bg-panel2 rounded-lg px-3 py-2"><span className="truncate">{t.ag_clients?.name || t.description}</span><span className="tabular-nums">{brl(Number(t.amount))}</span></li>)}</ul></>
           )}
         </section>
       </div>

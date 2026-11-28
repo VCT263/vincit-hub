@@ -1,32 +1,32 @@
 import Link from "next/link";
 import { brl, brlShort } from "@/lib/agency";
 import { ALOC_INFO, saude } from "@/lib/gestao";
+import { Dinheiro, Pct, Ponto } from "@/components/agency/Num";
 
 /** Saúde do negócio: os 4 números que decidem, com o alvo ao lado (Visão geral do Gestor). */
 export default function SaudeNegocio({ s, saldo }: { s: ReturnType<typeof saude>; saldo: number }) {
   const { r, aloc, pct } = s;
-  const caixaCor = s.mesesCaixa === null ? "" : s.mesesCaixa < 1 ? "text-danger" : s.mesesCaixa < 3 ? "text-[#f5c84c]" : "text-mint";
   return (
     <section className="mb-5 space-y-3 rise">
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div className="card p-4">
           <p className="text-xs text-fog">Receita em 12 meses</p>
-          <p className="font-display text-2xl md:text-3xl font-bold mt-1 tabular-nums">{brlShort(r.receita)}</p>
+          <p className="font-display text-[26px] md:text-3xl font-extrabold tracking-tight mt-1"><Dinheiro v={r.receita} semCentavos /></p>
           <p className="valor text-[11px] text-fog mt-1">média de {brlShort(s.media)} por mês{s.mrr ? ` · contratos ${brlShort(s.mrr)}/mês` : ""}</p>
         </div>
         <div className="card p-4">
-          <p className="text-xs text-fog">Maior cliente</p>
-          <p className={`font-display text-2xl md:text-3xl font-bold mt-1 tabular-nums ${s.maior && s.maior.pct >= 50 ? "text-danger" : ""}`}>{s.maior ? `${Math.round(s.maior.pct)}%` : "–"}</p>
+          <p className="text-xs text-fog flex items-center gap-1.5"><Ponto ok={s.maior ? s.maior.pct < 50 : null} />Maior cliente</p>
+          <p className="font-display text-[26px] md:text-3xl font-extrabold tracking-tight mt-1">{s.maior ? <Pct v={s.maior.pct} /> : "–"}</p>
           <p className="valor text-[11px] text-fog mt-1 truncate">{s.maior ? `da receita vem de ${s.maior.nome}` : "sem recebimentos"}</p>
         </div>
         <div className="card p-4">
-          <p className="text-xs text-fog">Ficou na empresa</p>
-          <p className={`font-display text-2xl md:text-3xl font-bold mt-1 tabular-nums ${pct(r.saida.lucro) < aloc.lucro ? "text-danger" : "text-mint"}`}>{Math.round(pct(r.saida.lucro))}%</p>
+          <p className="text-xs text-fog flex items-center gap-1.5"><Ponto ok={r.receita ? pct(r.saida.lucro) >= aloc.lucro : null} />Ficou na empresa</p>
+          <p className="font-display text-[26px] md:text-3xl font-extrabold tracking-tight mt-1"><Pct v={pct(r.saida.lucro)} /></p>
           <p className="valor text-[11px] text-fog mt-1">alvo {aloc.lucro}% · {brlShort(r.saida.lucro)} em 12 meses</p>
         </div>
         <div className="card p-4">
-          <p className="text-xs text-fog">Meses de caixa</p>
-          <p className={`font-display text-2xl md:text-3xl font-bold mt-1 tabular-nums ${caixaCor}`}>{s.mesesCaixa === null ? "–" : s.mesesCaixa.toFixed(1)}</p>
+          <p className="text-xs text-fog flex items-center gap-1.5"><Ponto ok={s.mesesCaixa === null ? null : s.mesesCaixa >= 3} />Meses de caixa</p>
+          <p className="font-display text-[26px] md:text-3xl font-extrabold tracking-tight mt-1 valor tabular-nums">{s.mesesCaixa === null ? "–" : s.mesesCaixa.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}</p>
           <p className="valor text-[11px] text-fog mt-1">saldo {brlShort(saldo)} ÷ custo de {brlShort(s.custoMes)}/mês · alvo 3</p>
         </div>
       </div>
@@ -39,9 +39,9 @@ export default function SaudeNegocio({ s, saldo }: { s: ReturnType<typeof saude>
             <li key={a.k} className="flex items-center gap-2 text-sm">
               <span className="w-2 h-2 rounded-full shrink-0" style={{ background: a.c }} />
               <span className="flex-1 truncate">{a.l}</span>
-              <span className={`font-mono text-xs ${ruim ? "text-danger" : "text-paper"}`}>{Math.round(real)}%</span>
-              <span className="font-mono text-[11px] text-fog w-14 text-right">alvo {alvo}%</span>
-              <span className="font-mono text-[11px] text-fog w-16 text-right hidden sm:block">{brlShort(r.saida[a.k])}</span>
+              <span className={`tabular-nums text-xs ${ruim ? "text-danger" : "text-paper"}`}>{Math.round(real)}%</span>
+              <span className="tabular-nums text-[11px] text-fog w-14 text-right">alvo {alvo}%</span>
+              <span className="tabular-nums text-[11px] text-fog w-16 text-right hidden sm:block">{brlShort(r.saida[a.k])}</span>
             </li>
           ); })}</ul>
         </div>
