@@ -27,6 +27,17 @@ export default async function Resumo({ searchParams }: { searchParams: Promise<{
   const casa = (!ehEquipe && (perfil?.company?.trim() || perfil?.brand_name?.trim())) || "VINCIT";
   const hasAgency = hubAllowed(acc.tools, "agency");
   const hasCreator = hubAllowed(acc.tools, "creator");
+  // primeiros passos obrigatórios de quem não é da equipe: Claude (conector VINCIT HUB) e Google Drive (28/11)
+  const falta: string[] = [];
+  if (!ehEquipe && eu) {
+    const [g, visto, feito] = await Promise.all([
+      supabase.rpc("google_status").then((r) => (r.data as any) || {}),
+      supabase.from("hub_ai_seen").select("user_id").eq("user_id", eu.id).maybeSingle().then((r) => !!r.data),
+      supabase.from("ai_requests").select("id", { count: "exact", head: true }).eq("status", "done").then((r) => (r.count || 0) > 0),
+    ]);
+    if (!visto && !feito) falta.push("o Claude");
+    if (!g.connected) falta.push("o Google Drive");
+  }
 
   const today = todayBR();
   const start = monday(today), end = addDays(start, 6);
@@ -121,6 +132,13 @@ export default async function Resumo({ searchParams }: { searchParams: Promise<{
 
   return (
     <>
+      {falta.length > 0 && (
+        <Link href="/conta/configurar" className="card border-mint/50 p-4 mb-5 flex items-center gap-3 hover:border-mint rise">
+          <span className="w-9 h-9 rounded-full bg-mint/15 text-mint grid place-items-center shrink-0"><I.spark className="w-4 h-4" /></span>
+          <span className="flex-1 min-w-0"><b className="block">Falta conectar {falta.join(" e ")}</b><span className="text-sm text-fog">São obrigatórios: a IA do HUB roda no seu Claude e seus arquivos ficam no seu Drive. Leva 3 minutos.</span></span>
+          <I.arrow className="w-4 h-4 text-fog shrink-0" />
+        </Link>
+      )}
       <section className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 rise">
         <div>
           <p className="font-mono text-[11px] text-mint tracking-widest uppercase">{dateLabel}</p>

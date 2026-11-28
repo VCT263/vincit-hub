@@ -5,6 +5,7 @@ import { runFrom, log, publishStep } from "@/lib/flows";
 import { gget, mediaRow, MEDIA_FIELDS } from "@/lib/meta";
 import { pushPending } from "@/lib/push";
 import { fotoDiaria, preencherQuadrimestre } from "@/lib/igHistorico";
+import { mesAnterior, mesAtual, mesDoCliente, nomeMes } from "@/lib/relatorio";
 
 export const maxDuration = 300;
 
@@ -67,7 +68,44 @@ export async function POST(req: Request) {
       }
     } catch {}
   }
+  // relatório do cliente (pedido do Vinícius, 28/11): fechamento na última sexta do mês (rascunho para revisar)
+  // e conclusão no dia 1º (números do mês inteiro atualizados, pronto para mandar). 9h de Brasília.
+  const agora = new Date();
+  if (agora.getUTCHours() === 12 && agora.getUTCMinutes() === 0) {
+    const br = new Date(agora.getTime() - 3 * 3600e3);
+    const ultimaSexta = br.getUTCDay() === 5 && br.getUTCDate() + 7 > new Date(Date.UTC(br.getUTCFullYear(), br.getUTCMonth() + 1, 0)).getUTCDate();
+    try {
+      if (ultimaSexta) (out as any).relatorios = await fecharMesClientes(db, mesAtual(), "fechamento");
+      if (br.getUTCDate() === 1) (out as any).relatorios = await fecharMesClientes(db, mesAnterior(mesAtual()), "conclusao");
+    } catch {}
+  }
   // avisos novos viram notificação push para quem ativou (erro aqui não trava o resto)
   try { out.pushed = await pushPending(db); } catch {}
   return NextResponse.json(out);
+}
+
+async function fecharMesClientes(db: any, mes: string, fase: "fechamento" | "conclusao") {
+  const { data: clientes } = await db.from("ag_clients").select("id,owner_id,name,company,contract,modelo").eq("status", "ativo");
+  const { data: feitos } = await db.from("ag_reports").select("id,client_id,status").eq("month", mes);
+  const ja = new Map((feitos || []).map((r: any) => [r.client_id, r]));
+  let n = 0;
+  for (const c of (clientes || []).filter((x: any) => Number(x.contract?.valor_mensal) > 0)) {
+    try {
+      const antigo: any = ja.get(c.id);
+      if (antigo?.status === "enviado") continue; // já foi para o cliente: não mexe
+      const data = await mesDoCliente(db, c, mes, c.owner_id);
+      const { data: rep } = antigo
+        ? await db.from("ag_reports").update({ data, updated_at: new Date().toISOString() }).eq("id", antigo.id).select("id").single()
+        : await db.from("ag_reports").insert({ owner_id: c.owner_id, client_id: c.id, month: mes, data }).select("id").single();
+      if (!rep) continue;
+      const nome = c.company || c.name;
+      const resumo = `${data.entregues.length} entregue(s)${data.pctEntrega !== null ? `, ${Math.round(data.pctEntrega)}% do combinado` : ""}`;
+      await db.from("notifications").insert({ owner_id: c.owner_id, kind: "relatorio",
+        title: fase === "fechamento" ? `Fechamento de ${nomeMes(mes)}: ${nome}` : `Relatório de ${nomeMes(mes)} pronto: ${nome}`,
+        body: fase === "fechamento" ? `${resumo}. Confira o que falta entregar até o fim do mês; no dia 1º os números fecham.` : `${resumo}. Peça a leitura ao Claude e libere o link para o cliente.`,
+        href: `/agency/clientes/${c.id}?aba=relatorios`, source_type: "ag_report", source_id: rep.id, dedup_key: `relatorio:${fase}:${c.id}:${mes}` });
+      n++;
+    } catch {}
+  }
+  return n;
 }

@@ -35,6 +35,8 @@ export default function Login() {
   const [cpf, setCpf] = useState("");
   const [phone, setPhone] = useState("");
   const [terms, setTerms] = useState(false);
+  const [papel, setPapel] = useState("cliente");
+  const [empresa, setEmpresa] = useState("");
   const [touched, setTouched] = useState(false);
   const [msg, setMsg] = useState<{ t: string; ok?: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -82,14 +84,14 @@ export default function Login() {
     setBusy(true);
     const { data, error } = await supabase.auth.signUp({
       email, password,
-      options: { emailRedirectTo: `${location.origin}/auth/callback`, data: { name: name.trim(), cpf: cpfDigits, phone: onlyDigits(phone), terms: true } },
+      options: { emailRedirectTo: `${location.origin}/auth/callback`, data: { name: name.trim(), cpf: cpfDigits, phone: onlyDigits(phone), terms: true, papel, company: empresa.trim() || undefined } },
     });
     setBusy(false);
     if (error) {
       const m = error.message || "";
       setMsg({ t: /database error|CPF_/i.test(m) ? "Não foi possível criar a conta: este CPF já está cadastrado ou é inválido." : /already registered|already exists/i.test(m) ? "Este e-mail já tem conta. Entre ou recupere a senha." : m });
     } else if (data.session) window.location.href = "/";
-    else { setMsg({ t: "Conta criada! Enviamos um link de confirmação para o seu e-mail. Depois de confirmar, seu acesso será liberado pelo administrador.", ok: true }); }
+    else { setMsg({ t: "Conta criada! Enviamos um link de confirmação para o seu e-mail. Seu pedido de acesso foi para o administrador: assim que ele aprovar, você recebe um aviso e entra.", ok: true }); }
   }
 
   async function forgot() {
@@ -118,7 +120,7 @@ export default function Login() {
         <form onSubmit={submit} className="w-full max-w-sm rise" noValidate={mode === "up"}>
           <div className="lg:hidden mb-10"><Logo className="h-7" /></div>
           <h1 className="font-display text-3xl font-bold">{mode === "in" ? "Entrar" : "Criar acesso"}</h1>
-          <p className="text-fog text-sm mt-1 mb-8">{mode === "in" ? "Acesse o VINCIT HUB." : "Preencha seus dados. O acesso é liberado após a confirmação do e-mail e a aprovação do administrador."}</p>
+          <p className="text-fog text-sm mt-1 mb-8">{mode === "in" ? "Acesse o VINCIT HUB." : "Preencha seus dados e peça o acesso. Ele é liberado depois que você confirmar o e-mail e o administrador aprovar."}</p>
 
           {mode === "up" && (
             <div className="space-y-4 mb-4">
@@ -138,6 +140,19 @@ export default function Login() {
                   <input className="input" inputMode="tel" required value={phone} onChange={(e) => setPhone(maskPhone(e.target.value))} placeholder="(00) 00000-0000" autoComplete="tel" />
                   {touched && !phoneOk && <Hint ok={false} text="Com DDD" />}
                 </div>
+              </div>
+              <div>
+                <label className="label">Você vai usar o HUB como</label>
+                <div className="grid grid-cols-3 gap-1.5">
+                  {([["cliente", "Cliente"], ["editor", "Editor"], ["agencia", "Agência"]] as const).map(([k, l]) => (
+                    <button type="button" key={k} onClick={() => setPapel(k)} className={`btn btn-sm ${papel === k ? "btn-mint" : "btn-ghost"}`}>{l}</button>
+                  ))}
+                </div>
+                <p className="text-[11px] text-fog mt-1.5">{papel === "cliente" ? "Empresa atendida: aprova conteúdo e acompanha o resultado." : papel === "editor" ? "Grava ou edita os conteúdos de um perfil." : "Presta o serviço e cuida dos perfis dos clientes."}</p>
+              </div>
+              <div>
+                <label className="label">Empresa ou marca</label>
+                <input className="input" value={empresa} onChange={(e) => setEmpresa(e.target.value)} placeholder="Ex.: nome da loja" autoComplete="organization" />
               </div>
             </div>
           )}

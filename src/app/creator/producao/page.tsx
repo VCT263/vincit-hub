@@ -21,31 +21,41 @@ export default function Producao() {
   const [warn, setWarn] = useState<{ title: string; list: string[] } | null>(null);
   const [cfg, setCfg] = useState(false);
   const [view, setView] = useState<"quadro" | "lista">("quadro");
+  // cards de outra conta (editor ou cliente do perfil): o status dela vira o meu de mesma etapa na tela, e volta para o dela ao mover
+  const [alheios, setAlheios] = useState<any[]>([]);
 
   const load = useCallback(async () => {
     const s = createClient();
-    const [{ data }, { data: cl }] = await Promise.all([
+    const { data: { user } } = await s.auth.getUser();
+    const [{ data }, { data: cl }, { data: outros }] = await Promise.all([
       s.from("content_ideas").select("*").order("planned_for", { ascending: true, nullsFirst: false }).order("created_at", { ascending: false }),
       s.from("ag_clients").select("id,name,company").order("name"),
+      s.from("content_statuses").select("id,owner_id,stage").neq("owner_id", user?.id || ""),
     ]);
-    setItems(data || []); setClients(cl || []);
+    setItems(data || []); setClients(cl || []); setAlheios(outros || []);
   }, []);
   useEffect(() => { load(); }, [load]);
   useEffect(() => { const q = new URLSearchParams(location.search); if (q.get("perfil")) setF((x) => ({ ...x, account: q.get("perfil")! })); if (q.get("view") === "lista") setView("lista"); }, []);
   // abre um conteúdo direto pelo link (?c=id), vindo do Planejador ou de Seu dia
   useEffect(() => { const id = new URLSearchParams(location.search).get("c"); if (id && items.length && !sel) { const it = items.find((x) => x.id === id); if (it) setSel(it); } }, [items]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const shown = items.filter((i) => (f.archived ? !!i.archived_at : !i.archived_at) && (!f.account || i.account_id === f.account) && (!f.client || i.client_id === f.client) && (!f.assignee || i.assignee === f.assignee) && (!f.pillar || i.pillar === f.pillar) && (!f.format || i.format === f.format));
+  const meuDaEtapa = (stage?: string) => statuses.find((x) => x.stage === stage)?.id;
+  const deles = (id: string) => alheios.find((x) => x.id === id);
+  const vistos = useMemo(() => items.map((i) => { const o = deles(i.status_id); return o ? { ...i, status_id: meuDaEtapa(o.stage) || i.status_id, _status_real: i.status_id } : i; }), [items, alheios, statuses]); // eslint-disable-line react-hooks/exhaustive-deps
+  const shown = vistos.filter((i) => (f.archived ? !!i.archived_at : !i.archived_at) && (!f.account || i.account_id === f.account) && (!f.client || i.client_id === f.client) && (!f.assignee || i.assignee === f.assignee) && (!f.pillar || i.pillar === f.pillar) && (!f.format || i.format === f.format));
   const assignees = useMemo(() => Array.from(new Set(items.map((i) => i.assignee).filter(Boolean))).sort(), [items]);
   const pillars = useMemo(() => Array.from(new Set(items.map((i) => i.pillar).filter(Boolean))).sort(), [items]);
   const late = shown.filter((i) => isLate(i, statuses)).length;
 
   async function move(id: string, statusId: string) {
-    const it = items.find((x) => x.id === id); if (!it || it.status_id === statusId) return;
+    const it = vistos.find((x) => x.id === id); if (!it || it.status_id === statusId) return;
     const b = blockers(it, statuses, statusId);
     if (b.length) { setWarn({ title: it.title, list: b }); return; }
-    setItems((xs) => xs.map((x) => (x.id === id ? { ...x, status_id: statusId } : x)));
-    await createClient().from("content_ideas").update({ status_id: statusId }).eq("id", id);
+    // card de outra conta: grava o status do dono com a mesma etapa
+    const real = it._status_real ? alheios.find((x) => x.owner_id === deles(it._status_real)?.owner_id && x.stage === statuses.find((y) => y.id === statusId)?.stage)?.id : statusId;
+    if (!real) return;
+    setItems((xs) => xs.map((x) => (x.id === id ? { ...x, status_id: real } : x)));
+    await createClient().from("content_ideas").update({ status_id: real }).eq("id", id);
     load();
   }
   async function add(e: React.FormEvent) {

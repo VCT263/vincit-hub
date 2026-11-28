@@ -77,8 +77,8 @@ export default function Configurar() {
       lista.push({ id: "google", nivel: "obrigatorio", titulo: "Google Drive e Agenda", serve: "O Drive é o Banco de mídia do HUB: brutos, referências, marca e tudo que o HUB exporta ficam lá, e o Claude acha sozinho. A Agenda recebe tarefas com prazo.",
         estado: g.connected ? (g.last_error ? "parcial" : "ok") : "falta",
         detalhe: g.connected ? `Conectado${g.email ? " como " + g.email : ""}.${g.last_error ? " Erro no último envio: " + g.last_error : ""}` : "Não conectado.",
-        passos: gestor ? ["Em Minha conta › Google Agenda, clique em Conectar.", "Aceite Agenda e Drive na tela do Google."] : ["A conexão com o Google aparece em Minha conta para quem tem o hub Gestor. Peça ao administrador."],
-        acao: gestor ? { href: "/conta#google", label: "Conectar Google" } : undefined });
+        passos: ["Em Minha conta › Google, clique em Conectar.", "Aceite Agenda e Drive na tela do Google.", "Brutos, referências e a marca ficam no seu Drive, numa pasta VINCIT HUB que o HUB cria."],
+        acao: { href: "/conta#google", label: "Conectar Google" } });
       if (av) lista.push(
         { id: "drive", nivel: "obrigatorio", titulo: "Pasta do Banco de mídia", serve: "Escolhe a pasta do Drive que vira o acervo: Entrada, Meus conteúdos (brutos e vídeos) e Técnico (referências, marca, trilhas).",
           estado: avs?.drive_folder_id ? "ok" : "falta", detalhe: avs?.drive_folder_id ? `Pasta ${avs.drive_folder_name || ""}${avs.last_sync_at ? ", sincronizada em " + fmt(avs.last_sync_at) : ""}.` : "Nenhuma pasta escolhida.",

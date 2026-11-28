@@ -1,192 +1,89 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { useTable } from "@/lib/useTable";
-import type { Contrato } from "@/lib/gestao";
-import { DEFAULT_ONBOARDING, brl, dtShort, stageLabel } from "@/lib/agency";
 import PageHead from "@/components/PageHead";
-import Modal from "@/components/agency/Modal";
-import Fields from "@/components/agency/Fields";
+import { Dinheiro, Pct, Ponto } from "@/components/agency/Num";
 import { I } from "@/components/icons";
+import { modeloDe } from "@/lib/modelos";
+import { mesAtual, mesDoCliente, nomeMes, type MesCliente } from "@/lib/relatorio";
 
-const STATUS = [{ v: "lead", l: "Lead" }, { v: "ativo", l: "Ativo" }, { v: "inativo", l: "Inativo" }];
-const fields = [
-  { key: "name", label: "Nome / contato principal", required: true },
-  { key: "company", label: "Empresa" },
-  { key: "email", label: "E-mail", type: "email" as const },
-  { key: "phone", label: "WhatsApp" },
-  { key: "instagram", label: "Instagram" },
-  { key: "segment", label: "Segmento", placeholder: "educação, saúde, eventos…" },
-  { key: "status", label: "Status", type: "select" as const, options: STATUS },
-  { key: "notes", label: "Observações", type: "textarea" as const },
-];
+/** Clientes no Gestor (reformulado em 28/11): cada cartão mostra o mês do cliente (entregue × combinado e margem).
+ *  A ficha completa fica em /agency/clientes/[id]; o cadastro guiado em /agency/clientes/novo. */
+const STATUS = [{ v: "ativo", l: "Ativos" }, { v: "lead", l: "Leads" }, { v: "inativo", l: "Inativos" }];
 
 export default function Clientes() {
-  const c = useTable<any>("ag_clients", { order: "name", asc: true });
-  const [form, setForm] = useState<any>(null);
-  const [sel, setSel] = useState<any>(null);
-  const [detail, setDetail] = useState<{ projects: any[]; tx: any[] }>({ projects: [], tx: [] });
+  const [rows, setRows] = useState<any[] | null>(null);
+  const [mes, setMes] = useState<Record<string, MesCliente>>({});
   const [q, setQ] = useState("");
-  const [status, setStatus] = useState("");
-  const [newStep, setNewStep] = useState("");
-  const [ct, setCt] = useState<Contrato | null>(null);
-  const [receita12, setReceita12] = useState(0);
-  useEffect(() => {
-    const de = new Date(Date.now() - 365 * 864e5).toISOString().slice(0, 10);
-    createClient().from("ag_transactions").select("amount").eq("kind", "entrada").eq("paid", true).is("transfer_id", null).not("client_id", "is", null).gte("due_date", de)
-      .then(({ data }) => setReceita12((data || []).reduce((a, t) => a + Number(t.amount), 0)));
-  }, []);
+  const [status, setStatus] = useState("ativo");
+  const m = mesAtual();
 
   useEffect(() => {
-    if (!sel) return;
     const s = createClient();
-    Promise.all([
-      s.from("ag_projects").select("id,title,stage,value,due_date").eq("client_id", sel.id).order("created_at", { ascending: false }),
-      s.from("ag_transactions").select("kind,amount,paid,due_date").eq("client_id", sel.id),
-    ]).then(([a, b]) => setDetail({ projects: a.data || [], tx: b.data || [] }));
-    setCt(null);
-  }, [sel?.id]);
-  async function saveContract() {
-    const v = ct && (Number(ct.valor_mensal) || (ct.escopo || []).length) ? { ...ct, valor_mensal: Number(ct.valor_mensal) || 0, dia_vencimento: Number(ct.dia_vencimento) || null, escopo: (ct.escopo || []).filter((e) => e.item?.trim()) } : null;
-    setSel({ ...sel, contract: v }); setCt(null); await c.patch(sel.id, { contract: v });
-  }
+    s.from("ag_clients").select("*").order("name").then(({ data }) => {
+      setRows(data || []);
+      for (const c of (data || []).filter((x: any) => x.status === "ativo")) mesDoCliente(s, c, m).then((d) => setMes((x) => ({ ...x, [c.id]: d })));
+    });
+  }, [m]);
 
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
-    const row = { ...form };
-    if (!row.id) row.onboarding = DEFAULT_ONBOARDING.map((label) => ({ label, done: false }));
-    if (await c.save(row)) setForm(null);
-  }
-  async function toggleStep(i: number) {
-    const ob = [...(sel.onboarding || [])]; ob[i] = { ...ob[i], done: !ob[i].done };
-    setSel({ ...sel, onboarding: ob }); await c.patch(sel.id, { onboarding: ob });
-  }
-  async function addStep(e: React.FormEvent) {
-    e.preventDefault(); if (!newStep.trim()) return;
-    const ob = [...(sel.onboarding || []), { label: newStep.trim(), done: false }];
-    setSel({ ...sel, onboarding: ob }); setNewStep(""); await c.patch(sel.id, { onboarding: ob });
-  }
-  async function del() { if (await c.remove(sel.id, sel.name, "/agency/clientes")) setSel(null); }
-
-  const list = c.rows.filter((x) => (!status || x.status === status) && (!q || `${x.name} ${x.company || ""} ${x.segment || ""}`.toLowerCase().includes(q.toLowerCase())));
-  const ob = sel?.onboarding || [];
-  const obDone = ob.filter((x: any) => x.done).length;
-  const paid = detail.tx.filter((t) => t.kind === "entrada" && t.paid).reduce((a, t) => a + Number(t.amount), 0);
-  const open = detail.tx.filter((t) => t.kind === "entrada" && !t.paid).reduce((a, t) => a + Number(t.amount), 0);
-  const de12 = new Date(Date.now() - 365 * 864e5).toISOString().slice(0, 10);
-  const paid12 = detail.tx.filter((t) => t.kind === "entrada" && t.paid && t.due_date >= de12).reduce((a, t) => a + Number(t.amount), 0);
-  const share = receita12 ? (paid12 / receita12) * 100 : 0;
-  const k: Contrato | null = sel?.contract || null;
-  const diasFim = k?.fim ? Math.round((new Date(k.fim + "T12:00").getTime() - Date.now()) / 864e5) : null;
+  const list = (rows || []).filter((x) => (!status || x.status === status) && (!q || `${x.name} ${x.company || ""} ${x.segment || ""}`.toLowerCase().includes(q.toLowerCase())));
+  const ativos = (rows || []).filter((x) => x.status === "ativo");
+  const tot = useMemo(() => {
+    const ds = ativos.map((c) => mes[c.id]).filter(Boolean) as MesCliente[];
+    const contrato = ativos.reduce((a, c) => a + (Number(c.contract?.valor_mensal) || 0), 0);
+    const comb = ds.reduce((a, d) => a + d.combinado.filter((x) => x.tipo !== "outro").reduce((b, x) => b + x.qtd, 0), 0);
+    const feito = ds.reduce((a, d) => a + d.combinado.filter((x) => x.tipo !== "outro").reduce((b, x) => b + Math.min(x.feito, x.qtd), 0), 0);
+    const margem = ds.reduce((a, d) => a + d.dinheiro.margem, 0);
+    return { contrato, pct: comb ? (feito / comb) * 100 : null, margem, semContrato: ativos.filter((c) => !Number(c.contract?.valor_mensal)).length };
+  }, [ativos, mes]);
 
   return (
     <>
-      <PageHead kicker="GESTOR · 02 COMERCIAL" title="Clientes" desc="Cadastro, ficha e onboarding de cada cliente.">
-        <button className="btn btn-mint" onClick={() => setForm({ status: "ativo" })}><I.plus className="w-4 h-4" />Novo cliente</button>
+      <PageHead kicker="GESTOR · 01 COMERCIAL" title="Clientes" desc={`Contrato, entregas e margem de cada cliente em ${nomeMes(m)}.`}>
+        <Link href="/agency/clientes/novo" className="btn btn-mint"><I.plus className="w-4 h-4" />Novo cliente</Link>
       </PageHead>
-      <div className="flex flex-col md:flex-row gap-2 mb-5">
-        <input className="input md:max-w-xs" placeholder="Buscar…" value={q} onChange={(e) => setQ(e.target.value)} />
-        <div className="flex gap-1">{[{ v: "", l: "Todos" }, ...STATUS].map((s) => <button key={s.v} onClick={() => setStatus(s.v)} className={`btn btn-sm ${status === s.v ? "btn-mint" : "btn-ghost"}`}>{s.l} <span className="opacity-60">{s.v ? c.rows.filter((x) => x.status === s.v).length : c.rows.length}</span></button>)}</div>
+
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-5">
+        <div className="card p-4"><p className="text-[11px] text-fog">Contratos por mês</p><p className="font-display text-2xl font-extrabold mt-1"><Dinheiro v={tot.contrato} semCentavos /></p></div>
+        <div className="card p-4"><p className="text-[11px] text-fog">Entregue do combinado</p><p className="font-display text-2xl font-extrabold mt-1"><Pct v={tot.pct} /></p></div>
+        <div className="card p-4"><p className="text-[11px] text-fog">Margem dos clientes no mês</p><p className="font-display text-2xl font-extrabold mt-1"><Dinheiro v={tot.margem} semCentavos /></p></div>
+        <div className="card p-4"><p className="text-[11px] text-fog">Ativos sem contrato</p><p className="font-display text-2xl font-extrabold mt-1 flex items-center gap-2"><Ponto ok={tot.semContrato === 0} />{tot.semContrato}</p></div>
       </div>
-      {c.error && <p className="text-danger text-sm mb-3">{c.error}</p>}
+
+      <div className="flex flex-col md:flex-row gap-2 mb-4">
+        <input className="input md:max-w-xs" placeholder="Buscar…" value={q} onChange={(e) => setQ(e.target.value)} />
+        <div className="flex gap-1 overflow-x-auto">{[...STATUS, { v: "", l: "Todos" }].map((s) => <button key={s.v} onClick={() => setStatus(s.v)} className={`btn btn-sm ${status === s.v ? "btn-mint" : "btn-ghost"}`}>{s.l} <span className="opacity-60">{s.v ? (rows || []).filter((x) => x.status === s.v).length : (rows || []).length}</span></button>)}</div>
+      </div>
 
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
         {list.map((x) => {
-          const o = x.onboarding || []; const d = o.filter((s: any) => s.done).length;
+          const d = mes[x.id]; const mo = modeloDe(x.modelo); const k = x.contract;
+          const o = x.onboarding || []; const od = o.filter((s: any) => s.done).length;
           return (
-            <button key={x.id} onClick={() => setSel(x)} className="card p-5 text-left hover:border-mint transition-colors">
+            <Link key={x.id} href={`/agency/clientes/${x.id}`} className="card p-5 hover:border-mint transition-colors block">
               <div className="flex items-start justify-between gap-2">
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-10 h-10 rounded-full bg-panel2 grid place-items-center font-display font-bold text-mint shrink-0">{x.name[0]?.toUpperCase()}</div>
-                  <div className="min-w-0"><p className="font-semibold truncate">{x.name}</p><p className="text-xs text-fog truncate">{x.company || x.segment || "–"}</p></div>
+                  <div className="w-10 h-10 rounded-full bg-panel2 grid place-items-center font-display font-bold text-mint shrink-0">{(x.company || x.name)[0]?.toUpperCase()}</div>
+                  <div className="min-w-0"><p className="font-semibold truncate">{x.company || x.name}</p><p className="text-xs text-fog truncate">{[mo?.curto, x.segment].filter(Boolean).join(" · ") || "–"}</p></div>
                 </div>
-                <span className={`chip ${x.status === "ativo" ? "chip-mint" : ""}`}>{STATUS.find((s) => s.v === x.status)?.l}</span>
+                {k?.valor_mensal ? <span className="font-display font-bold shrink-0"><Dinheiro v={k.valor_mensal} semCentavos /></span> : <span className="chip text-[10px] shrink-0">sem contrato</span>}
               </div>
-              {!!o.length && <div className="mt-4"><div className="flex justify-between text-[11px] text-fog mb-1"><span>Onboarding</span><span>{d}/{o.length}</span></div><div className="h-1.5 bg-panel2 rounded-full"><div className="h-full bg-mint rounded-full" style={{ width: `${(d / o.length) * 100}%` }} /></div></div>}
-            </button>
+              {x.status === "ativo" && (d ? (
+                <div className="mt-4 space-y-2 text-xs">
+                  {d.combinado.length ? (
+                    <div><div className="flex justify-between text-fog mb-1"><span>Entregue no mês</span><span className="tabular-nums">{d.pctEntrega === null ? "–" : `${Math.round(d.pctEntrega)}%`}</span></div><div className="h-1.5 bg-panel2 rounded-full"><div className="h-full bg-mint rounded-full" style={{ width: `${Math.min(100, d.pctEntrega || 0)}%` }} /></div></div>
+                  ) : <p className="text-fog">Sem escopo no contrato.</p>}
+                  <div className="flex justify-between text-fog"><span className="flex items-center gap-1.5"><Ponto ok={d.atrasados ? false : d.entregues.length ? true : null} />{d.entregues.length} entregue(s){d.atrasados ? ` · ${d.atrasados} atrasado(s)` : ""}</span><span>margem <Dinheiro v={d.dinheiro.margem} semCentavos className="text-paper" /></span></div>
+                </div>
+              ) : <p className="text-xs text-fog mt-4">Calculando o mês…</p>)}
+              {o.length > 0 && od < o.length && <p className="text-[11px] text-fog mt-2">Onboarding {od}/{o.length}</p>}
+            </Link>
           );
         })}
-        {!list.length && !c.loading && <p className="text-fog text-sm col-span-full text-center py-10">Nenhum cliente.</p>}
+        {rows && !list.length && <p className="text-fog text-sm col-span-full text-center py-10">Nenhum cliente.</p>}
+        {!rows && <p className="text-fog text-sm col-span-full">Carregando…</p>}
       </div>
-
-      <Modal open={!!form} title={form?.id ? "Editar cliente" : "Novo cliente"} onClose={() => setForm(null)}>
-        <form onSubmit={submit}><Fields fields={fields} value={form} onChange={setForm} />
-          <div className="flex justify-end gap-2 mt-6"><button type="button" className="btn btn-ghost" onClick={() => setForm(null)}>Cancelar</button><button className="btn btn-mint">Salvar</button></div></form>
-      </Modal>
-
-      {sel && (
-        <div className="fixed inset-0 z-40 bg-black/70 backdrop-blur-sm flex justify-end" onClick={() => setSel(null)}>
-          <div className="w-full max-w-xl h-full bg-panel border-l border-line p-6 overflow-y-auto" onClick={(e) => e.stopPropagation()}>
-            <div className="flex justify-between items-center mb-6"><span className="chip">Ficha do cliente</span><button className="text-fog text-sm hover:text-paper" onClick={() => setSel(null)}>Fechar</button></div>
-            <h2 className="font-display text-3xl font-extrabold">{sel.name}</h2>
-            <p className="text-fog text-sm mt-1">{[sel.company, sel.segment].filter(Boolean).join(" · ") || "–"}</p>
-            <div className="grid grid-cols-2 gap-2 mt-5 text-sm">
-              {[["E-mail", sel.email], ["WhatsApp", sel.phone], ["Instagram", sel.instagram], ["Cliente desde", dtShort(sel.created_at)]].map(([k, v]) => (
-                <div key={k} className="bg-panel2 rounded-lg p-3"><p className="text-[11px] text-fog">{k}</p><p className="truncate">{v || "–"}</p></div>
-              ))}
-            </div>
-            <div className="grid grid-cols-2 gap-2 mt-2 text-sm">
-              <div className="bg-panel2 rounded-lg p-3"><p className="text-[11px] text-fog">Total recebido</p><p className="tabular-nums text-mint">{brl(paid)}</p></div>
-              <div className="bg-panel2 rounded-lg p-3"><p className="text-[11px] text-fog">Em aberto</p><p className="tabular-nums">{brl(open)}</p></div>
-            </div>
-            <div className="grid grid-cols-2 gap-2 mt-2 text-sm">
-              <div className="bg-panel2 rounded-lg p-3"><p className="text-[11px] text-fog">Recebido em 12 meses</p><p className="tabular-nums">{brl(paid12)}</p></div>
-              <div className="bg-panel2 rounded-lg p-3"><p className="text-[11px] text-fog">Peso na receita</p><p className={`tabular-nums ${share >= 50 ? "text-danger" : ""}`}>{Math.round(share)}%</p></div>
-            </div>
-            {sel.notes && <p className="text-sm text-fog mt-4 whitespace-pre-wrap">{sel.notes}</p>}
-
-            <div className="flex items-center justify-between mt-7 mb-3"><h3 className="font-display font-bold">Contrato</h3><button className="text-xs text-fog hover:text-mint" onClick={() => setCt(ct ? null : { valor_mensal: 0, escopo: [], ...(k || {}) })}>{ct ? "Cancelar" : k ? "Editar" : "Registrar contrato"}</button></div>
-            {ct ? (
-              <div className="space-y-2 bg-panel2 rounded-xl p-4">
-                <div className="grid grid-cols-2 gap-2">
-                  <div><label className="label">Valor mensal (R$)</label><input type="number" step="0.01" className="input" value={ct.valor_mensal ?? ""} onChange={(e) => setCt({ ...ct, valor_mensal: e.target.value as any })} /></div>
-                  <div><label className="label">Dia do vencimento</label><input type="number" min={1} max={28} className="input" value={ct.dia_vencimento ?? ""} onChange={(e) => setCt({ ...ct, dia_vencimento: e.target.value as any })} /></div>
-                  <div><label className="label">Início</label><input type="date" className="input" value={ct.inicio || ""} onChange={(e) => setCt({ ...ct, inicio: e.target.value })} /></div>
-                  <div><label className="label">Fim / renovação</label><input type="date" className="input" value={ct.fim || ""} onChange={(e) => setCt({ ...ct, fim: e.target.value })} /></div>
-                </div>
-                <label className="label">Escopo do mês (o que está incluído)</label>
-                {(ct.escopo || []).map((e2, i) => (
-                  <div key={i} className="flex gap-2"><input type="number" min={0} className="input !w-20" value={e2.qtd} onChange={(ev) => { const es = [...(ct.escopo || [])]; es[i] = { ...es[i], qtd: Number(ev.target.value) || 0 }; setCt({ ...ct, escopo: es }); }} />
-                    <input className="input" placeholder="Ex.: reels, posts, diária de gravação" value={e2.item} onChange={(ev) => { const es = [...(ct.escopo || [])]; es[i] = { ...es[i], item: ev.target.value }; setCt({ ...ct, escopo: es }); }} />
-                    <button className="text-fog hover:text-danger" onClick={() => setCt({ ...ct, escopo: (ct.escopo || []).filter((_, j) => j !== i) })}><I.trash className="w-4 h-4" /></button></div>
-                ))}
-                <button className="btn btn-ghost btn-sm" onClick={() => setCt({ ...ct, escopo: [...(ct.escopo || []), { item: "", qtd: 1 }] })}><I.plus className="w-4 h-4" />Item do escopo</button>
-                <textarea className="input" rows={2} placeholder="Observações (reajuste, multa, extras cobrados à parte)" value={ct.observacoes || ""} onChange={(e) => setCt({ ...ct, observacoes: e.target.value })} />
-                <div className="flex justify-end"><button className="btn btn-mint btn-sm" onClick={saveContract}>Salvar contrato</button></div>
-              </div>
-            ) : k ? (
-              <div className="bg-panel2 rounded-xl p-4 text-sm">
-                <div className="flex flex-wrap gap-x-6 gap-y-1"><p><span className="text-fog">Mensal </span><b className="tabular-nums">{brl(k.valor_mensal)}</b></p>{k.dia_vencimento && <p><span className="text-fog">Vence dia </span>{k.dia_vencimento}</p>}{k.inicio && <p><span className="text-fog">Desde </span>{dtShort(k.inicio)}</p>}{k.fim && <p className={diasFim !== null && diasFim <= 30 ? "text-danger" : ""}><span className="text-fog">Até </span>{dtShort(k.fim)}{diasFim !== null && diasFim <= 30 ? ` · renovar (${Math.max(0, diasFim)} dias)` : ""}</p>}</div>
-                {!!k.escopo?.length && <ul className="mt-3 flex flex-wrap gap-1.5">{k.escopo.map((e2, i) => <li key={i} className="chip">{e2.qtd}× {e2.item}</li>)}</ul>}
-                {k.observacoes && <p className="text-xs text-fog mt-2 whitespace-pre-wrap">{k.observacoes}</p>}
-              </div>
-            ) : <p className="text-sm text-fog">Sem contrato. Registre valor, vencimento e o que está incluído para o Gestor acompanhar a receita fixa e a renovação.</p>}
-
-            <h3 className="font-display font-bold mt-7 mb-3">Onboarding <span className="text-fog font-normal text-sm">{obDone}/{ob.length}</span></h3>
-            <ul className="space-y-1.5">
-              {ob.map((s: any, i: number) => (
-                <li key={i}><label className="flex items-center gap-3 bg-panel2 rounded-lg px-3 py-2 text-sm cursor-pointer">
-                  <input type="checkbox" checked={s.done} onChange={() => toggleStep(i)} className="accent-[var(--color-mint)] w-4 h-4" /><span className={s.done ? "line-through text-fog" : ""}>{s.label}</span></label></li>
-              ))}
-            </ul>
-            <form onSubmit={addStep} className="flex gap-2 mt-2"><input className="input" placeholder="Nova etapa…" value={newStep} onChange={(e) => setNewStep(e.target.value)} /><button className="btn btn-ghost"><I.plus className="w-4 h-4" /></button></form>
-
-            <h3 className="font-display font-bold mt-7 mb-3">Projetos</h3>
-            <ul className="space-y-1.5">
-              {detail.projects.map((p) => (
-                <li key={p.id}><Link href={`/projetos/${p.id}`} className="flex items-center gap-3 bg-panel2 rounded-lg px-3 py-2 text-sm hover:text-mint">
-                  <span className="flex-1 truncate">{p.title}</span><span className="chip">{stageLabel(p.stage)}</span><span className="tabular-nums text-xs">{brl(p.value)}</span></Link></li>
-              ))}
-              {!detail.projects.length && <p className="text-fog text-sm">Nenhum projeto ainda.</p>}
-            </ul>
-            <div className="flex justify-between mt-8">
-              <button className="btn btn-ghost" onClick={del}><I.trash className="w-4 h-4" />Excluir</button>
-              <div className="flex gap-2"><Link href={`/agency/propostas?cliente=${sel.id}`} className="btn btn-ghost">Nova proposta</Link><button className="btn btn-mint" onClick={() => { setForm(sel); setSel(null); }}>Editar</button></div>
-            </div>
-          </div>
-        </div>
-      )}
     </>
   );
 }

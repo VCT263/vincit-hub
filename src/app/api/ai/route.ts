@@ -195,6 +195,12 @@ Pauta de 6 a 12 itens cobrindo as três fases, com no máximo 1 oferta direta a 
       return NextResponse.json(extractJson(text));
     }
 
+    // leitura do mês para o relatório do cliente (Gestor › Clientes › Relatório); o prompt já vem montado com os números do mês
+    if (task === "relatorio_mensal") {
+      const text = await callClaude({ maxTokens: 1500, prompt: `${ctx}\n${String(data.prompt || "").slice(0, 12000)}` });
+      return NextResponse.json({ text });
+    }
+
     if (task === "ecommerce_closing") {
       const text = await callClaude({
         maxTokens: 3000,
