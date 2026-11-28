@@ -5,6 +5,7 @@ import PageHead from "@/components/PageHead";
 import { brl } from "@/lib/agency";
 import { useFinance, todayBR } from "@/components/finance/useFinance";
 import { alocDe, mesesAtras, resumo } from "@/lib/gestao";
+import { Dinheiro } from "@/components/agency/Num";
 
 const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 const mesesDo = (y: number, q: number) => [0, 1, 2].map((i) => `${y}-${String((q - 1) * 3 + i + 1).padStart(2, "0")}`);
@@ -66,7 +67,7 @@ export default function Metas() {
       <div className="flex flex-wrap items-center gap-3 mb-5">
         <div className="flex items-center gap-1"><button onClick={() => mover(-1)} className="btn btn-ghost btn-sm">‹</button><p className="font-display font-bold w-36 text-center">{yq.quarter}º trimestre {yq.year}</p><button onClick={() => mover(1)} className="btn btn-ghost btn-sm">›</button></div>
         <button onClick={sugerir} className="btn btn-ghost btn-sm" title="Mínimo cobre o custo médio dos últimos 6 meses; meta deixa o lucro do alvo na empresa; super meta é 20% acima">Sugerir pelo custo</button>
-        <span className="text-xs text-fog">custo médio dos últimos 6 meses: <span className="valor font-mono">{brl(custoMedio)}</span></span>
+        <span className="text-xs text-fog">custo médio dos últimos 6 meses: <span className="valor tabular-nums">{brl(custoMedio)}</span></span>
         {salvo && <span className="text-xs text-fog ml-auto">{salvo}</span>}
       </div>
 
@@ -74,10 +75,10 @@ export default function Metas() {
         <div className="flex flex-wrap justify-between gap-2 mb-3"><p className="font-display font-bold">Trimestre</p><p className={`text-sm ${nivel(tot.real, { min: tot.min, meta: tot.meta, super: tot.sup })[1]}`}>{nivel(tot.real, { min: tot.min || undefined, meta: tot.meta || undefined, super: tot.sup || undefined })[0]}</p></div>
         <div className="h-3 bg-panel2 rounded-full relative overflow-hidden"><div className="h-full bg-mint rounded-full" style={{ width: pctBar(tot.real, tot.sup || tot.meta || tot.real) }} /></div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-3 text-sm">
-          <div><p className="text-[11px] text-fog">Faturado</p><p className="valor font-mono">{brl(tot.real)}</p></div>
-          <div><p className="text-[11px] text-fog">Mínimo</p><p className="valor font-mono">{brl(tot.min)}</p></div>
-          <div><p className="text-[11px] text-fog">Meta</p><p className="valor font-mono">{brl(tot.meta)}</p></div>
-          <div><p className="text-[11px] text-fog">Super meta</p><p className="valor font-mono">{brl(tot.sup)}</p></div>
+          <div><p className="text-[11px] text-fog">Faturado</p><p className="font-display text-xl font-extrabold tracking-tight"><Dinheiro v={tot.real} semCentavos /></p></div>
+          <div><p className="text-[11px] text-fog">Mínimo</p><p className="font-display text-xl font-extrabold tracking-tight"><Dinheiro v={tot.min} semCentavos /></p></div>
+          <div><p className="text-[11px] text-fog">Meta</p><p className="font-display text-xl font-extrabold tracking-tight"><Dinheiro v={tot.meta} semCentavos /></p></div>
+          <div><p className="text-[11px] text-fog">Super meta</p><p className="font-display text-xl font-extrabold tracking-tight"><Dinheiro v={tot.sup} semCentavos /></p></div>
         </div>
       </section>
 
@@ -86,13 +87,13 @@ export default function Metas() {
           <section key={l.m} className="card p-5">
             <div className="flex justify-between items-center mb-3"><p className="font-display font-bold capitalize">{MESES[Number(l.m.slice(5)) - 1]}</p><span className={`text-xs ${fut ? "text-fog" : cor}`}>{fut ? "ainda não começou" : txt}</span></div>
             {([["min", "Mínimo (paga as contas)"], ["meta", "Meta"], ["super", "Super meta"]] as const).map(([k, rot]) => (
-              <label key={k} className="flex items-center justify-between gap-2 text-sm mb-2"><span className="text-fog text-xs">{rot}</span><input type="number" min={0} step={100} className="input valor !py-1 !w-32 text-right font-mono text-sm" value={num(l.mt[k])} onChange={(e) => setMes(l.m, k, e.target.value)} /></label>
+              <label key={k} className="flex items-center justify-between gap-2 text-sm mb-2"><span className="text-fog text-xs">{rot}</span><input type="number" min={0} step={100} className="input valor !py-1 !w-32 text-right tabular-nums text-sm" value={num(l.mt[k])} onChange={(e) => setMes(l.m, k, e.target.value)} /></label>
             ))}
             <div className="border-t border-line mt-3 pt-3">
-              <div className="flex justify-between text-sm"><span className="text-fog text-xs">Faturado</span><span className="valor font-mono">{brl(l.real)}</span></div>
+              <div className="flex justify-between text-sm"><span className="text-fog text-xs">Faturado</span><span className="valor tabular-nums">{brl(l.real)}</span></div>
               <div className="h-1.5 bg-panel2 rounded-full mt-2"><div className="h-full bg-mint rounded-full" style={{ width: pctBar(l.real, l.mt.super || l.mt.meta || l.real) }} /></div>
-              <div className="flex justify-between text-xs mt-2"><span className="text-fog">Ficou na empresa</span><span className={`valor font-mono ${l.lucro < 0 ? "text-danger" : ""}`}>{brl(l.lucro)}</span></div>
-              {!!l.mt.meta && !fut && l.real < l.mt.meta && <p className="text-[11px] text-fog mt-2">Faltam <span className="valor font-mono">{brl(l.mt.meta - l.real)}</span> para a meta.</p>}
+              <div className="flex justify-between text-xs mt-2"><span className="text-fog">Ficou na empresa</span><span className={`valor tabular-nums ${l.lucro < 0 ? "text-danger" : ""}`}>{brl(l.lucro)}</span></div>
+              {!!l.mt.meta && !fut && l.real < l.mt.meta && <p className="text-[11px] text-fog mt-2">Faltam <span className="valor tabular-nums">{brl(l.mt.meta - l.real)}</span> para a meta.</p>}
             </div>
           </section>
         ); })}
@@ -110,10 +111,10 @@ export default function Metas() {
           <p className="font-display font-bold mb-1">Pró-labore fixo</p>
           <p className="text-xs text-fog mb-3">Um valor fixo, no mesmo dia todo mês. O resto do lucro fica na empresa até o fim do trimestre.</p>
           <div className="flex gap-3">
-            <label className="flex-1 text-xs text-fog">Valor<input type="number" min={0} className="input valor mt-1 font-mono" value={num(g.pro_labore)} onChange={(e) => setG({ ...g, pro_labore: e.target.value === "" ? null : Number(e.target.value) })} /></label>
+            <label className="flex-1 text-xs text-fog">Valor<input type="number" min={0} className="input valor mt-1 tabular-nums" value={num(g.pro_labore)} onChange={(e) => setG({ ...g, pro_labore: e.target.value === "" ? null : Number(e.target.value) })} /></label>
             <label className="w-24 text-xs text-fog">Dia<input type="number" min={1} max={31} className="input mt-1" value={num(g.pro_labore_day)} onChange={(e) => setG({ ...g, pro_labore_day: e.target.value === "" ? null : Number(e.target.value) })} /></label>
           </div>
-          {!!g.pro_labore && <p className="text-xs text-fog mt-3">Pago no trimestre: <span className="valor font-mono">{brl(linhas.reduce((a, l) => a + l.prolabore, 0))}</span> de <span className="valor font-mono">{brl(g.pro_labore * 3)}</span> previstos.</p>}
+          {!!g.pro_labore && <p className="text-xs text-fog mt-3">Pago no trimestre: <span className="valor tabular-nums">{brl(linhas.reduce((a, l) => a + l.prolabore, 0))}</span> de <span className="valor tabular-nums">{brl(g.pro_labore * 3)}</span> previstos.</p>}
           <p className="text-xs text-fog mt-4 mb-1">Fechamento do trimestre (o que aprendemos)</p>
           <textarea rows={3} className="input" value={g.closing || ""} onChange={(e) => setG({ ...g, closing: e.target.value })} />
         </section>

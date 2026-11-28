@@ -18,10 +18,10 @@ export default function NotasFiscais({ fin, notas }: { fin: any; notas: Nota[] }
             <p className="text-[11px] uppercase tracking-wide text-fog mb-1">{y} · {brl(emitidas.filter((x) => x.issued_at.startsWith(y)).reduce((a, x) => a + Number(x.amount), 0))}</p>
             <ul className="divide-y divide-line/60">{emitidas.filter((x) => x.issued_at.startsWith(y)).map((x) => (
               <li key={x.id} className="flex items-center gap-3 py-2 text-sm">
-                <span className="font-mono text-xs text-fog w-10">nº {x.number ?? "–"}</span>
+                <span className="tabular-nums text-xs text-fog w-10">nº {x.number ?? "–"}</span>
                 <span className="flex-1 truncate">{x.client_name || "–"}</span>
                 <span className="text-[11px] text-fog w-20 hidden sm:block">{dt(x.issued_at)}</span>
-                <span className="font-mono text-xs w-24 text-right">{brl(Number(x.amount))}</span>
+                <span className="tabular-nums text-xs w-24 text-right">{brl(Number(x.amount))}</span>
                 <span className="flex gap-1 w-20 justify-end">
                   {x.pdf_url && <a href={x.pdf_url} target="_blank" rel="noreferrer" className="chip hover:text-mint">PDF</a>}
                   {x.xml_url && <a href={x.xml_url} target="_blank" rel="noreferrer" className="chip hover:text-mint">XML</a>}
@@ -38,7 +38,7 @@ export default function NotasFiscais({ fin, notas }: { fin: any; notas: Nota[] }
           <>
             <p className="text-sm text-danger mb-2">{faltam.length} recebimento(s) · {brl(faltam.reduce((a: number, t: any) => a + Number(t.amount), 0))}</p>
             <ul className="space-y-1.5">{faltam.map((t: any) => (
-              <li key={t.id} className="flex items-center gap-2 text-sm bg-panel2 rounded-lg px-3 py-2"><span className="text-[11px] text-fog w-16">{dt(t.due_date)}</span><span className="flex-1 truncate">{t.ag_clients?.name || t.description}</span><span className="font-mono text-xs">{brl(Number(t.amount))}</span></li>
+              <li key={t.id} className="flex items-center gap-2 text-sm bg-panel2 rounded-lg px-3 py-2"><span className="text-[11px] text-fog w-16">{dt(t.due_date)}</span><span className="flex-1 truncate">{t.ag_clients?.name || t.description}</span><span className="tabular-nums text-xs">{brl(Number(t.amount))}</span></li>
             ))}</ul>
             <p className="text-[11px] text-fog mt-3">Emita no Asaas (Notas fiscais › Adicionar nota avulsa) e peça ao Claude para trazer de volta.</p>
           </>

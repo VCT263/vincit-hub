@@ -12,6 +12,7 @@ import Charges from "@/components/finance/Charges";
 import Fechamento from "@/components/finance/Fechamento";
 import NotasFiscais from "@/components/finance/NotasFiscais";
 import Painel from "@/components/finance/Painel";
+import { Dinheiro } from "@/components/agency/Num";
 import { apagarComLixeira } from "@/lib/lixeira";
 
 const TABS = [["geral", "Visão geral"], ["fechamento", "Fechamento do mês"], ["lancamentos", "Lançamentos"], ["notas", "Notas fiscais"], ["contas", "Contas & cartões"], ["categorias", "Categorias & orçamento"], ["cobrancas", "Cobranças"]] as const;
@@ -112,10 +113,10 @@ export default function Financeiro() {
           <p className="font-display font-bold pt-2">Mês a mês</p>
           <div className="flex flex-wrap items-center justify-between gap-3"><MonthNav />{!!overdue.length && <button onClick={() => { go("lancamentos"); setFType("pendentes"); }} className="chip text-danger border-danger/40">{overdue.length} lançamento(s) atrasado(s) · {brl(sum(overdue))}</button>}</div>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <div className="card p-4"><p className="text-xs text-fog">Saldo em contas</p><p className={`valor font-display text-2xl font-bold mt-1 ${saldo < 0 ? "text-danger" : ""}`}>{brl(saldo)}</p></div>
-            <div className="card p-4"><p className="text-xs text-fog">Receitas do mês</p><p className="valor font-display text-2xl font-bold mt-1 text-mint">{brl(k.receitas)}</p><p className="valor text-[11px] text-fog mt-1">{brl(k.recebido)} recebido</p></div>
-            <div className="card p-4"><p className="text-xs text-fog">Despesas do mês</p><p className="valor font-display text-2xl font-bold mt-1 text-danger">{brl(k.despesas)}</p><p className="valor text-[11px] text-fog mt-1">{brl(k.pago)} pago</p></div>
-            <div className="card p-4"><p className="text-xs text-fog">Resultado previsto</p><p className={`valor font-display text-2xl font-bold mt-1 ${k.receitas - k.despesas < 0 ? "text-danger" : ""}`}>{brl(k.receitas - k.despesas)}</p><p className="text-[11px] text-fog mt-1">{k.receitas ? `margem ${(((k.receitas - k.despesas) / k.receitas) * 100).toFixed(0)}%` : "–"}</p></div>
+            <div className="card p-4"><p className="text-xs text-fog">Saldo em contas</p><p className="font-display text-[26px] md:text-3xl font-extrabold tracking-tight mt-1"><Dinheiro v={saldo} semCentavos /></p></div>
+            <div className="card p-4"><p className="text-xs text-fog">Receitas do mês</p><p className="font-display text-[26px] md:text-3xl font-extrabold tracking-tight mt-1"><Dinheiro v={k.receitas} semCentavos /></p><p className="valor text-[11px] text-fog mt-1">{brl(k.recebido)} recebido</p></div>
+            <div className="card p-4"><p className="text-xs text-fog">Despesas do mês</p><p className="font-display text-[26px] md:text-3xl font-extrabold tracking-tight mt-1"><Dinheiro v={k.despesas} semCentavos /></p><p className="valor text-[11px] text-fog mt-1">{brl(k.pago)} pago</p></div>
+            <div className="card p-4"><p className="text-xs text-fog">Resultado previsto</p><p className="font-display text-[26px] md:text-3xl font-extrabold tracking-tight mt-1"><Dinheiro v={k.receitas - k.despesas} semCentavos /></p><p className="text-[11px] text-fog mt-1">{k.receitas ? `margem ${(((k.receitas - k.despesas) / k.receitas) * 100).toFixed(0)}%` : "–"}</p></div>
           </div>
           <div className="grid lg:grid-cols-3 gap-5">
             <section className="card p-5 lg:col-span-2">
@@ -124,16 +125,16 @@ export default function Financeiro() {
                 <div key={s.m} className="flex-1 flex flex-col items-center gap-1">
                   <div className="flex items-end gap-1 h-36 w-full justify-center">
                     <div title={brl(s.in)} className="w-1/3 max-w-5 rounded-t bg-mint" style={{ height: `${(s.in / sMax) * 100}%` }} />
-                    <div title={brl(s.out)} className="w-1/3 max-w-5 rounded-t bg-danger/80" style={{ height: `${(s.out / sMax) * 100}%` }} />
+                    <div title={brl(s.out)} className="w-1/3 max-w-5 rounded-t bg-fog/50" style={{ height: `${(s.out / sMax) * 100}%` }} />
                   </div>
                   <p className={`text-[10px] capitalize ${s.m === month ? "text-mint" : "text-fog"}`}>{new Date(s.m + "-15").toLocaleDateString("pt-BR", { month: "short" })}</p>
-                  <p className={`text-[10px] font-mono ${s.in - s.out < 0 ? "text-danger" : "text-fog"}`}>{brlShort(s.in - s.out)}</p>
+                  <p className={`text-[10px] tabular-nums ${s.in - s.out < 0 ? "text-danger" : "text-fog"}`}>{brlShort(s.in - s.out)}</p>
                 </div>
               ))}</div>
             </section>
             <section className="card p-5">
               <p className="font-display font-bold mb-3">Próximos 7 dias</p>
-              {!upcoming.length ? <p className="text-sm text-fog">Nada a pagar ou receber.</p> : <ul className="space-y-2">{upcoming.slice(0, 8).map((x) => <li key={x.id} className="flex items-center gap-2 text-sm"><span className="text-[11px] text-fog w-14">{fmtDay(x.due_date).split(",")[0]}</span><span className="truncate flex-1">{x.description}</span><span className={`font-mono text-xs ${x.kind === "saida" ? "text-danger" : "text-mint"}`}>{x.kind === "saida" ? "−" : "+"}{brlShort(Number(x.amount))}</span></li>)}</ul>}
+              {!upcoming.length ? <p className="text-sm text-fog">Nada a pagar ou receber.</p> : <ul className="space-y-2">{upcoming.slice(0, 8).map((x) => <li key={x.id} className="flex items-center gap-2 text-sm"><span className="text-[11px] text-fog w-14">{fmtDay(x.due_date).split(",")[0]}</span><span className="truncate flex-1">{x.description}</span><span className={`tabular-nums text-xs ${x.kind === "saida" ? "text-danger" : "text-mint"}`}>{x.kind === "saida" ? "−" : "+"}{brlShort(Number(x.amount))}</span></li>)}</ul>}
             </section>
           </div>
           <div className="grid lg:grid-cols-3 gap-5">
@@ -143,7 +144,7 @@ export default function Financeiro() {
                 {!byCat(kind).length ? <p className="text-sm text-fog">Sem lançamentos no mês.</p> : (() => { const rows = byCat(kind); const tot = rows.reduce((a, [, v]) => a + v, 0); return (
                   <>
                     <div className="flex h-3 rounded-full overflow-hidden mb-3">{rows.map(([c, v]) => <div key={c} style={{ width: `${(v / tot) * 100}%`, background: catColor(c) }} title={c} />)}</div>
-                    <ul className="space-y-1.5">{rows.map(([c, v]) => <li key={c} className="flex items-center gap-2 text-sm"><span className="w-2 h-2 rounded-full" style={{ background: catColor(c) }} /><span className="flex-1 truncate">{c}</span><span className="text-[11px] text-fog">{((v / tot) * 100).toFixed(0)}%</span><span className="font-mono text-xs w-20 text-right">{brlShort(v)}</span></li>)}</ul>
+                    <ul className="space-y-1.5">{rows.map(([c, v]) => <li key={c} className="flex items-center gap-2 text-sm"><span className="w-2 h-2 rounded-full" style={{ background: catColor(c) }} /><span className="flex-1 truncate">{c}</span><span className="text-[11px] text-fog">{((v / tot) * 100).toFixed(0)}%</span><span className="tabular-nums text-xs w-20 text-right">{brlShort(v)}</span></li>)}</ul>
                   </>
                 ); })()}
               </section>
@@ -151,7 +152,7 @@ export default function Financeiro() {
             <section className="card p-5">
               <div className="flex justify-between items-center mb-3"><p className="font-display font-bold">Orçamento do mês</p><button onClick={() => go("categorias")} className="text-xs text-fog hover:text-mint">Definir</button></div>
               {!budgets.length ? <p className="text-sm text-fog">Defina limites por categoria para receber alertas quando estiver perto de estourar.</p> : <ul className="space-y-3">{budgets.map((b) => { const p = (b.spent / Number(b.budget)) * 100; return (
-                <li key={b.id}><div className="flex justify-between text-sm mb-1"><span>{b.name}</span><span className={`font-mono text-xs ${p > 100 ? "text-danger" : p > 80 ? "text-[#f5c84c]" : "text-fog"}`}>{brlShort(b.spent)} / {brlShort(Number(b.budget))}</span></div><div className="h-1.5 bg-panel2 rounded-full overflow-hidden"><div className="h-full rounded-full" style={{ width: `${Math.min(100, p)}%`, background: p > 100 ? "#ff6b6b" : p > 80 ? "#f5c84c" : "#6eefb6" }} /></div></li>
+                <li key={b.id}><div className="flex justify-between text-sm mb-1"><span>{b.name}</span><span className={`tabular-nums text-xs ${p > 100 ? "text-danger" : p > 80 ? "text-[#f5c84c]" : "text-fog"}`}>{brlShort(b.spent)} / {brlShort(Number(b.budget))}</span></div><div className="h-1.5 bg-panel2 rounded-full overflow-hidden"><div className="h-full rounded-full" style={{ width: `${Math.min(100, p)}%`, background: p > 100 ? "#ff6b6b" : p > 80 ? "#f5c84c" : "#6eefb6" }} /></div></li>
               ); })}</ul>}
             </section>
           </div>
@@ -176,8 +177,8 @@ export default function Financeiro() {
                   <li key={x.id} className="flex items-center gap-3 px-4 py-2.5 hover:bg-panel2/40">
                     <span className="w-8 h-8 rounded-full grid place-items-center text-xs shrink-0" style={{ background: (x.transfer_id ? "#8a8f94" : catColor(x.category)) + "22", color: x.transfer_id ? "#8a8f94" : catColor(x.category) }}>{x.transfer_id ? "⇄" : (x.category || "?")[0]}</span>
                     <button onClick={() => setForm({ ...x })} className="flex-1 min-w-0 text-left"><p className="text-sm truncate">{x.description}</p><p className="text-[11px] text-fog truncate">{[x.category, acc?.name, x.ag_clients?.name].filter(Boolean).join(" · ")}{x.recurrence_group && !x.installment ? " · fixa" : ""}</p></button>
-                    {x.receipt_url && <a href={x.receipt_url} target="_blank" rel="noreferrer" title="Ver comprovante" className="chip hover:text-mint shrink-0">comprovante</a>}
-                    <span className={`font-mono text-sm ${x.transfer_id ? "text-fog" : x.kind === "saida" ? "text-danger" : "text-mint"}`}>{x.transfer_id ? "" : x.kind === "saida" ? "−" : "+"}{brl(Number(x.amount))}</span>
+                    {(() => { const ch = x.charge_id ? fin.charges.find((c: any) => c.id === x.charge_id) : null; return (ch?.payment_link || x.receipt_url) ? <span className="text-[11px] text-fog shrink-0 flex gap-2">{ch?.payment_link && <a href={ch.payment_link} target="_blank" rel="noreferrer" title="Abrir a cobrança no Asaas" className="hover:text-mint underline-offset-2 hover:underline">cobrança</a>}{x.receipt_url && <a href={x.receipt_url} target="_blank" rel="noreferrer" title="Ver comprovante" className="hover:text-mint underline-offset-2 hover:underline">comprovante</a>}</span> : null; })()}
+                    <span className={`tabular-nums text-sm ${x.transfer_id ? "text-fog" : x.kind === "saida" ? "text-danger" : "text-mint"}`}>{x.transfer_id ? "" : x.kind === "saida" ? "−" : "+"}{brl(Number(x.amount))}</span>
                     {!x.transfer_id && <button onClick={() => togglePaid(x)} title={x.paid ? "Desfazer" : x.kind === "saida" ? "Marcar como pago" : "Marcar como recebido"} className={`text-[11px] px-2 py-1 rounded-md border whitespace-nowrap ${x.paid ? "border-mint/40 text-mint" : late ? "border-danger/50 text-danger" : "border-line text-fog hover:text-paper"}`}>{x.paid ? (x.kind === "saida" ? "Pago" : "Recebido") : late ? "Atrasado" : "Pendente"}</button>}
                   </li>
                 ); })}</ul>
@@ -201,14 +202,14 @@ export default function Financeiro() {
                   <div className="flex justify-between items-start"><div><p className="font-semibold">{a.name}</p><p className="text-xs text-fog">{ACCOUNT_KINDS[a.kind]}</p></div><button onClick={() => setAccForm({ ...a })} className="text-xs text-fog hover:text-mint">Editar</button></div>
                   {a.kind === "cartao" ? (
                     <>
-                      <p className="valor font-display text-2xl font-bold mt-3 text-danger">{brl(-bal)}</p>
+                      <p className="font-display text-2xl font-extrabold tracking-tight mt-3"><Dinheiro v={-bal} /></p>
                       <p className="text-[11px] text-fog">em aberto{a.credit_limit ? ` · limite disponível ${brl(Number(a.credit_limit) + bal)}` : ""} · fecha dia {a.closing_day}, vence dia {a.due_day}</p>
                       {a.credit_limit && <div className="h-1.5 bg-panel2 rounded-full overflow-hidden mt-2"><div className="h-full bg-danger/80" style={{ width: `${Math.min(100, (-bal / Number(a.credit_limit)) * 100)}%` }} /></div>}
                       {invoices.slice(0, 3).map((due) => { const v = sum(fin.tx.filter((t) => t.account_id === a.id && t.kind === "saida" && !t.paid && t.due_date === due)); return (
-                        <div key={due} className="flex items-center gap-2 mt-3 text-sm bg-panel2 rounded-lg px-3 py-2"><span className="flex-1">Fatura {new Date(due + "T12:00").toLocaleDateString("pt-BR", { month: "short", year: "2-digit" })} · vence {new Date(due + "T12:00").toLocaleDateString("pt-BR")}</span><span className="font-mono text-xs">{brl(v)}</span><button onClick={() => payInvoice(a, due)} className="text-[11px] text-mint hover:underline">Pagar</button></div>
+                        <div key={due} className="flex items-center gap-2 mt-3 text-sm bg-panel2 rounded-lg px-3 py-2"><span className="flex-1">Fatura {new Date(due + "T12:00").toLocaleDateString("pt-BR", { month: "short", year: "2-digit" })} · vence {new Date(due + "T12:00").toLocaleDateString("pt-BR")}</span><span className="tabular-nums text-xs">{brl(v)}</span><button onClick={() => payInvoice(a, due)} className="text-[11px] text-mint hover:underline">Pagar</button></div>
                       ); })}
                     </>
-                  ) : <p className={`valor font-display text-2xl font-bold mt-3 ${bal < 0 ? "text-danger" : ""}`}>{brl(bal)}</p>}
+                  ) : <p className="font-display text-2xl font-extrabold tracking-tight mt-3"><Dinheiro v={bal} /></p>}
                 </div>
               );
             })}
@@ -227,7 +228,7 @@ export default function Financeiro() {
                   <li key={c.id} className="flex items-center gap-2 bg-panel2 rounded-lg px-3 py-2">
                     <input type="color" value={c.color} onChange={(e) => updCat(c, { color: e.target.value })} className="w-6 h-6 bg-transparent border-0 cursor-pointer" />
                     <input className="flex-1 bg-transparent outline-none text-sm" defaultValue={c.name} onBlur={(e) => e.target.value.trim() && e.target.value !== c.name && updCat(c, { name: e.target.value.trim() })} />
-                    <span className="text-[11px] text-fog font-mono">{brlShort(spent)}</span>
+                    <span className="text-[11px] text-fog tabular-nums">{brlShort(spent)}</span>
                     {kind === "saida" && <input type="number" className="input !py-1 !w-28 text-xs" placeholder="Orçamento" defaultValue={c.budget ?? ""} onBlur={(e) => updCat(c, { budget: e.target.value ? Number(e.target.value) : null })} />}
                     <button onClick={() => delCat(c)} className="text-fog hover:text-danger"><I.trash className="w-3.5 h-3.5" /></button>
                   </li>

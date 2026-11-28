@@ -5,11 +5,12 @@
 export type Aloc = { lucro: number; prolabore: number; impostos: number; operacao: number };
 /** ponto de partida do Profit First para empresa de serviço com receita até R$ 250 mil/ano */
 export const ALOC_PADRAO: Aloc = { lucro: 5, prolabore: 50, impostos: 15, operacao: 30 };
+/** cores da marca: menta para o que fica, tons de menta e cinza para o que sai (sem arco-íris) */
 export const ALOC_INFO: { k: keyof Aloc; l: string; d: string; c: string }[] = [
   { k: "lucro", l: "Lucro e reserva", d: "Fica na empresa: reserva de 3 a 6 meses e distribuição no trimestre.", c: "#6eefb6" },
-  { k: "prolabore", l: "Pró-labore", d: "Seu salário: valor fixo, no mesmo dia, todo mês.", c: "#22d3ee" },
-  { k: "impostos", l: "Impostos", d: "DAS e o que mais vencer; separe assim que receber.", c: "#f5c84c" },
-  { k: "operacao", l: "Operação", d: "Equipe, contabilidade, equipamento, software, transporte.", c: "#ff6b6b" },
+  { k: "prolabore", l: "Pró-labore", d: "Seu salário: valor fixo, no mesmo dia, todo mês.", c: "#3a9c78" },
+  { k: "impostos", l: "Impostos", d: "DAS e o que mais vencer; separe assim que receber.", c: "#b9bec3" },
+  { k: "operacao", l: "Operação", d: "Equipe, contabilidade, equipamento, software, transporte.", c: "#5c6166" },
 ];
 export const alocDe = (a: any): Aloc => ({ ...ALOC_PADRAO, ...(a || {}) });
 
