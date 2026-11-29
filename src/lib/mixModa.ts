@@ -21,11 +21,12 @@ export function mixDe<T extends { tipo?: string; fora_do_padrao?: boolean }>(xs:
 }
 
 /** taxas por alcance, que é como o algoritmo lê o conteúdo */
-export function taxas(p: { reach?: number | null; saved?: number | null; shares?: number | null }) {
+export function taxas(p: { reach?: number | null; saved?: number | null; shares?: number | null; like_count?: number | null }) {
   const r = Number(p.reach) || 0;
-  if (!r) return { compart: null as number | null, salvos: null as number | null, sinal: null as number | null };
-  const compart = (Number(p.shares) || 0) / r, salvos = (Number(p.saved) || 0) / r;
-  return { compart, salvos, sinal: compart + salvos };
+  if (!r) return { compart: null as number | null, salvos: null as number | null, curtidas: null as number | null, sinal: null as number | null };
+  const compart = (Number(p.shares) || 0) / r, salvos = (Number(p.saved) || 0) / r, curtidas = (Number(p.like_count) || 0) / r;
+  // envios pesam o dobro (29/11): é o sinal que leva o post a quem não segue
+  return { compart, salvos, curtidas, sinal: compart * 2 + salvos };
 }
 
 export const pct = (v: number | null | undefined, casas = 1) => (v == null ? "–" : `${(v * 100).toFixed(casas).replace(".", ",")}%`);

@@ -17,7 +17,7 @@ export const AJUDA_TELA: Record<string, Dica> = {
   "/creator/pauta": { titulo: "Calendário do Quadro", texto: "O mesmo Quadro de produção, por data. Arraste para mudar o dia de publicação ou gere a semana com IA a partir do briefing." },
   "/creator/laboratorio": { titulo: "Laboratório", texto: "Onde a ideia vira texto: crie com IA, use uma carta de formato, chame um especialista e revise antes de mandar ao Quadro." },
   "/creator/brainstorm": { titulo: "Brainstorm", texto: "Quadro em branco para pensar livre: post-its, setas, imagens e desenho. Salva sozinho." },
-  "/creator/desempenho": { titulo: "Desempenho", texto: "Métricas reais do Instagram de cada perfil. Olhe primeiro compartilhamentos e salvamentos por alcance, views e tempo assistido.", passos: ["Precisa do Instagram conectado em Perfis & briefing."] },
+  "/creator/desempenho": { titulo: "Desempenho", texto: "Métricas reais do Instagram de cada perfil. Olhe primeiro as 2 metas do perfil e depois envios por alcance, tempo assistido, views, curtidas e salvamentos por alcance.", passos: ["Precisa do Instagram conectado em Perfis & briefing."] },
   "/creator/diagnostico": { titulo: "Raio-X e estratégia", texto: "Diagnóstico do perfil em 5 eixos de crescimento, só com dados reais. Vira prioridades e um plano de 30/60/90 dias." },
   "/creator/referencias": { titulo: "Referências", texto: "Estude perfis e faça a engenharia reversa de posts. A IA desmonta o que deu certo e adapta para o seu briefing; mande as melhores ideias para o Quadro." },
   "/creator/tendencias": { titulo: "Tendências", texto: "Pesquisa o que está em alta no seu nicho. Pedidos com pesquisa na web são respondidos no chat do Claude." },
