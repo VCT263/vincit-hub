@@ -87,7 +87,7 @@ export default function PieceEditor() {
     if (cur !== 0) return;
     const t = document.createElement("canvas"); t.width = 270; t.height = Math.round(270 * c.height / c.width); t.getContext("2d")!.drawImage(c, 0, 0, t.width, t.height);
     const url = t.toDataURL("image/jpeg", .7);
-    if (url !== p.preview) { p.preview = url; createClient().from("design_projects").update({ preview: url }).eq("id", id); }
+    if (url !== p.preview) { p.preview = url; createClient().from("design_projects").update({ preview: url }).eq("id", id).then(() => {}); }
   };
 
   async function askClaude() {
