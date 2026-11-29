@@ -1,3 +1,4 @@
+import { regrasTexto, modeloDoPerfil, metasDoPerfil, compararMetas, escreverAprendizado, REGRAS_MODELO } from "@/lib/regrasMarketing";
 import { brandPrompt } from "@/lib/brandPrompt";
 import { GUIA_REFINAR_EDICAO, normalizeBrief } from "@/lib/briefs";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -138,25 +139,34 @@ export const TOOLS: Tool[] = [
   {
     name: "listar_perfis",
     title: "Listar perfis",
-    description: "Lista os perfis de Instagram da pessoa no HUB, com nicho, objetivos, voz da marca, briefing e, quando houver, o direcionamento_marca (manual da marca do Design: voz, frases, proibidas, cores, letras, regras de post e de vídeo). Use antes de criar conteúdo e siga a marca à risca.",
+    description: "Lista os perfis de Instagram da pessoa no HUB, com nicho, objetivos, voz da marca, briefing e, quando houver, o direcionamento_marca (manual da marca do Design: voz, frases, proibidas, cores, letras, regras de post e de vídeo). Cada perfil traz regras_de_marketing (pesos, modelo de negócio, as 2 metas, regras duras e grafia): siga em todo conteúdo, análise e plano. Use antes de criar conteúdo e siga a marca à risca.",
     inputSchema: { type: "object", properties: {} },
     readOnly: true,
     needs: "creator",
     run: async (ctx) => {
       const { data, error } = await ctx.sb.from("ig_accounts")
-        .select("id, username, name, niche, goals, brand_voice, briefing, followers_count, follows_count, media_count, connected, last_synced_at")
+        .select("id, username, name, niche, goals, brand_voice, briefing, client_id, followers_count, follows_count, media_count, connected, last_synced_at")
         .order("created_at");
       if (error) fail(error.message);
+      // modelo de negócio do cliente (Gestor): define metas padrão, mix e regras duras do perfil
+      const cids = [...new Set((data || []).map((p: any) => p.client_id).filter(Boolean))];
+      const { data: clis } = cids.length ? await ctx.sb.from("ag_clients").select("id, modelo").in("id", cids) : { data: [] as any[] };
+      const modeloCli = new Map((clis || []).map((c: any) => [c.id, c.modelo]));
+      const comRegras = (p: any) => {
+        const mc = modeloCli.get(p.client_id) || null; const m = modeloDoPerfil(p.briefing, mc);
+        const { client_id, ...r } = p;
+        return { ...r, modelo_negocio: m ? REGRAS_MODELO[m].nome : null, regras_de_marketing: regrasTexto(p.briefing, mc) };
+      };
       // marca do Design ligada a cada perfil: o direcionamento completo para a IA
       const { data: marcas } = await ctx.sb.from("design_projects").select("data").eq("kind", "marca").is("archived_at", null).not("data->>perfil_id", "is", null);
       const porPerfil = new Map((marcas || []).map((m: any) => [m.data?.perfil_id, m.data]));
-      return { perfis: (data || []).map((p: any) => (porPerfil.has(p.id) ? { ...p, direcionamento_marca: brandPrompt(porPerfil.get(p.id)) } : p)) };
+      return { perfis: (data || []).map((p: any) => { const r = comRegras(p); return porPerfil.has(p.id) ? { ...r, direcionamento_marca: brandPrompt(porPerfil.get(p.id)) } : r; }) };
     },
   },
   {
     name: "ler_desempenho",
     title: "Ler desempenho do perfil",
-    description: "Traz o desempenho de um perfil: os posts dos últimos N dias (alcance, curtidas, comentários, salvamentos, compartilhamentos, views, tempo médio assistido dos Reels, pilar do Quadro), as taxas por alcance, médias por formato e por pilar, os destaques e os resultados da conta no Business Suite (visualizações, alcance, interações, visitas ao perfil, novos seguidores e cliques no link contra o período anterior; alcance de seguidores × não seguidores; horários com mais seguidores online; público; histórico mês a mês guardado no HUB). Use os números reais; não invente métricas. Analise primeiro compartilhamentos e salvamentos por alcance, tempo assistido e views: são os sinais que o Instagram mais pesa; curtidas e seguidores pesam menos.",
+    description: "Traz o desempenho de um perfil: os posts dos últimos N dias (alcance, curtidas, comentários, salvamentos, compartilhamentos, views, tempo médio assistido dos Reels, pilar do Quadro), as taxas por alcance, médias por formato e por pilar, os destaques e os resultados da conta no Business Suite (visualizações, alcance, interações, visitas ao perfil, novos seguidores e cliques no link contra o período anterior; alcance de seguidores × não seguidores; horários com mais seguidores online; público; histórico mês a mês guardado no HUB). Use os números reais; não invente métricas. Leia na ordem dos pesos: envios (compartilhamentos) por alcance, tempo assistido, views por alcance, curtidas por alcance e salvamentos por alcance; seguidores e números absolutos por último. O campo metas compara as 2 metas do perfil com os números reais: comece a análise por elas.",
     inputSchema: { type: "object", properties: { perfil_id: { type: "string", description: "id do perfil (de listar_perfis)" }, dias: { type: "integer", minimum: 1, maximum: 365, default: 30 } }, required: ["perfil_id"] },
     readOnly: true,
     needs: "creator",
@@ -173,15 +183,15 @@ export const TOOLS: Tool[] = [
       const { data: ideas } = ids.length ? await ctx.sb.from("content_ideas").select("ig_media_id, pillar").in("ig_media_id", ids) : { data: [] as any[] };
       const pilarDe = new Map((ideas || []).filter((i: any) => i.pillar).map((i: any) => [i.ig_media_id, i.pillar]));
       const posts = (data || []).map(({ ig_media_id, avg_watch_ms, ...p }: any) => ({
-        ...p, caption: clip(p.caption, 300), compart_por_alcance_pct: rate(p, "shares"), salvos_por_alcance_pct: rate(p, "saved"),
+        ...p, caption: clip(p.caption, 300), compart_por_alcance_pct: rate(p, "shares"), salvos_por_alcance_pct: rate(p, "saved"), curtidas_por_alcance_pct: rate(p, "like_count"), views_por_alcance_pct: rate(p, "plays"),
         tempo_medio_assistido_s: avg_watch_ms != null ? Math.round(avg_watch_ms / 100) / 10 : null, pilar: pilarDe.get(ig_media_id) || null,
       }));
       const media = (xs: (number | null)[]) => { const v = xs.filter((x): x is number => x != null); return v.length ? Math.round((v.reduce((a, b) => a + b, 0) / v.length) * 100) / 100 : null; };
       const grupo = (key: (p: any) => string | null) => {
         const g: Record<string, any[]> = {};
         posts.forEach((p: any) => { const k = key(p); if (k) (g[k] ??= []).push(p); });
-        return Object.entries(g).map(([k, ps]) => ({ grupo: k, posts: ps.length, compart_por_alcance_pct: media(ps.map((p) => p.compart_por_alcance_pct)), salvos_por_alcance_pct: media(ps.map((p) => p.salvos_por_alcance_pct)), alcance_medio: media(ps.map((p) => p.reach)), tempo_medio_assistido_s: media(ps.map((p) => p.tempo_medio_assistido_s)) }))
-          .sort((a, b) => ((b.compart_por_alcance_pct || 0) + (b.salvos_por_alcance_pct || 0)) - ((a.compart_por_alcance_pct || 0) + (a.salvos_por_alcance_pct || 0)));
+        return Object.entries(g).map(([k, ps]) => ({ grupo: k, posts: ps.length, compart_por_alcance_pct: media(ps.map((p) => p.compart_por_alcance_pct)), curtidas_por_alcance_pct: media(ps.map((p) => p.curtidas_por_alcance_pct)), salvos_por_alcance_pct: media(ps.map((p) => p.salvos_por_alcance_pct)), alcance_medio: media(ps.map((p) => p.reach)), tempo_medio_assistido_s: media(ps.map((p) => p.tempo_medio_assistido_s)) }))
+          .sort((a, b) => ((b.compart_por_alcance_pct || 0) * 2 + (b.salvos_por_alcance_pct || 0)) - ((a.compart_por_alcance_pct || 0) * 2 + (a.salvos_por_alcance_pct || 0)));
       };
       // resultados da conta (Business Suite), quando o perfil está conectado à Meta
       let conta: any = null;
@@ -216,13 +226,20 @@ export const TOOLS: Tool[] = [
       } catch {}
       const sum = (k: string) => posts.reduce((t: number, p: any) => t + (Number(p[k]) || 0), 0);
       const alc = sum("reach");
-      const sinal = (p: any) => (p.compart_por_alcance_pct ?? -1) + (p.salvos_por_alcance_pct ?? 0);
+      // envios pesam o dobro: é o sinal que leva o post a quem não segue
+      const sinal = (p: any) => (p.compart_por_alcance_pct ?? -1) * 2 + (p.salvos_por_alcance_pct ?? 0);
       const destaques = posts.filter((p: any) => p.reach).sort((a: any, b: any) => sinal(b) - sinal(a)).slice(0, 5)
-        .map((p: any) => ({ permalink: p.permalink, media_type: p.media_type, posted_at: p.posted_at, compart_por_alcance_pct: p.compart_por_alcance_pct, salvos_por_alcance_pct: p.salvos_por_alcance_pct, plays: p.plays, tempo_medio_assistido_s: p.tempo_medio_assistido_s, pilar: p.pilar }));
+        .map((p: any) => ({ permalink: p.permalink, media_type: p.media_type, posted_at: p.posted_at, compart_por_alcance_pct: p.compart_por_alcance_pct, curtidas_por_alcance_pct: p.curtidas_por_alcance_pct, salvos_por_alcance_pct: p.salvos_por_alcance_pct, plays: p.plays, tempo_medio_assistido_s: p.tempo_medio_assistido_s, pilar: p.pilar }));
       return {
         perfil: acc, periodo_dias: dias, quantidade: posts.length,
         totais: { alcance: alc, curtidas: sum("like_count"), comentarios: sum("comments_count"), salvamentos: sum("saved"), compartilhamentos: sum("shares"), plays: sum("plays") },
-        taxas_por_alcance_pct: alc ? { compartilhamentos: Math.round((sum("shares") / alc) * 10000) / 100, salvamentos: Math.round((sum("saved") / alc) * 10000) / 100 } : null,
+        taxas_por_alcance_pct: alc ? { compartilhamentos: Math.round((sum("shares") / alc) * 10000) / 100, curtidas: Math.round((sum("like_count") / alc) * 10000) / 100, salvamentos: Math.round((sum("saved") / alc) * 10000) / 100, views: Math.round((sum("plays") / alc) * 10000) / 100 } : null,
+        metas: await (async () => {
+          const { data: b } = await ctx.sb.from("ig_accounts").select("briefing, client_id").eq("id", a.perfil_id).maybeSingle();
+          const { data: c } = b?.client_id ? await ctx.sb.from("ag_clients").select("modelo").eq("id", b.client_id).maybeSingle() : { data: null as any };
+          const brutos = (data || []) as any[];
+          return compararMetas(metasDoPerfil(b?.briefing, modeloDoPerfil(b?.briefing, c?.modelo)), brutos, conta?.resultados);
+        })(),
         destaques_por_compart_e_salvos: destaques,
         por_formato: grupo((p) => p.media_type),
         por_pilar: grupo((p) => p.pilar),
@@ -453,23 +470,28 @@ export const TOOLS: Tool[] = [
   {
     name: "registrar_aprendizado",
     title: "Registrar aprendizado",
-    description: "Guarda no briefing do perfil (campo Aprendizados) uma regra que saiu de uma correção da pessoa, para nunca repetir o erro. Toda IA do HUB e este conector passam a seguir. Uma regra por chamada, em 1 frase curta e acionável. Mostre a regra e confirme antes de chamar.",
-    inputSchema: { type: "object", required: ["perfil_id", "regra"], properties: { perfil_id: { type: "string", description: "id do perfil (de listar_perfis)" }, regra: { type: "string", description: "Ex.: Não reescrever um gancho que já foi aprovado." } } },
+    description: "Guarda no briefing do perfil (campo Aprendizados) uma regra que saiu de uma correção da pessoa ou dos números, para nunca repetir o erro. Toda IA do HUB e este conector passam a seguir. Uma regra por chamada, em 1 frase curta e acionável. Marque status: firme (correção da pessoa ou provada por 3+ posts) ou hipótese (padrão de 1 ou 2 posts, a reconferir). Quando vier dos números, mande prova com o post e o número real de ler_desempenho. Para subir uma hipótese a firme (ou trocar a prova), mande a mesma regra com o novo status: o registro antigo é substituído. Mostre a regra e confirme antes de chamar.",
+    inputSchema: { type: "object", required: ["perfil_id", "regra"], properties: { perfil_id: { type: "string", description: "id do perfil (de listar_perfis)" }, regra: { type: "string", description: "Ex.: Não reescrever um gancho que já foi aprovado." }, status: { type: "string", enum: ["firme", "hipotese"], default: "firme" }, prova: { type: "string", description: "Post e número real. Ex.: Reel de 12/11, 4,1% de envios por alcance (média 1,2%)" }, reconferir: { type: "string", description: "AAAA-MM-DD, só para hipótese (padrão: fim do mês seguinte)" } } },
     needs: "creator",
     run: async (ctx, a) => {
-      const regra = String(a.regra || "").replace(/\s+/g, " ").trim().slice(0, 240);
-      if (regra.length < 5) fail("Escreva a regra numa frase.");
+      const base = String(a.regra || "").replace(/\s+/g, " ").replace(/ · /g, ", ").trim().slice(0, 240);
+      if (base.length < 5) fail("Escreva a regra numa frase.");
+      const status = a.status === "hipotese" ? "hipotese" : "firme";
+      const fimMesSeguinte = () => { const d = new Date(); return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 2, 0)).toISOString().slice(0, 10); };
+      const reconferir = /^\d{4}-\d{2}-\d{2}$/.test(String(a.reconferir || "")) ? String(a.reconferir) : fimMesSeguinte();
+      const regra = escreverAprendizado({ regra: base, status, prova: String(a.prova || "").replace(/ · /g, ", ").slice(0, 160), reconferir });
       const { data: acc, error: e1 } = await ctx.sb.from("ig_accounts").select("id, username, briefing").eq("id", a.perfil_id).maybeSingle();
       if (e1) fail(e1.message);
       if (!acc) fail("Perfil não encontrado. Use listar_perfis para ver os ids dos seus perfis.");
       const b: any = acc!.briefing || {};
       const atuais: string[] = Array.isArray(b.aprendizados) ? b.aprendizados : [];
-      const norm = (x: string) => x.toLowerCase().replace(/[^\p{L}\d]+/gu, " ").trim();
-      if (atuais.some((x) => norm(x) === norm(regra))) return { ok: true, ja_existia: true, total: atuais.length };
-      const lista = [...atuais, regra].slice(-80);
+      const norm = (x: string) => x.split(" · ")[0].toLowerCase().replace(/[^\p{L}\d]+/gu, " ").trim();
+      if (atuais.some((x) => x === regra)) return { ok: true, ja_existia: true, total: atuais.length };
+      // mesma regra com outro status ou prova: substitui (hipótese que virou firme)
+      const lista = [...atuais.filter((x) => norm(x) !== norm(base)), regra].slice(-80);
       const { error } = await ctx.sb.from("ig_accounts").update({ briefing: { ...b, aprendizados: lista }, briefing_updated_at: new Date().toISOString() }).eq("id", a.perfil_id);
       if (error) fail(error.message);
-      return { ok: true, total: lista.length, onde: "CREATOR › Perfis & marca › Briefing (Marca & estilo › Aprendizados)" };
+      return { ok: true, gravado: regra, total: lista.length, onde: "CREATOR › Perfis & marca › Briefing (Marca & estilo › Aprendizados)" };
     },
   },
   {

@@ -12,6 +12,7 @@ import { AreaChart, Spark, SignalColumns, HBar, LILAS, num } from "@/components/
 import CompartilharPerfil from "@/components/creator/CompartilharPerfil";
 import RemoverPerfil from "@/components/creator/RemoverPerfil";
 import FichaPerfil, { AbasPerfil, ABAS, type Aba } from "@/components/creator/FichaPerfil";
+import MetasPerfil from "@/components/creator/MetasPerfil";
 
 const FORMATOS: Record<string, string> = { REELS: "Reels", CAROUSEL_ALBUM: "Carrossel", IMAGE: "Foto", VIDEO: "Vídeo" };
 const formato = (t?: string) => FORMATOS[t || ""] || t || "Outro";
@@ -117,6 +118,7 @@ export default function Perfil() {
     const eng = (p: any) => (p.like_count || 0) + (p.comments_count || 0) + (p.saved || 0) + (p.shares || 0);
     const compartMed = avgOf(posts.map((p) => taxas(p).compart));
     const salvosMed = avgOf(posts.map((p) => taxas(p).salvos));
+    const curtidasMed = avgOf(posts.map((p) => taxas(p).curtidas));
     const avgReach = avgOf(posts.map((p) => p.reach ?? null));
     const avgViews = avgOf(posts.map((p) => p.plays ?? null));
     const avgEng = posts.length ? posts.reduce((a, p) => a + eng(p), 0) / posts.length : null;
@@ -139,11 +141,11 @@ export default function Perfil() {
     const sinal = (p: any) => taxas(p).sinal ?? -1;
     const top = [...posts].filter((p) => taxas(p).sinal != null).sort((a, b) => sinal(b) - sinal(a)).slice(0, 6);
     const cols = [...posts].reverse().filter((p) => p.reach).map((p) => ({ id: p.id, date: (p.posted_at || "").slice(0, 10), a: taxas(p).compart || 0, b: taxas(p).salvos || 0, caption: p.caption, thumb: p.thumbnail_url, tipo: formato(p.media_type) }));
-    return { rankingPilar, watchMed, xMed, eng, compartMed, salvosMed, avgReach, avgViews, engRate, ranking, useRate, top, cols, sinal };
+    return { rankingPilar, watchMed, xMed, eng, compartMed, salvosMed, curtidasMed, avgReach, avgViews, engRate, ranking, useRate, top, cols, sinal };
   }, [posts, acc?.followers_count]);
 
   if (!acc) return <p className="text-fog">Carregando…</p>;
-  const { rankingPilar, watchMed, xMed, compartMed, salvosMed, avgReach, avgViews, engRate, ranking, useRate, top, cols, sinal } = calc;
+  const { rankingPilar, watchMed, xMed, compartMed, salvosMed, curtidasMed, avgReach, avgViews, engRate, ranking, useRate, top, cols, sinal } = calc;
   const sorted = sort === "sinal" ? [...posts].sort((a, b) => sinal(b) - sinal(a) || calc.eng(b) - calc.eng(a)) : posts;
   const sel = METRICAS.find((m) => m.k === metric)!;
   const serie = (k: MK) => (ins?.series || []).map((d: any) => ({ date: d.date, v: d[k] ?? null }));
@@ -220,6 +222,9 @@ export default function Perfil() {
           cadastro={<div className="mt-3 grid lg:grid-cols-2 gap-3"><CompartilharPerfil accountId={acc.id} ownerId={acc.owner_id} /><RemoverPerfil acc={acc} /></div>} />
       ) : (<>
 
+      {/* metas do perfil (29/11): o que a análise e o fechamento comparam primeiro */}
+      <MetasPerfil acc={acc} posts={posts} conta={ins?.current} dias={days} />
+
       {/* 1. Resultados da conta */}
       <section className="mb-8">
         <div className="flex items-end justify-between gap-3 mb-3 flex-wrap">
@@ -275,16 +280,16 @@ export default function Perfil() {
       {/* 2. O que o Instagram pesa */}
       <section className="mb-8">
         <p className="font-mono text-[11px] text-mint tracking-widest uppercase">02 · O que o algoritmo pesa</p>
-        <h2 className="font-display text-xl font-bold">Compartilhamentos e salvamentos por alcance</h2>
-        <p className="text-sm text-fog mb-3 max-w-2xl">O Instagram hoje pesa mais compartilhamentos, salvamentos, tempo assistido e views do que curtidas e seguidores. Média dos últimos {posts.length} posts sincronizados.</p>
+        <h2 className="font-display text-xl font-bold">Envios, tempo assistido e curtidas por alcance</h2>
+        <p className="text-sm text-fog mb-3 max-w-2xl">Os sinais que o Instagram declarou que mais pesam. Envios (compartilhar e mandar por mensagem) levam o post a quem não segue; curtidas por alcance mostram se quem já segue gostou; salvamentos mostram valor de consulta. Média dos últimos {posts.length} posts sincronizados.</p>
 
         <div className="grid gap-3">
           <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
-            <Big label="Compartilhamentos" short="Compartilhados" value={pct(compartMed, 2)} hint="por pessoa alcançada" dot="var(--color-mint)" />
-            <Big label="Salvamentos" value={pct(salvosMed, 2)} hint="por pessoa alcançada" dot={LILAS} />
-            <Big label="Alcance médio" value={num(avgReach && Math.round(avgReach))} hint="pessoas por post" />
+            <Big label="Envios (compartilhamentos)" short="Envios" value={pct(compartMed, 2)} hint="por pessoa alcançada · pesa mais" dot="var(--color-mint)" />
             <Big label="Tempo assistido" value={seg(watchMed)} hint="média por Reel" />
-            <Big label="Views médias" value={num(avgViews && Math.round(avgViews))} hint={`engajamento ${pct(engRate)} por seguidor (pesa menos)`} className="col-span-2 lg:col-span-1" />
+            <Big label="Curtidas" value={pct(curtidasMed, 1)} hint="por pessoa alcançada" />
+            <Big label="Salvamentos" value={pct(salvosMed, 2)} hint="por pessoa alcançada" dot={LILAS} />
+            <Big label="Views médias" value={num(avgViews && Math.round(avgViews))} hint={`alcance médio ${num(avgReach && Math.round(avgReach))} · engajamento ${pct(engRate)} por seguidor`} className="col-span-2 lg:col-span-1" />
           </div>
           <div className="card p-4 md:p-5 flex flex-col">
             <div className="flex items-start justify-between gap-3 mb-3 flex-wrap">

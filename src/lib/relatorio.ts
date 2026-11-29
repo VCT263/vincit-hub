@@ -105,7 +105,7 @@ export async function mesDoCliente(db: any, cliente: { id: string; owner_id?: st
 export function promptRelatorio(nome: string, m: MesCliente) {
   return [
     `Escreva a leitura do mês de ${nomeMes(m.mes)} para o cliente ${nome}, em português do Brasil, para mandar ao próprio cliente.`,
-    "Use só os números abaixo; não invente métrica. Comece pelo que rendeu (compartilhamentos e salvamentos por alcance), depois o que foi entregue frente ao combinado, e feche com 2 ou 3 prioridades concretas para o mês seguinte.",
+    "Use só os números abaixo; não invente métrica. Comece pelo que rendeu (envios e curtidas por alcance, tempo assistido e salvamentos), depois o que foi entregue frente ao combinado, e feche com 2 ou 3 prioridades concretas para o mês seguinte.",
     "No máximo 180 palavras, frases curtas, sem clichês de IA, sem listas longas, sem emoji. Se faltar dado (ex.: Instagram sem posts no mês), diga em uma frase.",
     "",
     JSON.stringify({ combinado: m.combinado, entregues: m.entregues.map((e) => ({ titulo: e.titulo, formato: e.formato, data: e.quando })), em_andamento: m.emAndamento, atrasados: m.atrasados, paginas: m.paginas, gravacoes: m.gravacoes.length, instagram: m.instagram, acoes_loja: m.acoes }),
