@@ -1,3 +1,4 @@
+import type { EscopoItem } from "./modelos";
 /** Gestão do negócio (28/11/2026): contas que o Gestor usa para dizer se a empresa está saudável.
  *  Base: Profit First (divisão do que entra), Sebrae (pró-labore fixo, meses de caixa),
  *  e o que o Asaas mostrou da VINCIT (receita concentrada, tudo saindo para a pessoa física, notas faltando). */
@@ -105,4 +106,4 @@ export function saude(p: { tx: Tx[]; notas: Nota[]; saldo: number; aloc?: any; c
   return { de, mes, r, media, maior, topGrupos: topGrupos.slice(0, 4), mesesCaixa, custoMes, aloc, pct, faltaNota, mrr, contratos: contratos.length, alertas };
 }
 
-export type Contrato = { valor_mensal?: number; dia_vencimento?: number; inicio?: string; fim?: string; escopo?: { item: string; qtd: number }[]; observacoes?: string };
+export type Contrato = { valor_mensal?: number; dia_vencimento?: number; inicio?: string; fim?: string; escopo?: EscopoItem[]; observacoes?: string };
