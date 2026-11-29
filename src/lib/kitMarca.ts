@@ -1,4 +1,5 @@
 import { brandVideoKit } from "./brandPrompt";
+import { vocabularioDaMarca } from "./regrasMarca";
 
 /**
  * Kit de estilo ligado à marca do Design (marca.data.kit_id = kit.id): as cores e a fonte dos títulos
@@ -13,7 +14,8 @@ export function kitComMarca<T extends { id?: string; data?: any }>(kit: T, marca
   const data = kit.data || {};
   return {
     ...kit,
-    data: { ...data, cores: { ...(data.cores || {}), ...v.cores }, fontes: { ...(data.fontes || {}), titulo: v.fontes.titulo } },
+    // a grafia das Regras de uso da marca entra no vocabulário da legenda (linhas do kit continuam valendo)
+    data: { ...data, cores: { ...(data.cores || {}), ...v.cores }, fontes: { ...(data.fontes || {}), titulo: v.fontes.titulo }, vocabulario: juntarVocab(data.vocabulario, vocabularioDaMarca(marca.data)) },
     marca: { id: marca.id, title: marca.title },
   };
 }
@@ -29,4 +31,11 @@ export async function kitsComMarca<T extends { id?: string; data?: any }>(sb: an
   if (!kits.length) return kits;
   const m = await marcasPorKit(sb);
   return kits.map((k) => kitComMarca(k, k.id ? m.get(k.id) : null));
+}
+
+/** junta o vocabulário do kit com a grafia da marca, sem repetir a mesma palavra errada */
+function juntarVocab(kit?: string, marca?: string) {
+  const linhas = [...(kit || "").split("\n"), ...(marca || "").split("\n")].map((l) => l.trim()).filter(Boolean);
+  const vistos = new Set<string>();
+  return linhas.filter((l) => { const k = l.split("=")[0].trim().toLowerCase(); if (vistos.has(k)) return false; vistos.add(k); return true; }).join("\n") || undefined;
 }

@@ -2,7 +2,7 @@ import { FONT_LIB, fontCssUrl, fontDef } from "./fonts";
 /** Seção Design: criação de marca (briefing → referências → logo → cores → tipografia → manual) e peças (carrossel e estático). */
 
 export type Kind = "marca" | "carrossel" | "peca";
-export type Step = "estrategia" | "briefing" | "preprojeto" | "conceito" | "referencias" | "simbolo" | "logotipo" | "construcao" | "cores" | "tipografia" | "grafismos" | "aplicacoes" | "manual";
+export type Step = "estrategia" | "briefing" | "preprojeto" | "conceito" | "referencias" | "simbolo" | "logotipo" | "construcao" | "cores" | "tipografia" | "grafismos" | "aplicacoes" | "regras" | "manual";
 
 export const PHASES = ["Estratégia", "Conceito", "Construção", "Sistema", "Entrega"];
 export const STEPS: { k: Step; l: string; fase: string; d: string; dica: string }[] = [
@@ -18,6 +18,7 @@ export const STEPS: { k: Step; l: string; fase: string; d: string; dica: string 
   { k: "tipografia", fase: "Sistema", l: "Tipografia", d: "Famílias de título e texto e a escala de tamanhos.", dica: "Duas famílias e uma escala modular resolvem post, site e embalagem com coerência." },
   { k: "grafismos", fase: "Sistema", l: "Grafismos", d: "Padrões e supergráficos derivados do símbolo.", dica: "Grafismo bom nasce da própria marca: o símbolo ampliado, repetido ou recortado vira textura de sacola, fundo de post e embalagem." },
   { k: "aplicacoes", fase: "Sistema", l: "Aplicações", d: "A marca no mundo: post, stories, cartão, sacola, etiqueta, fachada, embalagem.", dica: "É nas aplicações que se vê se o sistema funciona. Ajuste o que quebrar e volte às etapas anteriores." },
+  { k: "regras", fase: "Entrega", l: "Regras de uso", d: "O kit de trabalho da marca: grafia, números oficiais, regras duras, metas e o que os números já ensinaram. Vale para post, vídeo, motion e design.", dica: "Cada regra diz de onde veio. Regra de marketing nasce como hipótese e só vira firme quando o número do mês confirma; o checklist antes de publicar sai sozinho do manual." },
   { k: "manual", fase: "Entrega", l: "Apresentação", d: "A marca apresentada como um estúdio apresenta: capítulos, arquétipos, construção e aplicações, em 16:9, 3:2 ou 4:3.", dica: "Apresente em tela cheia na reunião e mande o PDF depois. Cada capítulo abre com um divisor; o cliente entende o porquê antes de ver a forma." },
 ];
 /** etapas antigas (v1) → novas */

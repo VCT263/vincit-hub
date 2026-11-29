@@ -5,6 +5,7 @@ import { useAccounts } from "@/lib/useAccounts";
 import Modal from "@/components/agency/Modal";
 import { I } from "@/components/icons";
 import { apagarComLixeira } from "@/lib/lixeira";
+import { checklistDaMarca, regrasDe } from "@/lib/regrasMarca";
 
 const KINDS: Record<string, { l: string; d: string; accept: string; multi?: boolean }> = {
   image: { l: "Post (imagem)", d: "1 imagem JPG no feed", accept: "image/jpeg,image/png" },
@@ -231,15 +232,25 @@ function AntesDePublicar({ acc, accounts, caption }: { acc: any; accounts: any[]
   const comBriefing = (a: any) => a?.briefing && (a.briefing.regras_ouro?.length || a.briefing.proibido?.length);
   const fonte = comBriefing(acc) ? acc : accounts.find((a) => a.username === acc?.username && comBriefing(a));
   const b = fonte?.briefing || {};
-  const regras: string[] = Array.isArray(b.regras_ouro) ? b.regras_ouro.filter(Boolean).slice(0, 6) : [];
+  // marca do Design ligada ao perfil: o checklist das Regras de uso e a grafia errada achada na legenda
+  const [marca, setMarca] = useState<any>(null);
+  const pid = fonte?.id || acc?.id;
+  useEffect(() => {
+    setMarca(null); if (!pid) return;
+    createClient().from("design_projects").select("data").eq("kind", "marca").is("archived_at", null).eq("data->>perfil_id", pid).limit(1)
+      .then(({ data }) => setMarca((data as any)?.[0]?.data || null));
+  }, [pid]);
+  const daMarca: string[] = marca ? checklistDaMarca(marca).filter((t) => !/^Letras do manual|^Logo oficial|^Contraste/.test(t)) : [];
+  const regras: string[] = Array.from(new Set([...(Array.isArray(b.regras_ouro) ? b.regras_ouro.filter(Boolean).slice(0, 6) : []), ...daMarca]));
   const lower = caption.toLowerCase();
   const achadas = (Array.isArray(b.proibido) ? b.proibido : [])
     .map((t: string) => String(t).replace(/["“”…]/g, "").replace(/\.\.\.$/, "").trim())
     .filter((t: string) => t.length > 3 && t.split(" ").length <= 5 && lower.includes(t.toLowerCase()));
-  if (!regras.length && !achadas.length) return null;
+  const grafiaErrada = (regrasDe(marca).grafia || []).flatMap((g) => String(g.errado || "").split(/\s*[;,]\s*/).filter((e) => e.length > 2 && caption.includes(e)).map((e) => `“${e}” → ${g.certo}`));
+  if (!regras.length && !achadas.length && !grafiaErrada.length) return null;
   return (
     <div className="rounded-xl border border-line p-3 space-y-2">
-      <p className="text-xs font-semibold">Antes de publicar <span className="text-fog font-normal">· regras de ouro de @{fonte?.username || acc?.username}</span></p>
+      <p className="text-xs font-semibold">Antes de publicar <span className="text-fog font-normal">· regras de @{fonte?.username || acc?.username}{marca ? " e do manual da marca" : ""}</span></p>
       {regras.map((r, i) => (
         <label key={i} className="flex items-start gap-2 text-sm cursor-pointer">
           <input type="checkbox" className="mt-1 accent-[var(--mint,#18F2B2)]" checked={!!ok[i]} onChange={() => setOk({ ...ok, [i]: !ok[i] })} />
@@ -247,6 +258,7 @@ function AntesDePublicar({ acc, accounts, caption }: { acc: any; accounts: any[]
         </label>
       ))}
       {achadas.length > 0 && <p className="text-xs text-danger">A legenda usa linguagem proibida no manifesto: {achadas.map((t: string) => `“${t}”`).join(", ")}.</p>}
+      {grafiaErrada.length > 0 && <p className="text-xs text-danger">Grafia fora das Regras de uso da marca: {grafiaErrada.join("; ")}.</p>}
     </div>
   );
 }

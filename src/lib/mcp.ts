@@ -138,7 +138,7 @@ export const TOOLS: Tool[] = [
   {
     name: "listar_perfis",
     title: "Listar perfis",
-    description: "Lista os perfis de Instagram da pessoa no HUB, com nicho, objetivos, voz da marca, briefing e, quando houver, o direcionamento_marca (manual da marca do Design: voz, frases, proibidas, cores, letras, regras de post e de vídeo). Use antes de criar conteúdo e siga a marca à risca.",
+    description: "Lista os perfis de Instagram da pessoa no HUB, com nicho, objetivos, voz da marca, briefing e, quando houver, o direcionamento_marca (manual da marca do Design: voz, frases, proibidas, cores, letras, regras de post e de vídeo, grafia, números oficiais, regras duras, metas, o que os números ensinaram e o checklist antes de publicar) e regras_marca (as mesmas Regras de uso em JSON, para editar com salvar_regras_marca). Use antes de criar conteúdo e siga a marca à risca.",
     inputSchema: { type: "object", properties: {} },
     readOnly: true,
     needs: "creator",
@@ -150,7 +150,7 @@ export const TOOLS: Tool[] = [
       // marca do Design ligada a cada perfil: o direcionamento completo para a IA
       const { data: marcas } = await ctx.sb.from("design_projects").select("data").eq("kind", "marca").is("archived_at", null).not("data->>perfil_id", "is", null);
       const porPerfil = new Map((marcas || []).map((m: any) => [m.data?.perfil_id, m.data]));
-      return { perfis: (data || []).map((p: any) => (porPerfil.has(p.id) ? { ...p, direcionamento_marca: brandPrompt(porPerfil.get(p.id)) } : p)) };
+      return { perfis: (data || []).map((p: any) => (porPerfil.has(p.id) ? { ...p, direcionamento_marca: brandPrompt(porPerfil.get(p.id)), regras_marca: porPerfil.get(p.id)?.regras || null } : p)) };
     },
   },
   {
@@ -470,6 +470,43 @@ export const TOOLS: Tool[] = [
       const { error } = await ctx.sb.from("ig_accounts").update({ briefing: { ...b, aprendizados: lista }, briefing_updated_at: new Date().toISOString() }).eq("id", a.perfil_id);
       if (error) fail(error.message);
       return { ok: true, total: lista.length, onde: "CREATOR › Perfis & marca › Briefing (Marca & estilo › Aprendizados)" };
+    },
+  },
+  {
+    name: "salvar_regras_marca",
+    title: "Salvar regras de uso da marca",
+    description: "Atualiza as Regras de uso da marca do perfil (Design › marca › Regras de uso): grafia, números oficiais, regras duras, montagem da peça, metas, o que os números ensinaram (status hipotese ou firme, com prova), ângulos que o público respondeu e itens extras do checklist. Cada campo enviado substitui a lista inteira daquele campo; campos não enviados ficam como estão. Leia regras_marca em listar_perfis antes e mande a lista completa. Use no fechamento do mês para subir hipóteses confirmadas para firme (com o número de ler_desempenho na prova) e tirar as que não se confirmaram. Mostre a mudança e confirme com a pessoa antes de chamar.",
+    inputSchema: {
+      type: "object", required: ["perfil_id"],
+      properties: {
+        perfil_id: { type: "string", description: "id do perfil (de listar_perfis); a marca ligada a ele é a que muda" },
+        grafia: { type: "array", items: { type: "object", properties: { certo: { type: "string" }, errado: { type: "string", description: "formas erradas, separadas por vírgula" } }, required: ["certo"] } },
+        numeros: { type: "array", items: { type: "object", properties: { valor: { type: "string" }, uso: { type: "string" } }, required: ["valor"] } },
+        duras: { type: "array", items: { type: "string" } },
+        montagem: { type: "array", items: { type: "string" } },
+        metas: { type: "array", items: { type: "object", properties: { nome: { type: "string" }, alvo: { type: "string" }, atual: { type: "string" }, como: { type: "string" } }, required: ["nome", "alvo"] } },
+        marketing: { type: "array", items: { type: "object", properties: { regra: { type: "string" }, status: { type: "string", enum: ["hipotese", "firme"] }, prova: { type: "string" }, desde: { type: "string", description: "AAAA-MM-DD" } }, required: ["regra", "status"] } },
+        angulos: { type: "array", items: { type: "object", properties: { nome: { type: "string" }, porque: { type: "string" } }, required: ["nome"] } },
+        checklist: { type: "array", items: { type: "string" } },
+      },
+    },
+    needs: "creator",
+    run: async (ctx, a) => {
+      const { data: marcas, error } = await ctx.sb.from("design_projects").select("id, title, data").eq("kind", "marca").is("archived_at", null).eq("data->>perfil_id", a.perfil_id);
+      if (error) fail(error.message);
+      const m: any = (marcas || [])[0];
+      if (!m) fail("Este perfil ainda não tem marca ligada no Design. Ligue a marca ao perfil (Design › marca › Apresentação › Direcionamento para IA) e tente de novo.");
+      const CAMPOS = ["grafia", "numeros", "duras", "montagem", "metas", "marketing", "angulos", "checklist"] as const;
+      const atual = (m.data?.regras && typeof m.data.regras === "object") ? m.data.regras : {};
+      const novo: any = { ...atual };
+      const mudou: string[] = [];
+      for (const k of CAMPOS) if (Array.isArray(a[k])) { novo[k] = a[k].slice(0, 60); mudou.push(k); }
+      if (!mudou.length) fail("Mande pelo menos um campo (grafia, numeros, duras, montagem, metas, marketing, angulos ou checklist).");
+      novo.atualizado = today();
+      const { data: feito, error: e2 } = await ctx.sb.from("design_projects").update({ data: { ...m.data, regras: novo } }).eq("id", m.id).select("id");
+      if (e2) fail(e2.message);
+      if (!feito?.length) fail("Só quem criou a marca no Design pode mudar as regras de uso.");
+      return { ok: true, marca: m.title, campos: mudou, onde: `${HUB_URL}/design/marcas/${m.id}?etapa=regras` };
     },
   },
   {

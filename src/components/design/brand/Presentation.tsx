@@ -13,6 +13,7 @@ import { useLite, useNear, usePrintAll } from "./lazy";
 import { grainBg, warmGrain } from "./grain";
 import { ArchetypeSlide, ChannelsSlide, ManifestoSlide, PositioningSlide, RewriteSlide, SituationsSlide, ToneSlide, ValuesSlide, VocabSlide, WeAreSlide, type Verbal } from "./VerbalSlides";
 import { ContentDirSlide, ThinkSlide, temConteudo, temPensa } from "./ThinkSlides";
+import { ChecklistSlide, GrafiaSlide, NumerosSlide, temGrafia, temNumeros } from "./RulesSlides";
 import { ExpressionSlide, FeedGridSlide, FeedWhySlide, PhotoMoodSlide, PhotoRulesSlide, RealAppsSlide, type AppReal, type Feed, type FotoMood, FeedCompareSlide, FeedPlanSlide, FeedIdealWhySlide, FeedRefsSlide, type FeedIdeal } from "./RealSlides";
 import { FeedSlide, PostsSlide, SiteDesktopSlide, SiteFullSlide } from "./BrandShowcase";
 
@@ -611,6 +612,11 @@ function buildSlides(d: any, x0: Ctx, t: any, mockups: Mockup[] = []): SlideDef[
   } });
 
   if (temConteudo(b)) S.push({ key: "direcao-conteudo", tone: "light", section: "Direção de conteúdo", body: (x) => <ContentDirSlide x={x} b={b} /> });
+
+  /* Regras de uso (data.regras): grafia e regras duras, números, checklist antes de publicar */
+  if (temGrafia(d)) S.push({ key: "regras-grafia", tone: "light", section: "Regras de uso · grafia", body: (x) => <GrafiaSlide x={x} d={d} /> });
+  if (temNumeros(d)) S.push({ key: "regras-numeros", tone: "light", section: "Regras de uso · o que os números ensinaram", body: (x) => <NumerosSlide x={x} d={d} /> });
+  if (temGrafia(d) || temNumeros(d)) S.push({ key: "regras-checklist", tone: "light", section: "Regras de uso · antes de publicar", body: (x) => <ChecklistSlide x={x} d={d} /> });
 
   /* direcionamento para a IA: o mesmo texto que vai junto dos pedidos de post e edição */
   const prompt = brandPrompt(d);
