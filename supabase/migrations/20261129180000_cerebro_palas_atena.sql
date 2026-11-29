@@ -1,6 +1,10 @@
 -- Cérebro Palas Atena (pedido do Vinícius, 29/11): base de conhecimento da VINCIT que os agentes
 -- consultam e alimentam pelo conector (cerebro_buscar, cerebro_salvar_nota, cerebro_validar_nota).
 -- Toda nota de agente entra como rascunho; só vira validada com o ok do Vinícius.
+-- array_to_string não é immutable: o embrulho deixa usar as áreas na coluna gerada de busca
+create or replace function public.cerebro_areas_txt(text[]) returns text
+  language sql immutable parallel safe set search_path = '' as $$ select coalesce(array_to_string($1, ' '), '') $$;
+
 create table if not exists public.cerebro_notas (
   id uuid primary key default gen_random_uuid(),
   owner_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
@@ -15,9 +19,9 @@ create table if not exists public.cerebro_notas (
   autor text not null default 'agente' check (autor in ('agente', 'pessoa')),
   validada_em timestamptz,
   busca tsvector generated always as (
-    setweight(to_tsvector('portuguese', coalesce(titulo, '')), 'A') ||
-    setweight(to_tsvector('portuguese', array_to_string(areas, ' ')), 'B') ||
-    setweight(to_tsvector('portuguese', coalesce(corpo, '')), 'C')
+    setweight(to_tsvector('portuguese'::regconfig, coalesce(titulo, '')), 'A') ||
+    setweight(to_tsvector('portuguese'::regconfig, public.cerebro_areas_txt(areas)), 'B') ||
+    setweight(to_tsvector('portuguese'::regconfig, coalesce(corpo, '')), 'C')
   ) stored,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
