@@ -36,7 +36,7 @@ const DIRECOES = [
   { nome: "Mínima", texto: "mínima: uma só linha de movimento contínuo (traço ou forma que conduz o olho), texto pequeno e preciso, muito espaço vazio." },
 ];
 
-type Row = { id: string; titulo: string; formato: MotionFormat; spec: any; status: "pedido" | "pronto"; pedido?: string; ai_request_id?: string | null; account_id?: string | null; kit_id?: string | null; brand_id?: string | null; pasta?: string | null; ec_action_id?: string | null; updated_at: string };
+type Row = { id: string; titulo: string; formato: MotionFormat; spec: any; status: "pedido" | "pronto"; pedido?: string; ai_request_id?: string | null; account_id?: string | null; kit_id?: string | null; brand_id?: string | null; pasta?: string | null; ec_action_id?: string | null; owner_id?: string; updated_at: string };
 
 export default function MotionPage() {
   return <Suspense><Motion /></Suspense>;
@@ -46,6 +46,10 @@ function Motion() {
   const q = useSearchParams();
   const router = useRouter();
   const [rows, setRows] = useState<Row[] | null>(null);
+  // motions que a agência fez para o perfil do cliente (29/11): o cliente vê, abre e duplica, mas não muda nem apaga
+  const [eu, setEu] = useState<string | null>(null);
+  useEffect(() => { createClient().auth.getUser().then(({ data }) => setEu(data.user?.id || null)); }, []);
+  const alheio = (r: Row) => !!eu && !!r.owner_id && r.owner_id !== eu;
   const [filtro, setFiltro] = useState<"todas" | "aprovado" | "descartado">("todas");
   const [open, setOpen] = useState<Partial<MotionDoc> | null>(null);
   const [openHtml, setOpenHtml] = useState<HtmlRow | null>(null);
@@ -91,7 +95,7 @@ function Motion() {
   }
 
   const load = useCallback(async () => {
-    const { data } = await createClient().from("av_motions").select("id,titulo,formato,spec,status,pedido,ai_request_id,account_id,kit_id,brand_id,pasta,ec_action_id,updated_at").order("updated_at", { ascending: false }).limit(200);
+    const { data } = await createClient().from("av_motions").select("id,titulo,formato,spec,status,pedido,ai_request_id,account_id,kit_id,brand_id,pasta,ec_action_id,owner_id,updated_at").order("updated_at", { ascending: false }).limit(200);
     setRows((data as any) || []);
     return (data as Row[]) || [];
   }, []);
@@ -261,8 +265,9 @@ function Motion() {
     if (ok) { if (open?.id && selecao?.has(open.id)) setOpen(null); if (openHtml && selecao?.has(openHtml.id)) setOpenHtml(null); setSelecao(null); setMsg(`${ids.length} ${ids.length === 1 ? "motion foi" : "motions foram"} para a lixeira (15 dias para recuperar).`); load(); }
   }
   async function duplicar(r: Row) {
-    const { id, updated_at, ai_request_id, ...rest } = r as any;
+    const { id, updated_at, ai_request_id, owner_id, ...rest } = r as any;
     await createClient().from("av_motions").insert({ ...rest, titulo: r.titulo + " (cópia)", status: "pronto", origem: "hub" });
+    setMsg(alheio(r) ? `Cópia criada nos seus motions: "${r.titulo} (cópia)". Edite à vontade.` : "");
     load();
   }
 
@@ -285,6 +290,7 @@ function Motion() {
 
       {openHtml && (
         <div className="mb-5">
+          {(() => { const oh = (rows || []).find((x) => x.id === openHtml.id); return oh && alheio(oh) ? <p className="text-sm text-fog mb-2">Peça feita pela agência: você pode ver e exportar, mas mudanças aqui não ficam salvas. <button onClick={() => duplicar(oh)} className="text-mint underline">Duplicar para editar a sua</button>.</p> : null; })()}
           <MotionHtml key={key} row={openHtml} onProduzir={produzir} onRefinar={refinar} onSaved={() => load()} />
         </div>
       )}
@@ -358,7 +364,7 @@ function Motion() {
         {selecao && (
           <div className="sticky top-2 z-10 flex flex-wrap items-center gap-2 mb-3 rounded-xl border border-line bg-[var(--color-ink,#141414)] p-2">
             <span className="text-sm">{selecao.size} {selecao.size === 1 ? "selecionado" : "selecionados"}</span>
-            <button onClick={() => setSelecao(new Set((rows || []).filter((r) => (!perfilF || r.account_id === perfilF) && (filtro === "todas" || r.spec?.avaliacao === filtro) && (pasta === "" ? true : pasta === SEM ? !r.pasta : r.pasta === pasta)).map((r) => r.id)))} className="chip">Selecionar todos</button>
+            <button onClick={() => setSelecao(new Set((rows || []).filter((r) => !alheio(r) && (!perfilF || r.account_id === perfilF) && (filtro === "todas" || r.spec?.avaliacao === filtro) && (pasta === "" ? true : pasta === SEM ? !r.pasta : r.pasta === pasta)).map((r) => r.id)))} className="chip">Selecionar todos</button>
             <button disabled={!selecao.size} onClick={excluirSelecionados} className="chip text-red-400 ml-auto disabled:opacity-40"><I.trash className="w-3 h-3 inline -mt-0.5 mr-1" />Excluir {selecao.size || ""}</button>
           </div>
         )}
@@ -378,10 +384,10 @@ function Motion() {
               const fase = esperando && r.spec?.pendente?.erro ? "Não deu certo" : esperando ? (r.spec?.pendente?.etapa === "html" ? "Claude escrevendo a peça…" : "Claude refinando o pedido…") : h ? "Pronto" : "Brief para aprovar";
               return (
                 <div key={r.id} className={`relative rounded-xl border p-2 ${selecao?.has(r.id) ? "border-red-400" : openHtml?.id === r.id ? "border-mint" : "border-line"}`}>
-                  {selecao && <Marca on={selecao.has(r.id)} onClick={() => marcar(r.id)} />}
+                  {selecao && !alheio(r) && <Marca on={selecao.has(r.id)} onClick={() => marcar(r.id)} />}
                   {!esperando && h
-                    ? <button onClick={() => (selecao ? marcar(r.id) : abrir(r))} className="block w-full" aria-label={`Abrir ${r.titulo}`}><CapaMotion html={h} valores={r.spec?.valores} /></button>
-                    : <button disabled={esperando && !selecao} onClick={() => (selecao ? marcar(r.id) : abrir(r))} className="block w-full aspect-[9/12] rounded-lg bg-white/5 p-3 text-left">
+                    ? <button onClick={() => (selecao && !alheio(r) ? marcar(r.id) : abrir(r))} className="block w-full" aria-label={`Abrir ${r.titulo}`}><CapaMotion html={h} valores={r.spec?.valores} /></button>
+                    : <button disabled={esperando && !selecao} onClick={() => (selecao && !alheio(r) ? marcar(r.id) : abrir(r))} className="block w-full aspect-[9/12] rounded-lg bg-white/5 p-3 text-left">
                     <span className="font-mono text-[10px] uppercase tracking-widest text-mint">{fase}</span>
                     <p className="text-xs text-fog mt-2 line-clamp-6">{r.spec?.brief?.ideia || r.pedido || ""}</p>
                     {esperando && (falhas[r.id] || r.spec?.pendente?.erro) && <span className="block text-red-400 text-xs mt-2">{falhas[r.id] || r.spec?.pendente?.erro}</span>}
@@ -391,13 +397,15 @@ function Motion() {
                   <p className="text-[11px] text-fog">{r.formato}{inf ? ` · ${inf.duracao} s` : ""} · HyperFrames</p>
                   <div className="flex flex-wrap gap-1 mt-2">
                     {!esperando && <button onClick={() => abrir(r)} className="chip">Abrir</button>}
-                    {!esperando && h && <>
+                    {alheio(r) && <span className="chip chip-mint" title="A agência fez esta peça para o seu perfil. Você pode abrir, exportar e duplicar para criar a sua versão.">Feito pela agência</span>}
+                    {alheio(r) && !esperando && h && <button onClick={() => duplicar(r)} className="chip">Duplicar</button>}
+                    {!alheio(r) && !esperando && h && <>
                       <button onClick={() => avaliar(r, "aprovado")} className={`chip ${r.spec?.avaliacao === "aprovado" ? "chip-mint" : ""}`} title="O Claude segue a linha das aprovadas nas próximas peças">{r.spec?.avaliacao === "aprovado" ? "✓ Aprovada" : "Aprovar"}</button>
                       <button onClick={() => avaliar(r, "descartado")} className={`chip ${r.spec?.avaliacao === "descartado" ? "text-red-400 border-red-400/50" : ""}`} title="O Claude evita o que as descartadas tinham">{r.spec?.avaliacao === "descartado" ? "✗ Descartada" : "Descartar"}</button>
                     </>}
-                    {!esperando && r.spec?.brief?.cenas?.length > 0 && <button onClick={() => versoes(r)} className="chip" title="Gera versões desta peça com movimentos diferentes para você aprovar ou descartar">Gerar versões</button>}
-                    <select value={r.pasta || SEM} onChange={(e) => mover(r, e.target.value)} aria-label="Pasta" className="chip !py-0 max-w-[9rem] bg-transparent"><option value={SEM}>Sem pasta</option>{pastas.map((n) => <option key={n} value={n}>{n}</option>)}<option value={NOVA}>+ Nova pasta…</option></select>
-                    <button onClick={() => excluir(r)} className="chip text-red-400" aria-label={`Excluir ${r.titulo}`}><I.trash className="w-3 h-3" /></button>
+                    {!alheio(r) && !esperando && r.spec?.brief?.cenas?.length > 0 && <button onClick={() => versoes(r)} className="chip" title="Gera versões desta peça com movimentos diferentes para você aprovar ou descartar">Gerar versões</button>}
+                    {!alheio(r) && <select value={r.pasta || SEM} onChange={(e) => mover(r, e.target.value)} aria-label="Pasta" className="chip !py-0 max-w-[9rem] bg-transparent"><option value={SEM}>Sem pasta</option>{pastas.map((n) => <option key={n} value={n}>{n}</option>)}<option value={NOVA}>+ Nova pasta…</option></select>}
+                    {!alheio(r) && <button onClick={() => excluir(r)} className="chip text-red-400" aria-label={`Excluir ${r.titulo}`}><I.trash className="w-3 h-3" /></button>}
                   </div>
                 </div>
               );
@@ -405,18 +413,19 @@ function Motion() {
             const spec = normalizeSpec(r.spec);
             return (
               <div key={r.id} className={`relative rounded-xl border p-2 ${selecao?.has(r.id) ? "border-red-400" : open?.id === r.id ? "border-mint" : "border-line"}`}>
-                {selecao && <Marca on={selecao.has(r.id)} onClick={() => marcar(r.id)} />}
+                {selecao && !alheio(r) && <Marca on={selecao.has(r.id)} onClick={() => marcar(r.id)} />}
                 {r.status === "pedido" || !spec.cenas.length
                   ? <div className="aspect-[9/12] grid place-items-center text-center text-xs text-fog p-3 rounded-lg bg-white/5">{r.ai_request_id ? "Esperando o Claude…" : falhas[r.id] ? <span className="text-red-400">{falhas[r.id]}</span> : "Enviando o pedido…"}<br />{r.pedido?.slice(0, 80)}{falhas[r.id] && <button onClick={() => reenviar(r)} className="chip mt-2">Tentar de novo</button>}</div>
-                  : <button onClick={() => (selecao ? marcar(r.id) : abrir(r))} className="block w-full"><MotionThumb spec={spec} /></button>}
+                  : <button onClick={() => (selecao && !alheio(r) ? marcar(r.id) : abrir(r))} className="block w-full"><MotionThumb spec={spec} /></button>}
                 <p className="text-sm font-semibold truncate mt-2">{r.titulo}</p>
                 <p className="text-[11px] text-fog">{r.formato} · {motionDuration(spec).toFixed(1)} s</p>
                 <div className="flex flex-wrap gap-1 mt-2">
                   {r.status === "pronto" && <button onClick={() => abrir(r)} className="chip">Abrir</button>}
+                  {alheio(r) && <span className="chip chip-mint">Feito pela agência</span>}
                   {r.status === "pronto" && <Link href={`/audiovisual/editor?motion=${r.id}`} className="chip">No Editor</Link>}
                   {r.status === "pronto" && <button onClick={() => duplicar(r)} className="chip">Duplicar</button>}
-                  <select value={r.pasta || SEM} onChange={(e) => mover(r, e.target.value)} aria-label="Pasta" className="chip !py-0 max-w-[9rem] bg-transparent"><option value={SEM}>Sem pasta</option>{pastas.map((n) => <option key={n} value={n}>{n}</option>)}<option value={NOVA}>+ Nova pasta…</option></select>
-                    <button onClick={() => excluir(r)} className="chip text-red-400" aria-label={`Excluir ${r.titulo}`}><I.trash className="w-3 h-3" /></button>
+                  {!alheio(r) && <select value={r.pasta || SEM} onChange={(e) => mover(r, e.target.value)} aria-label="Pasta" className="chip !py-0 max-w-[9rem] bg-transparent"><option value={SEM}>Sem pasta</option>{pastas.map((n) => <option key={n} value={n}>{n}</option>)}<option value={NOVA}>+ Nova pasta…</option></select>}
+                    {!alheio(r) && <button onClick={() => excluir(r)} className="chip text-red-400" aria-label={`Excluir ${r.titulo}`}><I.trash className="w-3 h-3" /></button>}
                 </div>
               </div>
             );

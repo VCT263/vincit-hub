@@ -17,8 +17,11 @@ export default function Marcas() {
   const [trash, setTrash] = useState<any[]>([]);
   const [showTrash, setShowTrash] = useState(false);
   const [undo, setUndo] = useState<any | null>(null);
+  // marca que a agência fez para o perfil do cliente (29/11): o cliente lê o manual pelo leitor, não edita nem apaga
+  const [eu, setEu] = useState<string | null>(null);
+  useEffect(() => { createClient().auth.getUser().then(({ data }) => setEu(data.user?.id || null)); }, []);
   useEffect(() => {
-    createClient().from("design_projects").select("id,title,step,data,updated_at,archived_at").eq("kind", "marca").order("updated_at", { ascending: false })
+    createClient().from("design_projects").select("id,title,step,data,updated_at,archived_at,owner_id,share_token").eq("kind", "marca").order("updated_at", { ascending: false })
       .then(({ data }) => { setRows((data || []).filter((r) => !r.archived_at)); setTrash((data || []).filter((r) => r.archived_at)); });
   }, []);
   const { pedir, modal } = useConfirmarExclusao();
@@ -62,8 +65,8 @@ export default function Marcas() {
       ) : (
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">{shown.map((b) => (
           <div key={b.id} className="relative group">
-            <BrandCard b={b} />
-            <button onClick={() => excluir(b)} title="Excluir marca" aria-label="Excluir marca" className="absolute top-2 right-2 w-8 h-8 rounded-lg bg-ink/80 text-fog hover:text-danger grid place-items-center sm:opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"><I.trash className="w-4 h-4" /></button>
+            <BrandCard b={b} href={eu && b.owner_id && b.owner_id !== eu && b.share_token ? `/m/${b.share_token}` : undefined} />
+            {eu && b.owner_id && b.owner_id !== eu ? <span className="absolute top-2 right-2 chip chip-mint bg-ink/80">Feito pela agência</span> : <button onClick={() => excluir(b)} title="Excluir marca" aria-label="Excluir marca" className="absolute top-2 right-2 w-8 h-8 rounded-lg bg-ink/80 text-fog hover:text-danger grid place-items-center sm:opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"><I.trash className="w-4 h-4" /></button>}
           </div>
         ))}</div>
       )}
