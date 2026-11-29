@@ -21,6 +21,7 @@ type Dados = {
   marca: any | null; kit: any | null;
   cards: { ativos: number; publicados: number; proximos: any[] };
   estilos: any[]; motions: number; fotos: number; midia: number;
+  paginas: any[]; eu: string | null;
 };
 
 const hoje = () => new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
@@ -69,11 +70,12 @@ export default function FichaPerfil({ aba, acc, marcaEVoz, cadastro }: { aba: Ex
     (async () => {
       const s = createClient();
       const n = (r: any) => r.count || 0;
-      const [diag, ent, loja, marcas, kits, cards, publicados, proximos, estilos, motions, fotos, midia] = await Promise.all([
+      const { data: { user } } = await s.auth.getUser();
+      const [diag, ent, loja, marcas, kits, cards, publicados, proximos, estilos, motions, fotos, midia, paginas] = await Promise.all([
         s.from("profile_diagnoses").select("id,created_at,result").eq("account_id", id).order("created_at", { ascending: false }).limit(1).maybeSingle(),
         s.from("brand_interviews").select("id,status,updated_at").eq("account_id", id).order("updated_at", { ascending: false }).limit(1).maybeSingle(),
         s.from("ec_stores").select("id,name").eq("account_id", id).limit(1).maybeSingle(),
-        s.from("design_projects").select("id,title,data,share_token").eq("kind", "marca").is("archived_at", null).eq("data->>perfil_id", id).limit(1),
+        s.from("design_projects").select("id,title,data,share_token,owner_id").eq("kind", "marca").is("archived_at", null).eq("data->>perfil_id", id).limit(1),
         s.from("av_style_kits").select("id,name,data").eq("account_id", id).order("updated_at", { ascending: false }),
         s.from("content_ideas").select("id", { count: "exact", head: true }).eq("account_id", id).is("archived_at", null).is("post_url", null).neq("kind", "diagnostico"),
         s.from("content_ideas").select("id", { count: "exact", head: true }).eq("account_id", id).not("post_url", "is", null),
@@ -82,6 +84,8 @@ export default function FichaPerfil({ aba, acc, marcaEVoz, cadastro }: { aba: Ex
         s.from("av_motions").select("id", { count: "exact", head: true }).eq("account_id", id),
         s.from("av_fotos").select("id", { count: "exact", head: true }).eq("account_id", id),
         acc.client_id ? s.from("av_media").select("id", { count: "exact", head: true }).eq("client_id", acc.client_id).eq("missing", false) : Promise.resolve({ count: 0 }),
+        // site e páginas do perfil (o cliente vê as que a agência fez, só leitura, e aprova pelo link)
+        s.from("web_pages").select("id,title,status,share_token,owner_id").eq("account_id", id).is("archived_at", null).order("updated_at", { ascending: false }),
       ]);
       const marca = (marcas.data as any[])?.[0] || null;
       // o kit ligado à marca vem primeiro (é o que o Editor usa para este perfil)
@@ -93,6 +97,7 @@ export default function FichaPerfil({ aba, acc, marcaEVoz, cadastro }: { aba: Ex
         diag: diag.data, entrevista: ent.data, loja: loja.data, acoes: (acoes as any[]) || [], marca, kit,
         cards: { ativos: n(cards), publicados: n(publicados), proximos: (proximos.data as any[]) || [] },
         estilos: (estilos.data as any[]) || [], motions: n(motions), fotos: n(fotos), midia: n(midia),
+        paginas: (paginas.data as any[]) || [], eu: user?.id || null,
       });
     })();
   }, [id, acc.client_id]);
@@ -130,7 +135,7 @@ export default function FichaPerfil({ aba, acc, marcaEVoz, cadastro }: { aba: Ex
       {d.marca && <ResumoMarca d={d.marca.data || {}} nome={d.marca.title} />}
       <Bloco titulo="Manual">
         {d.marca ? (
-          <Linha href={`/design/marcas/${d.marca.id}?etapa=manual`} titulo={`Manual de marca · ${d.marca.title}`} sub={[d.marca.data?.type?.title, d.marca.data?.type?.body].filter(Boolean).join(" + ") || "Design"}>
+          <Linha href={d.marca.owner_id !== d.eu && d.marca.share_token ? `/m/${d.marca.share_token}` : `/design/marcas/${d.marca.id}?etapa=manual`} titulo={`Manual de marca · ${d.marca.title}`} sub={[d.marca.data?.type?.title, d.marca.data?.type?.body].filter(Boolean).join(" + ") || "Design"}>
             <div className="flex gap-1 mt-1.5">{pal.slice(0, 6).map((p, i) => <span key={i} className="w-5 h-5 rounded-md border border-line" style={{ background: p.hex }} title={p.name || p.role} />)}</div>
           </Linha>
         ) : (
@@ -138,6 +143,15 @@ export default function FichaPerfil({ aba, acc, marcaEVoz, cadastro }: { aba: Ex
         )}
         {d.marca?.share_token && <Linha href={`/m/${d.marca.share_token}`} titulo="Link do manual para o cliente" sub="Leitor público, abre no celular" />}
       </Bloco>
+      {d.paginas.length > 0 && (
+        <Bloco titulo="Site e páginas">
+          {d.paginas.map((p) => {
+            const minha = p.owner_id === d.eu;
+            const st: Record<string, string> = { rascunho: "Rascunho", pedido: "Pedido ao Claude", revisao: "Para aprovar", aprovado: "Aprovado", entregue: "Entregue" };
+            return <Linha key={p.id} href={minha || !p.share_token ? `/design/paginas/${p.id}` : `/w/${p.share_token}`} titulo={p.title} sub={minha ? "Prévia, versões e comentários" : "Feito pela agência: veja, comente e aprove"} fim={st[p.status] || p.status} />;
+          })}
+        </Bloco>
+      )}
       {marcaEVoz}
     </>
   );
