@@ -75,7 +75,7 @@ export async function mixarEventos(estilo: string | undefined, ev: EventoSom[], 
     const ini = t - (acao ? acao.pico || 0 : picos[p] || 0);
     const src = ctx.createBufferSource(); src.buffer = b;
     const g = ctx.createGain(); g.gain.value = acao?.ganho ?? GANHO[p];
-    src.connect(g).connect(master);
+    src.connect(g).connect(acao ? ctx.destination : master); // a paleta já vem com o ganho certo
     src.start(Math.max(0, ini), Math.max(0, -ini));
   }
   return ctx.startRendering();
