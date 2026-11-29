@@ -6,6 +6,7 @@ import { EXAMPLES } from "@/lib/formats-examples";
 import { BRIEFING, briefingText } from "@/lib/briefing";
 import { createClient } from "@/lib/supabase/server";
 import { brandPrompt } from "@/lib/brandPrompt";
+import { BRIEF_IA } from "@/lib/design";
 import { knowledgeText, TYPE_SYSTEMS } from "@/lib/brand-knowledge";
 import { promptTurno, promptBriefing, limparProposta } from "@/lib/entrevista";
 import { FORMATO_ROTEIRO } from "@/lib/roteiro";
@@ -218,6 +219,44 @@ Use só esses números; quando faltar um dado, diga que falta. Responda em markd
 ## Para o próximo trimestre (3 prioridades concretas)`,
       });
       return NextResponse.json({ text });
+    }
+
+    // Plataforma da marca: o Claude lê o briefing do cliente, pesquisa o nicho e propõe todos os campos; a equipe revisa
+    if (task === "brand_platform") {
+      const schema = BRIEF_IA().map((f) => `"${f.k}": ${f.type === "chips" || f.type === "multi" ? "string[]" : "string"} // ${f.l}${f.options ? ` (escolha entre: ${f.options.join(" / ")})` : ""}`).join("\n");
+      const text = await callClaude({
+        maxTokens: 7000,
+        webSearch: true,
+        prompt: `Você é estrategista-chefe de um estúdio de branding. Monte a PLATAFORMA da marca abaixo para a equipe só revisar e refinar.
+Marca: ${data.nome || "(sem nome)"}
+Respostas do cliente no briefing:
+${String(data.respostas || "").slice(0, 12000) || "(o cliente ainda não respondeu; use o que a equipe já preencheu)"}
+O que a equipe já preencheu na plataforma:
+${String(data.brief || "").slice(0, 5000) || "(nada)"}
+Estratégia (nicho, arquétipos, posição):
+${String(data.estrategia || "").slice(0, 2000) || "(nada)"}
+
+Como fazer:
+1. Se você tiver a base de conhecimento da produtora (ferramenta cerebro_buscar), consulte antes o nicho e o tipo de marca.
+2. Pesquise na internet o nicho e os concorrentes citados (até 5 buscas): como se apresentam, que cores e letras usam, o que prometem, e o espaço que sobra. Resuma em "pesquisa" (6 a 10 linhas, cite nomes reais; nada inventado).
+3. Preencha todos os campos com base nas respostas do cliente. Escreva com a voz da marca, concreta, curta, sem jargão de agência. Onde a resposta do cliente já for boa, refine sem mudar o sentido.
+4. Nunca invente números, clientes, prêmios ou resultados. Sem informação para um campo: "" ou [].
+5. Nada de clichê de IA ('O resultado?', 'Não é X, é Y', 'jornada', 'elevar', 'potencializar', trios em sequência); no máximo 1 travessão no total.
+6. chips: 3 a 6 itens curtos. manifesto: 8 a 14 linhas curtas. frase_mae: até 12 palavras. pilares: exatamente 3. fala: 5 frases que a marca diria; nunca: 5 que nunca diria.
+
+Responda SOMENTE com JSON, com estas chaves:
+{
+${schema}
+}`,
+      });
+      const r = extractJson(text) || {};
+      const out: Record<string, any> = {};
+      for (const f of BRIEF_IA()) {
+        const v = r[f.k];
+        if (f.type === "chips" || f.type === "multi") { if (Array.isArray(v)) out[f.k] = v.map((x: any) => String(x).trim()).filter(Boolean).slice(0, 12); }
+        else if (typeof v === "string" && v.trim()) out[f.k] = v.trim().slice(0, 4000);
+      }
+      return NextResponse.json(out);
     }
 
     if (task === "brand_verbal") {
