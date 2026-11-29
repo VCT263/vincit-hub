@@ -122,7 +122,7 @@ tl.to("#stage",{y:-260,duration:.5,ease:"expo.inOut"},3.85);
 tl.fromTo("#fim",{opacity:0},{opacity:1,duration:.01},4.2);
 tl.fromTo(wl,{y:70,x:function(i){return (i-(wl.length-1)/2)*70},opacity:0},{y:0,x:0,opacity:1,duration:.75,ease:"expo.out",stagger:.04},4.2);
 tl.fromTo("#fim .s",{opacity:0},{opacity:1,duration:.4},4.45);
-tl.addLabel("som:abertura",0.05);tl.addLabel("som:entrada",0.7);tl.addLabel("som:itens:1",1.75);tl.addLabel("som:destaque",2.55);tl.addLabel("som:transicao",3.85);tl.addLabel("som:marca",4.2);
+tl.addLabel("som:abertura@costura",0.05);tl.addLabel("som:entrada@tecido",0.7);tl.addLabel("som:itens:1@alfinete",1.75);tl.addLabel("som:destaque@etiqueta",2.55);tl.addLabel("som:transicao@cabide",3.85);tl.addLabel("som:marca@sininho",4.2);
 `,
 });
 
@@ -162,7 +162,7 @@ tl.fromTo("#btn",{opacity:0,y:50,scale:.9},{opacity:1,y:0,scale:1,duration:.6,ea
 tl.to("#btn",{scale:.93,duration:.12,ease:"power2.in"},2.35);tl.to("#btn",{scale:1,duration:.35,ease:"back.out(3)"},2.47);
 tl.fromTo("#perf",{opacity:0},{opacity:.85,duration:.5},1.9);
 tl.fromTo("#bg",{scale:1},{scale:1.04,duration:4,ease:"none"},0);
-tl.addLabel("som:transicao",0);tl.addLabel("som:entrada",0.3);tl.addLabel("som:itens:1",1.0);tl.addLabel("som:entrada:2",1.4);tl.addLabel("som:destaque",2.35);
+tl.addLabel("som:transicao@cabide",0);tl.addLabel("som:entrada@tecido",0.3);tl.addLabel("som:itens:1@alfinete",1.0);tl.addLabel("som:entrada:2@tecido",1.4);tl.addLabel("som:destaque@botao",2.35);
 `,
 });
 
@@ -196,7 +196,7 @@ tl.to("#rule",{scaleX:1,duration:.7,ease:"expo.out"},0.3);
 tl.to(["#A div","#B div","#C div"],{y:"0%",duration:.8,ease:"expo.out",stagger:.14},0.45);
 tl.fromTo("#B div",{x:-16},{x:0,duration:1.1,ease:"power2.out"},0.6);
 tl.fromTo("#pg",{scale:1},{scale:1.035,duration:3.5,ease:"none"},0);
-tl.addLabel("som:abertura",0);tl.addLabel("som:entrada",0.5);tl.addLabel("som:destaque",0.75);
+tl.addLabel("som:abertura@cabide",0);tl.addLabel("som:entrada@tecido",0.5);tl.addLabel("som:destaque@etiqueta",0.75);
 `,
 });
 
@@ -235,7 +235,7 @@ tl.to("#rule",{scaleX:1,duration:.7,ease:"expo.out"},0.2);
   if(i>0) tl.to(['#I1','#I2','#I3'].slice(0,i),{opacity:.38,duration:.3},T[i]);
 });
 tl.fromTo("#ls",{scale:1},{scale:1.04,duration:5,ease:"none"},0);
-tl.addLabel("som:entrada",0.05);T.forEach(function(t,i){tl.addLabel("som:"+(i===T.length-1?"destaque":"itens:"+i),t)});
+tl.addLabel("som:entrada@tecido",0.05);T.forEach(function(t,i){tl.addLabel("som:"+(i===T.length-1?"destaque@botao":"itens:"+i+"@alfinete"),t)});
 `,
 });
 
@@ -277,7 +277,7 @@ tl.to(sz[alvo],{color:v('fundo','${ISYS.fundo}'),borderColor:v('cor','${ISYS.cor
 tl.fromTo(sz[alvo],{scale:1},{scale:1.1,duration:.16,ease:"power2.out",yoyo:true,repeat:1},2.7);
 tl.to(pts,{scale:1,duration:.2,ease:"back.out(3)",stagger:.02},2.6);
 tl.fromTo("#gd",{scale:1},{scale:1.04,duration:4,ease:"none"},0);
-tl.addLabel("som:entrada",0.25);tl.addLabel("som:itens:0",1.0);for(var q=1;q<=4;q++)tl.addLabel("som:itens:"+q,1.62+q*.2);tl.addLabel("som:destaque",2.7);
+tl.addLabel("som:entrada@tecido",0.25);tl.addLabel("som:itens:0@etiqueta",1.0);for(var q=1;q<=4;q++)tl.addLabel("som:itens:"+q+"@alfinete",1.62+q*.2);tl.addLabel("som:destaque@fita",2.7);
 `,
 });
 
