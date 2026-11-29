@@ -29,10 +29,10 @@ export const FONT_LIB: FontDef[] = [
   G("Abril Fatface", "didone", [400]), G("Gloock", "didone", [400]), G("Prata", "didone", [400]), S("Boska", "didone", [400, 700]), S("Zodiak", "didone", [400, 700, 800]),
   // serifa editorial
   GI("Fraunces", "serifa"), GI("Cormorant Garamond", "serifa", [400, 600, 700]), GI("EB Garamond", "serifa"), GI("Newsreader", "serifa"),
-  GI("Libre Caslon Text", "serifa", [400, 700]), GI("Spectral", "serifa"), G("Young Serif", "serifa", [400]), GI("Literata", "serifa"),
+  GI("Libre Caslon Text", "serifa", [400, 700]), GI("Spectral", "serifa"), G("Young Serif", "serifa", [400]), GI("Crimson Pro", "serifa"), GI("Sorts Mill Goudy", "serifa", [400]), GI("Cardo", "serifa", [400, 700]), GI("Literata", "serifa"),
   S("Gambetta", "serifa", [400, 600, 700]), S("Erode", "serifa", [400, 600, 700]), S("Sentient", "serifa", [400, 700]),
   // slab
-  G("Roboto Slab", "slab"), G("Zilla Slab", "slab", [400, 600, 700]), G("Arvo", "slab", [400, 700]), G("Bitter", "slab"),
+  G("Roboto Slab", "slab"), G("Zilla Slab", "slab", [400, 600, 700]), G("Arvo", "slab", [400, 700]), G("Bitter", "slab"), G("Alfa Slab One", "slab", [400]), G("Josefin Slab", "slab", [400, 600, 700]),
   // grotesca
   G("Inter", "grotesca"), G("Inter Tight", "grotesca"), G("Bricolage Grotesque", "grotesca"), G("Space Grotesk", "grotesca", [400, 600, 700]),
   GI("Archivo", "grotesca"), GI("Hanken Grotesk", "grotesca"), G("Schibsted Grotesk", "grotesca"), G("Familjen Grotesk", "grotesca", [400, 600, 700]),
@@ -51,12 +51,12 @@ export const FONT_LIB: FontDef[] = [
   S("Tanker", "condensada", [400]),
   // display
   G("Syne", "display"), G("Unbounded", "display"), G("Archivo Black", "display", [400]), G("Dela Gothic One", "display", [400]),
-  G("Krona One", "display", [400]), G("Michroma", "display", [400]), S("Clash Display", "display", [400, 600, 700]), S("Panchang", "display", [400, 600, 700, 800]),
+  G("Krona One", "display", [400]), G("Michroma", "display", [400]), S("Clash Display", "display", [400, 600, 700]), G("Shrikhand", "display", [400]), S("Panchang", "display", [400, 600, 700, 800]),
   // mono
-  G("JetBrains Mono", "mono"), G("IBM Plex Mono", "mono", [400, 600, 700]), G("Space Mono", "mono", [400, 700]), G("DM Mono", "mono", [400]),
+  G("JetBrains Mono", "mono"), G("IBM Plex Mono", "mono", [400, 600, 700]), G("Space Mono", "mono", [400, 700]), G("DM Mono", "mono", [400]), G("Courier Prime", "mono", [400, 700]), G("Martian Mono", "mono"),
   // manuscrita
   G("Caveat", "script", [400, 600, 700]), G("Dancing Script", "script", [400, 600, 700]), G("Pinyon Script", "script", [400]), G("Great Vibes", "script", [400]),
-  G("Italianno", "script", [400]), G("Homemade Apple", "script", [400]),
+  G("Italianno", "script", [400]), G("Homemade Apple", "script", [400]), G("Parisienne", "script", [400]), G("Alex Brush", "script", [400]),
   // assinatura e gesto: para o "feito à mão" ao lado de uma grotesca rígida
   G("Mrs Saint Delafield", "script", [400]), G("Monsieur La Doulaise", "script", [400]), G("Herr Von Muellerhoff", "script", [400]), G("Mr Dafoe", "script", [400]),
   G("La Belle Aurore", "script", [400]), G("Nothing You Could Do", "script", [400]), G("Reenie Beanie", "script", [400]), G("Marck Script", "script", [400]), G("Sacramento", "script", [400]),

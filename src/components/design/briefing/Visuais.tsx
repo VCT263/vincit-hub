@@ -1,6 +1,7 @@
 "use client";
-import { useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { hexToHsl, hslToHex, readableOn } from "@/lib/design";
+import { fontCssUrl } from "@/lib/fonts";
 import { TYPE_GROUPS } from "@/lib/brand-knowledge";
 import { ARCHETYPES } from "@/lib/brand-strategy";
 import { LETRAS, LETRA_EIXOS, QUADRANTES, REGRAS, TRACOS, arqMix, arqPos, paletaDe, type Paleta } from "@/lib/briefing-cliente";
@@ -162,23 +163,47 @@ export function Roda({ value, onChange }: { value: Paleta[]; onChange: (v: Palet
 export function Letras({ value, onChange, nome }: { value: string[]; onChange: (v: string[]) => void; nome?: string }) {
   const n = (nome || "").trim() || "Sua marca";
   const tog = (k: string) => onChange(value.includes(k) ? value.filter((x) => x !== k) : [...value, k]);
+  // só o CSS: o navegador baixa o arquivo da letra quando ela aparece na tela
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    for (const f of LETRAS.flatMap((c) => c.mais || [])) {
+      const href = fontCssUrl(f);
+      if (document.querySelector(`link[href="${href}"]`)) continue;
+      const l = document.createElement("link"); l.rel = "stylesheet"; l.href = href; document.head.appendChild(l);
+    }
+  }, []);
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       {TYPE_GROUPS.map((g) => (
         <div key={g.k}>
           <p className="text-[16px] font-medium">{g.l}</p>
           <p className="text-[13.5px] leading-relaxed mt-0.5" style={{ color: "#6f685e" }}>{g.d}</p>
-          <div className="grid sm:grid-cols-2 gap-2.5 mt-3">
+          <div className="space-y-2.5 mt-3">
             {LETRAS.filter((c) => c.grupo === g.k).map((c) => { const on = value.includes(c.k); return (
-              <button key={c.k} type="button" onClick={() => tog(c.k)} aria-pressed={on} className={`text-left rounded-2xl border-2 bg-white/70 p-4 transition-all ${on ? "border-[#151515]" : "border-transparent"}`}>
-                <span className="flex items-start justify-between gap-2">
-                  <span className="block text-[30px] leading-[1.05] break-words" style={{ fontFamily: `"${c.ex}"`, fontWeight: c.w || 400, fontStyle: c.it ? "italic" : "normal", color: ink }}>{n}</span>
-                  {on && <span className="shrink-0 w-6 h-6 rounded-full bg-[#151515] text-white grid place-items-center text-[13px]">✓</span>}
-                </span>
-                <span className="block text-[14px] font-medium mt-3">{c.l}</span>
-                <span className="block text-[13px] mt-0.5" style={{ color: "#6f685e" }}>Passa: {c.sente.charAt(0).toLowerCase() + c.sente.slice(1)}</span>
-                <span className="block text-[12.5px] mt-1" style={{ color: fog }}>{c.oque}</span>
-              </button>
+              <div key={c.k} className={`rounded-2xl border-2 bg-white/70 transition-all ${on ? "border-[#151515]" : "border-transparent"}`}>
+                <button type="button" onClick={() => tog(c.k)} aria-pressed={on} className="w-full text-left p-4 pb-3">
+                  <span className="flex items-start justify-between gap-2">
+                    <span className="block text-[30px] leading-[1.05] break-words" style={{ fontFamily: `"${c.ex}"`, fontWeight: c.w || 400, fontStyle: c.it ? "italic" : "normal", color: ink }}>{n}</span>
+                    <span className={`shrink-0 w-6 h-6 rounded-full grid place-items-center text-[13px] ${on ? "bg-[#151515] text-white" : "border border-[#cfc9be]"}`}>{on ? "✓" : ""}</span>
+                  </span>
+                  <span className="block text-[14px] font-medium mt-3">{c.l}</span>
+                  <span className="block text-[13px] mt-0.5" style={{ color: "#6f685e" }}>Passa: {c.sente.charAt(0).toLowerCase() + c.sente.slice(1)}</span>
+                  <span className="block text-[12.5px] mt-1" style={{ color: fog }}>{c.oque}</span>
+                </button>
+                {!!c.mais?.length && (
+                  <div className="px-4 pb-4">
+                    <p className="text-[11.5px] uppercase tracking-[.08em] mb-2" style={{ color: fog }}>Outras letras do mesmo tipo</p>
+                    <div className="flex gap-2 overflow-x-auto snap-x pb-1 sm:grid sm:grid-cols-5 sm:overflow-visible">
+                      {c.mais.map((f) => (
+                        <button key={f} type="button" onClick={() => !on && tog(c.k)} className="snap-start shrink-0 w-[42%] sm:w-auto rounded-xl bg-[#efebe4] px-3 py-3 text-left min-w-0">
+                          <span className="block text-[24px] leading-[1.1] truncate" style={{ fontFamily: `"${f}"`, color: ink }}>{n}</span>
+                          <span className="block text-[11.5px] mt-1.5 truncate" style={{ color: fog }}>{f}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
             ); })}
           </div>
         </div>
@@ -187,25 +212,46 @@ export function Letras({ value, onChange, nome }: { value: string[]; onChange: (
   );
 }
 
+/** fonte variável (Google Fonts, OFL): peso, largura, inclinação e espessura dos traços mudam ao vivo */
+const FLEX_URL = "https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,slnt,wdth,wght,XOPQ,YOPQ@8..144,-10..0,25..151,100..1000,27..175,25..135&display=swap";
+function useFlex() {
+  useEffect(() => {
+    if (typeof document === "undefined" || document.querySelector(`link[href="${FLEX_URL}"]`)) return;
+    const l = document.createElement("link"); l.rel = "stylesheet"; l.href = FLEX_URL; document.head.appendChild(l);
+  }, []);
+}
+/** como a amostra fica em cada ponto do controle (0 = lado esquerdo, 100 = direito) */
+function flexStyle(k: string, v: number): { st: CSSProperties; caixa?: "up" | "low" } {
+  const t = v / 100;
+  const ax: Record<string, number> = { wght: 450, wdth: 100, slnt: 0, XOPQ: 96, YOPQ: 79, opsz: 72 };
+  let ls = "normal", caixa: "up" | "low" | undefined;
+  if (k === "peso") ax.wght = Math.round(100 + t * 900);
+  if (k === "largura") { ax.wdth = Math.round(25 + t * 126); ax.wght = 600; }
+  if (k === "contraste") { ax.XOPQ = Math.round(175 - t * 85); ax.YOPQ = Math.round(25 + t * 70); ax.wght = 500; }
+  if (k === "inclinacao") ax.slnt = +(-10 * t).toFixed(1);
+  if (k === "caixa") { caixa = v < 50 ? "up" : "low"; ls = v < 50 ? `${(0.32 * (50 - v) / 50).toFixed(3)}em` : "normal"; ax.wght = 400; }
+  const fvs = Object.entries(ax).map(([a, n]) => `"${a}" ${n}`).join(", ");
+  return { st: { fontFamily: `"Roboto Flex", "Jost", sans-serif`, fontVariationSettings: fvs, fontWeight: ax.wght, letterSpacing: ls, color: ink, transform: k === "inclinacao" ? `skewX(${(-6 * t).toFixed(1)}deg)` : undefined }, caixa };
+}
+
 export function LetraEixos({ value, onChange, nome }: { value: Record<string, number>; onChange: (v: Record<string, number>) => void; nome?: string }) {
+  useFlex();
   const n = ((nome || "").trim() || "Marca").split(" ")[0];
-  const txt = (t: string) => (t === "MARCA" ? n.toUpperCase() : t === "marca" ? n.toLowerCase() : n);
-  const st = (o: any): CSSProperties => ({ fontFamily: `"${o.f}"`, fontWeight: o.w || 400, fontStyle: o.it ? "italic" : "normal", letterSpacing: o.ls || "normal", color: ink });
   return (
     <div className="space-y-4">
-      {LETRA_EIXOS.map((e) => { const v = value[e.k] ?? 50; return (
+      {LETRA_EIXOS.map((e) => { const v = value[e.k] ?? 50; const { st, caixa } = flexStyle(e.k, v); const txt = caixa === "up" ? n.toUpperCase() : caixa === "low" ? n.toLowerCase() : n; return (
         <div key={e.k} className="bg-white/70 border border-[#d9d4cb] rounded-2xl p-4">
           <p className="text-[15px] font-medium">{e.l}</p>
           <p className="text-[13px] mt-0.5" style={{ color: "#6f685e" }}>{e.d}</p>
-          <div className="grid grid-cols-2 gap-2 mt-3">
-            {([["a", e.aL, 10], ["z", e.zL, 90]] as const).map(([side, lab, val]) => { const on = side === "a" ? v < 40 : v > 60; const o = e[side]; return (
-              <button key={side} type="button" onClick={() => onChange({ ...value, [e.k]: val })} className={`rounded-xl border-2 py-3 px-2 text-center transition-all ${on ? "border-[#151515] bg-white" : "border-transparent bg-[#efebe4]"}`}>
-                <span className="block text-[26px] leading-tight truncate" style={st(o)}>{txt(o.t)}</span>
-                <span className="block text-[12px] mt-1" style={{ color: fog }}>{lab}</span>
-              </button>
+          <div className="mt-3 rounded-xl bg-[#efebe4] h-[104px] sm:h-[120px] grid place-items-center overflow-hidden px-3">
+            <span className="block leading-none whitespace-nowrap text-[clamp(40px,13vw,68px)] transition-[letter-spacing] duration-75" style={st}>{txt}</span>
+          </div>
+          <input type="range" min={0} max={100} value={v} onChange={(ev) => onChange({ ...value, [e.k]: +ev.target.value })} className="w-full h-8 mt-2 accent-[#151515]" aria-label={e.l} />
+          <div className="flex justify-between gap-2 -mt-1">
+            {([["a", e.aL, 0], ["z", e.zL, 100]] as const).map(([side, lab, val]) => { const on = side === "a" ? v < 40 : v > 60; return (
+              <button key={side} type="button" onClick={() => onChange({ ...value, [e.k]: val })} className={`px-3 py-1.5 rounded-full border text-[12.5px] transition-colors ${on ? "bg-[#151515] border-[#151515] text-[#f4f2ee]" : "border-[#d0cabf] text-[#6f685e]"}`}>{side === "a" ? "← " : ""}{lab}{side === "z" ? " →" : ""}</button>
             ); })}
           </div>
-          <input type="range" min={0} max={100} value={v} onChange={(ev) => onChange({ ...value, [e.k]: +ev.target.value })} className="w-full h-8 mt-1 accent-[#151515]" aria-label={e.l} />
         </div>
       ); })}
       <p className="text-[12.5px]" style={{ color: fog }}>Dica: a marca costuma usar duas letras, uma com personalidade para o nome e títulos e uma simples para os textos.</p>
