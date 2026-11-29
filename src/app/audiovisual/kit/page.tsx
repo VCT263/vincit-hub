@@ -111,10 +111,14 @@ export default function KitPage() {
   const [wide, setWide] = useState(false);
   const [ver, setVer] = useState("01");
 
+  // kit que a agência fez para o perfil do cliente (29/11): o cliente usa e pode salvar uma versão dele, sem mudar o original
+  const [eu, setEu] = useState<string | null>(null);
+  useEffect(() => { createClient().auth.getUser().then(({ data }) => setEu(data.user?.id || null)); }, []);
+  const alheio = (k?: any) => !!eu && !!k?.owner_id && k.owner_id !== eu;
   const load = useCallback(async () => {
     const s = createClient();
     const [{ data: k }, { data: p }, { data: b }] = await Promise.all([
-      s.from("av_style_kits").select("id,name,account_id,data").order("updated_at", { ascending: false }),
+      s.from("av_style_kits").select("id,name,account_id,data,owner_id").order("updated_at", { ascending: false }),
       s.from("ig_accounts").select("id,username"),
       s.from("design_projects").select("id,title,data").eq("kind", "marca").is("archived_at", null).order("updated_at", { ascending: false }),
     ]);
@@ -134,10 +138,12 @@ export default function KitPage() {
     if (!edit.name.trim()) { setMsg("Dê um nome ao kit."); return; }
     const s = createClient();
     const row = { name: edit.name.trim(), account_id: edit.account_id || null, data: edit.data, updated_at: new Date().toISOString() };
-    const { data, error } = edit.id ? await s.from("av_style_kits").update(row).eq("id", edit.id).select("id").single() : await s.from("av_style_kits").insert(row).select("id").single();
+    const copia = alheio(edit);
+    if (copia) row.name = row.name.endsWith("(minha versão)") ? row.name : `${row.name} (minha versão)`;
+    const { data, error } = edit.id && !copia ? await s.from("av_style_kits").update(row).eq("id", edit.id).select("id").single() : await s.from("av_style_kits").insert(row).select("id").single();
     if (error) { setMsg(error.message); return; }
-    setEdit({ ...edit, id: data?.id || edit.id });
-    setMsg("Kit salvo. Ele já aparece no Editor, no Premiere e para o Claude.");
+    setEdit({ ...edit, id: data?.id || edit.id, name: row.name, owner_id: eu } as any);
+    setMsg(copia ? "Salvo como um kit seu. O kit da agência continua igual." : "Kit salvo. Ele já aparece no Editor, no Premiere e para o Claude.");
     load();
   }
   async function del(id: string) {
@@ -211,6 +217,7 @@ export default function KitPage() {
                 <button key={k.id} onClick={() => open(k)} className="text-left rounded-xl border border-line p-4 hover:border-mint-dim">
                   <KitThumb kit={mergeKit(k.data)} />
                   <p className="font-semibold mt-3">{k.name}</p>
+                  {alheio(k) && <span className="chip chip-mint mt-1">Feito pela agência</span>}
                   <p className="text-xs text-fog mt-0.5">{k.data?.estilo ? `Estilo ${k.data.estilo} · ` : ""}{k.data?.fontes?.titulo} · legenda {k.data?.legenda?.estilo} · câmera {CAMERA_LEVELS[mergeKit(k.data).camera?.intensidade ?? 0].toLowerCase()}</p>
                   {k.account_id && <p className="text-xs text-mint mt-1">@{profiles.find((p) => p.id === k.account_id)?.username}{k.marca ? ` · marca ${k.marca.title}` : ""}</p>}
                 </button>
@@ -406,10 +413,10 @@ export default function KitPage() {
               </>)}
 
               <div className="flex gap-2 pt-2 border-t border-line">
-                <button onClick={save} className="px-4 py-2 rounded-xl bg-mint text-ink font-semibold text-sm">Salvar kit</button>
+                <button onClick={save} className="px-4 py-2 rounded-xl bg-mint text-ink font-semibold text-sm">{alheio(edit) ? "Salvar como meu kit" : "Salvar kit"}</button>
                 <button onClick={() => { setEdit(null); setMsg(null); }} className="px-4 py-2 rounded-xl border border-line text-sm">Voltar</button>
                 {edit.id && <Link href="/audiovisual/editor" className="px-4 py-2 rounded-xl border border-line text-sm">Abrir o Editor</Link>}
-                {edit.id && <button onClick={() => del(edit.id!)} className="ml-auto px-3 py-2 rounded-xl text-sm text-red-400" title="Apagar kit"><I.trash className="w-4 h-4" /></button>}
+                {edit.id && !alheio(edit) && <button onClick={() => del(edit.id!)} className="ml-auto px-3 py-2 rounded-xl text-sm text-red-400" title="Apagar kit"><I.trash className="w-4 h-4" /></button>}
               </div>
             </section>
 

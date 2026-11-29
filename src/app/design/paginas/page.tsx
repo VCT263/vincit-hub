@@ -21,9 +21,12 @@ export default function Paginas() {
   const [busy, setBusy] = useState(false);
   const [f, setF] = useState<{ title: string; tipo: Tipo; account_id: string; brand_id: string } & Briefing>({ title: "", tipo: "landing", account_id: "", brand_id: "", destino: "nuvemshop" });
 
+  // páginas que a agência fez para o perfil do cliente (29/11): o cliente abre pelo link de aprovação, não edita nem apaga
+  const [eu, setEu] = useState<string | null>(null);
   useEffect(() => {
     const s = createClient();
-    s.from("web_pages").select("id,title,tipo,status,account_id,versions,comments,updated_at,archived_at").order("updated_at", { ascending: false })
+    s.auth.getUser().then(({ data }) => setEu(data.user?.id || null));
+    s.from("web_pages").select("id,title,tipo,status,account_id,versions,comments,updated_at,archived_at,owner_id,share_token").order("updated_at", { ascending: false })
       .then(({ data }) => { setRows((data || []).filter((r) => !r.archived_at)); setTrash((data || []).filter((r) => r.archived_at)); });
     s.from("ig_accounts").select("id,username").order("created_at").then(({ data }) => setPerfis(data || []));
     s.from("design_projects").select("id,title,data").eq("kind", "marca").is("archived_at", null).order("updated_at", { ascending: false }).then(({ data }) => setMarcas(data || []));
@@ -130,12 +133,14 @@ export default function Paginas() {
           {rows.map((r) => {
             const v = atual(r), st = STATUS[r.status as keyof typeof STATUS] || STATUS.rascunho;
             const abertos = (r.comments || []).filter((c: any) => !c.resolvido && c.de === "cliente").length;
+            const alheia = !!eu && !!r.owner_id && r.owner_id !== eu;
             return (
               <div key={r.id} className="card overflow-hidden group relative hover:border-mint transition-colors">
-                <Link href={`/design/paginas/${r.id}`} className="block p-4">
+                <Link href={alheia && r.share_token ? `/w/${r.share_token}` : `/design/paginas/${r.id}`} className="block p-4">
                   <div className="flex items-center gap-2 mb-2">
                     <span className={`chip ${st.tone === "mint" ? "chip-mint" : ""}`} style={st.tone === "warn" ? { color: "#f2c46d", borderColor: "#f2c46d55" } : undefined}>{st.l}</span>
                     <span className="text-[11px] text-fog">{TIPOS.find((t) => t.k === r.tipo)?.l}</span>
+                    {alheia && <span className="chip chip-mint ml-auto">Feito pela agência</span>}
                   </div>
                   <p className="font-display font-bold text-lg leading-tight pr-8">{r.title}</p>
                   <p className="text-xs text-fog mt-2">
@@ -144,7 +149,7 @@ export default function Paginas() {
                     {abertos ? ` · ${abertos} comentário${abertos === 1 ? "" : "s"}` : ""} · {timeAgo(r.updated_at)}
                   </p>
                 </Link>
-                <button onClick={() => remove(r)} className="absolute top-3 right-3 w-8 h-8 rounded-lg bg-ink/80 text-fog hover:text-danger grid place-items-center sm:opacity-0 group-hover:opacity-100 focus:opacity-100" aria-label="Excluir página"><I.trash className="w-3.5 h-3.5" /></button>
+                {!alheia && <button onClick={() => remove(r)} className="absolute top-3 right-3 w-8 h-8 rounded-lg bg-ink/80 text-fog hover:text-danger grid place-items-center sm:opacity-0 group-hover:opacity-100 focus:opacity-100" aria-label="Excluir página"><I.trash className="w-3.5 h-3.5" /></button>}
               </div>
             );
           })}
