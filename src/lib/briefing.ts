@@ -1,5 +1,7 @@
 /** Briefing estratégico de cada perfil do CREATOR */
 import { MANIFESTO_FIELDS } from "./manifesto";
+import { METRICAS_META, METRICA_KEYS, MODELO_OPCOES } from "./regrasMarketing";
+const METRICA_OPCOES = METRICA_KEYS.map((k) => METRICAS_META[k].l);
 export type BField = { k: string; l: string; type?: "text" | "textarea" | "chips" | "multi" | "select"; options?: string[]; ph?: string; help?: string };
 export type BSection = { k: string; l: string; d: string; fields: BField[] };
 
@@ -12,6 +14,16 @@ export const BRIEFING: BSection[] = [
     { k: "objetivo", l: "Objetivo principal do perfil", type: "select", options: ["Gerar clientes / vendas", "Autoridade e posicionamento", "Crescer audiência", "Comunidade e relacionamento", "Portfólio / prova de trabalho"] },
     { k: "cta", l: "Para onde levar as pessoas (CTA principal)", ph: "Ex.: WhatsApp, link na bio, comentar palavra-chave, agendar reunião" },
     { k: "metas", l: "Metas e números", ph: "Ex.: 10 reuniões/mês, 20 mil seguidores até dezembro" },
+  ] },
+  { k: "metas", l: "Metas & regras", d: "O que o perfil precisa bater e o que nunca pode fazer. Toda análise, fechamento e plano compara com isso.", fields: [
+    { k: "modelo_negocio", l: "Modelo de negócio", type: "select", options: MODELO_OPCOES, help: "Vazio: usa o modelo do cliente no Gestor. Define as metas padrão, o mix e as regras duras." },
+    { k: "meta_1", l: "Meta 1", type: "select", options: METRICA_OPCOES, help: "Vazio: usa a meta padrão do modelo." },
+    { k: "meta_1_alvo", l: "Alvo da meta 1", ph: "Ex.: 2% ou 8 s ou 300" },
+    { k: "meta_2", l: "Meta 2", type: "select", options: METRICA_OPCOES },
+    { k: "meta_2_alvo", l: "Alvo da meta 2", ph: "Ex.: 2% ou 8 s ou 300" },
+    { k: "regras_duras", l: "Regras duras do perfil", type: "chips", ph: "Ex.: nunca mostrar o rosto de cliente sem autorização", help: "Somam com as regras do modelo. A IA nunca quebra." },
+    { k: "grafia", l: "Grafia certa → errada", type: "chips", ph: "Ex.: ISYS → Isys, isys", help: "Nomes, @, coleções e números oficiais. O Claude confere antes de entregar." },
+    { k: "angulos", l: "Ângulos que o público já respondeu", type: "chips", ph: "Ex.: Uma peça, três jeitos de usar (Viviane 1,45% de salvos)", help: "Temas que já deram envio, salvamento ou DM, com o número. Viram pauta antes de ideia nova." },
   ] },
   { k: "publico", l: "Público", d: "Para quem cada conteúdo é feito.", fields: [
     { k: "persona", l: "Quem é o cliente ideal", type: "textarea", ph: "Ex.: dono(a) de clínica ou escola, 30–50 anos, sem tempo, já tentou gravar sozinho." },
@@ -49,7 +61,8 @@ export const BRIEFING: BSection[] = [
 ];
 
 /* aprendizados crescem com o uso: não contam no % de briefing pronto */
-const ALL = BRIEFING.flatMap((s) => s.fields).filter((f) => f.k !== "aprendizados");
+/* metas e regras também não: são ajuste fino e têm padrão pelo modelo */
+const ALL = BRIEFING.filter((s) => s.k !== "metas").flatMap((s) => s.fields).filter((f) => f.k !== "aprendizados");
 const filled = (v: any) => (Array.isArray(v) ? v.length > 0 : !!(v && String(v).trim()));
 export const briefingProgress = (b: any) => Math.round((ALL.filter((f) => filled(b?.[f.k])).length / ALL.length) * 100);
 

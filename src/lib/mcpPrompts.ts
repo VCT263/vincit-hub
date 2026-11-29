@@ -29,7 +29,7 @@ export const PROMPTS: McpPrompt[] = [
     description: "Lê os posts e os comentários reais do perfil e devolve o que funcionou (ganchos, palavras, temas) e uma proposta de briefing para aprovar no HUB.",
     arguments: [perfilArg],
     text: (a) => `Monte o Dossiê do perfil${a.perfil ? ` ${s(a.perfil, 60)}` : ""}. Chame listar_perfis, ler_desempenho com 90 dias e ler_comentarios (se o perfil estiver conectado). Só com números e textos reais, escreva:
-1. Os 5 posts que mais seguraram (compartilhamentos e salvamentos por alcance, tempo assistido), com o gancho de cada (a primeira linha da legenda) e o número que justifica.
+1. Os 5 posts que mais seguraram (envios por alcance, tempo assistido, curtidas e salvamentos por alcance), com o gancho de cada (a primeira linha da legenda) e o número que justifica.
 2. Os padrões de abertura que funcionaram e os que morreram.
 3. As palavras e expressões que o perfil e o público mais usam.
 4. Os temas mais salvos e compartilhados e as perguntas que o público repete.
@@ -53,13 +53,13 @@ Mostre e, com o meu ok, grave com salvar_analise (título "Dossiê do perfil"). 
     name: "analise_do_perfil", title: "Análise do perfil",
     description: "Lê o desempenho real do perfil e entrega uma análise com o que fazer nas próximas 2 semanas.",
     arguments: [perfilArg, { name: "dias", description: "Período em dias (padrão 30)", required: false }],
-    text: (a) => `Analise o desempenho${a.perfil ? ` do perfil ${s(a.perfil, 60)}` : ""} nos últimos ${Number(a.dias) > 0 ? Number(a.dias) : 30} dias com ler_desempenho. Comece por compartilhamentos e salvamentos por alcance, views e tempo assistido; cite só números reais. Feche com o que repetir, o que parar e 3 ideias para as próximas 2 semanas. Me mostre e, com o meu ok, grave com salvar_analise.`,
+    text: (a) => `Analise o desempenho${a.perfil ? ` do perfil ${s(a.perfil, 60)}` : ""} nos últimos ${Number(a.dias) > 0 ? Number(a.dias) : 30} dias com ler_desempenho. Comece pelas 2 metas do perfil (campo metas: atual × alvo), depois siga os pesos: envios por alcance, tempo assistido, views, curtidas e salvamentos por alcance; cite só números reais. Reconfira os aprendizados em hipótese (sobe para firme, fica ou cai, com o número). Feche com o que repetir, o que parar e 3 ideias para as próximas 2 semanas. Me mostre e, com o meu ok, grave com salvar_analise.`,
   },
   {
     name: "refazer_aberturas", title: "Refazer aberturas",
     description: "Acha os Reels que seguraram menos que a mediana e propõe 3 ganchos novos e como reeditar só os primeiros segundos.",
     arguments: [perfilArg],
-    text: (a) => `Revise os Reels${a.perfil ? ` do perfil ${s(a.perfil, 60)}` : ""} com ler_desempenho de 30 dias. Pegue os publicados há 7 dias ou mais que ficaram abaixo da mediana do período em compartilhamentos e salvamentos por alcance ou em tempo assistido (no máximo 5). Para cada um: por que a abertura não segurou, com os números; 3 ganchos novos falados em até 1,5 s, seguindo briefing, aprendizados e manual da marca; e como reeditar só os 3 primeiros segundos com o que já foi gravado (corte, texto na tela, B-roll). Mostre e, com o meu ok, envie com enviar_ideias, uma ideia por Reel com o título "Nova abertura: <título do Reel>" e formato Reel.`,
+    text: (a) => `Revise os Reels${a.perfil ? ` do perfil ${s(a.perfil, 60)}` : ""} com ler_desempenho de 30 dias. Pegue os publicados há 7 dias ou mais que ficaram abaixo da mediana do período em envios por alcance ou em tempo assistido (no máximo 5). Para cada um: por que a abertura não segurou, com os números; 3 ganchos novos falados em até 1,5 s, seguindo briefing, aprendizados e manual da marca; e como reeditar só os 3 primeiros segundos com o que já foi gravado (corte, texto na tela, B-roll). Mostre e, com o meu ok, envie com enviar_ideias, uma ideia por Reel com o título "Nova abertura: <título do Reel>" e formato Reel.`,
   },
   {
     name: "responder_pedidos_ia", title: "Responder pedidos de IA",

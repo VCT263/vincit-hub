@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { CANVA_BRAND_KIT, download, loadImg, primaryLogo, svgUrl, svgWithFonts, type Logo, type Swatch } from "@/lib/design";
@@ -32,7 +32,19 @@ export default function ManualStep({ d, id, set }: StepProps) {
   const [msg, setMsg] = useState("");
   const [format, setFormat] = useState<Format>((d.deck_format as Format) in FORMATS ? d.deck_format : "16:9");
   const mockups = useMockups();
-  const { x, slides } = useDeck(d, format, mockups || []);
+  // a parte do perfil das Regras de uso (briefing e modelo do cliente) entra nas páginas sem ser gravada na marca
+  const [perfil, setPerfil] = useState<any>(null);
+  useEffect(() => {
+    if (!d.perfil_id) { setPerfil(null); return; }
+    const sb = createClient();
+    sb.from("ig_accounts").select("briefing,client_id").eq("id", d.perfil_id).maybeSingle().then(async ({ data }) => {
+      if (!data) return setPerfil(null);
+      const { data: c } = data.client_id ? await sb.from("ag_clients").select("modelo").eq("id", data.client_id).maybeSingle() : { data: null as any };
+      setPerfil({ briefing: data.briefing || {}, modelo_cliente: c?.modelo || null });
+    });
+  }, [d.perfil_id]);
+  const dd = useMemo(() => (perfil ? { ...d, _perfil: perfil } : d), [d, perfil]);
+  const { x, slides } = useDeck(dd, format, mockups || []);
   const [show, setShow] = useState<number | null>(null);
   const lite = useLite();
   // no celular, a lista e a tela cheia usam as páginas já prontas em imagem (se estiverem em dia com o formato)
@@ -75,7 +87,7 @@ export default function ManualStep({ d, id, set }: StepProps) {
               <span className="text-[11px] text-fog">Estilo</span>
               <div className="flex flex-wrap gap-1.5">{(Object.keys(STYLES) as DeckStyle[]).map((k) => <button key={k} onClick={() => set({ deck_style: k })} className={`chip !px-3 !py-1 ${styleFor(d) === k ? "chip-mint" : ""}`} title={STYLES[k].d}>{STYLES[k].l}</button>)}</div>
             </div>
-            <PaginasStatus id={id} d={d} set={set} x={x} slides={slides} format={format} mockups={mockups} />
+            <PaginasStatus id={id} d={dd} set={set} x={x} slides={slides} format={format} mockups={mockups} />
             <p className="text-[11px] text-fog leading-relaxed">{slides.length} slides · {STYLES[styleFor(d)].l}{d.deck_style ? "" : " (pelo nicho)"}: {STYLES[styleFor(d)].d}</p>
             <details className="text-[11px] text-fog">
               <summary className="cursor-pointer select-none hover:text-paper">Como salvar o PDF</summary>

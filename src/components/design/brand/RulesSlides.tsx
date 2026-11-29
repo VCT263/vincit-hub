@@ -1,9 +1,14 @@
 "use client";
 import type { CSSProperties, ReactNode } from "react";
-import { checklistDaMarca, durasDe, paresDeCor, regrasDe } from "@/lib/regrasMarca";
+import { checklistDaMarca, grafiaPares, paresUnicos, razaoBR } from "@/lib/regrasMarca";
+import { REGRAS_MODELO, lerAprendizado, metasDoPerfil, modeloDoPerfil } from "@/lib/regrasMarketing";
 
-/* Páginas do manual com as Regras de uso (data.regras): grafia, números e regras duras numa página;
-   metas e o que os números ensinaram em outra; o checklist antes de publicar na última. Sem dado, sem página. */
+/* Páginas do manual com as Regras de uso: grafia, regras duras e contraste numa página; metas, aprendizados
+   e ângulos em outra; o checklist antes de publicar na última. A parte do perfil vem em d._perfil
+   ({ briefing, modelo_cliente }), que a etapa Apresentação junta ao abrir. Sem dado, sem página. */
+
+const perfil = (d: any) => { const b = d?._perfil?.briefing || null; const modelo = b ? modeloDoPerfil(b, d._perfil.modelo_cliente) : null; return { b, modelo }; };
+const durasDo = (d: any) => { const { b, modelo } = perfil(d); return [...(modelo ? REGRAS_MODELO[modelo].regras_duras : []), ...(Array.isArray(b?.regras_duras) ? b.regras_duras : [])]; };
 
 type X = { W: number; H: number; ink: string; paper: string; acc: string; name: string; T: (s?: CSSProperties) => CSSProperties; B: (s?: CSSProperties) => CSSProperties };
 const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n).replace(/\s+\S*$/, "")}…` : s);
@@ -17,20 +22,18 @@ const Head = ({ x, t, d }: { x: X; t: string; d: string }) => (
   </div>
 );
 
-export const temGrafia = (d: any) => { const r = regrasDe(d); return (r.grafia || []).length + (r.numeros || []).length > 0; };
-export const temNumeros = (d: any) => { const r = regrasDe(d); return (r.metas || []).length + (r.marketing || []).length + (r.angulos || []).length > 0; };
+export const temGrafia = (d: any) => grafiaPares(perfil(d).b?.grafia).length + durasDo(d).length > 0;
+export const temNumeros = (d: any) => { const b = perfil(d).b; return !!b && ((b.meta_1 && b.meta_1_alvo) || (b.meta_2 && b.meta_2_alvo) || (b.aprendizados || []).length || (b.angulos || []).length); };
 
 /** Regras de uso · grafia, números oficiais, regras duras e contraste */
 export function GrafiaSlide({ x, d }: { x: X; d: any }) {
-  const r = regrasDe(d);
   const tall = x.H > x.W;
-  const graf = (r.grafia || []).filter((g) => g.certo).slice(0, tall ? 6 : 8);
-  const nums = (r.numeros || []).filter((n) => n.valor).slice(0, 4);
-  const duras = durasDe(d).slice(0, 6);
-  const nunca = paresDeCor(d.palette).filter((p, i, a) => p.uso === "Nunca" && a.findIndex((q) => q.fg.hex === p.bg.hex && q.bg.hex === p.fg.hex) > i).slice(0, 3);
+  const graf = grafiaPares(perfil(d).b?.grafia).slice(0, tall ? 7 : 9);
+  const duras = durasDo(d).slice(0, 6);
+  const nunca = paresUnicos(d.palette).filter((p) => p.uso === "Nunca").slice(-3);
   return (
     <div style={{ height: "100%", display: "flex", flexDirection: "column", gap: tall ? 18 : 24 }}>
-      <Head x={x} t="O que não pode sair errado" d={`A grafia, os números e as regras que valem para toda peça da ${x.name}, em qualquer formato.`} />
+      <Head x={x} t="O que não pode sair errado" d={`A grafia e as regras que valem para toda peça da ${x.name}, em qualquer formato.`} />
       <div style={{ flex: 1, minHeight: 0, display: "grid", gridTemplateColumns: tall ? "1fr" : "1.3fr 1fr", gap: tall ? 18 : 40 }}>
         <div style={{ minWidth: 0 }}>
           {graf.length > 0 && <>
@@ -40,18 +43,10 @@ export function GrafiaSlide({ x, d }: { x: X; d: any }) {
             {graf.map((g, i) => (
               <div key={i} style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, padding: "8px 0", borderBottom: `1px solid ${x.ink}14` }}>
                 <p style={x.T({ fontSize: 19, lineHeight: 1.15 })}>{clip(g.certo, 40)}</p>
-                <p style={x.B({ fontSize: 14, opacity: .55, textDecoration: g.errado ? "line-through" : "none" })}>{clip(g.errado || "", 50)}</p>
+                <p style={x.B({ fontSize: 14, opacity: .55, textDecoration: g.errados.length ? "line-through" : "none" })}>{clip(g.errados.join(", "), 50)}</p>
               </div>
             ))}
           </>}
-          {nums.length > 0 && (
-            <div style={{ marginTop: 18 }}>
-              <Label x={x} style={{ marginBottom: 8 }}>Números oficiais · nenhum outro</Label>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
-                {nums.map((n, i) => <div key={i} style={{ background: `${x.ink}0d`, borderRadius: 10, padding: "10px 14px" }}><p style={x.T({ fontSize: 22, color: x.acc })}>{clip(n.valor, 30)}</p>{n.uso && <p style={x.B({ fontSize: 11, opacity: .6, marginTop: 2 })}>{clip(n.uso, 50)}</p>}</div>)}
-              </div>
-            </div>
-          )}
         </div>
         <div style={{ minWidth: 0, display: "flex", flexDirection: "column", gap: 14 }}>
           <div style={{ background: x.ink, color: x.paper, borderRadius: 12, padding: "16px 18px" }}>
@@ -62,7 +57,7 @@ export function GrafiaSlide({ x, d }: { x: X; d: any }) {
             <div>
               <Label x={x} style={{ marginBottom: 8 }}>Nunca leva texto</Label>
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                {nunca.map((p, i) => <span key={i} style={x.B({ background: p.bg.hex, color: p.fg.hex, borderRadius: 8, padding: "8px 12px", fontSize: 13, fontWeight: 600, border: `1px solid ${x.ink}20` })}>{p.fg.nome} / {p.bg.nome} · {p.razao.toFixed(1).replace(".", ",")}</span>)}
+                {nunca.map((p, i) => <span key={i} style={x.B({ background: p.bg.hex, color: p.fg.hex, borderRadius: 8, padding: "8px 12px", fontSize: 13, fontWeight: 600, border: `1px solid ${x.ink}20` })}>{p.fg.nome} / {p.bg.nome} · {razaoBR(p.razao)}</span>)}
               </div>
             </div>
           )}
@@ -74,11 +69,11 @@ export function GrafiaSlide({ x, d }: { x: X; d: any }) {
 
 /** Regras de uso · metas e o que os números ensinaram */
 export function NumerosSlide({ x, d }: { x: X; d: any }) {
-  const r = regrasDe(d);
   const tall = x.H > x.W;
-  const metas = (r.metas || []).filter((m) => m.nome).slice(0, 3);
-  const mkt = (r.marketing || []).filter((m) => m.regra).slice(0, tall ? 5 : 6);
-  const ang = (r.angulos || []).filter((a) => a.nome).slice(0, 3);
+  const { b, modelo } = perfil(d);
+  const metas = b ? metasDoPerfil(b, modelo).filter((m) => m.alvoTexto).map((m) => ({ nome: m.l, alvo: m.alvoTexto, atual: "" })) : [];
+  const mkt = (Array.isArray(b?.aprendizados) ? b.aprendizados : []).map(lerAprendizado).filter((a: any) => a.regra).slice(0, tall ? 5 : 6);
+  const ang = (Array.isArray(b?.angulos) ? b.angulos : []).map((t: string) => { const [nome, porque] = String(t).split(/\s*\((.*)\)\s*$/); return { nome, porque }; }).slice(0, 3);
   return (
     <div style={{ height: "100%", display: "flex", flexDirection: "column", gap: tall ? 18 : 24 }}>
       <Head x={x} t="O que os números ensinaram" d="Hipótese é teste; firme é regra. Cada uma é reconferida no fechamento do mês." />
@@ -95,7 +90,7 @@ export function NumerosSlide({ x, d }: { x: X; d: any }) {
       )}
       <div style={{ flex: 1, minHeight: 0, display: "grid", gridTemplateColumns: tall || !ang.length ? "1fr" : "1.6fr 1fr", gap: tall ? 16 : 36 }}>
         <div style={{ minWidth: 0 }}>
-          {mkt.map((m, i) => (
+          {mkt.map((m: any, i: number) => (
             <div key={i} style={{ display: "grid", gridTemplateColumns: "92px 1fr", gap: 12, alignItems: "baseline", padding: "8px 0", borderBottom: `1px solid ${x.ink}18` }}>
               <span style={x.B({ fontSize: 10, letterSpacing: ".16em", textTransform: "uppercase", fontWeight: 700, color: m.status === "firme" ? x.acc : x.ink, opacity: m.status === "firme" ? 1 : .55 })}>{m.status === "firme" ? "Firme" : "Hipótese"}</span>
               <div><p style={x.B({ fontSize: 15, lineHeight: 1.35, fontWeight: 600 })}>{clip(m.regra, 110)}</p>{m.prova && !tall && <p style={x.B({ fontSize: 12, opacity: .55, marginTop: 2 })}>{clip(m.prova, 110)}</p>}</div>
@@ -105,7 +100,7 @@ export function NumerosSlide({ x, d }: { x: X; d: any }) {
         {ang.length > 0 && (
           <div style={{ minWidth: 0 }}>
             <Label x={x} style={{ marginBottom: 10 }}>Ângulos que o público já respondeu</Label>
-            {ang.map((a, i) => <div key={i} style={{ padding: "8px 0", borderBottom: `1px solid ${x.ink}18` }}><p style={x.T({ fontSize: 20, lineHeight: 1.15, color: i === 0 ? x.acc : x.ink })}>{clip(a.nome, 50)}</p>{a.porque && <p style={x.B({ fontSize: 12, opacity: .6, marginTop: 3 })}>{clip(a.porque, 90)}</p>}</div>)}
+            {ang.map((a: any, i: number) => <div key={i} style={{ padding: "8px 0", borderBottom: `1px solid ${x.ink}18` }}><p style={x.T({ fontSize: 20, lineHeight: 1.15, color: i === 0 ? x.acc : x.ink })}>{clip(a.nome, 50)}</p>{a.porque && <p style={x.B({ fontSize: 12, opacity: .6, marginTop: 3 })}>{clip(a.porque, 90)}</p>}</div>)}
           </div>
         )}
       </div>
@@ -116,7 +111,7 @@ export function NumerosSlide({ x, d }: { x: X; d: any }) {
 /** Regras de uso · checklist antes de publicar */
 export function ChecklistSlide({ x, d }: { x: X; d: any }) {
   const tall = x.H > x.W;
-  const list = checklistDaMarca(d).slice(0, 12);
+  const list = checklistDaMarca(d, perfil(d).b || undefined).slice(0, 12);
   const meio = Math.ceil(list.length / 2);
   const col = (items: string[], start: number) => (
     <div style={{ display: "flex", flexDirection: "column", gap: 10, minWidth: 0 }}>
