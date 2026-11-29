@@ -23,6 +23,7 @@ export const BRIEFING: BSection[] = [
     { k: "meta_2_alvo", l: "Alvo da meta 2", ph: "Ex.: 2% ou 8 s ou 300" },
     { k: "regras_duras", l: "Regras duras do perfil", type: "chips", ph: "Ex.: nunca mostrar o rosto de cliente sem autorização", help: "Somam com as regras do modelo. A IA nunca quebra." },
     { k: "grafia", l: "Grafia certa → errada", type: "chips", ph: "Ex.: ISYS → Isys, isys", help: "Nomes, @, coleções e números oficiais. O Claude confere antes de entregar." },
+    { k: "angulos", l: "Ângulos que o público já respondeu", type: "chips", ph: "Ex.: Uma peça, três jeitos de usar (Viviane 1,45% de salvos)", help: "Temas que já deram envio, salvamento ou DM, com o número. Viram pauta antes de ideia nova." },
   ] },
   { k: "publico", l: "Público", d: "Para quem cada conteúdo é feito.", fields: [
     { k: "persona", l: "Quem é o cliente ideal", type: "textarea", ph: "Ex.: dono(a) de clínica ou escola, 30–50 anos, sem tempo, já tentou gravar sozinho." },

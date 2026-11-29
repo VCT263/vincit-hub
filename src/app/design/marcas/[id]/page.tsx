@@ -18,6 +18,7 @@ import ApplicationsStep from "@/components/design/brand/ApplicationsStep";
 import ColorStep from "@/components/design/brand/ColorStep";
 import TypeStep from "@/components/design/brand/TypeStep";
 import ManualStep from "@/components/design/brand/ManualStep";
+import RulesStep from "@/components/design/brand/RulesStep";
 import type { StepProps } from "@/components/design/brand/types";
 import ClienteBriefing from "@/components/design/briefing/ClienteBriefing";
 
@@ -118,6 +119,7 @@ export default function BrandWorkspace() {
       {step === "aplicacoes" && <ApplicationsStep {...props} />}
       {step === "cores" && <ColorStep {...props} />}
       {step === "tipografia" && <TypeStep {...props} />}
+      {step === "regras" && <RulesStep {...props} />}
       {step === "manual" && <ManualStep {...props} />}
 
       {step !== "manual" && (

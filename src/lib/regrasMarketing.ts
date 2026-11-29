@@ -181,6 +181,7 @@ export function regrasTexto(briefing: any, modeloCliente?: string | null): strin
   const duras = [...(modelo ? REGRAS_MODELO[modelo].regras_duras : []), ...(Array.isArray(b.regras_duras) ? b.regras_duras : [])];
   if (duras.length) linhas.push(`Regras duras (nunca quebre): ${duras.join(" ")}`);
   if (Array.isArray(b.grafia) && b.grafia.length) linhas.push(`Grafia (certo → errado; confira antes de entregar): ${b.grafia.join("; ")}.`);
+  if (Array.isArray(b.angulos) && b.angulos.length) linhas.push(`Ângulos que o público já respondeu (use como pauta antes de ideia nova): ${b.angulos.join("; ")}.`);
   const hip = (Array.isArray(b.aprendizados) ? b.aprendizados : []).map(lerAprendizado).filter((a: Aprendizado) => a.status === "hipotese");
   if (hip.length) linhas.push(`Aprendizados em hipótese (siga, mas reconfira com os números e diga se subiu para firme ou caiu): ${hip.map((a: Aprendizado) => a.regra).join("; ")}.`);
   return linhas.join("\n");
