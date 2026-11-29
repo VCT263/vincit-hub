@@ -1,6 +1,7 @@
 /* Direcionamento da marca para a IA: um texto só, montado a partir da marca criada no Design,
    que vai junto de todo pedido de post, legenda, roteiro e edição de vídeo (fila do HUB e conector do Claude).
    Sem React: roda no navegador, nas rotas de API e no conector MCP. */
+import { regrasText } from "./regrasMarca";
 
 const arr = (v: any): string[] => (Array.isArray(v) ? v.filter(Boolean).map(String) : v ? String(v).split(/\n+/).filter(Boolean) : []);
 const norm = (s: string) => (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
@@ -102,6 +103,7 @@ export function brandPrompt(d: any): string {
       "- Gancho falado nos 2 primeiros segundos; um CTA só no fim.",
       line("Regras de ouro na edição", arr(b.regras_ouro).filter((r) => /camera|roteiro|ideia|corpo|nome|grav/i.test(norm(r)))),
     ]),
+    regrasText(d),
     block("Antes de entregar, confira", [
       "- Soa como as frases da marca? Usa alguma palavra da lista Nunca?",
       "- Cores e letras são as do manual, na proporção certa?",
