@@ -10,7 +10,7 @@ import { createClient } from "@/lib/supabase/client";
 import { normalizeBrief, type Brief } from "@/lib/briefs";
 import { salvarNoDrive } from "@/lib/drive";
 import { MotionFrame, exportarHtml, infoComposicao, montarDoc, variaveisDeclaradas } from "@/lib/motion/html";
-import { eventosHtml, mixarEventos } from "@/lib/motion/som";
+import { eventosHtml, mixarEventos, type EventosHtml } from "@/lib/motion/som";
 import { ehEstiloSom } from "@/lib/editor/som";
 import { EstiloSomSelect } from "@/components/av/EstiloSom";
 
@@ -208,7 +208,7 @@ export function Previa({ html, valores, w, h, duracao, className = "", som, cena
   const [grade, setGrade] = useState(false);
   const doc = useMemo(() => montarDoc(html, valores), [html, valores]);
   // som da prévia: a trilha de efeitos é montada uma vez e toca junto, a partir do segundo em que a peça está
-  const [tweens, setTweens] = useState<[number, number][] | null>(null);
+  const [tweens, setTweens] = useState<EventosHtml | null>(null);
   const [mudo, setMudo] = useState(false);
   const trilha = useRef<AudioBuffer | null>(null);
   const actx = useRef<AudioContext | null>(null);

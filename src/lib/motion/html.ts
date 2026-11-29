@@ -5,7 +5,7 @@
  * o html-to-image (MIT) fotografa o quadro e o Mediabunny grava MP4 ou WebM transparente.
  */
 import { AudioBufferSource, BufferTarget, CanvasSource, Mp4OutputFormat, Output, QUALITY_HIGH, WebMOutputFormat, canEncodeAudio, canEncodeVideo } from "mediabunny";
-import { eventosHtml, mixarEventos } from "./som";
+import { eventosHtml, mixarEventos, type EventosHtml } from "./som";
 import type { Brief } from "@/lib/briefs";
 import { briefEmTexto } from "@/lib/briefs";
 import { ESTILOS_TEXTO } from "./estilos-texto";
@@ -73,7 +73,8 @@ else if(d.cmd==='play'){await ready();window.__player.play();parent.postMessage(
 else if(d.cmd==='pause'){await ready();window.__player.pause();parent.postMessage({__hub:'motion',id:d.id,ok:true,t:window.__player.getTime()},'*')}
 else if(d.cmd==='eventos'){await ready();var tls=window.__timelines||{};var tl=tls.main||tls[Object.keys(tls)[0]];var out=[];
 if(tl&&tl.getChildren){tl.getChildren(true,true,false).forEach(function(c){var st=c.startTime(),p=c.parent;while(p&&p!==tl){st+=p.startTime();p=p.parent}if(out.length<400)out.push([st,c.duration()])})}
-parent.postMessage({__hub:'motion',id:d.id,ok:true,tweens:out},'*')}
+var sons=[];if(tl&&tl.labels){for(var k in tl.labels){if(/^som[:-]/.test(k)&&sons.length<60)sons.push([tl.labels[k],k])}}
+parent.postMessage({__hub:'motion',id:d.id,ok:true,tweens:out,sons:sons},'*')}
 else if(d.cmd==='time'){parent.postMessage({__hub:'motion',id:d.id,ok:true,t:window.__player?window.__player.getTime():0,playing:window.__player?window.__player.isPlaying():false},'*')}
 else if(d.cmd==='frame'){await seek(d.t);var el=root();if(d.transparente){document.documentElement.style.background='transparent';document.body.style.background='transparent'}
 var c=await htmlToImage.toCanvas(el,{width:d.w,height:d.h,pixelRatio:1,cacheBust:false,backgroundColor:d.transparente?undefined:getComputedStyle(el).backgroundColor});
@@ -138,8 +139,8 @@ export class MotionFrame {
   seek(t: number) { return this.ask({ cmd: "seek", t }); }
   play() { return this.ask({ cmd: "play" }); }
   pause() { return this.ask({ cmd: "pause" }); }
-  /** inícios e durações das animações da timeline (para pôr os efeitos sonoros no tempo certo) */
-  async eventos(): Promise<[number, number][]> { try { return (await this.ask({ cmd: "eventos" }, 8000)).tweens || []; } catch { return []; } }
+  /** inícios e durações das animações da timeline e as marcas de som (rótulos "som:papel") para pôr os efeitos no tempo certo */
+  async eventos(): Promise<EventosHtml> { try { const r = await this.ask({ cmd: "eventos" }, 8000); return { tweens: r.tweens || [], sons: r.sons || [] }; } catch { return { tweens: [], sons: [] }; } }
   time() { return this.ask({ cmd: "time" }, 3000) as Promise<{ t: number; playing: boolean }>; }
   async frame(t: number, w: number, h: number, transparente = false): Promise<ImageBitmap> { return (await this.ask({ cmd: "frame", t, w, h, transparente })).bmp; }
   destroy() { window.removeEventListener("message", this.onMsg); }
@@ -225,6 +226,7 @@ Contrato técnico (sem isso a peça não roda nem exporta):
 - Se o CSS já tem transform num elemento, anime com fromTo partindo do mesmo valor.
 - Nada de Math.random, Date.now, fetch, imagens de fora ou vídeos. Grão e texturas com SVG inline (feTurbulence) ou CSS.
 - Se o elemento repete (pontos, letras, itens), gere com um laço no script.
+- Marque os momentos de som com rótulos na timeline: tl.addLabel("som:<papel>:<n>", segundo), no segundo exato em que o movimento acontece. Papéis: abertura (a primeira coisa que aparece), entrada (um título ou bloco entra), itens (cada item, marcador ou toque pequeno), destaque (a palavra, número ou botão principal assenta ou é apertado), transicao (cortina, troca de cena, cartão que passa), marca (logo ou assinatura). De 3 a 8 rótulos por peça, só onde o olho precisa ouvir; nunca no empurrão de câmera, no grão ou em pontos em escada.
 
 Direção (o que separa motion de marca de motion de IA):
 - Curvas: entrada com expo.out ou power3.out, saída com power2.in ou expo.inOut; escada de 0,08 a 0,15 s; nada linear, exceto o empurrão lento de câmera no fundo.
