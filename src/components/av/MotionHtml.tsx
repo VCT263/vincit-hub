@@ -11,11 +11,7 @@ import { normalizeBrief, type Brief } from "@/lib/briefs";
 import { salvarNoDrive } from "@/lib/drive";
 import { MotionFrame, exportarHtml, infoComposicao, montarDoc, variaveisDeclaradas } from "@/lib/motion/html";
 import { eventosHtml, mixarEventos, type EventosHtml } from "@/lib/motion/som";
-<<<<<<< HEAD
 import { ehEstiloSom, ehPaletaSom, type PaletaSom } from "@/lib/editor/som";
-=======
-import { ehEstiloSom } from "@/lib/editor/som";
->>>>>>> 841ebc5e10444c968442d07a6d505ea9cf3c7a86
 import { EstiloSomSelect } from "@/components/av/EstiloSom";
 
 export type HtmlRow = { id: string; titulo: string; spec: any; status: string; account_id?: string | null; kit_id?: string | null };
