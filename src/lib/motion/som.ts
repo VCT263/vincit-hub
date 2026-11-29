@@ -2,7 +2,7 @@
  * Som do Motion: escolhe os efeitos do estilo de som (public/sons) para cada cena e mistura numa trilha.
  * O pico de cada som (sons.json, gerado por scripts/gerar-sons.py) cai em cima do movimento.
  */
-import { ehEstiloSom, type EstiloSom } from "@/lib/editor/som";
+import { ehEstiloSom, ehPaletaSom, type EstiloSom, type PaletaSom } from "@/lib/editor/som";
 import { motionDuration, type MotionSpec } from "./engine";
 import PICOS from "./sons.json";
 
@@ -48,28 +48,34 @@ export async function trilhaSom(s: MotionSpec, sampleRate = 48000): Promise<Audi
 }
 
 /** Mistura os sons do estilo nos momentos dados (usado pelo motor de cenas e pelas peças HyperFrames). */
-export async function mixarEventos(estilo: string | undefined, ev: [number, PapelSom][], total: number, sampleRate = 48000): Promise<AudioBuffer | null> {
-  if (!ehEstiloSom(estilo) || typeof OfflineAudioContext === "undefined") return null;
+export type EventoSom = [number, PapelSom] | [number, PapelSom, string];
+export async function mixarEventos(estilo: string | undefined, ev: EventoSom[], total: number, sampleRate = 48000, paleta?: PaletaSom | null): Promise<AudioBuffer | null> {
+  const temPaleta = ehPaletaSom(paleta);
+  if ((!ehEstiloSom(estilo) && !temPaleta) || typeof OfflineAudioContext === "undefined") return null;
   if (!total || !ev.length) return null;
   const ctx = new OfflineAudioContext(2, Math.ceil(total * sampleRate), sampleRate);
-  const papeis = Array.from(new Set(ev.map((e) => e[1])));
-  const buf: Partial<Record<PapelSom, AudioBuffer>> = {};
-  await Promise.all(papeis.map(async (p) => {
-    const r = await fetch(`/sons/${estilo}/${p}.mp3`);
-    if (r.ok) buf[p] = await ctx.decodeAudioData(await r.arrayBuffer());
+  // som de cada evento: a ação da paleta da marca quando a peça marcou uma; senão o papel no estilo
+  const chave = (e: EventoSom) => (temPaleta && e[2] && paleta!.acoes[e[2]] ? "@" + e[2] : ehEstiloSom(estilo) ? e[1] : "");
+  const buf: Record<string, AudioBuffer> = {};
+  await Promise.all(Array.from(new Set(ev.map(chave))).filter(Boolean).map(async (k) => {
+    const url = k.startsWith("@") ? paleta!.acoes[k.slice(1)].url : `/sons/${estilo}/${k}.mp3`;
+    const r = await fetch(url).catch(() => null);
+    if (r?.ok) buf[k] = await ctx.decodeAudioData(await r.arrayBuffer());
   }));
-  const picos = (PICOS as Record<string, Record<string, number>>)[estilo] || {};
-  const master = ctx.createGain(); master.gain.value = GANHO_ESTILO[estilo] ?? 1; master.connect(ctx.destination);
+  const picos = (PICOS as Record<string, Record<string, number>>)[estilo || ""] || {};
+  const master = ctx.createGain(); master.gain.value = ehEstiloSom(estilo) ? GANHO_ESTILO[estilo] ?? 1 : 1; master.connect(ctx.destination);
   let ultimo = -1;
-  for (const [t, p] of ev) {
-    const b = buf[p];
+  for (const e of ev) {
+    const [t, p] = e; const k = chave(e);
+    const b = buf[k];
     if (!b) continue;
     if (p !== "itens" && t - ultimo < 0.12) continue; // dois sons grandes colados viram ruído
     if (p !== "itens") ultimo = t;
-    const ini = t - (picos[p] || 0);
+    const acao = k.startsWith("@") ? paleta!.acoes[k.slice(1)] : null;
+    const ini = t - (acao ? acao.pico || 0 : picos[p] || 0);
     const src = ctx.createBufferSource(); src.buffer = b;
-    const g = ctx.createGain(); g.gain.value = GANHO[p];
-    src.connect(g).connect(master);
+    const g = ctx.createGain(); g.gain.value = acao?.ganho ?? GANHO[p];
+    src.connect(g).connect(acao ? ctx.destination : master); // a paleta já vem com o ganho certo
     src.start(Math.max(0, ini), Math.max(0, -ini));
   }
   return ctx.startRendering();
@@ -85,16 +91,17 @@ const PAPEIS: PapelSom[] = ["abertura", "entrada", "itens", "destaque", "transic
  * empurrão de câmera e fundos longos ficam de fora), juntas a cada 0,45 s, com abertura, trocas de cena
  * e destaque na última entrada.
  */
-export function eventosHtml(ev0: EventosHtml | [number, number][], cenas: { inicio: number }[], total: number): [number, PapelSom][] {
+export function eventosHtml(ev0: EventosHtml | [number, number][], cenas: { inicio: number }[], total: number): EventoSom[] {
   const { tweens, sons } = Array.isArray(ev0) ? { tweens: ev0, sons: [] as [number, string][] } : ev0;
   const fim = Math.max(0, total - 0.1);
-  const marcados = (sons || []).map(([t, nome]) => [t, String(nome).split(/[:-]/)[1]] as [number, string])
-    .filter(([t, p]) => t >= 0 && t < fim && (PAPEIS as string[]).includes(p)) as [number, PapelSom][];
+  // rótulo "som:<papel>[:n][@acao]": a ação é o som da paleta da marca
+  const marcados = (sons || []).map(([t, nome]) => { const [base, acao] = String(nome).split("@"); const p = base.split(/[:-]/)[1]; return (acao ? [t, p, acao.trim()] : [t, p]) as EventoSom; })
+    .filter(([t, p]) => t >= 0 && t < fim && (PAPEIS as string[]).includes(p));
   if (marcados.length) return marcados.sort((a, b) => a[0] - b[0]).slice(0, 24);
   let ini = tweens.filter(([t, d]) => d >= 0.12 && d <= 1.6 && t >= 0 && t < fim).map(([t]) => t).sort((a, b) => a - b);
   if (!ini.length) ini = cenas.map((c) => c.inicio).filter((t) => t < fim);
   const trocas = cenas.map((c) => c.inicio).filter((t) => t > 0.3 && t < fim);
-  const ev: [number, PapelSom][] = [[Math.min(ini[0] ?? 0, 0.3), "abertura"]];
+  const ev: EventoSom[] = [[Math.min(ini[0] ?? 0, 0.3), "abertura"]];
   for (const t of trocas) ev.push([t, "transicao"]);
   let ultimo = ev[0][0];
   const resto = ini.filter((t) => t - ev[0][0] > 0.45 && !trocas.some((x) => Math.abs(x - t) < 0.3));

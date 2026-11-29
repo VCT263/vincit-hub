@@ -317,6 +317,18 @@ export default function KitPage() {
                     <Field label="Estilo dos efeitos sonoros"><EstiloSomSelect value={d.regras?.som_estilo} onChange={(v) => set(["regras", "som_estilo"], v)} vazio="Sem estilo definido" /></Field>
                     <p className="text-[11px] text-fog mt-1">O Motion exporta com os sons deste estilo, e o Claude segue o mesmo estilo na edição.</p>
                   </div>
+                  {d.regras?.paleta_som?.acoes && Object.keys(d.regras.paleta_som.acoes).length > 0 && (
+                    <div className="mt-4">
+                      <p className="text-xs text-fog mb-2">Paleta da marca{d.regras.paleta_som.nome ? ` · ${d.regras.paleta_som.nome}` : ""}: um som para cada ação. O Claude escolhe qual toca em cada momento do motion.{d.regras.paleta_som.porque ? ` ${d.regras.paleta_som.porque}` : ""}</p>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                        {Object.entries(d.regras.paleta_som.acoes).map(([id, a]) => (
+                          <button key={id} type="button" className="flex items-center gap-2 text-left rounded-md border border-line px-2.5 py-1.5 hover:bg-white/5" onClick={() => { const au = new Audio(a.url); au.volume = a.ganho ?? 1; au.play().catch(() => {}); }}>
+                            <span className="text-xs">▶</span><span className="text-xs font-medium">{id}</span><span className="text-[11px] text-fog truncate">{a.desc}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </Group>
                 <Group title="Vocabulário da marca">
                   <p className="text-xs text-fog mb-2">Nomes que a transcrição erra. Uma troca por linha, no formato errado = certo. O Editor corrige a legenda sozinho.</p>
