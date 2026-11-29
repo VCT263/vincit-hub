@@ -7,16 +7,19 @@ import { createClient } from "@/lib/supabase/client";
 import { useAI } from "@/lib/useAI";
 import { I } from "@/components/icons";
 import Modal from "@/components/agency/Modal";
-import { DEFAULT_KIT, SIZES, canvaNew, download, drawSlide, kitFrom, loadFonts, shrink, uid, type Kit, type Slide } from "@/lib/design";
+import { DEFAULT_KIT, SIZES, canvaNew, download, kitFrom, loadFonts, shrink, uid, type Kit, type Slide } from "@/lib/design";
+import { ESTILOS_FOTO, drawPiece, fotosDa, fotosDaMarca, isModa } from "@/lib/pecasModa";
 
 const LAYOUTS: [Slide["layout"], string][] = [["capa", "Capa"], ["texto", "Texto"], ["lista", "Lista"], ["citacao", "Frase"], ["cta", "Chamada"]];
+const MODA: [Slide["layout"], string][] = [["editorial", "Foto inteira"], ["moldura", "Moldura"], ["dividido", "Foto + texto"], ["grade", "Grade"], ["ficha", "Ficha da peça"]];
+const AJ: { k: "luz" | "contraste" | "temperatura" | "saturacao"; l: string }[] = [{ k: "luz", l: "Luz" }, { k: "contraste", l: "Contraste" }, { k: "temperatura", l: "Temperatura" }, { k: "saturacao", l: "Saturação" }];
 const BGS: [Slide["bg"], string][] = [["primaria", "Primária"], ["escuro", "Escuro"], ["claro", "Claro"], ["destaque", "Destaque"], ["imagem", "Foto"]];
 
 function Canvas({ slide, kit, size, n, total, w, onReady }: { slide: Slide; kit: Kit; size: { w: number; h: number }; n: number; total: number; w: number; onReady?: (c: HTMLCanvasElement) => void }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     let alive = true;
-    loadFonts([kit.title, kit.body]).then(() => { if (alive && ref.current) drawSlide(ref.current, slide, kit, { w: w, h: Math.round(w * size.h / size.w) }, n, total).then(() => alive && ref.current && onReady?.(ref.current)); });
+    loadFonts([kit.title, kit.body, kit.accent || ""]).then(() => { if (alive && ref.current) drawPiece(ref.current, slide, kit, { w: w, h: Math.round(w * size.h / size.w) }, n, total).then(() => alive && ref.current && onReady?.(ref.current)); });
     return () => { alive = false; };
   }, [slide, kit, size, n, total, w]); // eslint-disable-line
   return <canvas ref={ref} className="w-full h-auto block rounded-lg" />;
@@ -36,6 +39,9 @@ export default function PieceEditor() {
   const { run, busy, error } = useAI();
   const timer = useRef<any>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const [slot, setSlot] = useState(0);
+  const [galeria, setGaleria] = useState(false);
+  const [subindo, setSubindo] = useState(false);
 
   useEffect(() => {
     const s = createClient();
@@ -68,11 +74,11 @@ export default function PieceEditor() {
   const del = () => { if (slides.length < 2) return; setSlides(slides.filter((_, i) => i !== cur)); setCur(Math.max(0, cur - 1)); };
 
   async function exportAll(only?: number) {
-    await loadFonts([kit.title, kit.body]);
+    await loadFonts([kit.title, kit.body, kit.accent || ""]);
     const list = only != null ? [only] : slides.map((_, i) => i);
     for (const i of list) {
       const c = document.createElement("canvas");
-      await drawSlide(c, slides[i], kit, size, i + 1, slides.length);
+      await drawPiece(c, slides[i], kit, size, i + 1, slides.length);
       download(c.toDataURL("image/png"), `${(p.title || "peca").replace(/[^\w\-]+/g, "-")}-${String(i + 1).padStart(2, "0")}.png`);
       await new Promise((r) => setTimeout(r, 350));
     }
@@ -88,7 +94,9 @@ export default function PieceEditor() {
     const r: any = await run("carousel_copy", { tema, pages: p.kind === "peca" ? 1 : Math.max(4, Math.min(10, slides.length || 6)), brand: brand ? brandPrompt(brand.data || {}) : "", kind: p.kind });
     if (!r?.slides?.length) return;
     const okL = LAYOUTS.map((x) => x[0]), okB = BGS.map((x) => x[0]);
-    setSlides(r.slides.map((x: any, i: number) => ({ id: uid(), layout: okL.includes(x.layout) ? x.layout : i === 0 ? "capa" : "texto", kicker: x.kicker || "", title: x.title || "", body: x.body || "", bg: okB.includes(x.bg) && x.bg !== "imagem" ? x.bg : i === 0 ? "primaria" : "claro" })));
+    // página de moda já montada (com fotos) mantém o layout e as fotos; só o texto muda
+    setSlides(r.slides.map((x: any, i: number) => slides[i] && (isModa(slides[i].layout) || slides[i].img) ? { ...slides[i], kicker: x.kicker || "", title: x.title || "", body: x.body || "" }
+      : ({ id: uid(), layout: okL.includes(x.layout) ? x.layout : i === 0 ? "capa" : "texto", kicker: x.kicker || "", title: x.title || "", body: x.body || "", bg: okB.includes(x.bg) && x.bg !== "imagem" ? x.bg : i === 0 ? "primaria" : "claro" })));
     if (r.legenda) setData({ caption: r.legenda });
     setCur(0); setAi(false);
   }
@@ -101,6 +109,60 @@ export default function PieceEditor() {
     const sl: Slide[] = [{ id: uid(), layout: "capa", title: c.title, bg: "primaria" }, ...parts.map((t: string) => { const [first, ...rest] = t.split("\n"); return { id: uid(), layout: "texto" as const, title: first.slice(0, 90), body: rest.join(" ").slice(0, 240), bg: "claro" as const }; })];
     setSlides(sl); setCur(0); setQuadro(null); setRow({ title: c.title });
   }
+
+  const fotosMarca = useMemo(() => fotosDaMarca(brand), [brand]);
+  const moda = !!s && isModa(s.layout);
+  const lista = s ? fotosDa(s) : [];
+  const sl = Math.min(slot, Math.max(0, lista.length - 1));
+  useEffect(() => { setSlot(0); }, [cur]);
+  // põe a foto no espaço escolhido (layout de moda) ou no fundo (layouts simples)
+  const porFoto = (url: string) => {
+    if (!s) return;
+    if (moda) { const imgs = [...lista]; imgs[sl] = url; const crop = [...(s.crop || [])]; crop[sl] = {}; up({ imgs, crop }); }
+    else up({ img: url, bg: "imagem" });
+  };
+  async function subir(f: File) {
+    setSubindo(true);
+    try {
+      const data = await shrink(f, 1800, .86);
+      const sb = createClient(); const { data: { user } } = await sb.auth.getUser();
+      const path = `${user?.id || "anon"}/design/pecas/${uid()}.jpg`;
+      const { error: e } = await sb.storage.from("midia").upload(path, await (await fetch(data)).blob(), { contentType: "image/jpeg", upsert: false });
+      // sem Storage, a foto fica dentro da peça mesmo (menor)
+      porFoto(e ? await shrink(f, 1350, .85) : sb.storage.from("midia").getPublicUrl(path).data.publicUrl);
+    } finally { setSubindo(false); }
+  }
+  const crop = (s?.crop || [])[sl] || {};
+  const setCrop = (patch: any) => { if (!s) return; const c = [...(s.crop || [])]; while (c.length <= sl) c.push({}); c[sl] = { ...c[sl], ...patch }; up({ crop: c }); };
+  const fx = s?.foto || {};
+  const setFx = (patch: any) => up({ foto: { manterCor: true, intensidade: 100, ...fx, ...patch } });
+
+  const fotosPainel = s && (
+    <div className="space-y-3 border-y border-line py-3">
+      <div className="flex items-center justify-between"><label className="label !mb-0">Fotos</label>
+        {s.layout === "grade" && <div className="flex gap-1">{[2, 3, 4].map((k) => <button key={k} onClick={() => up({ imgs: Array.from({ length: k }, (_, i) => lista[i] || "") })} className={`chip !px-2 !py-0.5 text-[11px] ${lista.length === k ? "chip-mint" : ""}`}>{k}</button>)}</div>}
+      </div>
+      <div className="flex gap-2">{lista.map((u, i) => (
+        <button key={i} onClick={() => setSlot(i)} className={`w-14 aspect-[4/5] rounded-md overflow-hidden border-2 bg-panel2 grid place-items-center text-[10px] text-fog ${i === sl ? "border-mint" : "border-line"}`}>{u ? <img src={u} alt="" className="w-full h-full object-cover" /> : `Foto ${i + 1}`}</button>
+      ))}</div>
+      <div className="grid grid-cols-2 gap-2">
+        <button onClick={() => fileRef.current?.click()} disabled={subindo} className="btn btn-ghost btn-sm">{subindo ? "Subindo…" : "Do aparelho"}</button>
+        <button onClick={() => setGaleria(true)} className="btn btn-ghost btn-sm">Da marca{fotosMarca.length ? ` · ${fotosMarca.length}` : ""}</button>
+      </div>
+      {lista[sl] && <>
+        <p className="font-mono text-[10px] uppercase tracking-widest text-fog">Enquadrar a foto {sl + 1}</p>
+        {([["x", "Horizontal", 0, 1, .01, .5], ["y", "Vertical", 0, 1, .01, .5], ["zoom", "Zoom", 1, 3, .05, 1]] as const).map(([k, l, a, b, st, def]) => (
+          <label key={k} className="block text-xs text-fog">{l}<input type="range" min={a} max={b} step={st} value={(crop as any)[k] ?? def} onChange={(e) => setCrop({ [k]: Number(e.target.value) })} className="w-full accent-[var(--color-mint)]" /></label>
+        ))}
+      </>}
+      <p className="font-mono text-[10px] uppercase tracking-widest text-fog">Editar as fotos desta página</p>
+      <div className="flex flex-wrap gap-1.5">{ESTILOS_FOTO.map((e) => <button key={e.id} onClick={() => setFx({ estilo: e.id })} className={`chip !px-2 !py-0.5 text-[11px] ${(fx.estilo || "") === e.id ? "chip-mint" : ""}`}>{e.nome}</button>)}</div>
+      {fx.estilo && <label className="block text-xs text-fog">Força do estilo<input type="range" min={0} max={100} value={fx.intensidade ?? 100} onChange={(e) => setFx({ intensidade: Number(e.target.value) })} className="w-full accent-[var(--color-mint)]" /></label>}
+      {AJ.map((a) => <label key={a.k} className="block text-xs text-fog">{a.l}<input type="range" min={-60} max={60} value={fx[a.k] || 0} onChange={(e) => setFx({ [a.k]: Number(e.target.value) })} className="w-full accent-[var(--color-mint)]" /></label>)}
+      <label className="flex items-center gap-2 text-sm cursor-pointer"><input type="checkbox" className="accent-[var(--color-mint)]" checked={fx.manterCor ?? true} onChange={(e) => setFx({ manterCor: e.target.checked })} />Manter a cor da peça</label>
+      {(fx.estilo || AJ.some((a) => fx[a.k])) && <button onClick={() => up({ foto: undefined })} className="btn btn-ghost btn-sm w-full">Voltar à foto original</button>}
+    </div>
+  );
 
   if (!p) return <div className="card h-96 animate-pulse" />;
 
@@ -152,17 +214,24 @@ export default function PieceEditor() {
                 <button onClick={del} className="btn btn-ghost btn-sm !px-2 hover:!text-danger" aria-label="Apagar"><I.trash className="w-3.5 h-3.5" /></button>
               </div>}
             </div>
-            <div><label className="label">Layout</label><div className="flex flex-wrap gap-1.5">{LAYOUTS.map(([k, l]) => <button key={k} onClick={() => up({ layout: k })} className={`chip !px-2.5 !py-1 ${s.layout === k ? "chip-mint" : ""}`}>{l}</button>)}</div></div>
-            <div><label className="label">Fundo</label><div className="flex flex-wrap gap-1.5">{BGS.map(([k, l]) => (
+            <div><label className="label">Layout com foto (moda e produto)</label><div className="flex flex-wrap gap-1.5">{MODA.map(([k, l]) => <button key={k} onClick={() => up({ layout: k, bg: k === "editorial" ? "imagem" : s.bg === "imagem" ? "claro" : s.bg, imgs: s.imgs?.length ? s.imgs : s.img ? [s.img] : k === "grade" ? ["", "", ""] : [""] })} className={`chip !px-2.5 !py-1 ${s.layout === k ? "chip-mint" : ""}`}>{l}</button>)}</div></div>
+            <div><label className="label">Layout só texto</label><div className="flex flex-wrap gap-1.5">{LAYOUTS.map(([k, l]) => <button key={k} onClick={() => up({ layout: k, ...(isModa(s.layout) && s.imgs?.[0] ? { img: s.imgs[0], bg: "imagem" as const } : {}) })} className={`chip !px-2.5 !py-1 ${s.layout === k ? "chip-mint" : ""}`}>{l}</button>)}</div></div>
+            {moda && fotosPainel}
+            {!(moda && s.layout === "editorial") && <div><label className="label">{moda ? "Cor do fundo" : "Fundo"}</label><div className="flex flex-wrap gap-1.5">{BGS.filter(([k]) => !moda || k !== "imagem").map(([k, l]) => (
               <button key={k} onClick={() => (k === "imagem" && !s.img ? fileRef.current?.click() : up({ bg: k }))} className={`chip !px-2.5 !py-1 ${s.bg === k ? "chip-mint" : ""}`}>
                 {k !== "imagem" && <span className="w-3 h-3 rounded-full border border-line" style={{ background: kit.colors[l === "Primária" ? "Primária" : l] }} />}{l}</button>
-            ))}</div></div>
-            {kit.pattern && s.bg !== "imagem" && <label className="flex items-center gap-2 text-sm cursor-pointer"><input type="checkbox" className="accent-[var(--color-mint)]" checked={s.grafismo ?? (s.layout === "capa" || s.layout === "cta")} onChange={(e) => up({ grafismo: e.target.checked })} />Grafismo da marca no fundo</label>}
-            <input ref={fileRef} type="file" accept="image/*" hidden onChange={async (e) => { const f = e.target.files?.[0]; if (f) up({ img: await shrink(f, 1350, .85), bg: "imagem" }); e.target.value = ""; }} />
-            {s.bg === "imagem" && <button onClick={() => fileRef.current?.click()} className="btn btn-ghost btn-sm w-full">{s.img ? "Trocar foto" : "Escolher foto"}</button>}
+            ))}</div></div>}
+            {kit.pattern && !moda && s.bg !== "imagem" && <label className="flex items-center gap-2 text-sm cursor-pointer"><input type="checkbox" className="accent-[var(--color-mint)]" checked={s.grafismo ?? (s.layout === "capa" || s.layout === "cta")} onChange={(e) => up({ grafismo: e.target.checked })} />Grafismo da marca no fundo</label>}
+            <input ref={fileRef} type="file" accept="image/*" hidden onChange={async (e) => { const f = e.target.files?.[0]; if (f) await subir(f); e.target.value = ""; }} />
+            {!moda && s.bg === "imagem" && <button onClick={() => fileRef.current?.click()} className="btn btn-ghost btn-sm w-full">{s.img ? "Trocar foto" : "Escolher foto"}</button>}
             <div><label className="label">Chamada pequena</label><input value={s.kicker || ""} onChange={(e) => up({ kicker: e.target.value })} className="input" placeholder="Ex.: GUIA RÁPIDO" /></div>
-            <div><label className="label">Título</label><textarea value={s.title} onChange={(e) => up({ title: e.target.value })} rows={2} className="input" /></div>
+            <div><label className="label">Título</label><textarea value={s.title} onChange={(e) => up({ title: e.target.value })} rows={2} className="input" />{moda && <p className="text-[11px] text-fog mt-1">Ponha *uma palavra* entre asteriscos para ela sair na cor de destaque da marca.</p>}</div>
             <div><label className="label">{s.layout === "lista" ? "Itens (um por linha)" : "Texto"}</label><textarea value={s.body || ""} onChange={(e) => up({ body: e.target.value })} rows={s.layout === "lista" ? 4 : 3} className="input" /></div>
+            {s.layout === "ficha" && <div className="grid grid-cols-2 gap-2">
+              <div><label className="label">Tamanhos</label><input value={s.info || ""} onChange={(e) => up({ info: e.target.value })} className="input" placeholder="Do 38 ao 46" /></div>
+              <div><label className="label">Preço</label><input value={s.price || ""} onChange={(e) => up({ price: e.target.value })} className="input" placeholder="R$ 189,90" /></div>
+              <p className="col-span-2 text-[11px] text-fog">Preço e tamanhos iguais aos da loja (Nuvemshop). Deixe em branco para não aparecer.</p>
+            </div>}
             <button onClick={() => exportAll(cur)} className="btn btn-ghost btn-sm w-full"><I.download className="w-3.5 h-3.5" />Baixar só esta</button>
           </div>
         )}
@@ -174,6 +243,13 @@ export default function PieceEditor() {
         <p className="text-xs text-fog mt-2">{brand ? `Usa o briefing da marca ${brand.data?.brief?.nome || brand.title}.` : "Escolha uma marca no topo para o texto seguir o tom dela."} O pedido vai para a fila do Claude (sua assinatura) e o texto aparece aqui quando ele responder. Substitui os textos atuais.</p>
         {error && <p className="text-danger text-sm mt-2">{error}</p>}
         <button onClick={askClaude} disabled={busy || !tema.trim()} className="btn btn-mint mt-4 w-full"><I.spark className="w-4 h-4" />{busy ? "Esperando o Claude…" : "Pedir o texto"}</button>
+      </Modal>
+
+      <Modal open={galeria} title="Fotos da marca" onClose={() => setGaleria(false)}>
+        {!fotosMarca.length && <p className="text-sm text-fog">Esta marca ainda não tem fotos no Design. Use “Do aparelho”.</p>}
+        <div className="grid grid-cols-3 gap-2">{fotosMarca.map((f) => (
+          <button key={f.url} onClick={() => { porFoto(f.url); setGaleria(false); }} className="aspect-[4/5] rounded-lg overflow-hidden border border-line hover:border-mint" title={f.nome}><img src={f.url} alt={f.nome} loading="lazy" className="w-full h-full object-cover" /></button>
+        ))}</div>
       </Modal>
 
       <Modal open={quadro !== null} title="Puxar um conteúdo do Quadro" onClose={() => setQuadro(null)}>
