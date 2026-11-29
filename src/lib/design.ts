@@ -44,6 +44,7 @@ export const BRIEF: { k: string; l: string; fields: BF[] }[] = [
     { k: "publico", l: "Para quem é", type: "textarea", ph: "Ex.: mulheres de 25 a 45 anos, classe B, que compram pelo Instagram e na loja." },
     { k: "concorrentes", l: "Concorrentes", type: "chips", ph: "Nome ou @perfil" },
     { k: "diferencial", l: "Diferencial", type: "textarea", ph: "O que só ela tem ou faz." },
+    { k: "pesquisa", l: "Pesquisa de mercado (código do nicho, concorrentes e oportunidade)", type: "textarea", ph: "O Claude preenche ao gerar a plataforma: o que o nicho costuma fazer, como os concorrentes se apresentam e o espaço livre para a marca." },
   ] },
   { k: "manifesto", l: "Manifesto e voz", fields: [
     ...MANIFESTO_FIELDS.filter((f) => ["frase_mae", "manifesto", "problema", "framework", "arquetipo", "territorio", "nao_e", "matriz_tom", "proibido", "regras_ouro", "estrutura", "fechamento", "ritmo", "indicadores", "visao"].includes(f.k)),
@@ -62,6 +63,11 @@ export const BRIEF: { k: string; l: string; fields: BF[] }[] = [
     { k: "nunca", l: "O que a marca nunca diz", type: "chips", ph: "Ex.: Imperdível!!! / Promoção relâmpago" },
   ] },
 ];
+
+/** campos que vêm do cliente e a IA não reescreve (nome, escolhas visuais, onde aparece) */
+export const BRIEF_DO_CLIENTE = ["nome", "estilo", "cores_gosta", "cores_evita", "aplicacoes"];
+/** campos que o Claude propõe ao gerar a plataforma */
+export const BRIEF_IA = () => BRIEF.flatMap((s) => s.fields).filter((f) => !BRIEF_DO_CLIENTE.includes(f.k));
 
 /** eixos de personalidade (0 = esquerda, 100 = direita) */
 export const AXES: [string, string, string][] = [
