@@ -22,7 +22,7 @@ export default function Pecas() {
       .then(({ data }) => {
         const bs = data || []; setBrands(bs);
         let salva = ""; try { salva = localStorage.getItem("pecas-marca") || ""; } catch {}
-        setMarca(bs.some((b) => b.id === salva) ? salva : bs.length === 1 ? bs[0].id : "");
+        setMarca(bs.some((b) => b.id === salva) ? salva : bs[0]?.id || "");
       });
   }, []);
   const escolher = (id: string) => { setMarca(id); try { localStorage.setItem("pecas-marca", id); } catch {} };
@@ -91,7 +91,7 @@ export default function Pecas() {
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 mb-8">
         {MODA_ESTATICOS.map((t) => (
           <button key={t.k} onClick={() => start("peca", t.k)} disabled={!!busy} className="card p-4 text-left hover:border-mint transition-colors flex gap-3 items-start">
-            <div className="w-10 h-12 shrink-0"><Mini l={t.slide.layout} /></div>
+            <div className={`${t.size === "9x16" ? "w-8" : "w-10"} h-12 shrink-0 flex`}><Mini l={t.slide.layout} /></div>
             <div><p className="font-mono text-[10px] text-mint">{t.size.replace("x", ":")} · post</p>
             <p className="font-semibold text-sm mt-0.5">{busy === t.k ? "Criando…" : t.l}</p>
             <p className="text-xs text-fog mt-1">{t.d}</p></div>
