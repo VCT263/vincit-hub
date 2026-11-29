@@ -85,6 +85,152 @@ async function statusFor(ctx: Ctx, stage: string) {
 const date = { type: "string", description: "Data no formato AAAA-MM-DD" };
 const accountId = { type: "string", description: "id do perfil (de listar_perfis). Opcional." };
 
+/* ── Cérebro Palas Atena: base de conhecimento da VINCIT ── */
+const CEREBRO_TIPOS = ["achado", "conceito", "decisao", "processo", "referencia", "teste", "pergunta"];
+const CEREBRO_CAMPOS = "id, titulo, corpo, tipo, areas, fonte, confianca, status, autor, validada_em, created_at, updated_at";
+const areasLimpa = (v: any) => [...new Set((Array.isArray(v) ? v : String(v || "").split(","))
+  .map((x: any) => String(x).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z\d]+/g, "-").replace(/^-|-$/g, "")).filter(Boolean))].slice(0, 8) as string[];
+
+async function cerebroLigacoes(ctx: Ctx, ids: string[]) {
+  if (!ids.length) return new Map<string, any[]>();
+  const lista = `(${ids.join(",")})`;
+  const { data } = await ctx.sb.from("cerebro_ligacoes").select("de_id, para_id, motivo").or(`de_id.in.${lista},para_id.in.${lista}`).limit(500);
+  const outros = [...new Set((data || []).flatMap((l: any) => [l.de_id, l.para_id]))];
+  const { data: ns } = outros.length ? await ctx.sb.from("cerebro_notas").select("id, titulo, status").in("id", outros) : { data: [] as any[] };
+  const nome = new Map((ns || []).map((n: any) => [n.id, n]));
+  const m = new Map<string, any[]>();
+  for (const l of data || []) {
+    for (const [a, b] of [[l.de_id, l.para_id], [l.para_id, l.de_id]]) {
+      if (!ids.includes(a)) continue;
+      const o: any = nome.get(b);
+      m.set(a, [...(m.get(a) || []), { nota_id: b, titulo: o?.titulo, status: o?.status, motivo: l.motivo }]);
+    }
+  }
+  return m;
+}
+
+function CEREBRO_TOOLS(): Tool[] {
+  return [
+    {
+      name: "cerebro_buscar",
+      title: "Buscar no cérebro (Palas Atena)",
+      description: "Busca notas no cérebro Palas Atena da VINCIT por assunto e áreas. Chame ANTES de pesquisar ou começar uma tarefa: o que já foi aprendido não se pesquisa de novo. Traz título (a conclusão), corpo, tipo, áreas, fonte, confiança, status (rascunho ou validada) e as ligações com outras notas. Notas validadas valem como regra; rascunhos são hipóteses a confirmar.",
+      inputSchema: { type: "object", properties: {
+        assunto: { type: "string", description: "Palavras do assunto (busca em título, áreas e corpo). Vazio lista as mais recentes." },
+        areas: { type: "array", items: { type: "string" }, description: "Filtra notas que tenham pelo menos uma destas áreas (ex.: instagram, audiovisual, comercial)." },
+        status: { type: "string", enum: ["todas", "validada", "rascunho"], default: "todas" },
+        limite: { type: "integer", minimum: 1, maximum: 50, default: 15 },
+      } },
+      readOnly: true,
+      needs: "cerebro",
+      run: async (ctx, a) => {
+        const limite = Math.min(50, Math.max(1, Number(a.limite) || 15));
+        const areas = areasLimpa(a.areas);
+        const assunto = String(a.assunto || "").trim().slice(0, 200);
+        const base = () => {
+          let q = ctx.sb.from("cerebro_notas").select(CEREBRO_CAMPOS).neq("status", "descartada");
+          if (a.status === "validada" || a.status === "rascunho") q = q.eq("status", a.status);
+          if (areas.length) q = q.overlaps("areas", areas);
+          return q;
+        };
+        let notas: any[] = [];
+        if (assunto) {
+          const { data, error } = await base().textSearch("busca", assunto, { type: "websearch", config: "portuguese" }).order("updated_at", { ascending: false }).limit(limite);
+          if (error) fail(error.message);
+          notas = data || [];
+          if (!notas.length) {
+            // sem resultado na busca por palavras: tenta qualquer palavra no título ou no corpo
+            const termos = assunto.split(/\s+/).filter((t) => t.length > 2).slice(0, 6).map((t) => t.replace(/[%,()*]/g, ""));
+            if (termos.length) {
+              const { data: d2 } = await base().or(termos.flatMap((t) => [`titulo.ilike.*${t}*`, `corpo.ilike.*${t}*`]).join(",")).order("updated_at", { ascending: false }).limit(limite);
+              notas = d2 || [];
+            }
+          }
+        } else {
+          const { data, error } = await base().order("updated_at", { ascending: false }).limit(limite);
+          if (error) fail(error.message);
+          notas = data || [];
+        }
+        const lig = await cerebroLigacoes(ctx, notas.map((n) => n.id));
+        const { count } = await ctx.sb.from("cerebro_notas").select("id", { count: "exact", head: true }).neq("status", "descartada");
+        return {
+          total_no_cerebro: count || 0,
+          encontradas: notas.length,
+          notas: notas.map((n) => ({ ...n, corpo: clip(n.corpo, 2000), ligacoes: lig.get(n.id) || [] })),
+          aviso: notas.length ? undefined : "Nada no cérebro sobre isso. Pesquise e, ao terminar, grave o achado com cerebro_salvar_nota (como rascunho).",
+        };
+      },
+    },
+    {
+      name: "cerebro_salvar_nota",
+      title: "Salvar nota no cérebro (rascunho)",
+      description: "Grava uma nota nova no cérebro Palas Atena como RASCUNHO. Regras: o título é a conclusão numa frase (não o tema); informe tipo, áreas, fonte (link, post, teste ou conversa) e confiança. Ligue a nota a pelo menos 1 nota existente (ids de cerebro_buscar) dizendo por quê; só a primeira nota do cérebro pode ir sem ligação. Poucas notas boas valem mais que muitas rasas: busque antes para não duplicar. A nota só vira validada com o ok do Vinícius (cerebro_validar_nota).",
+      inputSchema: { type: "object", required: ["titulo", "tipo", "areas", "fonte", "confianca"], properties: {
+        titulo: { type: "string", description: "A conclusão, numa frase. Ex.: Reels com gancho falado nos 2 primeiros segundos têm o dobro de envios por alcance." },
+        corpo: { type: "string", description: "Explicação, evidência e como aplicar (Markdown)." },
+        tipo: { type: "string", enum: CEREBRO_TIPOS },
+        areas: { type: "array", items: { type: "string" }, minItems: 1, maxItems: 8, description: "Áreas de atuação ou conhecimento do mapa (ex.: instagram, audiovisual, comercial, gestao)." },
+        fonte: { type: "string", description: "De onde veio: URL, post com data, teste feito, conversa." },
+        confianca: { type: "string", enum: ["alta", "media", "baixa"] },
+        ligacoes: { type: "array", items: { type: "object", required: ["nota_id", "motivo"], properties: { nota_id: { type: "string" }, motivo: { type: "string", description: "Por que as notas se ligam (confirma, contradiz, aplica, detalha…)." } } } },
+      } },
+      needs: "cerebro",
+      run: async (ctx, a) => {
+        const titulo = String(a.titulo || "").replace(/\s+/g, " ").trim();
+        if (titulo.length < 5) fail("O título precisa ser a conclusão da nota, numa frase.");
+        if (titulo.length > 200) fail("Título longo demais: deixe só a conclusão (até 200 caracteres) e leve o resto para o corpo.");
+        if (!CEREBRO_TIPOS.includes(a.tipo)) fail(`Tipo inválido. Use: ${CEREBRO_TIPOS.join(", ")}.`);
+        if (!["alta", "media", "baixa"].includes(a.confianca)) fail("Confiança: alta, media ou baixa.");
+        const areas = areasLimpa(a.areas);
+        if (!areas.length) fail("Informe ao menos uma área.");
+        const fonte = String(a.fonte || "").trim().slice(0, 1000);
+        if (fonte.length < 3) fail("Informe a fonte da nota.");
+        const ligs = (Array.isArray(a.ligacoes) ? a.ligacoes : []).map((l: any) => ({ nota_id: String(l?.nota_id || ""), motivo: String(l?.motivo || "").trim().slice(0, 500) }))
+          .filter((l: any, i: number, arr: any[]) => l.nota_id && arr.findIndex((x) => x.nota_id === l.nota_id) === i).slice(0, 10);
+        if (ligs.some((l: any) => l.motivo.length < 5)) fail("Cada ligação precisa do motivo (por que as notas se ligam).");
+        const { count } = await ctx.sb.from("cerebro_notas").select("id", { count: "exact", head: true }).neq("status", "descartada");
+        if (count && !ligs.length) fail("Ligue a nota a pelo menos 1 nota existente (use cerebro_buscar para achar os ids) e diga por quê.");
+        if (ligs.length) {
+          const { data: existem } = await ctx.sb.from("cerebro_notas").select("id").in("id", ligs.map((l: any) => l.nota_id));
+          const ok = new Set((existem || []).map((n: any) => n.id));
+          const faltam = ligs.filter((l: any) => !ok.has(l.nota_id)).map((l: any) => l.nota_id);
+          if (faltam.length) fail(`Nota(s) para ligar não encontrada(s): ${faltam.join(", ")}. Use cerebro_buscar.`);
+        }
+        const { data: igual } = await ctx.sb.from("cerebro_notas").select("id, status").ilike("titulo", titulo.replace(/[%_]/g, "")).neq("status", "descartada").limit(1);
+        if (igual?.length) fail(`Já existe uma nota com esse título (id ${igual[0].id}). Busque e complemente em vez de duplicar.`);
+        const { data: nota, error } = await ctx.sb.from("cerebro_notas").insert({
+          titulo, corpo: String(a.corpo || "").slice(0, 20000), tipo: a.tipo, areas, fonte, confianca: a.confianca, status: "rascunho", autor: "agente", owner_id: ctx.userId,
+        }).select("id").single();
+        if (error) fail(error.message);
+        if (ligs.length) {
+          const { error: e2 } = await ctx.sb.from("cerebro_ligacoes").insert(ligs.map((l: any) => ({ de_id: nota!.id, para_id: l.nota_id, motivo: l.motivo, owner_id: ctx.userId })));
+          if (e2) {
+            await ctx.sb.from("cerebro_notas").delete().eq("id", nota!.id);
+            fail(`Não gravei: falhou a ligação (${e2.message}).`);
+          }
+        }
+        return { ok: true, id: nota!.id, status: "rascunho", ligacoes: ligs.length, proximo_passo: "Mostre a nota ao Vinícius; com o ok dele, chame cerebro_validar_nota." };
+      },
+    },
+    {
+      name: "cerebro_validar_nota",
+      title: "Validar ou descartar nota do cérebro",
+      description: "Muda o status de uma nota do cérebro Palas Atena para validada ou descartada. Só chame depois do ok explícito do Vinícius nesta conversa, nunca por conta própria.",
+      inputSchema: { type: "object", required: ["nota_id", "status"], properties: { nota_id: { type: "string" }, status: { type: "string", enum: ["validada", "descartada", "rascunho"] } } },
+      needs: "cerebro",
+      run: async (ctx, a) => {
+        if (!["validada", "descartada", "rascunho"].includes(a.status)) fail("Status: validada, descartada ou rascunho.");
+        const { data, error } = await ctx.sb.from("cerebro_notas")
+          .update({ status: a.status, validada_em: a.status === "validada" ? new Date().toISOString() : null })
+          .eq("id", String(a.nota_id || "")).select("id, titulo, status").maybeSingle();
+        if (error) fail(error.message);
+        if (!data) fail("Nota não encontrada. Use cerebro_buscar.");
+        return { ok: true, ...data };
+      },
+    },
+  ];
+}
+
 export const TOOLS: Tool[] = [
   {
     name: "comecar_no_hub",
@@ -790,6 +936,7 @@ export const TOOLS: Tool[] = [
       return { ok: true, id: pg.id, versao: n, telas: telas.map((t: any) => t.slug), ver_no_hub: `${HUB_URL}/design/paginas/${pg.id}`, link_do_cliente: tk ? `${HUB_URL}/w/${tk.share_token}` : null };
     },
   },
+  ...CEREBRO_TOOLS(),
 ];
 
 export function allowed(t: Tool, acc: Access) {
