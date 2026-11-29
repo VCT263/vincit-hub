@@ -11,7 +11,7 @@ import { normalizeBrief, type Brief } from "@/lib/briefs";
 import { salvarNoDrive } from "@/lib/drive";
 import { MotionFrame, exportarHtml, infoComposicao, montarDoc, variaveisDeclaradas } from "@/lib/motion/html";
 import { eventosHtml, mixarEventos, type EventosHtml } from "@/lib/motion/som";
-import { ehEstiloSom } from "@/lib/editor/som";
+import { ehEstiloSom, ehPaletaSom, type PaletaSom } from "@/lib/editor/som";
 import { EstiloSomSelect } from "@/components/av/EstiloSom";
 
 export type HtmlRow = { id: string; titulo: string; spec: any; status: string; account_id?: string | null; kit_id?: string | null };
@@ -40,11 +40,18 @@ export default function MotionHtml({ row, onProduzir, onRefinar, onSaved }: {
 
   // estilo de som (28/11): o da peça; sem escolha, o do Kit de estilo (regras.som_estilo). "nenhum" = mudo
   const [som, setSom] = useState<string | undefined>(spec.som);
+  // paleta da marca (29/11): um som por ação ("som:destaque@botao"); vem do Kit (regras.paleta_som)
+  const [paleta, setPaleta] = useState<PaletaSom | null>(null);
   useEffect(() => {
-    if (spec.som || !row.kit_id) return;
-    createClient().from("av_style_kits").select("data").eq("id", row.kit_id).maybeSingle().then(({ data }) => { const e = (data as any)?.data?.regras?.som_estilo; if (ehEstiloSom(e)) setSom((s) => s || e); });
+    if (!row.kit_id) return;
+    createClient().from("av_style_kits").select("data").eq("id", row.kit_id).maybeSingle().then(({ data }) => {
+      const r = (data as any)?.data?.regras || {};
+      if (!spec.som && ehEstiloSom(r.som_estilo)) setSom((s) => s || r.som_estilo);
+      if (ehPaletaSom(r.paleta_som)) setPaleta(r.paleta_som);
+    });
   }, [row.kit_id, spec.som]);
   const somAtivo = ehEstiloSom(som) ? som : undefined;
+  const paletaAtiva = som === "nenhum" ? null : paleta;
   const cenas = useMemo(() => (brief?.cenas || []).map((c) => ({ inicio: c.inicio })), [brief]);
 
   const vars = useMemo(() => variaveisDeclaradas(html), [html]);
@@ -58,7 +65,7 @@ export default function MotionHtml({ row, onProduzir, onRefinar, onSaved }: {
     cancel.current.cancel = false;
     setBusy("Preparando…");
     try {
-      const blob = await exportarHtml(html, valores, { tipo, som: somAtivo, cenas, onProgress: (f) => setBusy(`Gerando o vídeo… ${Math.round(f * 100)}%`), signal: cancel.current });
+      const blob = await exportarHtml(html, valores, { tipo, som: somAtivo, paleta: paletaAtiva, cenas, onProgress: (f) => setBusy(`Gerando o vídeo… ${Math.round(f * 100)}%`), signal: cancel.current });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download = `${(titulo || "motion").replace(/[^\w\-À-ú ]+/g, "").trim() || "motion"} ${info.w}x${info.h}.${tipo}`;
@@ -90,7 +97,7 @@ export default function MotionHtml({ row, onProduzir, onRefinar, onSaved }: {
       </div>
 
       <div className={`grid gap-5 mt-4 ${html ? "lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)]" : ""}`}>
-        {html && <Previa html={html} valores={valores} w={info.w} h={info.h} duracao={info.duracao} som={somAtivo} cenas={cenas} />}
+        {html && <Previa html={html} valores={valores} w={info.w} h={info.h} duracao={info.duracao} som={somAtivo} paleta={paletaAtiva} cenas={cenas} />}
 
         <div className="min-w-0 space-y-4">
           {brief && verBrief && <BriefView brief={brief} respostas={respostas} setRespostas={setRespostas} />}
@@ -197,7 +204,7 @@ export function CapaMotion({ html, valores, className = "" }: { html: string; va
   );
 }
 
-export function Previa({ html, valores, w, h, duracao, className = "", som, cenas }: { html: string; valores: Record<string, any>; w: number; h: number; duracao: number; className?: string; som?: string; cenas?: { inicio: number }[] }) {
+export function Previa({ html, valores, w, h, duracao, className = "", som, paleta, cenas }: { html: string; valores: Record<string, any>; w: number; h: number; duracao: number; className?: string; som?: string; paleta?: PaletaSom | null; cenas?: { inicio: number }[] }) {
   const box = useRef<HTMLDivElement>(null);
   const ifr = useRef<HTMLIFrameElement>(null);
   const frame = useRef<MotionFrame | null>(null);
@@ -226,14 +233,14 @@ export function Previa({ html, valores, w, h, duracao, className = "", som, cena
   };
   useEffect(() => {
     trilha.current = null; pararSom();
-    if (!som || !tweens) return;
+    if ((!som && !paleta) || !tweens) return;
     let vivo = true;
-    mixarEventos(som, eventosHtml(tweens, JSON.parse(cenasKey), duracao), duracao).then((b) => {
+    mixarEventos(som, eventosHtml(tweens, JSON.parse(cenasKey), duracao), duracao, 48000, paleta).then((b) => {
       if (!vivo) return; trilha.current = b;
       if (tocando && frame.current) frame.current.time().then((r) => { if (vivo && r.playing) tocarSom(r.t); }).catch(() => {});
     }).catch(() => {});
     return () => { vivo = false; };
-  }, [som, tweens, cenasKey, duracao]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [som, paleta, tweens, cenasKey, duracao]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (mudo) pararSom(); else if (tocando) tocarSom(t); }, [mudo]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => { pararSom(); actx.current?.close().catch(() => {}); }, []);
 

@@ -80,12 +80,13 @@ export type Kit = {
    * vicios: só saem com silêncio dos dois lados; plano_medio_s e primeiro_corte_s: ritmo do reel;
    * lufs e pico_dbtp: volume final medido no arquivo; sfx: "acao" = efeito só em ação visível;
    * som_estilo: estilo dos efeitos sonoros da marca (ESTILOS_SOM em som.ts)
+   * paleta_som: sons próprios da marca, um por ação (som:papel@acao nos motions HTML); ver guiaPaleta em som.ts
    */
   regras?: {
     corte_max_s?: number; silencio_ms?: number; trilha_db?: number;
     folga_ms?: number; batida_ms?: number; vicios?: string[]; tomada?: "ultima" | "melhor";
     plano_medio_s?: number; primeiro_corte_s?: number; max_sem_rosto_s?: number;
-    lufs?: number; pico_dbtp?: number; sfx?: "acao" | "nenhum"; som_estilo?: import("./som").EstiloSom;
+    lufs?: number; pico_dbtp?: number; sfx?: "acao" | "nenhum"; som_estilo?: import("./som").EstiloSom; paleta_som?: import("./som").PaletaSom;
   };
   /** grafia certa de marcas e nomes que a transcrição erra: uma troca por linha, "errado = certo" */
   vocabulario?: string;

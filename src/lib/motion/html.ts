@@ -7,6 +7,7 @@
 import { AudioBufferSource, BufferTarget, CanvasSource, Mp4OutputFormat, Output, QUALITY_HIGH, WebMOutputFormat, canEncodeAudio, canEncodeVideo } from "mediabunny";
 import { eventosHtml, mixarEventos, type EventosHtml } from "./som";
 import type { Brief } from "@/lib/briefs";
+import type { PaletaSom } from "@/lib/editor/som";
 import { briefEmTexto } from "@/lib/briefs";
 import { ESTILOS_TEXTO } from "./estilos-texto";
 
@@ -147,7 +148,7 @@ export class MotionFrame {
 }
 
 /** exporta a composição em MP4 (H.264) ou WebM VP9 com transparência, quadro a quadro, no navegador */
-export async function exportarHtml(html: string, valores: Record<string, any>, o: { tipo?: "mp4" | "webm"; fps?: number; onProgress?: (f: number) => void; signal?: { cancel: boolean }; som?: string; cenas?: { inicio: number }[] } = {}) {
+export async function exportarHtml(html: string, valores: Record<string, any>, o: { tipo?: "mp4" | "webm"; fps?: number; onProgress?: (f: number) => void; signal?: { cancel: boolean }; som?: string; paleta?: PaletaSom | null; cenas?: { inicio: number }[] } = {}) {
   const tipo = o.tipo || "mp4";
   const fps = o.fps || 30;
   const iframe = document.createElement("iframe");
@@ -170,11 +171,11 @@ export async function exportarHtml(html: string, valores: Record<string, any>, o
     output.addVideoTrack(src, { frameRate: fps });
     // efeitos sonoros do estilo de som (28/11): AAC no MP4 (Opus se faltar), Opus no WebM; sem suporte, sai mudo
     let audio: AudioBufferSource | null = null, trilha: AudioBuffer | null = null;
-    if (o.som) {
+    if (o.som || o.paleta) {
       const codecs = tipo === "webm" ? (["opus"] as const) : (["aac", "opus"] as const);
       let ac: "aac" | "opus" | null = null;
       for (const c of codecs) if (await canEncodeAudio(c).catch(() => false)) { ac = c; break; }
-      if (ac) trilha = await mixarEventos(o.som, eventosHtml(await f.eventos(), o.cenas || [], total), total).catch(() => null);
+      if (ac) trilha = await mixarEventos(o.som, eventosHtml(await f.eventos(), o.cenas || [], total), total, 48000, o.paleta).catch(() => null);
       if (ac && trilha) { audio = new AudioBufferSource({ codec: ac, quality: QUALITY_HIGH }); output.addAudioTrack(audio); }
     }
     await output.start();

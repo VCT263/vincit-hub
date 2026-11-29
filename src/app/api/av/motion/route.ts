@@ -6,7 +6,7 @@ import { CENA_CAMPOS, CENA_LABEL, CENA_TIPOS, normalizeSpec } from "@/lib/motion
 import { normalizeBrief, promptRefinarMotion } from "@/lib/briefs";
 import { conferirHtml, extrairHtml, promptProduzirHtml } from "@/lib/motion/html";
 import { kitsComMarca } from "@/lib/kitMarca";
-import { guiaSom } from "@/lib/editor/som";
+import { guiaPaleta, guiaSom } from "@/lib/editor/som";
 
 export const maxDuration = 60;
 
@@ -46,6 +46,7 @@ async function handle(req: Request) {
         const kit = kit0 ? (await kitsComMarca(sb, [kit0]))[0] : null;
         if (kit?.data) ctx += `\nKit de estilo "${kit.name || ""}": cores ${JSON.stringify(kit.data.cores || {})}, fontes ${JSON.stringify(kit.data.fontes || {})}.\n`;
         if (kit?.data?.regras?.som_estilo) ctx += guiaSom(kit.data.regras.som_estilo) + "\n";
+        if (kit?.data?.regras?.paleta_som) ctx += guiaPaleta(kit.data.regras.paleta_som) + "\n";
       }
     }
 

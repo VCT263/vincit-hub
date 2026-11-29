@@ -35,6 +35,22 @@ export const ESTILOS_SOM: Record<EstiloSom, { nome: string; quando: string; sons
   },
 };
 
+/**
+ * Paleta sonora da marca (29/11): sons próprios de cada ação, escolhidos a partir do manual da marca
+ * (arquétipo, tom de voz, universo do cliente). Fica no Kit de estilo em regras.paleta_som e completa o estilo:
+ * a peça de Motion marca cada momento com o som da ação ("som:destaque@botao"); o que não tem ação usa o estilo.
+ */
+export type SomDaPaleta = { desc: string; url: string; pico?: number; ganho?: number };
+export type PaletaSom = { nome?: string; porque?: string; acoes: Record<string, SomDaPaleta> };
+export const ehPaletaSom = (v: unknown): v is PaletaSom => !!v && typeof v === "object" && !!(v as any).acoes && typeof (v as any).acoes === "object" && Object.keys((v as any).acoes).length > 0;
+
+/** Texto para o pedido ao Claude: as ações da paleta, para ele escolher o som de cada momento da peça. */
+export function guiaPaleta(p?: unknown): string {
+  if (!ehPaletaSom(p)) return "";
+  const acoes = Object.entries(p.acoes).map(([id, a]) => `@${id} (${a.desc})`).join("; ");
+  return `Paleta sonora da marca${p.nome ? ` "${p.nome}"` : ""}${p.porque ? ` (${p.porque})` : ""}. Em cada rótulo de som, escolha a ação que combina com o que se vê naquele instante e escreva-a depois de @, por exemplo tl.addLabel("som:destaque@botao", 2.4). Ações: ${acoes}. Não repita a mesma ação em sequência se houver outra que descreva melhor o movimento.`;
+}
+
 export const ehEstiloSom = (v: unknown): v is EstiloSom => typeof v === "string" && (ESTILO_SOM_IDS as string[]).includes(v);
 export const previaSom = (e: EstiloSom) => `/sons/${e}/previa.mp3`;
 
