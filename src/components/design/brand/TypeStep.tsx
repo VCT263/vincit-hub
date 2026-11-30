@@ -31,7 +31,8 @@ export default function TypeStep({ d, set }: StepProps) {
   const [sample, setSample] = useState(d.brief?.slogan || "Feita para quem sabe o que quer");
   const [acervo, setAcervo] = useState(false);
   const mix = archetypeMix(d.strategy);
-  const ranked = systemsFor(mix.map((m) => m.a.k), d.strategy?.nicho);
+  // as letras e os estilos que o cliente marcou no briefing mandam mais que arquétipo e nicho
+  const ranked = systemsFor(mix.map((m) => m.a.k), d.strategy?.nicho, { letras: d.cliente?.letras, estilos: d.cliente?.estilos, serifa: d.gosto?.eixos?.serifa });
   const [cat, setCat] = useState<FontCat>((fontDef(t.title || "")?.cat) || "grotesca");
 
   const opts = useMemo(() => {
@@ -41,13 +42,13 @@ export default function TypeStep({ d, set }: StepProps) {
     if (lt?.font) out.push({ k: "logo", l: "A letra do logotipo", por: "do logotipo", title: lt.font, body: lt.font === texto ? "Inter" : texto, tw: lt.weight, ti: !!lt.italic });
     const gostou = Object.entries(d.gosto?.fontes || {}).filter(([, v]) => v === 1).map(([f]) => f);
     if (gostou.length) out.push({ k: "gosto", l: "O que o cliente marcou", por: "o cliente gostou", title: gostou[0], body: gostou[1] || texto });
-    ranked.slice(0, 3).forEach(({ s, n }) => out.push({ k: s.k, l: s.l, por: n > 0 ? "pelos arquétipos e nicho" : "sistema de estúdio", title: s.editorial, body: s.estrutura, accent: s.gesto || "", ti: !!s.editorialItalic, tw: s.edWeight }));
+    ranked.slice(0, 3).forEach(({ s, n, por }) => out.push({ k: s.k, l: s.l, por: por.includes("letras do cliente") ? "pelas letras do cliente" : por.includes("estilos do cliente") ? "pelos estilos do cliente" : n > 0 ? "pelos arquétipos e nicho" : "sistema de estúdio", title: s.editorial, body: s.estrutura, accent: s.gesto || "", ti: !!s.editorialItalic, tw: s.edWeight }));
     (d.concepts || []).filter((c: any) => c.fontes?.titulo).slice(0, 1).forEach((c: any) => out.push({ k: "claude", l: `Claude · ${c.nome}`, por: "veio com um símbolo", title: c.fontes.titulo, body: c.fontes.texto || texto }));
     const sug = suggest(d.brief?.eixos);
     [...PAIRS.filter((p) => sug.includes(p.k)), ...PAIRS].forEach((p) => out.push({ k: p.k, l: p.l, por: sug.includes(p.k) ? "pela personalidade" : "par clássico", title: p.title, body: p.body, tw: p.tw }));
     const seen = new Set<string>();
     return out.filter((o) => { const id = `${o.title}|${o.body}`; if (seen.has(id)) return false; seen.add(id); return true; }).slice(0, 6);
-  }, [JSON.stringify([d.logotype?.font, d.logotype?.weight, d.gosto?.fontes, d.strategy?.arquetipos, d.strategy?.nicho, d.concepts?.length, d.brief?.eixos])]); // eslint-disable-line
+  }, [JSON.stringify([d.logotype?.font, d.logotype?.weight, d.gosto?.fontes, d.gosto?.eixos, d.strategy?.arquetipos, d.strategy?.nicho, d.concepts?.length, d.brief?.eixos, d.cliente?.letras, d.cliente?.estilos])]); // eslint-disable-line
 
   useEffect(() => { loadFonts(opts.flatMap((o) => [o.title, o.body, o.accent || ""]).filter(Boolean)); }, [opts]);
   useEffect(() => { loadFonts([t.title, t.body, t.accent].filter(Boolean)); }, [t.title, t.body, t.accent]);

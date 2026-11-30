@@ -3,6 +3,8 @@ import { useState } from "react";
 import { useAI } from "@/lib/useAI";
 import { ROLES, behanceSearch, briefText, uid } from "@/lib/design";
 import { strategyText } from "@/lib/brand-strategy";
+import { TYPE_GUIDE } from "@/lib/brand-knowledge";
+import { filtraEvitadas } from "@/lib/brand-coerencia";
 import { I } from "@/components/icons";
 import type { StepProps } from "./types";
 
@@ -15,9 +17,20 @@ export default function ConceptStep({ d, set }: StepProps) {
   const [edit, setEdit] = useState<T | null>(null);
 
   async function ask() {
-    const r: any = await run("brand_territories", { nome: d.brief?.nome || "", brief: briefText(d.brief), estrategia: strategyText(d) });
+    const letras = (d.cliente?.letras || []).map((k: string) => TYPE_GUIDE.find((g) => g.k === k)?.l || k);
+    const r: any = await run("brand_territories", { nome: d.brief?.nome || "", brief: briefText(d.brief), estrategia: strategyText(d), codigo: d.strategy?.codigo || "", letras });
     if (!r?.territorios) return;
-    set({ territories: [...r.territorios.map((t: any) => ({ ...EMPTY, ...t, id: uid() })), ...ts] });
+    // a paleta de cada território já sai sem as cores que o cliente não quer
+    const limpa = (p: string[] = []) => filtraEvitadas(p.map((hex, i) => ({ hex, role: ROLES[i] })), d.brief?.cores_evita).palette.map((s) => s.hex);
+    set({ territories: [...r.territorios.map((t: any) => ({ ...EMPTY, ...t, paleta: limpa(t.paleta), id: uid() })), ...ts] });
+  }
+  /** trocar de território leva a paleta junto e avisa símbolo, logotipo e grafismo feitos antes */
+  function escolher(t: T) {
+    const patch: any = { territory_id: t.id };
+    if (t.paleta?.length) patch.palette = filtraEvitadas(t.paleta.slice(0, 5).map((hex, i) => ({ hex, role: ROLES[i] })), d.brief?.cores_evita).palette;
+    const feito = d.symbol_id || d.logo_id || d.logotype || d.monogram || d.pattern;
+    if (feito && d.territory_id !== t.id) patch.troca_territorio = { de: d.territory_id || null, para: t.id, nome: t.nome, at: new Date().toISOString(), ok: [] };
+    set(patch);
   }
   const save = (t: T) => { set({ territories: ts.some((x) => x.id === t.id) ? ts.map((x) => (x.id === t.id ? t : x)) : [t, ...ts] }); setEdit(null); };
 
@@ -26,7 +39,7 @@ export default function ConceptStep({ d, set }: StepProps) {
       <section className="card p-5 rise flex flex-col md:flex-row gap-4 md:items-center">
         <div className="flex-1">
           <p className="font-display font-bold text-lg">Três territórios a partir da estratégia</p>
-          <p className="text-sm text-fog mt-1">O Claude lê o nicho, o arquétipo, a posição no mapa e a plataforma e propõe três ideias criativas bem diferentes, cada uma com metáfora, direção de forma, cor e tipografia, e buscas prontas no Behance. Você escolhe uma ou escreve a sua.</p>
+          <p className="text-sm text-fog mt-1">Escolher um território traz a paleta dele junto (sem as cores que o cliente não quer) e avisa o símbolo, o logotipo e o grafismo feitos antes. O Claude lê o nicho, o arquétipo, a posição no mapa e a plataforma e propõe três ideias criativas bem diferentes, cada uma com metáfora, direção de forma, cor e tipografia, e buscas prontas no Behance. Você escolhe uma ou escreve a sua.</p>
           {error && <p className="text-xs text-danger mt-2">{error}</p>}
         </div>
         <div className="flex gap-2 shrink-0">
@@ -53,8 +66,8 @@ export default function ConceptStep({ d, set }: StepProps) {
               </dl>
               {!!t.busca?.length && <div className="flex flex-wrap gap-1 mt-1">{t.busca.map((q) => <a key={q} href={behanceSearch(q)} target="_blank" rel="noreferrer" className="chip hover:text-paper">{q} ↗</a>)}</div>}
               <div className="flex gap-2 mt-auto pt-3">
-                <button onClick={() => set({ territory_id: on ? null : t.id })} className={`btn btn-sm flex-1 ${on ? "btn-ghost" : "btn-mint"}`}>{on ? "Desmarcar" : "Escolher"}</button>
-                {!!t.paleta?.length && <button onClick={() => set({ palette: t.paleta!.slice(0, 5).map((hex, i) => ({ hex, role: ROLES[i] })) })} className="btn btn-ghost btn-sm" title="Usar a paleta deste território">Usar cores</button>}
+                <button onClick={() => (on ? set({ territory_id: null }) : escolher(t))} className={`btn btn-sm flex-1 ${on ? "btn-ghost" : "btn-mint"}`}>{on ? "Desmarcar" : "Escolher"}</button>
+                {!!t.paleta?.length && <button onClick={() => set({ palette: filtraEvitadas(t.paleta!.slice(0, 5).map((hex, i) => ({ hex, role: ROLES[i] })), d.brief?.cores_evita).palette })} className="btn btn-ghost btn-sm" title="Usar a paleta deste território">Usar cores</button>}
                 <button onClick={() => setEdit(t)} className="btn btn-ghost btn-sm !px-2" aria-label="Editar"><I.pen className="w-3.5 h-3.5" /></button>
                 <button onClick={() => set({ territories: ts.filter((x) => x.id !== t.id) })} className="btn btn-ghost btn-sm !px-2 hover:!text-danger" aria-label="Apagar"><I.trash className="w-3.5 h-3.5" /></button>
               </div>

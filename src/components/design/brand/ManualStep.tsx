@@ -1,4 +1,5 @@
 "use client";
+import { DEFAULT_TYPE } from "@/lib/brand-knowledge";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -11,7 +12,7 @@ import type { StepProps } from "./types";
 import LinkApresentacao from "../briefing/LinkApresentacao";
 import BrandAIPanel from "./BrandAIPanel";
 import { printAll, useLite } from "./lazy";
-import { PaginasLista, PaginasStatus, type Paginas } from "./pages";
+import { PaginasLista, PaginasStatus, paginasVelhas, type Paginas } from "./pages";
 import { VideoControls } from "./Motion";
 
 /* processo de entrega (Design Academy): escopo, apresentação e aprovação, entrega dos arquivos */
@@ -23,7 +24,7 @@ export default function ManualStep({ d, id, set }: StepProps) {
   const router = useRouter();
   const b = d.brief || {};
   const pal: Swatch[] = d.palette || [];
-  const t = d.type || { title: "Bricolage Grotesque", body: "Inter", tw: 800 };
+  const t = d.type || DEFAULT_TYPE;
   const logos: Logo[] = d.logos || [];
   const sys = primaryLogo(d);
   const pick = logos.find((l) => l.id === (d.symbol_id || d.logo_id)) || logos[0];
@@ -49,6 +50,7 @@ export default function ManualStep({ d, id, set }: StepProps) {
   const lite = useLite();
   // no celular, a lista e a tela cheia usam as páginas já prontas em imagem (se estiverem em dia com o formato)
   const pg: Paginas | null = lite && d.paginas?.urls?.length && d.paginas.format === format ? d.paginas : null;
+  const velhas = paginasVelhas(d.paginas, d, format);
   const ent = d.entrega || {};
   const setEnt = (patch: any) => set({ entrega: { ...ent, ...patch } });
   async function logoFile(kind: "svg" | "png") {
@@ -141,6 +143,7 @@ export default function ManualStep({ d, id, set }: StepProps) {
         <p className="text-[11px] text-fog mt-2">{Object.values(ent.itens || {}).filter(Boolean).length} de {ENTREGAVEIS.length} entregues. Apresente, colete o ok do cliente e só então envie os arquivos.</p>
       </div>
 
+      {pg && velhas && <p className="card p-3 text-xs text-danger print:hidden">Manual desatualizado: estas páginas são de antes da última mudança nos dados. Abra a Apresentação no computador para regenerar.</p>}
       {pg ? <PaginasLista pg={pg} onOpen={setShow} /> : <div className="deck-list space-y-6">
         {slides.map((s, i) => <div key={s.key} onClick={() => setShow(i)} className="cursor-zoom-in"><ScaledSlide x={x} s={s} n={i + 1} total={slides.length} /></div>)}
       </div>}

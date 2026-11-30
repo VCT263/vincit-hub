@@ -31,7 +31,7 @@ export async function criarProjeto(b: Briefing): Promise<string | null> {
   const { brief, refs, strategy, palette } = toBrief(b.answers);
   const nome = brief.nome || b.client_name || b.title;
   const a = b.answers || {};
-  const data = { brief, refs, ...(strategy ? { strategy } : {}), ...(palette ? { palette } : {}), cliente: { briefing_id: b.id, respondent: b.respondent, answered_at: b.answered_at, notas: b.notes || "", paletas: a.paletas || [], letras: a.letras || [], letra_eixos: a.letra_eixos || {} } };
+  const data = { brief, refs, ...(strategy ? { strategy } : {}), ...(palette ? { palette } : {}), cliente: { briefing_id: b.id, respondent: b.respondent, answered_at: b.answered_at, notas: b.notes || "", paletas: a.paletas || [], letras: a.letras || [], letra_eixos: a.letra_eixos || {}, estilos: a.estilos || [], arq: a.arq || null } };
   const { data: row, error } = await sb.from("design_projects").insert({ kind: "marca", title: nome, client_id: b.client_id || null, briefing_id: b.id, step: "estrategia", data }).select("id").single();
   if (error || !row) return null;
   await sb.from("design_briefings").update({ status: "projeto", brand_id: row.id }).eq("id", b.id);

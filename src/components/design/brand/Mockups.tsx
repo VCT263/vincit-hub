@@ -1,4 +1,5 @@
 "use client";
+import { DEFAULT_TYPE } from "@/lib/brand-knowledge";
 import { useEffect } from "react";
 import { loadFonts, lockupSvg, patternSvg, primaryLogo, readableOn, svgUrl, type Pattern } from "@/lib/design";
 import { SvgView } from "../ui";
@@ -6,7 +7,7 @@ import { SvgView } from "../ui";
 /** a marca aplicada: peças desenhadas com o próprio sistema (logo, cores, fontes e grafismo) */
 export default function Mockups({ d, compact }: { d: any; compact?: boolean }) {
   const C: Record<string, string> = { Primária: "#2d6a4f", Apoio: "#52796f", Destaque: "#e9c46a", Escuro: "#141414", Claro: "#f4f4f2", ...Object.fromEntries((d.palette || []).map((s: any) => [s.role, s.hex])) };
-  const t = d.type || { title: "Bricolage Grotesque", body: "Inter", tw: 800 };
+  const t = d.type || DEFAULT_TYPE;
   useEffect(() => { loadFonts([t.title, t.body]); }, [t.title, t.body]);
   const name = d.brief?.nome || "Marca";
   const logo = primaryLogo(d), logoW = primaryLogo(d, "#ffffff"), logoOnP = primaryLogo(d, readableOn(C["Primária"]));

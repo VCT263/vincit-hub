@@ -140,7 +140,54 @@ export function knowledgeText() {
   ].join("\n");
 }
 
-export function systemsFor(arqs: string[] = [], nicho?: string) {
-  const score = (s: TypeSystem) => arqs.reduce((t, a, i) => t + (s.arquetipos.includes(a) ? 3 - i : 0), 0) + (nicho && s.nichos.includes(nicho) ? 2 : 0);
-  return [...TYPE_SYSTEMS].map((s) => ({ s, n: score(s) })).sort((a, b) => b.n - a.n);
+/** fontes dos sistemas que não estão nos exemplos do TYPE_GUIDE → o tipo de letra delas */
+const FONT_CLASS_EXTRA: Record<string, string> = {
+  "Inter Tight": "grotesca", Switzer: "grotesca", "Familjen Grotesk": "grotesca", "Instrument Sans": "grotesca", "General Sans": "geometrica", Satoshi: "geometrica",
+  "Young Serif": "contemporanea", Gambetta: "contemporanea", Newsreader: "contemporanea", "Big Shoulders Display": "condensada", "Dela Gothic One": "display", "Clash Display": "display",
+  "La Belle Aurore": "assinatura", "Nothing You Could Do": "assinatura", "Marck Script": "assinatura", "Mrs Saint Delafield": "formal", "Monsieur La Doulaise": "formal",
+};
+/** tipo de letra (chave do TYPE_GUIDE) de uma fonte */
+export function fontClass(f?: string): string | undefined {
+  if (!f) return undefined;
+  const g = TYPE_GUIDE.find((c) => c.ex === f || c.mais?.includes(f));
+  return g?.k || FONT_CLASS_EXTRA[f];
 }
+/** estilos visuais do briefing do cliente → sistemas tipográficos que combinam */
+const ESTILO_SISTEMAS: Record<string, string[]> = {
+  elegante: ["quiet_luxury", "classico_vivo"], luxo: ["quiet_luxury", "classico_vivo"], moderno: ["cultura", "manifesto", "tech_humana"],
+  minimal: ["arquitetura", "tech_humana"], delicado: ["serena", "editorial_quente"], natural: ["natureza", "editorial_quente"],
+  jovem: ["pop"], esportivo: ["manifesto", "natureza"], artesanal: ["atelie"], tech: ["tech_humana"],
+};
+const SERIFADAS = ["didone", "garalde", "contemporanea", "slab"];
+
+export type SistemaPontuado = { s: TypeSystem; n: number; por: string[]; combina: boolean };
+/** Ordena os sistemas tipográficos. As letras e os estilos que o cliente marcou no briefing pesam mais que
+    arquétipo e nicho: um sistema cuja voz editorial é de um tipo que o cliente não marcou cai para o fim. */
+export function systemsFor(arqs: string[] = [], nicho?: string, cliente: { letras?: string[]; estilos?: string[]; serifa?: number } = {}): SistemaPontuado[] {
+  const letras = cliente.letras || [], estilos = cliente.estilos || [];
+  return [...TYPE_SYSTEMS].map((s) => {
+    const por: string[] = [];
+    let n = arqs.reduce((t, a, i) => t + (s.arquetipos.includes(a) ? 3 - i : 0), 0);
+    if (n) por.push("arquétipos");
+    if (nicho && s.nichos.includes(nicho)) { n += 2; por.push("nicho"); }
+    const ed = fontClass(s.editorial), es = fontClass(s.estrutura), ge = fontClass(s.gesto);
+    let combina = true;
+    if (letras.length) {
+      if (ed && letras.includes(ed)) { n += 6; por.push("letras do cliente"); }
+      else combina = false;
+      if (ge && letras.includes(ge)) n += 2;
+      if (es && letras.includes(es)) n += 1;
+      // o cliente pediu serifa ou display e a voz editorial não é nenhuma das marcadas
+      if (!combina && letras.some((l) => SERIFADAS.includes(l) || l === "display")) n -= 6;
+    }
+    const st = estilos.filter((e) => ESTILO_SISTEMAS[e]?.includes(s.k));
+    if (st.length) { n += 3 * st.length; por.push("estilos do cliente"); }
+    // pré-projeto: 0 = com serifa, 2 = sem serifa
+    if (cliente.serifa === 0 && ed && !SERIFADAS.includes(ed)) n -= 2;
+    if (cliente.serifa === 2 && ed && SERIFADAS.includes(ed)) n -= 2;
+    return { s, n, por, combina };
+  }).sort((a, b) => b.n - a.n);
+}
+
+/** tipografia padrão quando a marca ainda não escolheu a dela (nada de fonte padrão de IA) */
+export const DEFAULT_TYPE = { title: "Instrument Serif", body: "Instrument Sans", tw: 400 };
