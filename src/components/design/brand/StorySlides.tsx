@@ -29,7 +29,7 @@ export function jornadaDe(b: any): { p: string; t: string }[] {
   return out;
 }
 export const temJornada = (b: any) => jornadaDe(b).length >= 4;
-export const temUnico = (b: any) => !!(txt(b?.atributo) || txt(b?.posicionamento) || txt(b?.vilao));
+export const temUnico = (b: any) => !!(txt(b?.atributo) || txt(b?.posicionamento) || txt(b?.vilao) || txt(b?.dor_cultural));
 export const temUniverso = (b: any) => !!(txt(b?.personagem) || arr(b?.universo_valoriza).length || arr(b?.universo_rejeita).length);
 export const temFlywheel = (b: any) => passosFlywheel(b?.flywheel).length >= 3;
 export const temArquitetura = (b: any) => !!txt(b?.arquitetura);
@@ -39,19 +39,23 @@ export function UniqueSlide({ x, b }: { x: X; b: any }) {
   const tall = x.H > x.W;
   const at = txt(b.atributo); const [palavra, ...resto] = at.split(/[:.]\s*/);
   const pos = txt(b.posicionamento);
-  const cols = [["Vilão", txt(b.vilao)], ["Dor cultural", txt(b.dor_cultural)], ["Como o cliente quer ser visto", txt(b.identidade_cliente)]].filter(([, v]) => v) as [string, string][];
+  // sem campo próprio, o vilão vem da jornada e a dor cultural do parágrafo dela dentro do problema
+  const vilao = txt(b.vilao) || jornadaDe(b).find((j) => j.p === "Vilão")?.t || "";
+  const dor = txt(b.dor_cultural) || (String(b.problema || "").split(/\n\s*\n/).find((p) => /dor cultural/i.test(p)) || "").replace(/^[^:]*dor cultural[^:]*:\s*/i, "").trim();
+  const problema = !vilao && !dor ? txt(b.problema) : "";
+  const cols = [["Vilão", vilao], ["Dor cultural", dor], ["O que o mercado erra", problema], ["Como o cliente quer ser visto", txt(b.identidade_cliente)]].filter(([, v]) => v) as [string, string][];
   return (
     <div style={{ height: "100%", display: "flex", flexDirection: "column", gap: tall ? 22 : 30 }}>
       {palavra && (
         <div style={{ display: "grid", gridTemplateColumns: tall ? "1fr" : "auto 1fr", gap: tall ? 10 : 48, alignItems: "end", borderBottom: `2px solid ${x.ink}`, paddingBottom: 18 }}>
           <div><Label x={x}>Atributo único</Label><h2 style={x.T({ fontSize: tall ? 88 : 128, textTransform: "uppercase", lineHeight: .9, marginTop: 10, color: x.acc })}>{clip(palavra, 18)}</h2></div>
-          {resto.length > 0 && <p style={x.B({ fontSize: 19, lineHeight: 1.45, maxWidth: 620 })}>{clip(resto.join(". "), 220)}</p>}
+          {resto.length > 0 && <p style={x.B({ fontSize: 24, lineHeight: 1.4, maxWidth: 760 })}>{clip(resto.join(". "), 220)}</p>}
         </div>
       )}
       {pos && <div><Label x={x} style={{ marginBottom: 10 }}>Posicionamento</Label><p style={x.T({ fontSize: fit(pos, tall ? 36 : 44, tall ? 22 : 26, 90, 320), lineHeight: 1.12 })}>{clip(pos, 340)}</p></div>}
       {cols.length > 0 && (
         <div style={{ flex: 1, minHeight: 0, display: "grid", gridTemplateColumns: tall ? "1fr" : `repeat(${cols.length}, 1fr)`, gap: tall ? 14 : 36 }}>
-          {cols.map(([l, v]) => <div key={l} style={{ borderTop: `1px solid ${x.ink}40`, paddingTop: 12 }}><Label x={x} style={{ marginBottom: 8 }}>{l}</Label><p style={x.B({ fontSize: fit(v, 17, 13, 100, 300), lineHeight: 1.45 })}>{clip(v, tall ? 200 : 300)}</p></div>)}
+          {cols.map(([l, v]) => <div key={l} style={{ borderTop: `1px solid ${x.ink}40`, paddingTop: 12 }}><Label x={x} style={{ marginBottom: 8 }}>{l}</Label><p style={x.B({ fontSize: fit(v, 21, 15, 100, 300), lineHeight: 1.45 })}>{clip(v, tall ? 200 : 300)}</p></div>)}
         </div>
       )}
     </div>
