@@ -308,6 +308,37 @@ Responda SOMENTE com JSON: {"territorios":[{"nome":"nome curto","ideia":"1-2 fra
       return NextResponse.json(extractJson(text));
     }
 
+    if (task === "brand_concepts" && data.leva) {
+      const fonts = (data.fonts || []).join(", ");
+      const L = data.leva;
+      const n = Math.max(3, Math.min(8, Number(L.n) || 6));
+      const gostou = (L.gostou || []).slice(0, 6) as any[];
+      const text = await callClaude({
+        maxTokens: 12000,
+        prompt: `Você é diretor de arte de um estúdio de branding de nível Behance. Esta é a leva ${Number(L.numero) || 2} de símbolos da marca. A pessoa marcou as opções de que gostou e as que recusou: aprenda o gosto dela e proponha ${n} símbolos novos, mais alinhados ao que ela quer.
+Marca: ${data.nome}
+O briefing e a estratégia mandam: nenhuma opção pode sair deles, mesmo que o gosto puxe para outro lado.
+${data.estrategia ? `Estratégia e território:\n${String(data.estrategia).slice(0, 3000)}\n` : ""}Briefing:
+${(data.brief || "").slice(0, 3000)}
+${data.refs?.length ? `Notas do moodboard:\n${data.refs.join("\n")}\n` : ""}
+Escolhidas (gostou):
+${gostou.map((g, i) => `${i + 1}. ${g.nome}${g.ideia ? ` (${String(g.ideia).slice(0, 300)})` : ""}${g.imagem ? " [imagem enviada, sem vetor: use o nome e a ideia]" : `\n${String(g.svg || "").slice(0, 3500)}`}`).join("\n")}
+${L.nao?.length ? `Recusadas (fuja do que elas têm em comum):\n${L.nao.slice(0, 10).map((x: string) => `- ${String(x).slice(0, 200)}`).join("\n")}\n` : ""}${L.nota ? `Pedido para esta leva: ${String(L.nota).slice(0, 600)}\n` : ""}${L.historico?.length ? `Levas anteriores (o gosto que já apareceu):\n${L.historico.slice(-4).map((x: string) => `- ${String(x).slice(0, 600)}`).join("\n")}\n` : ""}
+Como montar a leva:
+- Primeiro leia o que as escolhidas têm em comum (traço, peso, geometria, tipo de ideia, grau de abstração) e o que as recusadas têm que ela não quer. Escreva isso em "leitura", em 1-2 frases simples.
+- Cerca de metade das opções refina uma escolhida (mesma ideia, desenho melhor: proporção, curva, corte, respiro). A outra metade cruza o que as escolhidas têm em comum em ideias novas, ainda dentro do briefing.
+- Siga o pedido da leva quando houver. Não repita nenhuma opção igual; cada uma precisa mudar algo visível.
+- Em "base" diga de qual escolhida a opção parte (o nome) ou "nova" quando cruzar várias.
+Regras do SVG:
+- Um <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240"> por símbolo, sem width/height, SÓ o símbolo. Letras em <text> só com font-family de UMA destas fontes do Google: ${fonts}.
+- Só path, rect, circle, ellipse, polygon, line, g e text. Sem imagem, script, filtro, link ou fonte externa.
+- Construção intencional, funciona em 16 px e em uma cor só. No máximo 2 cores, sobre fundo claro (não desenhe o fundo).
+${knowledgeText()}
+Responda SOMENTE com JSON: {"leitura":"o gosto que você leu, 1-2 frases","conceitos":[{"nome":"nome curto","base":"nome da escolhida ou nova","ideia":"o que mudou e por quê, ligando ao briefing, 1-2 frases","svg":"<svg ...>...</svg>"}]}`,
+      });
+      return NextResponse.json(extractJson(text));
+    }
+
     if (task === "brand_concepts") {
       const fonts = (data.fonts || []).join(", ");
       const text = await callClaude({

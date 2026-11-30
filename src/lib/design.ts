@@ -220,7 +220,9 @@ export async function svgWithFonts(svg: string, families: string[]) {
 }
 
 /* ───────────── Logo ───────────── */
-export type Logo = { id: string; name: string; svg?: string; img?: string; note?: string; fav?: boolean; source?: "claude" | "construtor" | "upload" };
+export type Logo = { id: string; name: string; svg?: string; img?: string; note?: string; fav?: boolean; source?: "claude" | "construtor" | "upload"; like?: 1 | -1; leva?: number; base?: string };
+/** o que já se aprendeu do gosto nas levas de símbolo (Design → Símbolo) */
+export type SymbolRound = { leva: number; em: string; gostou: string[]; nao: string[]; nota?: string; leitura?: string };
 
 /** limpa SVG vindo do Claude ou de arquivo: sem scripts, eventos, foreignObject nem links externos */
 export function sanitizeSvg(raw: string) {
