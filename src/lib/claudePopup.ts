@@ -24,16 +24,27 @@ export function markDirectAI(direct: boolean) {
   try { direct ? localStorage.setItem("hub_ai_direct", "1") : localStorage.removeItem("hub_ai_direct"); } catch {}
 }
 const isDirect = () => { try { return localStorage.getItem("hub_ai_direct") === "1"; } catch { return false; } };
-export function popupOpen() { return !!win && !win.closed; }
+/*
+ * O claude.ai isola a janela (Cross-Origin-Opener-Policy): depois que o pop-up carrega, o HUB perde a
+ * referência (win.closed vira true) e o nome da janela não é reaproveitado. Sem isso, cada pedido
+ * abria uma janela nova. Por isso o HUB lembra quando abriu o painel e quando um pedido da fila foi
+ * respondido: se foi há pouco, o painel está aberto e responde sozinho; não abre outra janela.
+ */
+const ALIVE = "hub_claude_alive";
+const ALIVE_MS = 60 * 60 * 1000;
+function markAlive() { try { localStorage.setItem(ALIVE, String(Date.now())); } catch {} }
+function recentlyAlive() { try { return Date.now() - (+(localStorage.getItem(ALIVE) || 0)) < ALIVE_MS; } catch { return false; } }
+export function popupOpen() { return (!!win && !win.closed) || recentlyAlive(); }
 
-/** chame de forma síncrona dentro do clique; devolve false se o navegador bloqueou */
-export function openClaudePopup(): boolean {
+/** chame de forma síncrona dentro do clique; devolve false se o navegador bloqueou. force: abre mesmo achando que já está aberto (botão "Abrir Claude") */
+export function openClaudePopup(force = false): boolean {
   if (typeof window === "undefined") return false;
   if (closeTimer) { clearTimeout(closeTimer); closeTimer = null; }
-  if (popupOpen()) return true;
+  if (!force && popupOpen()) return true;
   const w = 440, h = Math.min(820, (window.screen?.availHeight || 900) - 80);
   const left = Math.max(0, (window.screen?.availWidth || 1400) - w - 24);
   win = window.open(claudeQueueUrl(), NAME, `popup=yes,width=${w},height=${h},left=${left},top=40`);
+  if (win) markAlive();
   return !!win;
 }
 
@@ -43,11 +54,8 @@ export function claudeRequestStarted() {
   if (popupEnabled() && !isDirect()) openClaudePopup();
 }
 
-/** o pedido terminou; queued = foi mesmo para a fila do Claude */
+/** o pedido terminou; queued = foi mesmo para a fila do Claude. O painel fica aberto para os próximos pedidos. */
 export function claudeRequestFinished(queued: boolean) {
   pending = Math.max(0, pending - 1);
-  if (pending > 0) return;
-  if (closeTimer) clearTimeout(closeTimer);
-  // se não foi para a fila (erro, limite, API própria), fecha já; se foi, dá um tempo para o painel terminar
-  closeTimer = setTimeout(() => { try { win?.close(); } catch {} win = null; }, queued ? 5000 : 0);
+  if (queued) markAlive(); // o painel respondeu: está aberto
 }
