@@ -40,6 +40,9 @@ const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(ne
 const addDays = (d: string, n: number) => { const x = new Date(d + "T12:00:00Z"); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
 const clip = (s: any, n: number) => (s == null ? null : String(s).slice(0, n));
 const ORIGIN = "Enviado pelo Claude";
+/** anéis da constelação de pauta; o anel fica numa linha do corpo do card ("**Constelação:** pessoas") */
+const ANEIS = ["nucleo", "pessoas", "temas", "fontes"];
+const anelDo = (body: any) => { const m = /\*\*Constelação:\*\* (nucleo|pessoas|temas|fontes)/.exec(String(body || "")); return m ? m[1] : null; };
 
 class UserError extends Error {}
 const fail = (m: string): never => { throw new UserError(m); };
@@ -282,13 +285,13 @@ export const TOOLS: Tool[] = [
     needs: "creator",
     run: async (ctx, a) => {
       const periodo = Boolean(a.de || a.ate);
-      let q = ctx.sb.from("content_ideas").select("id, title, kind, format, pillar, hook, planned_for, created_at, content_statuses(name, stage)").is("archived_at", null).order(periodo ? "planned_for" : "created_at", { ascending: periodo }).limit(Math.min(50, Number(a.limite) || 20));
+      let q = ctx.sb.from("content_ideas").select("id, title, kind, format, pillar, hook, body, planned_for, created_at, content_statuses(name, stage)").is("archived_at", null).order(periodo ? "planned_for" : "created_at", { ascending: periodo }).limit(Math.min(50, Number(a.limite) || 20));
       if (a.perfil_id) q = q.eq("account_id", a.perfil_id);
       if (a.de) q = q.gte("planned_for", a.de);
       if (a.ate) q = q.lte("planned_for", a.ate);
       const { data, error } = await q;
       if (error) fail(error.message);
-      return { conteudos: (data || []).map((x: any) => ({ id: x.id, titulo: x.title, tipo: x.kind, formato: x.format, pilar: x.pillar, gancho: x.hook, data: x.planned_for, status: x.content_statuses?.name || null, criado_em: x.created_at })) };
+      return { conteudos: (data || []).map((x: any) => ({ id: x.id, titulo: x.title, tipo: x.kind, formato: x.format, pilar: x.pillar, anel: anelDo(x.body), gancho: x.hook, data: x.planned_for, status: x.content_statuses?.name || null, criado_em: x.created_at })) };
     },
   },
   {
@@ -306,7 +309,7 @@ export const TOOLS: Tool[] = [
           type: "array", minItems: 1, maxItems: 60,
           items: {
             type: "object", required: ["titulo"],
-            properties: { titulo: { type: "string" }, data: date, formato: { type: "string", enum: ["Reels", "Carrossel", "Stories", "Foto", "YouTube", "Live"] }, pilar: { type: "string" }, gancho: { type: "string" }, roteiro: { type: "string" }, legenda: { type: "string" }, cta: { type: "string" } },
+            properties: { titulo: { type: "string" }, data: date, formato: { type: "string", enum: ["Reels", "Carrossel", "Stories", "Foto", "YouTube", "Live"] }, pilar: { type: "string" }, anel: { type: "string", enum: ["nucleo", "pessoas", "temas", "fontes"], description: "Anel da constelação de pauta: nucleo (produto e cliente ideal), pessoas (quem vive com ele), temas (assuntos maiores que o produto) ou fontes (notícia, famoso, data, acontecimento). Opcional." }, gancho: { type: "string" }, roteiro: { type: "string" }, legenda: { type: "string" }, cta: { type: "string" } },
           },
         },
       },
@@ -320,7 +323,7 @@ export const TOOLS: Tool[] = [
       const rows = posts.map((p) => ({
         account_id: a.perfil_id || null, kind: "plano", status: "backlog", status_id,
         title: clip(p.titulo, 120) || "Post", format: p.formato || null, planned_for: p.data || null, pillar: clip(p.pilar || a.nome, 80), hook: clip(p.gancho, 300),
-        body: `**Campanha:** ${a.nome}${a.objetivo ? ` · **Objetivo:** ${a.objetivo}` : ""}\n\n**Gancho:** ${p.gancho || "-"}\n\n**Roteiro:**\n${p.roteiro || "-"}\n\n**Legenda:**\n${p.legenda || "-"}\n\n**CTA:** ${p.cta || "-"}\n\n_${ORIGIN}_`,
+        body: `**Campanha:** ${a.nome}${a.objetivo ? ` · **Objetivo:** ${a.objetivo}` : ""}${ANEIS.includes(p.anel) ? ` · **Constelação:** ${p.anel}` : ""}\n\n**Gancho:** ${p.gancho || "-"}\n\n**Roteiro:**\n${p.roteiro || "-"}\n\n**Legenda:**\n${p.legenda || "-"}\n\n**CTA:** ${p.cta || "-"}\n\n_${ORIGIN}_`,
         caption: p.legenda || null,
       }));
       const { data, error } = await ctx.sb.from("content_ideas").insert(rows).select("id");
