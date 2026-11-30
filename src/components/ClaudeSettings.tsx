@@ -53,12 +53,12 @@ export default function ClaudeSettings() {
         {CLAUDE_PANEL_URL && <a href={CLAUDE_PANEL_URL} target="_blank" rel="noreferrer" className="btn btn-ghost btn-sm">Começar no HUB pelo Claude</a>}
       </div>
       <div>
-        <p className="label">Conversa do HUB no Claude</p>
+        <p className="label">Conversa fixa do HUB no Claude (opcional)</p>
         <input className="input font-mono text-xs" placeholder="https://claude.ai/chat/…" value={chat} onChange={(e) => salvarChat(e.target.value)} />
         <p className={"text-xs mt-1.5 " + (chatOk === "erro" ? "text-danger" : "text-fog")}>
           {chatOk === "erro" ? "Cole o link de uma conversa do Claude (claude.ai/chat/…)."
-            : chatOk === "salvo" ? "Salvo neste navegador. Os botões de IA abrem sempre esta conversa e o painel responde sozinho."
-            : "Abra o painel no Claude (Começar no HUB pelo Claude), copie o link da conversa e cole aqui. Assim o HUB usa sempre a mesma conversa em vez de abrir uma nova a cada pedido."}
+            : chatOk === "salvo" ? "Salvo neste navegador. Os botões de IA abrem sempre esta conversa no lugar do painel publicado."
+            : "Opcional. Os botões de IA abrem o painel publicado, que responde sozinho sem criar conversa. Se preferir uma conversa fixa, cole o link dela aqui (claude.ai/chat/…)."}
         </p>
       </div>
       <p className="text-sm text-fog">No Claude, escolha o prompt <span className="text-paper">Começar no HUB</span> (botão + › VINCIT HUB). Regras, ferramentas e prompts se atualizam sozinhos a cada versão do HUB.</p>
