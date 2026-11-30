@@ -13,6 +13,7 @@ import { ESTILOS, estiloByNum, estiloTags, kitComEstilo, projetoDoEstilo, type E
 import { apagarComLixeira } from "@/lib/lixeira";
 import { kitComMarca } from "@/lib/kitMarca";
 import { EstiloSomSelect } from "@/components/av/EstiloSom";
+import { AREA_SEGURA_PADRAO } from "@/lib/editor/prontidao";
 
 type Row = { id?: string; name: string; account_id?: string | null; data: Kit; marca?: { id: string; title?: string } };
 
@@ -329,6 +330,19 @@ export default function KitPage() {
                       </div>
                     </div>
                   )}
+                </Group>
+                <Group title="Área segura e referências">
+                  <p className="text-xs text-fog mb-2">Antes de editar, o Claude precisa saber onde texto e legenda não podem entrar (os botões e o nome do Instagram cobrem o topo e a base) e qual vídeo é a referência. Sem isso, o Editor não pede o plano.</p>
+                  <div className="grid grid-cols-3 gap-3 max-w-md">
+                    <Field label="Topo (px)"><input type="number" step={10} className="input" placeholder={String(AREA_SEGURA_PADRAO.topo)} value={d.area_segura?.topo ?? ""} onChange={(e) => set(["area_segura", "topo"], e.target.value === "" ? undefined : +e.target.value)} /></Field>
+                    <Field label="Base (px)"><input type="number" step={10} className="input" placeholder={String(AREA_SEGURA_PADRAO.base)} value={d.area_segura?.base ?? ""} onChange={(e) => set(["area_segura", "base"], e.target.value === "" ? undefined : +e.target.value)} /></Field>
+                    <Field label="Lados (px)"><input type="number" step={10} className="input" placeholder={String(AREA_SEGURA_PADRAO.lados)} value={d.area_segura?.lados ?? ""} onChange={(e) => set(["area_segura", "lados"], e.target.value === "" ? undefined : +e.target.value)} /></Field>
+                  </div>
+                  {!d.area_segura?.topo && <button type="button" className="text-[11px] text-mint underline mt-1.5" onClick={() => set(["area_segura"], { ...AREA_SEGURA_PADRAO })}>Usar o padrão do Instagram (topo 250, base 420, lados 60 no 1080x1920)</button>}
+                  <div className="mt-3">
+                    <Field label="Vídeos de referência da marca (um link por linha)"><textarea className="input min-h-[64px] text-xs" placeholder="https://www.instagram.com/reel/..." value={(d.referencias || []).join("\n")} onChange={(e) => set(["referencias"], e.target.value.split("\n").map((x) => x.trim()).filter(Boolean))} /></Field>
+                    <p className="text-[11px] text-fog mt-1">Vale para todos os vídeos da marca. Um vídeo pode ter a referência dele no Editor.</p>
+                  </div>
                 </Group>
                 <Group title="Vocabulário da marca">
                   <p className="text-xs text-fog mb-2">Nomes que a transcrição erra. Uma troca por linha, no formato errado = certo. O Editor corrige a legenda sozinho.</p>

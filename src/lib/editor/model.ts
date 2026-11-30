@@ -98,6 +98,10 @@ export type Kit = {
   motion?: { tipos?: string[]; frequencia?: string };
   /** estilo padrão do cliente no catálogo numerado */
   estilo?: string;
+  /** área segura em px no 9:16 (1080x1920): texto e legenda não entram aí. Exigida antes do plano do Claude (prontidao.ts) */
+  area_segura?: { topo?: number; base?: number; lados?: number };
+  /** vídeos de referência fixos da marca (links ou descrição), usados quando o card não traz um */
+  referencias?: string[];
   mogrts?: Record<string, string>;
 };
 
@@ -143,6 +147,8 @@ export function mergeKit(k?: Kit | null): Kit {
     estilo: k?.estilo,
     mogrts: k?.mogrts,
     vocabulario: k?.vocabulario,
+    area_segura: k?.area_segura,
+    referencias: k?.referencias,
   };
 }
 

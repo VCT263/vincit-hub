@@ -1,6 +1,7 @@
 import { regrasTexto, modeloDoPerfil, metasDoPerfil, compararMetas, escreverAprendizado, REGRAS_MODELO } from "@/lib/regrasMarketing";
 import { brandPrompt } from "@/lib/brandPrompt";
 import { GUIA_REFINAR_EDICAO, normalizeBrief } from "@/lib/briefs";
+import { BLOCO_MAX_S, conferirBlocos, preEdicao, referenciaDe } from "@/lib/editor/prontidao";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { can, hubAllowed, type Access } from "@/lib/access";
 import { ESTILOS, estiloByNum, estiloTags } from "@/lib/editor/styles";
@@ -550,7 +551,7 @@ export const TOOLS: Tool[] = [
       const out = [];
       for (const s of data || []) {
         const [{ data: ci }, { data: shots }, { data: kit }] = await Promise.all([
-          s.content_id ? ctx.sb.from("content_ideas").select("title, hook, body, format, editor_brief, motion_brief, is_ad, ad_brief").eq("id", s.content_id).maybeSingle() : Promise.resolve({ data: null }),
+          s.content_id ? ctx.sb.from("content_ideas").select("id, title, hook, body, format, editor_brief, motion_brief, is_ad, ad_brief, tech_brief").eq("id", s.content_id).maybeSingle() : Promise.resolve({ data: null }),
           s.content_id ? ctx.sb.from("av_shots").select("position, description, framing, audio").eq("content_id", s.content_id).order("position") : Promise.resolve({ data: [] }),
           s.kit_id ? ctx.sb.from("av_style_kits").select("id, name, data").eq("id", s.kit_id).maybeSingle().then(async (r: any) => ({ data: r.data ? (await kitsComMarca(ctx.sb, [r.data]))[0] : null })) : Promise.resolve({ data: null }),
         ]);
@@ -559,13 +560,15 @@ export const TOOLS: Tool[] = [
           pedido_do_editor: s.request, clipes: s.timeline, transcricao: s.transcript,
           conteudo: ci ? { titulo: ci.title, gancho: ci.hook, formato: ci.format, roteiro: clip(ci.body, 6000), direcao_editor: ci.editor_brief || null, direcao_motion: ci.motion_brief || null, anuncio: ci.is_ad ? { ...(ci.ad_brief || {}), regras: AD_RULES_TEXT } : null } : null,
           decupagem: shots || [], kit_de_estilo: kit,
+          referencia: referenciaDe({ kit: kit?.data, conteudo: ci }),
+          pre_edicao: (() => { const pe = preEdicao({ kit: kit?.data, kitId: s.kit_id, conteudo: ci, decupagem: shots }); return { ok: pe.ok, faltam: pe.faltam }; })(),
         });
       }
       return {
         quantidade: out.length, edicoes: out,
         formato_do_plano: {
           resumo: "1 a 3 frases sobre a edição proposta",
-          brief: "opcional, recomendado: o brief da edição (8 partes, tipo 'edicao'), escrito antes do plano; veja regras",
+          brief: `obrigatório: o brief da edição (8 partes, tipo 'edicao'), escrito antes do plano. brief.cenas é o storyboard em blocos de até ${BLOCO_MAX_S} s cobrindo o vídeo inteiro (cada bloco com o_que, fala, texto, movimento); monte o plano bloco a bloco`,
           cortes: "[{inicio, fim, motivo}] trechos para remover (respiros, erros, repetições)",
           legendas: "[{inicio, fim, texto, destaque}] frases curtas de 1 a 4 palavras; destaque = palavra a colorir",
           titulos: "[{inicio, fim, texto, tipo: 'gancho'|'cta'|'lower_third'|'episodio'|'capitulo'|'palavra'|'frase'|'letreiro'|'data'|'lista'|'rec'|'vazado'|'riscado'|'numero'|'grafico'|'checklist'|'seta'|'relogio'|'progresso', linha?}] episodio = abertura da série (linha = 'EP. 03 · 2026'); capitulo = roda de capítulos numerada; palavra = palavra-chave na tela; frase = frase de impacto no centro com o quadro escurecido (linha = palavras na cor de destaque); letreiro = palavra gigante espaçada no alto; data = data e lugar do vlog (linha = dia da semana); lista = tela de explicação (linha = itens separados por |); rec = efeito câmera REC em preto e branco; vazado = palavra grande e transparente no espaço vazio (linha = 2ª linha em itálico); riscado = palavra riscada em vermelho e a certa embaixo (texto = a errada, linha = a certa; use em 'não é X, é Y'). Motion (animação nas cores do kit, alternativa à imagem): numero = número contando (texto '70%' ou 'R$ 3 mil', linha = legenda); grafico = barras subindo (linha = legenda); checklist = itens marcados (linha = itens separados por |); seta = seta desenhada (linha = esquerda|direita|cima|baixo); relogio = relógio girando (texto '30 min'); progresso = barra enchendo (texto = número de 0 a 100). Nada fica fixo o vídeo todo: cada texto dura 2 a 3 s. Tipos novos valem no Editor do HUB",
@@ -576,6 +579,7 @@ export const TOOLS: Tool[] = [
           estilo: "'01' a '12' (só no Editor do HUB): número do catálogo de estilos. Aplica lettering, câmera, cor, transição e jump cut do estilo; seus cortes, zooms e títulos entram por cima. Use o estilo pedido, senão o padrão do kit (kit_de_estilo.data.estilo), senão sugira o que combina com o roteiro",
         },
         catalogo_de_estilos: ESTILOS.map((e) => ({ numero: e.num, nome: e.nome, resumo: e.resumo, bom_para: e.uso, definicao: estiloTags(e).join(" · ") })),
+        pre_edicao: `Antes de editar, cada edição precisa de pre_edicao.ok = true: kit da marca com área segura, animações aprovadas, padrão de legenda e som; roteiro; referência; storyboard (decupagem). Se faltar algo, não faça o plano: diga à pessoa o que falta e onde completar (Kit de estilo ou card do Quadro). Use a referência (campo referencia) para ritmo e linguagem, e a área segura do kit (kit_de_estilo.data.area_segura, em px no 1080x1920) para posicionar textos e legendas. O plano é montado em blocos de até ${BLOCO_MAX_S} s, na ordem do storyboard; enviar_plano_edicao recusa plano sem esses blocos.`,
         regras: GUIA_REFINAR_EDICAO + " Use só tempos que existem na transcrição/timeline. Respeite o kit de estilo (kit_de_estilo.data.regras e vocabulario) e o pedido do editor. Nada é aplicado sem o editor revisar no Premiere. Corte entre frases, nunca dentro de uma: tire o silêncio maior que regras.silencio_ms, mantenha regras.folga_ms de respiro e as pausas naturais de até regras.batida_ms depois de vírgula ou de 'primeiro'. Vício (regras.vicios) só sai com silêncio dos dois lados. Tomada repetida: fica a última limpa; gaguejo e falso começo saem. História: gancho nos 3 s iniciais, uma linha de contexto, um plano por item de lista, virada que volta ao gancho, CTA. Ritmo de reel com fala: primeiro corte até regras.primeiro_corte_s, planos de cerca de regras.plano_medio_s, a pessoa fora da tela no máximo regras.max_sem_rosto_s. Legenda de 1 a 3 palavras, um visual só no vídeo inteiro, cor em no máximo 45% das telas e por sentido, nunca sobre a boca (sobretudo nos 2,5 s iniciais), com a grafia do vocabulário. Som: trilha cerca de 11 dB abaixo da voz, efeito sonoro só em ação visível (regras.sfx), no estilo de som da marca (regras.som_estilo: delicado, tatil, minimal, cinematico ou agressivo; sons em public/sons, gerados pelo Earshot), volume final regras.lufs e pico regras.pico_dbtp. Nunca invente número para enfeitar uma fala.",
       };
     },
@@ -595,7 +599,20 @@ export const TOOLS: Tool[] = [
       if (!p || typeof p !== "object" || Array.isArray(p)) fail("O plano precisa ser um objeto JSON.");
       const keys = ["cortes", "legendas", "titulos", "zooms", "insercoes", "marcadores"];
       const plan: any = { resumo: clip(p.resumo, 1000) || "" };
-      if (p.brief && typeof p.brief === "object") plan.brief = normalizeBrief(p.brief, "edicao");
+      // pré-edição (30/11): kit completo, roteiro, referência e storyboard antes; plano em blocos de até 10 s
+      const { data: ses } = await ctx.sb.from("av_edit_sessions").select("id, content_id, kit_id, duration_sec").eq("id", a.id).maybeSingle();
+      if (!ses) fail("Edição não encontrada. Use listar_edicoes_premiere para ver os ids.");
+      const [{ data: ci }, { data: shots }, { data: kitRow }] = await Promise.all([
+        ses.content_id ? ctx.sb.from("content_ideas").select("id, body, tech_brief").eq("id", ses.content_id).maybeSingle() : Promise.resolve({ data: null } as any),
+        ses.content_id ? ctx.sb.from("av_shots").select("description").eq("content_id", ses.content_id) : Promise.resolve({ data: [] } as any),
+        ses.kit_id ? ctx.sb.from("av_style_kits").select("id, data").eq("id", ses.kit_id).maybeSingle() : Promise.resolve({ data: null } as any),
+      ]);
+      const pe = preEdicao({ kit: kitRow?.data, kitId: ses.kit_id, conteudo: ci, decupagem: shots });
+      if (!pe.ok) fail(`Pré-edição incompleta, o plano não foi salvo. Falta: ${pe.faltam.join(" | ")}`);
+      if (!p.brief || typeof p.brief !== "object") fail(`Falta o brief da edição com o storyboard em blocos de até ${BLOCO_MAX_S} s (brief.cenas).`);
+      plan.brief = normalizeBrief(p.brief, "edicao");
+      const erroBlocos = conferirBlocos(plan.brief.cenas, ses.duration_sec);
+      if (erroBlocos) fail(erroBlocos);
       if (p.camera != null && Number.isFinite(+p.camera)) plan.camera = Math.max(0, Math.min(3, Math.round(+p.camera)));
       const est = estiloByNum(p.estilo);
       if (est) plan.estilo = est.num;
