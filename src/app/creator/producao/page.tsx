@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { funcaoLabel } from "@/lib/funcaoPost";
 import { createClient } from "@/lib/supabase/client";
 import { useAccounts } from "@/lib/useAccounts";
 import PageHead from "@/components/PageHead";
@@ -148,6 +149,8 @@ export default function Producao() {
                           {([
                             it.format && <span key="f">{it.format}</span>,
                             it.pillar && <span key="p">{it.pillar}</span>,
+                            it.funcao && <span key="fn">{funcaoLabel(it.funcao)}</span>,
+                            (it.ganchos_teste || []).length > 0 && <span key="g">{it.ganchos_teste.length} ganchos</span>,
                             it.planned_for && <span key="d" className={lt ? "text-danger" : ""}>{lt ? "atrasado · " : ""}{shortDate(it.planned_for)}</span>,
                             it.approval === "pendente" && <span key="a" className="text-[#f5c84c]">com o cliente</span>,
                             it.approval === "ajuste" && <span key="j" className="text-danger">ajuste</span>,
