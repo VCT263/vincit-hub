@@ -222,15 +222,18 @@ export async function svgWithFonts(svg: string, families: string[]) {
 /* ───────────── Logo ───────────── */
 export type Logo = { id: string; name: string; svg?: string; img?: string; note?: string; fav?: boolean; source?: "claude" | "construtor" | "upload"; like?: 1 | -1; leva?: number; base?: string };
 /** a letra que o símbolo escolhido usa (texto do SVG ou monograma), para o logotipo sair igual */
-export function symbolFont(d: any): { font: string; weight: number; italic: boolean } | null {
+export function symbolFont(d: any, font?: string): { font: string; weight: number; italic: boolean } | null {
   const logos: Logo[] = d.logos || [];
-  const l = logos.find((x) => x.id === (d.symbol_id || d.logo_id));
-  const t = l?.svg?.match(/<text\b[^>]*>/i)?.[0];
-  if (t) {
-    const fam = t.match(/font-family="([^"]+)"/)?.[1]?.split(",")[0].replace(/['"]/g, "").trim();
-    if (fam) return { font: fam, weight: Number(t.match(/font-weight="(\d+)"/)?.[1]) || 400, italic: /font-style="italic"/.test(t) };
+  const chosen = logos.find((x) => x.id === (d.symbol_id || d.logo_id));
+  // com font: procura essa família no escolhido, depois em qualquer opção e no monograma
+  const pool = font ? [chosen, ...logos.filter((x) => x !== chosen)] : [chosen];
+  for (const l of pool) {
+    for (const t of l?.svg?.match(/<text\b[^>]*>/gi) || []) {
+      const fam = t.match(/font-family="([^"]+)"/)?.[1]?.split(",")[0].replace(/['"]/g, "").trim();
+      if (fam && (!font || fam === font)) return { font: fam, weight: Number(t.match(/font-weight="(\d+)"/)?.[1]) || 400, italic: /font-style="italic"/.test(t) };
+    }
   }
-  if (d.monogram?.font) return { font: d.monogram.font, weight: d.monogram.weight || 700, italic: false };
+  if (d.monogram?.font && (!font || d.monogram.font === font)) return { font: d.monogram.font, weight: d.monogram.weight || 700, italic: false };
   return null;
 }
 /** pesos que a família tem de verdade; o peso pedido vai para o mais perto (peso inexistente vira negrito falso) */

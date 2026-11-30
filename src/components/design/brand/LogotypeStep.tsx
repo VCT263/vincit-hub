@@ -18,7 +18,7 @@ export default function LogotypeStep({ d, set, go }: StepProps) {
   const hasSym = !!(d.symbol_id || d.logo_id);
   const sf = symbolFont(d);
   // mesma família do símbolo: leva junto o peso e o itálico dele, senão a letra parece outra
-  const pickFont = (f: string) => L(sf && sf.font === f ? { font: f, weight: nearWeight(f, sf.weight), italic: sf.italic } : { font: f, weight: nearWeight(f, lt.weight) });
+  const pickFont = (f: string) => { const m = symbolFont(d, f); L(m ? { font: f, weight: nearWeight(f, m.weight), italic: m.italic } : { font: f, weight: nearWeight(f, lt.weight) }); };
   const sameAsSym = !!sf && sf.font === lt.font && nearWeight(sf.font, sf.weight) === lt.weight && !!sf.italic === !!lt.italic;
 
   return (
