@@ -1,23 +1,19 @@
 "use client";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useAI } from "@/lib/useAI";
-import { ALL_FONTS, SYMBOLS, briefText, buildLogo, loadFonts, monoSvg, monogramSvg, sanitizeSvg, shrink, uid, fontWeights, nearWeight, type Builder, type Logo, type Monogram, type SymbolRound } from "@/lib/design";
+import { ALL_FONTS, briefText, loadFonts, monoSvg, monogramSvg, sanitizeSvg, shrink, uid, fontWeights, nearWeight, type Logo, type Monogram, type SymbolRound } from "@/lib/design";
 import { strategyText } from "@/lib/brand-strategy";
 import { I } from "@/components/icons";
 import { SvgView, FontSelect } from "../ui";
 import type { StepProps } from "./types";
 
-const SYM_L: Record<string, string> = { nenhum: "Sem símbolo", circulo: "Círculo", quadrado: "Quadrado", losango: "Losango", arco: "Arco", folha: "Folha", barra: "Barras" };
 
 export default function SymbolStep({ d, set }: StepProps) {
   const logos: Logo[] = d.logos || [];
   const b = d.brief || {};
   const pal: Record<string, string> = Object.fromEntries((d.palette || []).map((s: any) => [s.role, s.hex]));
-  const [tab, setTab] = useState<"claude" | "construtor" | "monograma" | "arquivo">(logos.length ? "construtor" : "claude");
+  const [tab, setTab] = useState<"claude" | "monograma" | "arquivo">("claude");
   const { run, busy, error } = useAI();
-  // a letra do construtor é a mesma do logotipo (d.logotype): abrir um ou outro mostra a mesma fonte, peso, caixa e espaço
-  const lt0 = d.logotype && !d.logotype.svg ? d.logotype : null;
-  const [bl, setBl] = useState<Builder>(() => ({ text: lt0?.text || b.nome || "Marca", sub: b.slogan || "", font: lt0?.font || d.type?.title || "Bricolage Grotesque", weight: lt0?.weight || 800, spacing: lt0 ? Math.max(-5, Math.min(40, Math.round((lt0.tracking || 0) / 10))) : 0, upper: lt0 ? !!lt0.upper : false, symbol: "circulo", layout: "lado", color: lt0?.color || pal["Escuro"] || "#111111", accent: pal["Primária"] || "#6eefb6" }));
   const fileRef = useRef<HTMLInputElement>(null);
   // a resposta da fila pode demorar: lê as opções mais recentes na hora de gravar, para não apagar marcações feitas enquanto espera
   const dRef = useRef(d); dRef.current = d;
@@ -26,8 +22,6 @@ export default function SymbolStep({ d, set }: StepProps) {
   const disliked = logos.filter((l) => l.like === -1 && l.kind !== "monograma");
   const [nota, setNota] = useState("");
   const chosen = logos.find((l) => l.id === (d.symbol_id || d.logo_id)) || logos.find((l) => l.fav) || logos[0];
-  const preview = useMemo(() => buildLogo(bl), [bl]);
-  useEffect(() => { loadFonts([bl.font]); }, [bl.font]);
 
   const save = (next: Logo[], extra: any = {}) => set({ logos: next, ...extra });
   const add = (l: Logo) => save([l, ...logos], logos.length ? {} : { logo_id: l.id, symbol_id: l.id });
@@ -114,21 +108,12 @@ export default function SymbolStep({ d, set }: StepProps) {
     </div>
   </div>
   );
-  const B = (k: keyof Builder, v: any) => {
-    const next = { ...bl, [k]: v };
-    if (k === "font") next.weight = nearWeight(v, bl.weight);
-    setBl(next);
-    if (["text", "font", "weight", "upper", "spacing"].includes(k) && !d.logotype?.svg) {
-      const cur = d.logotype || { kern: [], color: pal["Escuro"] || "#141414", sub: "" };
-      set({ logotype: { ...cur, text: next.text, font: next.font, weight: next.weight, upper: next.upper, lower: false, tracking: next.spacing * 10, ...(k === "text" || k === "font" || k === "upper" ? { kern: [] } : {}) } });
-    }
-  };
   const swatches = Array.from(new Set([...Object.values(pal), "#111111", "#ffffff", "#6eefb6", "#1f3a5f", "#c8553d", "#2d6a4f", "#e9c46a", "#7b2cbf"]));
 
   return (
     <div className="space-y-5">
       <div className="flex gap-1 bg-panel border border-line rounded-xl p-1 w-fit">
-        {([["claude", "Ideias do Claude"], ["construtor", "Construtor"], ["monograma", "Monograma"], ["arquivo", "Enviar arquivo"]] as const).map(([k, l]) => (
+        {([["claude", "Ideias do Claude"], ["monograma", "Monograma"], ["arquivo", "Enviar arquivo"]] as const).map(([k, l]) => (
           <button key={k} onClick={() => setTab(k)} className={`px-3 py-1.5 rounded-[9px] text-sm font-semibold ${tab === k ? "bg-mint text-[var(--color-on-mint,#06140e)]" : "text-fog hover:text-paper"}`}>{l}</button>
         ))}
       </div>
@@ -142,39 +127,6 @@ export default function SymbolStep({ d, set }: StepProps) {
             {error && <p className="text-xs text-danger mt-2">{error}</p>}
           </div>
           <button onClick={askClaude} disabled={busy || !b.nome} className="btn btn-mint shrink-0"><I.spark className="w-4 h-4" />{busy ? "Esperando o Claude…" : "Pedir símbolos"}</button>
-        </section>
-      )}
-
-      {tab === "construtor" && (
-        <section className="card p-5 rise grid lg:grid-cols-[1fr_340px] gap-5">
-          <div className="rounded-xl grid place-items-center p-8 min-h-64" style={{ background: pal["Claro"] || "#f4f4f2" }}>
-            <SvgView svg={preview} className="w-full h-48" fonts={[bl.font]} />
-          </div>
-          <div className="space-y-3">
-            <div className="grid grid-cols-2 gap-2">
-              <div className="col-span-2"><label className="label">Nome</label><input value={bl.text} onChange={(e) => B("text", e.target.value)} className="input" /></div>
-              <div className="col-span-2"><label className="label">Linha de apoio (opcional)</label><input value={bl.sub} onChange={(e) => B("sub", e.target.value)} className="input" placeholder="Ex.: moda feminina" /></div>
-              <div className="col-span-2"><label className="label">Fonte</label>
-                <FontSelect value={bl.font} onChange={(f) => B("font", f)} />
-                <p className="text-[11px] text-fog mt-1">{d.logotype?.svg ? "O logotipo desta marca é um desenho em vetor; a letra daqui não muda ele." : "Fonte, peso, caixa e espaço daqui são os mesmos do Logotipo e assinaturas."}</p></div>
-              <div><label className="label">Peso</label><select value={bl.weight} onChange={(e) => B("weight", +e.target.value)} className="input">{Array.from(new Set([...fontWeights(bl.font), bl.weight])).sort((a, b) => a - b).map((w) => <option key={w} value={w}>{w}</option>)}</select></div>
-              <div><label className="label">Espaçamento</label><input type="range" min={-5} max={40} value={bl.spacing} onChange={(e) => B("spacing", +e.target.value)} className="w-full accent-[var(--color-mint)] mt-3" /></div>
-            </div>
-            <div className="flex gap-2">
-              <button onClick={() => B("upper", !bl.upper)} className={`chip !px-3 !py-1.5 ${bl.upper ? "chip-mint" : ""}`}>CAIXA ALTA</button>
-              <button onClick={() => B("layout", bl.layout === "lado" ? "cima" : "lado")} className="chip !px-3 !py-1.5">{bl.layout === "lado" ? "Símbolo ao lado" : "Símbolo em cima"}</button>
-            </div>
-            <div><label className="label">Símbolo</label>
-              <div className="flex flex-wrap gap-1.5">{SYMBOLS.map((s) => <button key={s} onClick={() => B("symbol", s)} className={`chip !px-2.5 !py-1 ${bl.symbol === s ? "chip-mint" : ""}`}>{SYM_L[s]}</button>)}</div></div>
-            {(["color", "accent"] as const).map((k) => (
-              <div key={k}><label className="label">{k === "color" ? "Cor do nome" : "Cor do símbolo"}</label>
-                <div className="flex flex-wrap gap-1.5 items-center">
-                  {swatches.map((c) => <button key={c} onClick={() => B(k, c)} className={`w-6 h-6 rounded-md border ${bl[k] === c ? "border-paper ring-2 ring-mint" : "border-line"}`} style={{ background: c }} aria-label={c} />)}
-                  <input type="color" value={bl[k]} onChange={(e) => B(k, e.target.value)} className="w-7 h-7 bg-transparent" />
-                </div></div>
-            ))}
-            <button onClick={() => add({ id: uid(), name: `${bl.text} · ${SYM_L[bl.symbol]}`, svg: preview, source: "construtor" })} className="btn btn-mint w-full"><I.plus className="w-4 h-4" />Guardar como opção</button>
-          </div>
         </section>
       )}
 
