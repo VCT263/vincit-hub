@@ -19,10 +19,15 @@ export const CLAUDE_QUEUE_URL = claudeNewChat(CLAUDE_QUEUE_PROMPT);
 /** conversa fixa do HUB no Claude (link colado em Minha conta), guardada neste navegador */
 export const HUB_CHAT_KEY = "hub_claude_chat";
 export const isClaudeChatUrl = (u: string) => /^https:\/\/claude\.ai\/chat\/[0-9a-f-]{36}\/?$/i.test(u.trim());
-/** link que o HUB abre para o Claude responder a fila: a conversa fixa, se a pessoa colou uma; senão, uma nova */
+/**
+ * Painel publicado no Claude (artifact, compartilhado por link). Responde a fila sozinho com a IA e o
+ * conector VINCIT HUB de QUEM ABRE (sample + mcp), sem criar conversa e sem apertar enviar.
+ */
+export const CLAUDE_PANEL_ARTIFACT = "https://claude.ai/artifact/AWg3shE2RQH28mLQnnLQsx";
+/** link que o HUB abre para o Claude responder a fila: a conversa fixa, se a pessoa colou uma; senão, o painel publicado */
 export function claudeQueueUrl(): string {
   try { const u = localStorage.getItem(HUB_CHAT_KEY) || ""; if (isClaudeChatUrl(u)) return u.trim(); } catch {}
-  return CLAUDE_QUEUE_URL;
+  return CLAUDE_PANEL_ARTIFACT;
 }
 /** começar a trabalhar no HUB pelo Claude (painel aparece na conversa) */
 export const CLAUDE_PANEL_URL = claudeNewChat("Vamos trabalhar no VINCIT HUB. Chame comecar_no_hub.");
@@ -95,8 +100,8 @@ function abrir(u){ req("ui/open-link",{url:u}).catch(function(){ window.open(u,"
 
 /* Responder sozinho: enquanto esta conversa estiver aberta, o painel olha a fila do HUB a cada 8 s
    (chamada direta ao conector, não gasta mensagem) e, se tiver pedido novo, manda o pedido na conversa. */
-var auto=true, pedidos=0, vistos={}, ultimoEnvio=0;
-try{ auto=localStorage.getItem("vincit_auto")!=="0"; }catch(e){}
+var auto=false, pedidos=0, vistos={}, ultimoEnvio=0;
+try{ auto=localStorage.getItem("vincit_auto")==="1"; }catch(e){}
 function setAuto(on){ auto=on; try{ localStorage.setItem("vincit_auto",on?"1":"0"); }catch(e){} draw(); if(on) olhar(); }
 function olhar(){
   if(!auto) return;
@@ -134,7 +139,7 @@ function draw(){
   h+='<h2>Pendências</h2><div class="card">'+
     '<div class="row"><span>Pedidos de IA na fila</span><span class="acts"><span class="tag n '+(fila?'wa':'ok')+'">'+fila+'</span>'+(fila?'<button onclick="__v.pedir(\\'Responda os pedidos de IA do HUB\\')">Responder</button>':'')+'</span></div>'+
     ents.map(function(e){ return '<div class="row"><span>Entrevista '+esc(e.perfil)+'</span><span class="tag wa">'+esc(e.status)+'</span></div>'; }).join("")+'</div>'+
-    '<p class="sub" style="margin:8px 2px 0"><label style="cursor:pointer"><input type="checkbox" '+(auto?'checked':'')+' onchange="__v.setAuto(this.checked)" style="accent-color:var(--act);vertical-align:-2px"> Responder sozinho os pedidos do HUB</label> enquanto esta conversa estiver aberta. Para o HUB abrir sempre esta conversa, copie o link dela e cole em Minha conta › Usar no Claude.</p>';
+    '<p class="sub" style="margin:8px 2px 0"><label style="cursor:pointer"><input type="checkbox" '+(auto?'checked':'')+' onchange="__v.setAuto(this.checked)" style="accent-color:var(--act);vertical-align:-2px"> Mandar os pedidos do HUB nesta conversa</label> (o Claude pede para permitir cada envio). Para responder sozinho sem nada disso, os botões de IA do HUB abrem o painel publicado.</p>';
   var lista=nv.length?nv:ul;
   h+='<h2>Novidades de IA</h2><div class="card">'+(lista.length?lista.slice(0,4).map(function(n){ return '<div class="nv"><b>'+(nv.length||recente(n.data)?'<span class="tag novo">Novo</span> ':'')+esc(n.titulo)+'</b><p>'+esc(n.texto)+'</p></div>'; }).join(""):'<p class="muted">Sem novidades.</p>')+
     (nv.length?'':'<p class="sub" style="margin:6px 0 0">Nada novo desde a sua última visita.</p>')+'</div>';
