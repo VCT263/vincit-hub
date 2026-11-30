@@ -96,7 +96,7 @@ async function handle(msg: any, ctx: Ctx) {
       return ok({ resourceTemplates: [] });
     case "resources/read": {
       if (params?.uri !== PAINEL_URI) return err(-32002, `Recurso não encontrado: ${params?.uri}`);
-      return ok({ contents: [{ uri: PAINEL_URI, mimeType: PAINEL_MIME, text: PAINEL_HTML, _meta: { ui: { prefersBorder: true } } }] });
+      return ok({ contents: [{ uri: PAINEL_URI, mimeType: PAINEL_MIME, text: PAINEL_HTML, _meta: { ui: { prefersBorder: true, csp: { resourceDomains: ["https://fonts.googleapis.com", "https://fonts.gstatic.com"] } } } }] });
     }
     case "prompts/list":
       return ok({ prompts: PROMPTS.map(({ name, title, description, arguments: args }) => ({ name, title, description, arguments: args })) });
