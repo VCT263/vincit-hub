@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useAI } from "@/lib/useAI";
-import { ALL_FONTS, SYMBOLS, briefText, buildLogo, loadFonts, monoSvg, monogramSvg, sanitizeSvg, shrink, uid, type Builder, type Logo, type Monogram } from "@/lib/design";
+import { ALL_FONTS, SYMBOLS, briefText, buildLogo, loadFonts, monoSvg, monogramSvg, sanitizeSvg, shrink, uid, fontWeights, nearWeight, type Builder, type Logo, type Monogram, type SymbolRound } from "@/lib/design";
 import { strategyText } from "@/lib/brand-strategy";
 import { I } from "@/components/icons";
 import { SvgView, FontSelect } from "../ui";
@@ -17,6 +17,12 @@ export default function SymbolStep({ d, set }: StepProps) {
   const { run, busy, error } = useAI();
   const [bl, setBl] = useState<Builder>(() => ({ text: b.nome || "Marca", sub: b.slogan || "", font: d.type?.title || "Bricolage Grotesque", weight: 800, spacing: 0, upper: false, symbol: "circulo", layout: "lado", color: pal["Escuro"] || "#111111", accent: pal["Primária"] || "#6eefb6" }));
   const fileRef = useRef<HTMLInputElement>(null);
+  // a resposta da fila pode demorar: lê as opções mais recentes na hora de gravar, para não apagar marcações feitas enquanto espera
+  const dRef = useRef(d); dRef.current = d;
+  const rounds: SymbolRound[] = d.symbol_rounds || [];
+  const liked = logos.filter((l) => l.like === 1);
+  const disliked = logos.filter((l) => l.like === -1);
+  const [nota, setNota] = useState("");
   const chosen = logos.find((l) => l.id === (d.symbol_id || d.logo_id)) || logos.find((l) => l.fav) || logos[0];
   const preview = useMemo(() => buildLogo(bl), [bl]);
   useEffect(() => { loadFonts([bl.font]); }, [bl.font]);
@@ -28,15 +34,41 @@ export default function SymbolStep({ d, set }: StepProps) {
   const M = (patch: Partial<Monogram>) => set({ monogram: { ...mono, ...patch } });
   useEffect(() => { loadFonts([mono.font]); }, [mono.font]);
 
+  const ctx = () => ({
+    brief: briefText(b), estrategia: strategyText(d), nome: b.nome || "", fonts: ALL_FONTS,
+    refs: (d.refs || []).filter((x: any) => x.note).map((x: any) => `${x.tipo === "evitar" ? "Evitar" : "Inspira"}: ${x.note}`).slice(0, 15),
+  });
+  const toLogos = (r: any, leva?: number): Logo[] => (r?.conceitos || []).map((c: any) => ({ id: uid(), name: c.nome || "Conceito", note: c.ideia, svg: sanitizeSvg(c.svg || ""), source: "claude" as const, ...(leva ? { leva, base: c.base || undefined } : {}) })).filter((l: Logo) => l.svg);
+
   async function askClaude() {
-    const r: any = await run("brand_concepts", {
-      brief: briefText(b), estrategia: strategyText(d), nome: b.nome || "", fonts: ALL_FONTS,
-      refs: (d.refs || []).filter((x: any) => x.note).map((x: any) => `${x.tipo === "evitar" ? "Evitar" : "Inspira"}: ${x.note}`).slice(0, 15),
-    });
-    if (!r?.conceitos) return;
-    const novos: Logo[] = r.conceitos.map((c: any) => ({ id: uid(), name: c.nome || "Conceito", note: c.ideia, svg: sanitizeSvg(c.svg || ""), source: "claude" as const })).filter((l: Logo) => l.svg);
-    save([...novos, ...logos], { concepts: r.conceitos.map((c: any) => ({ nome: c.nome, paleta: c.paleta, fontes: c.fontes })), ...(logos.length ? {} : { logo_id: novos[0]?.id, symbol_id: novos[0]?.id }) });
+    const r: any = await run("brand_concepts", ctx());
+    const novos = toLogos(r);
+    if (!novos.length) return;
+    const cur: Logo[] = dRef.current.logos || [];
+    save([...novos, ...cur], { concepts: r.conceitos.map((c: any) => ({ nome: c.nome, paleta: c.paleta, fontes: c.fontes })), ...(cur.length ? {} : { logo_id: novos[0]?.id, symbol_id: novos[0]?.id }) });
   }
+
+  /** nova leva: o Claude parte das opções marcadas como "gostei", foge das "não" e lembra das levas anteriores */
+  async function askLeva() {
+    const leva = Math.max(1, ...logos.map((l) => l.leva || 1)) + 1;
+    const desc = (l: Logo) => `${l.name}${l.note ? `: ${l.note}` : ""}`;
+    const r: any = await run("brand_concepts", {
+      ...ctx(),
+      leva: {
+        n: 6, numero: leva, nota: nota.trim(),
+        gostou: liked.slice(0, 6).map((l) => ({ nome: l.name, ideia: l.note || "", svg: (l.svg || "").slice(0, 3500), imagem: !l.svg })),
+        nao: disliked.slice(0, 10).map(desc),
+        historico: rounds.slice(-4).map((x) => `Leva ${x.leva}: gostou de ${x.gostou.join("; ") || "nada"}; não quis ${x.nao.join("; ") || "nada"}${x.nota ? `; pediu: ${x.nota}` : ""}${x.leitura ? `; leitura do gosto: ${x.leitura}` : ""}`),
+      },
+    });
+    const novos = toLogos(r, leva);
+    if (!novos.length) return;
+    const cur: Logo[] = dRef.current.logos || [];
+    const round: SymbolRound = { leva, em: new Date().toISOString(), gostou: liked.map(desc).slice(0, 6), nao: disliked.map(desc).slice(0, 10), nota: nota.trim() || undefined, leitura: r.leitura || undefined };
+    save([...novos, ...cur], { symbol_rounds: [...(dRef.current.symbol_rounds || []), round].slice(-12) });
+    setNota("");
+  }
+  const mark = (id: string, v: 1 | -1) => save(logos.map((x) => (x.id === id ? { ...x, like: x.like === v ? undefined : v } : x)));
 
   async function upload(f: File) {
     if (f.type === "image/svg+xml" || f.name.endsWith(".svg")) {
@@ -111,8 +143,8 @@ export default function SymbolStep({ d, set }: StepProps) {
           <div className="space-y-3">
             <div className="grid grid-cols-2 gap-2">
               <div><label className="label">Letras</label><input value={mono.letters} maxLength={3} onChange={(e) => M({ letters: e.target.value })} className="input" /></div>
-              <div><label className="label">Peso</label><select value={mono.weight} onChange={(e) => M({ weight: +e.target.value })} className="input">{[400, 600, 700, 800].map((w) => <option key={w}>{w}</option>)}</select></div>
-              <div className="col-span-2"><label className="label">Fonte</label><FontSelect value={mono.font} onChange={(f) => M({ font: f })} /></div>
+              <div><label className="label">Peso</label><select value={mono.weight} onChange={(e) => M({ weight: +e.target.value })} className="input">{Array.from(new Set([...fontWeights(mono.font), mono.weight])).sort((a, b) => a - b).map((w) => <option key={w}>{w}</option>)}</select></div>
+              <div className="col-span-2"><label className="label">Fonte</label><FontSelect value={mono.font} onChange={(f) => M({ font: f, weight: nearWeight(f, mono.weight) })} /></div>
             </div>
             <div><label className="label">Encaixe entre as letras</label><input type="range" min={-10} max={45} value={mono.overlap} onChange={(e) => M({ overlap: +e.target.value })} className="w-full accent-[var(--color-mint)]" /></div>
             <div className="flex flex-wrap gap-1.5">
@@ -140,11 +172,28 @@ export default function SymbolStep({ d, set }: StepProps) {
       )}
 
       {logos.length > 0 && (
+        <section className="card p-5 rise">
+          <div className="flex flex-col md:flex-row gap-4 md:items-start">
+            <div className="flex-1 min-w-0">
+              <p className="font-display font-bold text-lg">Nova leva a partir das escolhidas</p>
+              <p className="text-sm text-fog mt-1">Marque <b className="text-paper">Gostei</b> nas opções que têm algo certo e <b className="text-paper">Não</b> nas que fogem do que você quer. O Claude refina as escolhidas, cruza o que elas têm em comum e foge das recusadas, sempre dentro do briefing e do território. Cada leva fica lembrada, então as próximas chegam mais perto do seu gosto.</p>
+              <p className="text-xs text-fog mt-2">{liked.length} gostei · {disliked.length} não{rounds.length ? ` · ${rounds.length} ${rounds.length === 1 ? "leva feita" : "levas feitas"}` : ""}</p>
+              <textarea value={nota} onChange={(e) => setNota(e.target.value)} rows={2} className="input mt-3 w-full" placeholder="O que quer ver na próxima? Ex.: mais leve, traço fino, sem círculo em volta, a curva da opção 2 com o corte da 4" />
+              {rounds.at(-1)?.leitura && <p className="text-xs text-fog mt-2"><span className="font-mono uppercase text-[10px] tracking-widest">O que o Claude entendeu do gosto · </span>{rounds.at(-1)!.leitura}</p>}
+              {!liked.length && <p className="text-xs text-fog mt-2">Marque ao menos uma opção com Gostei para pedir a leva.</p>}
+              {error && tab !== "claude" && <p className="text-xs text-danger mt-2">{error}</p>}
+            </div>
+            <button onClick={askLeva} disabled={busy || !liked.length || !b.nome} className="btn btn-mint shrink-0"><I.spark className="w-4 h-4" />{busy ? "Esperando o Claude…" : `Pedir nova leva (${liked.length})`}</button>
+          </div>
+        </section>
+      )}
+
+      {logos.length > 0 && (
         <>
           <p className="font-mono text-[10px] uppercase tracking-widest text-fog pt-2">Opções · {logos.length} <span className="normal-case tracking-normal">(a estrela marca o símbolo escolhido)</span></p>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {logos.map((l) => (
-              <div key={l.id} className={`card overflow-hidden ${chosen?.id === l.id ? "!border-mint" : ""}`}>
+              <div key={l.id} className={`card overflow-hidden ${chosen?.id === l.id ? "!border-mint" : ""} ${l.like === -1 ? "opacity-60" : ""}`}>
                 <div className="h-40 grid place-items-center p-5" style={{ background: pal["Claro"] || "#f4f4f2" }}>
                   {l.svg ? <SvgView svg={l.svg} className="w-full h-full" /> : <img src={l.img} alt="" className="max-h-full max-w-full" />}
                 </div>
@@ -155,7 +204,12 @@ export default function SymbolStep({ d, set }: StepProps) {
                     <button onClick={() => save(logos.filter((x) => x.id !== l.id))} className="text-fog hover:text-danger" aria-label="Tirar"><I.trash className="w-3.5 h-3.5" /></button>
                   </div>
                   {l.note && <p className="text-xs text-fog mt-1 line-clamp-3">{l.note}</p>}
-                  <p className="font-mono text-[10px] text-fog/70 mt-1.5 uppercase">{l.source === "claude" ? "Claude" : l.source === "upload" ? "Arquivo" : "Construtor"}</p>
+                  <div className="flex items-center gap-1.5 mt-2">
+                    <button onClick={() => mark(l.id, 1)} className={`chip !px-2.5 !py-1 ${l.like === 1 ? "chip-mint" : ""}`} aria-pressed={l.like === 1}>♥ Gostei</button>
+                    <button onClick={() => mark(l.id, -1)} className={`chip !px-2.5 !py-1 ${l.like === -1 ? "!border-danger !text-danger" : ""}`} aria-pressed={l.like === -1}>Não</button>
+                    <p className="ml-auto font-mono text-[10px] text-fog/70 uppercase text-right">{l.source === "claude" ? "Claude" : l.source === "upload" ? "Arquivo" : "Construtor"}{l.leva ? ` · leva ${l.leva}` : ""}</p>
+                  </div>
+                  {l.base && <p className="text-[11px] text-fog/80 mt-1">a partir de {l.base}</p>}
                 </div>
               </div>
             ))}

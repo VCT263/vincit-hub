@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import { ALL_FONTS, LOCKUPS, loadFonts, lockupSvg, logotypeSvg, type Logotype } from "@/lib/design";
+import { ALL_FONTS, LOCKUPS, loadFonts, lockupSvg, logotypeSvg, symbolFont, fontWeights, nearWeight, type Logotype } from "@/lib/design";
 import { fontDef } from "@/lib/fonts";
 import { SvgView, FontSelect } from "../ui";
 import type { StepProps } from "./types";
@@ -16,6 +16,10 @@ export default function LogotypeStep({ d, set, go }: StepProps) {
   const [pair, setPair] = useState(0);
   const dd = { ...d, logotype: lt };
   const hasSym = !!(d.symbol_id || d.logo_id);
+  const sf = symbolFont(d);
+  // mesma família do símbolo: leva junto o peso e o itálico dele, senão a letra parece outra
+  const pickFont = (f: string) => L(sf && sf.font === f ? { font: f, weight: nearWeight(f, sf.weight), italic: sf.italic } : { font: f, weight: nearWeight(f, lt.weight) });
+  const sameAsSym = !!sf && sf.font === lt.font && nearWeight(sf.font, sf.weight) === lt.weight && !!sf.italic === !!lt.italic;
 
   return (
     <div className="space-y-5">
@@ -43,9 +47,12 @@ export default function LogotypeStep({ d, set, go }: StepProps) {
         </div>
         <div className="space-y-3">
           <div><label className="label">Nome</label><input value={lt.text} onChange={(e) => L({ text: e.target.value, kern: [] })} className="input" /></div>
-          <div><label className="label">Fonte</label><FontSelect value={lt.font} onChange={(f) => L({ font: f })} /></div>
+          <div><label className="label">Fonte</label><FontSelect value={lt.font} onChange={pickFont} />
+            {sf && !lt.svg && (sameAsSym
+              ? <p className="text-[11px] text-fog mt-1">Mesma letra do símbolo ({sf.font} {sf.weight}).</p>
+              : <button onClick={() => L({ font: sf.font, weight: nearWeight(sf.font, sf.weight), italic: sf.italic })} className="text-[11px] text-mint mt-1">Usar a letra do símbolo: {sf.font} {sf.weight}{sf.italic ? " itálico" : ""}</button>)}</div>
           <div className="grid grid-cols-2 gap-2">
-            <div><label className="label">Peso</label><select value={lt.weight} onChange={(e) => L({ weight: +e.target.value })} className="input">{[400, 600, 700, 800].map((w) => <option key={w}>{w}</option>)}</select></div>
+            <div><label className="label">Peso</label><select value={lt.weight} onChange={(e) => L({ weight: +e.target.value })} className="input">{Array.from(new Set([...fontWeights(lt.font), lt.weight])).sort((a, b) => a - b).map((w) => <option key={w}>{w}</option>)}</select></div>
             <div><label className="label">Caixa</label><select value={lt.upper ? "a" : lt.lower ? "c" : "b"} onChange={(e) => L({ upper: e.target.value === "a", lower: e.target.value === "c", kern: [] })} className="input"><option value="a">ALTA</option><option value="c">minúscula</option><option value="b">Como digitado</option></select></div>
           </div>
           <div><label className="label">Forma</label><div className="flex gap-1.5">{([["linha", "Linha"], ["empilhado", "Empilhado"], ["selo", "Selo"]] as const).map(([k, l]) => <button key={k} onClick={() => L({ form: k })} className={`chip !px-3 !py-1 ${(lt.form || "linha") === k ? "chip-mint" : ""}`}>{l}</button>)}

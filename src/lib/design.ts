@@ -220,7 +220,25 @@ export async function svgWithFonts(svg: string, families: string[]) {
 }
 
 /* ───────────── Logo ───────────── */
-export type Logo = { id: string; name: string; svg?: string; img?: string; note?: string; fav?: boolean; source?: "claude" | "construtor" | "upload" };
+export type Logo = { id: string; name: string; svg?: string; img?: string; note?: string; fav?: boolean; source?: "claude" | "construtor" | "upload"; like?: 1 | -1; leva?: number; base?: string };
+/** a letra que o símbolo escolhido usa (texto do SVG ou monograma), para o logotipo sair igual */
+export function symbolFont(d: any): { font: string; weight: number; italic: boolean } | null {
+  const logos: Logo[] = d.logos || [];
+  const l = logos.find((x) => x.id === (d.symbol_id || d.logo_id));
+  const t = l?.svg?.match(/<text\b[^>]*>/i)?.[0];
+  if (t) {
+    const fam = t.match(/font-family="([^"]+)"/)?.[1]?.split(",")[0].replace(/['"]/g, "").trim();
+    if (fam) return { font: fam, weight: Number(t.match(/font-weight="(\d+)"/)?.[1]) || 400, italic: /font-style="italic"/.test(t) };
+  }
+  if (d.monogram?.font) return { font: d.monogram.font, weight: d.monogram.weight || 700, italic: false };
+  return null;
+}
+/** pesos que a família tem de verdade; o peso pedido vai para o mais perto (peso inexistente vira negrito falso) */
+export function fontWeights(f: string) { return fontDef(f)?.w || [400, 700]; }
+export function nearWeight(f: string, w: number) { return fontWeights(f).reduce((a, b) => (Math.abs(b - w) < Math.abs(a - w) ? b : a)); }
+
+/** o que já se aprendeu do gosto nas levas de símbolo (Design → Símbolo) */
+export type SymbolRound = { leva: number; em: string; gostou: string[]; nao: string[]; nota?: string; leitura?: string };
 
 /** limpa SVG vindo do Claude ou de arquivo: sem scripts, eventos, foreignObject nem links externos */
 export function sanitizeSvg(raw: string) {
