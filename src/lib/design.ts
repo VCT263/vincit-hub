@@ -484,7 +484,7 @@ export const timeAgo = (iso: string) => {
 
 /* ───────────── Construção: logotipo, monograma e assinaturas ───────────── */
 export type Logotype = { text: string; font: string; weight: number; tracking: number; upper: boolean; kern: number[]; color: string; sub?: string; subFont?: string; lower?: boolean; italic?: boolean; form?: "linha" | "empilhado" | "selo"; vary?: number; lead?: number; svg?: string };
-export type Monogram = { letters: string; font: string; weight: number; shape: "nenhum" | "circulo" | "quadrado" | "arco" | "losango" | "selo"; overlap: number; fg: string; bg: string; stack: boolean };
+export type Monogram = { letters: string; font: string; weight: number; shape: "nenhum" | "circulo" | "quadrado" | "arco" | "losango" | "selo"; overlap: number; fg: string; bg: string; stack: boolean; /** monograma desenhado (ex.: do Claude): vale o desenho */ svg?: string; from?: string };
 
 let _cv: HTMLCanvasElement | null = null;
 /** mede um texto com a fonte já carregada (em px) */
@@ -542,6 +542,7 @@ export function logotypeSvg(lt: Logotype, color?: string) {
 
 /** monograma: iniciais com sobreposição, empilhadas ou dentro de uma forma */
 export function monogramSvg(m: Monogram, fgOverride?: string, bgOverride?: string) {
+  if (m.svg) return fgOverride ? monoSvg(m.svg, fgOverride) : m.svg;
   const S = 200, fg = fgOverride || m.fg, bg = bgOverride || m.bg;
   const L = Array.from((m.letters || "AB").slice(0, 3));
   const fs = m.stack ? S * .42 : S * (L.length > 2 ? .38 : .5);

@@ -366,12 +366,12 @@ Responda SOMENTE com JSON: {"leitura":"o gosto que você leu, 1-2 frases","conce
       const fonts = (data.fonts || []).join(", ");
       const text = await callClaude({
         maxTokens: 7000,
-        prompt: `Você é diretor de arte de um estúdio de branding de nível Behance. A partir da estratégia e do território, proponha 4 símbolos bem diferentes entre si: 1) abstrato geométrico, 2) figurativo simplificado (ligado à metáfora), 3) monograma com as iniciais, 4) selo ou emblema.
+        prompt: `Você é diretor de arte de um estúdio de branding de nível Behance. A partir da estratégia e do território, proponha 4 símbolos bem diferentes entre si: 1) abstrato geométrico, 2) figurativo simplificado (ligado à metáfora), 3) um gesto ou forma que nasce de uma palavra do briefing, 4) selo ou emblema. Não faça monograma (letras): ele tem etapa própria.
 Marca: ${data.nome}
 ${data.estrategia ? `Estratégia e território:\n${String(data.estrategia).slice(0, 3000)}\n` : ""}Briefing:
 ${(data.brief || "").slice(0, 3000)}
 ${data.refs?.length ? `Notas do moodboard:\n${data.refs.join("\n")}\n` : ""}Regras do SVG:
-- Um <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240"> por símbolo, sem width/height, SÓ o símbolo (o nome é desenhado em outra etapa). Para o monograma, as letras em <text> com font-family de UMA destas fontes do Google: ${fonts}.
+- Um <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240"> por símbolo, sem width/height, SÓ o símbolo (o nome é desenhado em outra etapa). Se usar letra, só em <text> com font-family de UMA destas fontes do Google: ${fonts}.
 - Só path, rect, circle, ellipse, polygon, line, g e text. Sem imagem, script, filtro, link ou fonte externa.
 - Construção intencional: use uma grade (múltiplos de 20), formas que se repetem, ângulos e raios coerentes. Deve funcionar em 16 px e em uma cor só. No máximo 2 cores, sobre fundo claro (não desenhe o fundo).
 - Nada de clichê do nicho (lâmpada, globo, engrenagem, folha genérica) a não ser que o território peça.

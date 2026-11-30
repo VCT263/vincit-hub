@@ -21,13 +21,18 @@ export default function SymbolStep({ d, set }: StepProps) {
   const liked = logos.filter((l) => l.like === 1 && l.kind !== "monograma");
   const disliked = logos.filter((l) => l.like === -1 && l.kind !== "monograma");
   const [nota, setNota] = useState("");
-  const chosen = logos.find((l) => l.id === (d.symbol_id || d.logo_id)) || logos.find((l) => l.fav) || logos[0];
+  // símbolo e monograma são coisas diferentes: cada aba tem a sua lista e a sua escolhida
+  const syms = logos.filter((l) => l.kind !== "monograma");
+  const monos = logos.filter((l) => l.kind === "monograma");
+  const chosen = syms.find((l) => l.id === (d.symbol_id || d.logo_id)) || syms.find((l) => l.fav) || syms[0];
 
   const save = (next: Logo[], extra: any = {}) => set({ logos: next, ...extra });
   const add = (l: Logo) => save([l, ...logos], logos.length ? {} : { logo_id: l.id, symbol_id: l.id });
   const choose = (id: string) => set({ logo_id: id, symbol_id: id });
   const mono: Monogram = d.monogram || { letters: (b.nome || "AB").replace(/[^A-Za-zÀ-ú]/g, "").slice(0, 2).toUpperCase(), font: d.type?.title || "Playfair Display", weight: 700, shape: "circulo", overlap: 12, fg: pal["Claro"] || "#ffffff", bg: pal["Primária"] || "#111111", stack: false };
-  const M = (patch: Partial<Monogram>) => set({ monogram: { ...mono, ...patch } });
+  // mexer nos controles volta ao monograma montado com a fonte
+  const M = (patch: Partial<Monogram>) => set({ monogram: { ...mono, ...patch, svg: undefined, from: undefined } });
+  const useMono = (l: Logo) => set({ monogram: d.monogram?.from === l.id ? { ...mono, svg: undefined, from: undefined } : { ...mono, svg: l.svg, from: l.id } });
   useEffect(() => { loadFonts([mono.font]); }, [mono.font]);
 
   const ctx = () => ({
@@ -86,34 +91,49 @@ export default function SymbolStep({ d, set }: StepProps) {
     } else if (f.type.startsWith("image/")) add({ id: uid(), name: f.name.replace(/\.\w+$/, ""), img: await shrink(f, 1200, .92), source: "upload" });
   }
 
-  const nao = logos.filter((l) => l.like === -1);
+  const isOn = (l: Logo) => (l.kind === "monograma" ? d.monogram?.from === l.id : chosen?.id === l.id);
   const card = (l: Logo) => (
-  <div key={l.id} className={`card overflow-hidden ${chosen?.id === l.id ? "!border-mint" : ""} ${l.like === -1 ? "opacity-60" : ""}`}>
+  <div key={l.id} className={`card overflow-hidden ${isOn(l) ? "!border-mint" : ""} ${l.like === -1 ? "opacity-60" : ""}`}>
     <div className="h-36 grid place-items-center p-4" style={{ background: pal["Claro"] || "#f4f4f2" }}>
       {l.svg ? <SvgView svg={l.svg} className="w-full h-full" /> : <img src={l.img} alt="" className="max-h-full max-w-full" />}
     </div>
     <div className="p-3">
       <div className="flex items-center gap-2">
         <input value={l.name} onChange={(e) => save(logos.map((x) => (x.id === l.id ? { ...x, name: e.target.value } : x)))} className="flex-1 bg-transparent font-semibold text-sm outline-none min-w-0" />
-        <button onClick={() => choose(l.id)} className={chosen?.id === l.id ? "text-mint" : "text-fog hover:text-paper"} aria-label="Escolher esta">{chosen?.id === l.id ? "★" : "☆"}</button>
+        <button onClick={() => (l.kind === "monograma" ? useMono(l) : choose(l.id))} className={isOn(l) ? "text-mint" : "text-fog hover:text-paper"} aria-label={l.kind === "monograma" ? "Usar como monograma" : "Escolher esta"}>{isOn(l) ? "★" : "☆"}</button>
         <button onClick={() => save(logos.filter((x) => x.id !== l.id))} className="text-fog hover:text-danger" aria-label="Tirar"><I.trash className="w-3.5 h-3.5" /></button>
       </div>
       {l.note && <p className="text-xs text-fog mt-1 line-clamp-3">{l.note}</p>}
       <div className="flex flex-wrap items-center gap-1.5 mt-2">
         <button onClick={() => mark(l.id, 1)} className={`chip !px-2.5 !py-1 ${l.like === 1 ? "chip-mint" : ""}`} aria-pressed={l.like === 1}>♥ Gostei</button>
         <button onClick={() => mark(l.id, -1)} className={`chip !px-2.5 !py-1 ${l.like === -1 ? "!border-danger !text-danger" : ""}`} aria-pressed={l.like === -1}>Não</button>
-        <p className="ml-auto font-mono text-[10px] text-fog/70 uppercase text-right">{l.kind === "monograma" ? "Monograma · " : ""}{l.source === "claude" ? "Claude" : l.source === "upload" ? "Arquivo" : "Construtor"}{l.leva ? ` · leva ${l.leva}` : ""}</p>
+        <p className="ml-auto font-mono text-[10px] text-fog/70 uppercase text-right">{l.source === "claude" ? "Claude" : l.source === "upload" ? "Arquivo" : "Construtor"}{l.leva ? ` · leva ${l.leva}` : ""}</p>
       </div>
       {l.base && <p className="text-[11px] text-fog/80 mt-1">carrega: {l.base}</p>}
     </div>
   </div>
   );
+  const optionList = (list: Logo[], what: string) => {
+    const nao = list.filter((l) => l.like === -1);
+    return list.length > 0 && (
+      <>
+        <p className="font-mono text-[10px] uppercase tracking-widest text-fog pt-2">{what} · {list.length - nao.length} <span className="normal-case tracking-normal">(gostei primeiro, depois as novas; a estrela marca o escolhido)</span></p>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">{[...list.filter((l) => l.like === 1), ...list.filter((l) => !l.like)].map(card)}</div>
+        {nao.length > 0 && (
+          <details className="card p-3">
+            <summary className="cursor-pointer text-sm text-fog">Não gostei · {nao.length} <span className="text-[11px]">(continuam guiando as próximas levas)</span></summary>
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-3">{nao.map(card)}</div>
+          </details>
+        )}
+      </>
+    );
+  };
   const swatches = Array.from(new Set([...Object.values(pal), "#111111", "#ffffff", "#6eefb6", "#1f3a5f", "#c8553d", "#2d6a4f", "#e9c46a", "#7b2cbf"]));
 
   return (
     <div className="space-y-5">
       <div className="flex gap-1 bg-panel border border-line rounded-xl p-1 w-fit">
-        {([["claude", "Ideias do Claude"], ["monograma", "Monograma"], ["arquivo", "Enviar arquivo"]] as const).map(([k, l]) => (
+        {([["claude", "Símbolo"], ["monograma", "Monograma"], ["arquivo", "Enviar arquivo"]] as const).map(([k, l]) => (
           <button key={k} onClick={() => setTab(k)} className={`px-3 py-1.5 rounded-[9px] text-sm font-semibold ${tab === k ? "bg-mint text-[var(--color-on-mint,#06140e)]" : "text-fog hover:text-paper"}`}>{l}</button>
         ))}
       </div>
@@ -122,41 +142,11 @@ export default function SymbolStep({ d, set }: StepProps) {
         <section className="card p-5 rise flex flex-col md:flex-row gap-4 md:items-center">
           <div className="flex-1">
             <p className="font-display font-bold text-lg">Explorações a partir do território</p>
-            <p className="text-sm text-fog mt-1">O Claude lê a estratégia, o território escolhido e as notas do moodboard e desenha símbolos em caminhos diferentes (abstrato, figurativo, monograma, selo), explicando a ideia de cada um. Roda pela sua assinatura: a resposta chega aqui quando o Claude responder a fila.</p>{!d.territory_id && <p className="text-xs text-fog mt-2">Dica: escolha um território antes, na etapa Conceito, para os símbolos terem intenção.</p>}
+            <p className="text-sm text-fog mt-1">O Claude lê a estratégia, o território escolhido e as notas do moodboard e desenha símbolos em caminhos diferentes (abstrato, figurativo, gesto, selo), explicando a ideia de cada um. Roda pela sua assinatura: a resposta chega aqui quando o Claude responder a fila.</p>{!d.territory_id && <p className="text-xs text-fog mt-2">Dica: escolha um território antes, na etapa Conceito, para os símbolos terem intenção.</p>}
             {!b.nome && <p className="text-xs text-danger mt-2">Preencha ao menos o nome da marca no briefing.</p>}
             {error && <p className="text-xs text-danger mt-2">{error}</p>}
           </div>
           <button onClick={askClaude} disabled={busy || !b.nome} className="btn btn-mint shrink-0"><I.spark className="w-4 h-4" />{busy ? "Esperando o Claude…" : "Pedir símbolos"}</button>
-        </section>
-      )}
-
-      {tab === "monograma" && (
-        <section className="card p-5 rise grid lg:grid-cols-[1fr_340px] gap-5">
-          <div className="grid grid-cols-3 gap-3">
-            {[[mono.fg, mono.bg, pal["Claro"] || "#f4f4f2"], [pal["Claro"] || "#fff", pal["Escuro"] || "#111", pal["Escuro"] || "#111"], [pal["Escuro"] || "#111", pal["Destaque"] || mono.bg, "#ffffff"]].map(([fg, bg, back], i) => (
-              <div key={i} className={`rounded-xl grid place-items-center p-6 ${i === 0 ? "col-span-3 min-h-56" : "aspect-square"}`} style={{ background: back }}>
-                <SvgView svg={monogramSvg(mono, fg, bg)} className={i === 0 ? "w-48 h-48" : "w-full h-full"} fonts={[mono.font]} />
-              </div>
-            ))}
-          </div>
-          <div className="space-y-3">
-            <div className="grid grid-cols-2 gap-2">
-              <div><label className="label">Letras</label><input value={mono.letters} maxLength={3} onChange={(e) => M({ letters: e.target.value })} className="input" /></div>
-              <div><label className="label">Peso</label><select value={mono.weight} onChange={(e) => M({ weight: +e.target.value })} className="input">{Array.from(new Set([...fontWeights(mono.font), mono.weight])).sort((a, b) => a - b).map((w) => <option key={w}>{w}</option>)}</select></div>
-              <div className="col-span-2"><label className="label">Fonte</label><FontSelect value={mono.font} onChange={(f) => M({ font: f, weight: nearWeight(f, mono.weight) })} /></div>
-            </div>
-            <div><label className="label">Encaixe entre as letras</label><input type="range" min={-10} max={45} value={mono.overlap} onChange={(e) => M({ overlap: +e.target.value })} className="w-full accent-[var(--color-mint)]" /></div>
-            <div className="flex flex-wrap gap-1.5">
-              <button onClick={() => M({ stack: !mono.stack })} className={`chip !px-2.5 !py-1 ${mono.stack ? "chip-mint" : ""}`}>Empilhado</button>
-              {(["nenhum", "circulo", "quadrado", "arco", "losango", "selo"] as const).map((x) => <button key={x} onClick={() => M({ shape: x })} className={`chip !px-2.5 !py-1 ${mono.shape === x ? "chip-mint" : ""}`}>{x === "nenhum" ? "Sem forma" : x === "circulo" ? "Círculo" : x === "quadrado" ? "Quadrado" : x === "arco" ? "Arco" : x === "losango" ? "Losango" : "Selo"}</button>)}
-            </div>
-            {(["fg", "bg"] as const).map((k) => (
-              <div key={k}><label className="label">{k === "fg" ? "Cor das letras" : "Cor da forma"}</label>
-                <div className="flex flex-wrap gap-1.5 items-center">{swatches.map((c) => <button key={c} onClick={() => M({ [k]: c } as any)} className={`w-6 h-6 rounded-md border ${mono[k] === c ? "border-paper ring-2 ring-mint" : "border-line"}`} style={{ background: c }} aria-label={c} />)}</div></div>
-            ))}
-            <button onClick={() => add({ id: uid(), name: `Monograma ${mono.letters}`, svg: monogramSvg(mono), source: "construtor" })} className="btn btn-ghost w-full">Guardar também como opção de símbolo</button>
-            <p className="text-[11px] text-fog">O monograma fica salvo sozinho e vira a versão reduzida, o favicon e o grafismo.</p>
-          </div>
         </section>
       )}
 
@@ -172,6 +162,39 @@ export default function SymbolStep({ d, set }: StepProps) {
         </section>
       )}
 
+      {tab === "monograma" && (
+        <section className="card p-5 rise grid lg:grid-cols-[1fr_340px] gap-5">
+          <div className="grid grid-cols-3 gap-3">
+            {[[mono.fg, mono.bg, pal["Claro"] || "#f4f4f2"], [pal["Claro"] || "#fff", pal["Escuro"] || "#111", pal["Escuro"] || "#111"], [pal["Escuro"] || "#111", pal["Destaque"] || mono.bg, "#ffffff"]].map(([fg, bg, back], i) => (
+              <div key={i} className={`rounded-xl grid place-items-center p-6 ${i === 0 ? "col-span-3 min-h-56" : "aspect-square"}`} style={{ background: back }}>
+                <SvgView svg={mono.svg && i === 0 ? mono.svg : monogramSvg(mono, fg, bg)} className={i === 0 ? "w-48 h-48" : "w-full h-full"} fonts={[mono.font]} />
+              </div>
+            ))}
+          </div>
+          <div className="space-y-3">
+            {mono.svg && <p className="text-xs rounded-lg bg-panel2 p-2.5">Usando o monograma do Claude <b>{logos.find((l) => l.id === mono.from)?.name || ""}</b>. Mexer nos controles abaixo volta ao monograma montado com a fonte.</p>}
+            <div className="grid grid-cols-2 gap-2">
+              <div><label className="label">Letras</label><input value={mono.letters} maxLength={3} onChange={(e) => M({ letters: e.target.value })} className="input" /></div>
+              <div><label className="label">Peso</label><select value={mono.weight} onChange={(e) => M({ weight: +e.target.value })} className="input">{Array.from(new Set([...fontWeights(mono.font), mono.weight])).sort((a, b) => a - b).map((w) => <option key={w}>{w}</option>)}</select></div>
+              <div className="col-span-2"><label className="label">Fonte</label><FontSelect value={mono.font} onChange={(f) => M({ font: f, weight: nearWeight(f, mono.weight) })} /></div>
+            </div>
+            <div><label className="label">Encaixe entre as letras</label><input type="range" min={-10} max={45} value={mono.overlap} onChange={(e) => M({ overlap: +e.target.value })} className="w-full accent-[var(--color-mint)]" /></div>
+            <div className="flex flex-wrap gap-1.5">
+              <button onClick={() => M({ stack: !mono.stack })} className={`chip !px-2.5 !py-1 ${mono.stack ? "chip-mint" : ""}`}>Empilhado</button>
+              {(["nenhum", "circulo", "quadrado", "arco", "losango", "selo"] as const).map((x) => <button key={x} onClick={() => M({ shape: x })} className={`chip !px-2.5 !py-1 ${mono.shape === x ? "chip-mint" : ""}`}>{x === "nenhum" ? "Sem forma" : x === "circulo" ? "Círculo" : x === "quadrado" ? "Quadrado" : x === "arco" ? "Arco" : x === "losango" ? "Losango" : "Selo"}</button>)}
+            </div>
+            {(["fg", "bg"] as const).map((k) => (
+              <div key={k}><label className="label">{k === "fg" ? "Cor das letras" : "Cor da forma"}</label>
+                <div className="flex flex-wrap gap-1.5 items-center">{swatches.map((c) => <button key={c} onClick={() => M({ [k]: c } as any)} className={`w-6 h-6 rounded-md border ${mono[k] === c ? "border-paper ring-2 ring-mint" : "border-line"}`} style={{ background: c }} aria-label={c} />)}</div></div>
+            ))}
+            <button onClick={() => add({ id: uid(), name: `Monograma ${mono.letters}`, svg: monogramSvg(mono), source: "construtor" })} className="btn btn-ghost w-full">Guardar também como opção de símbolo</button>
+            <p className="text-[11px] text-fog">O monograma escolhido (montado aqui ou ★ numa opção do Claude abaixo) vira a versão reduzida, o favicon e o grafismo.</p>
+          </div>
+        </section>
+      )}
+
+      {tab === "monograma" && optionList(monos, "Monogramas")}
+
       {tab === "arquivo" && (
         <section onClick={() => fileRef.current?.click()} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) upload(f); }}
           className="card border-dashed p-8 text-center cursor-pointer hover:border-mint rise">
@@ -182,7 +205,7 @@ export default function SymbolStep({ d, set }: StepProps) {
         </section>
       )}
 
-      {logos.length > 0 && (
+      {tab !== "monograma" && syms.length > 0 && (
         <section className="card p-5 rise">
           <div className="flex flex-col md:flex-row gap-4 md:items-start">
             <div className="flex-1 min-w-0">
@@ -199,7 +222,7 @@ export default function SymbolStep({ d, set }: StepProps) {
         </section>
       )}
 
-      {chosen && (
+      {tab !== "monograma" && chosen && (
         <section className="card p-5 rise">
           <p className="font-mono text-[10px] uppercase tracking-widest text-fog mb-3">Teste da escolhida · {chosen.name}</p>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
@@ -219,18 +242,7 @@ export default function SymbolStep({ d, set }: StepProps) {
           </div>
         </section>
       )}
-      {logos.length > 0 && (
-        <>
-          <p className="font-mono text-[10px] uppercase tracking-widest text-fog pt-2">Opções · {logos.length - nao.length} <span className="normal-case tracking-normal">(gostei primeiro, depois as novas; a estrela marca o símbolo escolhido)</span></p>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">{[...logos.filter((l) => l.like === 1), ...logos.filter((l) => !l.like)].map(card)}</div>
-          {nao.length > 0 && (
-            <details className="card p-3">
-              <summary className="cursor-pointer text-sm text-fog">Não gostei · {nao.length} <span className="text-[11px]">(continuam guiando as próximas levas)</span></summary>
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-3">{nao.map(card)}</div>
-            </details>
-          )}
-        </>
-      )}
+      {tab !== "monograma" && optionList(syms, "Símbolos")}
 
     </div>
   );
