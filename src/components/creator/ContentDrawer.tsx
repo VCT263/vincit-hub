@@ -8,6 +8,7 @@ import { estimate, parseScript } from "@/lib/prompter";
 import ScriptSheet from "@/components/creator/ScriptSheet";
 import { apagarComLixeira } from "@/lib/lixeira";
 import { AD_BOTOES, AD_OBJETIVOS, AD_RULES } from "@/lib/anuncio";
+import { FUNCOES, GANCHOS, funcaoLabel, limparGanchos } from "@/lib/funcaoPost";
 
 type Props = { item: any; statuses: any[]; accounts: any[]; clients: any[]; pillars: string[]; assignees: string[]; onClose: () => void; onSaved: () => void };
 
@@ -41,7 +42,7 @@ export default function ContentDrawer({ item, statuses, accounts, clients, pilla
     s().from("content_events").select("*").eq("idea_id", item.id).order("created_at", { ascending: false }).limit(30).then(({ data }) => setEvents(data || []));
   }, [item?.id]);
 
-  const fields = ["title", "body", "format", "planned_for", "account_id", "client_id", "assignee", "pillar", "hook", "record_date", "final_url", "caption", "post_url", "status_id", "publish_time", "hashtags", "editor_brief", "motion_brief", "is_ad", "ad_brief"];
+  const fields = ["title", "body", "format", "planned_for", "account_id", "client_id", "assignee", "pillar", "hook", "record_date", "final_url", "caption", "post_url", "status_id", "publish_time", "hashtags", "editor_brief", "motion_brief", "is_ad", "ad_brief", "funcao", "ganchos_teste"];
   async function save(extra: any = {}, close = true) {
     const next = { ...f, ...extra };
     if (next.status_id !== item.status_id) {
@@ -58,6 +59,7 @@ export default function ContentDrawer({ item, statuses, accounts, clients, pilla
     }
     const all = { ...next, ...extra };
     const row: any = {}; for (const k of [...fields, ...Object.keys(extra)]) row[k] = all[k] === "" ? null : all[k];
+    row.ganchos_teste = limparGanchos(all.ganchos_teste);
     // card de outra conta (editor/cliente): o status mostrado é o equivalente meu; grava o status real do dono (mudar etapa é pelo arrastar no Quadro)
     if (item._status_real && "status_id" in row) row.status_id = item._status_real;
     const { error } = await s().from("content_ideas").update(row).eq("id", item.id);
@@ -152,6 +154,7 @@ export default function ContentDrawer({ item, statuses, accounts, clients, pilla
           {f.planned_for && <span className="chip"><I.calendar className="w-3 h-3" />{new Date(f.planned_for + "T12:00").toLocaleDateString("pt-BR", { day: "2-digit", month: "short" })}</span>}
           {f.account_id && <span className="chip">@{accounts.find((a) => a.id === f.account_id)?.username}</span>}
           {f.pillar && <span className="chip">{f.pillar}</span>}
+          {f.funcao && <span className="chip">Função: {funcaoLabel(f.funcao)}</span>}
         </div>
 
         <NextStep stage={st} f={f} itemId={item.id} onSheet={() => setSheet(true)} onShare={shareLink} copied={copied}
@@ -173,6 +176,17 @@ export default function ContentDrawer({ item, statuses, accounts, clients, pilla
             <div><label className="label">Formato</label><select className="input" value={f.format || ""} onChange={(e) => set("format", e.target.value)}><option value="">–</option>{FORMAT_LIST.map((x) => <option key={x}>{x}</option>)}</select></div>
             <div><label className="label">Pilar</label><input className="input" list="cd-pillars" value={f.pillar || ""} onChange={(e) => set("pillar", e.target.value)} /><datalist id="cd-pillars">{pillars.map((x) => <option key={x} value={x} />)}</datalist></div>
           </div>
+          <div className="mt-3">
+            <label className="label">Função do post <span className="normal-case tracking-normal text-fog">· uma só</span></label>
+            <div className="flex flex-wrap gap-1.5">
+              {FUNCOES.map((x) => (
+                <button key={x.k} type="button" onClick={() => set("funcao", f.funcao === x.k ? null : x.k)} title={x.dica}
+                  className={`rounded-full text-xs px-3 py-1 border transition-colors ${f.funcao === x.k ? "border-mint text-mint bg-mint/10" : "border-line text-fog hover:text-paper"}`}>{x.l}</button>
+              ))}
+            </div>
+            {f.funcao && <p className="text-xs text-fog mt-1.5">{FUNCOES.find((x) => x.k === f.funcao)?.dica} Mede por {FUNCOES.find((x) => x.k === f.funcao)?.metrica}.</p>}
+          </div>
+          <GanchoTeste f={f} set={set} />
           <label className="flex items-center gap-2 text-sm mt-3 cursor-pointer w-fit">
             <input type="checkbox" checked={!!f.is_ad} onChange={(e) => set("is_ad", e.target.checked)} className="accent-[var(--mint,#18F2B2)]" />
             É anúncio (usa as regras de anúncio, não as de conteúdo)
@@ -354,4 +368,38 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 /** hashtags do card: as do campo próprio mais as que ficaram na legenda */
 function tagCount(f: any) {
   return `${f.caption || ""} ${f.hashtags || ""}`.match(/#[\p{L}\d_]+/gu)?.length || 0;
+}
+
+/** teste de gancho: a mesma ideia em 5 ganchos (Trial Reels), roteiro e chamada iguais */
+function GanchoTeste({ f, set }: { f: any; set: (k: string, v: any) => void }) {
+  const lista: any[] = Array.isArray(f.ganchos_teste) ? f.ganchos_teste : [];
+  const video = !f.format || /reels|stories|youtube/i.test(f.format);
+  if (!lista.length && !video) return null;
+  const upd = (i: number, k: string, v: string) => set("ganchos_teste", lista.map((g, j) => (j === i ? { ...g, [k]: v } : g)));
+  if (!lista.length) return (
+    <button type="button" className="btn btn-ghost btn-sm mt-3" onClick={() => set("ganchos_teste", GANCHOS.map((g) => ({ tipo: g.k, texto: g.k === "curiosidade" ? f.hook || "" : "" })))}>
+      Testar 5 ganchos (Trial Reels)
+    </button>
+  );
+  return (
+    <div className="mt-3 rounded-2xl border border-line p-3">
+      <div className="flex items-center justify-between gap-2 mb-1">
+        <p className="label !mb-0">Teste de gancho · Trial Reels</p>
+        <button type="button" className="text-xs text-fog hover:text-mint" onClick={() => set("ganchos_teste", [])}>Tirar teste</button>
+      </div>
+      <p className="text-xs text-fog mb-2">Mesma ideia, roteiro e chamada; só o gancho muda. Publique cada um como Trial Reel e cole o link: ganha o de mais envios por alcance. O Claude pode preencher pelo conector.</p>
+      <div className="space-y-2">
+        {lista.map((g, i) => (
+          <div key={i} className="grid grid-cols-[84px_1fr] gap-2 items-start">
+            <span className="text-xs font-semibold pt-2" title={GANCHOS.find((x) => x.k === g.tipo)?.dica}>{GANCHOS.find((x) => x.k === g.tipo)?.l || g.tipo}</span>
+            <div className="space-y-1 min-w-0">
+              <input className="input" value={g.texto || ""} onChange={(e) => upd(i, "texto", e.target.value)} placeholder={GANCHOS.find((x) => x.k === g.tipo)?.dica} />
+              <input className="input !text-xs !py-1" value={g.post_url || ""} onChange={(e) => upd(i, "post_url", e.target.value)} placeholder="Link do Trial Reel (depois de publicar)" />
+              {g.texto && f.hook !== g.texto && <button type="button" className="text-[11px] text-fog hover:text-mint" onClick={() => set("hook", g.texto)}>Usar como gancho do post</button>}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
 }

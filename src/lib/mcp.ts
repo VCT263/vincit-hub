@@ -16,6 +16,7 @@ import { TEMAS, REGRAS_CONDUCAO, contextoPerfil, esquemaBriefing, limparProposta
 import { kitsComMarca } from "./kitMarca";
 import { HUB_URL, PAINEL_URI } from "@/lib/painelApp";
 import { SKILL_PAGINAS, slugify } from "@/lib/paginas";
+import { FUNCAO_KEYS, GANCHOS, funcaoKey, funcaoLabel, limparGanchos } from "@/lib/funcaoPost";
 
 /**
  * Ferramentas do conector VINCIT HUB para o Claude (MCP).
@@ -87,6 +88,18 @@ async function statusFor(ctx: Ctx, stage: string) {
 
 const date = { type: "string", description: "Data no formato AAAA-MM-DD" };
 const accountId = { type: "string", description: "id do perfil (de listar_perfis). Opcional." };
+const funcaoProp = { type: "string", enum: FUNCAO_KEYS, description: "Função única do post: alcancar (gente nova), provar (resultado real), conectar (quem já segue), salvar (consulta) ou proximo_passo (comprar, chamar, clicar)" };
+const ganchosProp = {
+  type: "array", maxItems: 5, description: "Teste de gancho (Trial Reels): a mesma ideia em 5 ganchos, um de cada tipo, com o resto do roteiro e a chamada iguais. Só na ideia mais forte de Reels",
+  items: { type: "object", required: ["tipo", "texto"], properties: { tipo: { type: "string", enum: GANCHOS.map((g) => g.k) }, texto: { type: "string", description: "o gancho falado, até 1,5 s" } } },
+};
+/** função e ganchos de teste vindos do conector → colunas do card */
+const funcaoCampos = (x: any) => {
+  const out: Record<string, any> = {};
+  const f = funcaoKey(x?.funcao); if (f) out.funcao = f;
+  const g = limparGanchos(x?.ganchos_teste); if (g.length) out.ganchos_teste = g;
+  return out;
+};
 
 export const TOOLS: Tool[] = [
   {
@@ -183,11 +196,23 @@ export const TOOLS: Tool[] = [
       if (error) fail(error.message);
       const rate = (p: any, k: string) => (Number(p.reach) ? Math.round(((Number(p[k]) || 0) / Number(p.reach)) * 10000) / 100 : null);
       const ids = (data || []).map((p: any) => p.ig_media_id).filter(Boolean);
-      const { data: ideas } = ids.length ? await ctx.sb.from("content_ideas").select("ig_media_id, pillar").in("ig_media_id", ids) : { data: [] as any[] };
-      const pilarDe = new Map((ideas || []).filter((i: any) => i.pillar).map((i: any) => [i.ig_media_id, i.pillar]));
+      // card do Quadro que virou o post: pelo link do post no card ou pelo agendamento do HUB
+      const { data: ideas } = ids.length ? await ctx.sb.from("content_ideas").select("ig_media_id, pillar, funcao").in("ig_media_id", ids) : { data: [] as any[] };
+      const cardDe = new Map<string, any>((ideas || []).map((i: any) => [i.ig_media_id, i]));
+      if (ids.length) {
+        const { data: ag } = await ctx.sb.from("scheduled_posts").select("ig_media_id, idea_id").in("ig_media_id", ids).not("idea_id", "is", null);
+        const falta = (ag || []).filter((x: any) => !cardDe.has(x.ig_media_id));
+        if (falta.length) {
+          const { data: cs } = await ctx.sb.from("content_ideas").select("id, pillar, funcao").in("id", falta.map((x: any) => x.idea_id));
+          const porId = new Map((cs || []).map((c: any) => [c.id, c]));
+          falta.forEach((x: any) => { const c = porId.get(x.idea_id); if (c) cardDe.set(x.ig_media_id, c); });
+        }
+      }
+      const pilarDe = new Map([...cardDe].filter(([, i]) => i.pillar).map(([k, i]) => [k, i.pillar]));
+      const funcaoDe = new Map([...cardDe].filter(([, i]) => i.funcao).map(([k, i]) => [k, i.funcao]));
       const posts = (data || []).map(({ ig_media_id, avg_watch_ms, ...p }: any) => ({
         ...p, caption: clip(p.caption, 300), compart_por_alcance_pct: rate(p, "shares"), salvos_por_alcance_pct: rate(p, "saved"), curtidas_por_alcance_pct: rate(p, "like_count"), views_por_alcance_pct: rate(p, "plays"),
-        tempo_medio_assistido_s: avg_watch_ms != null ? Math.round(avg_watch_ms / 100) / 10 : null, pilar: pilarDe.get(ig_media_id) || null,
+        tempo_medio_assistido_s: avg_watch_ms != null ? Math.round(avg_watch_ms / 100) / 10 : null, pilar: pilarDe.get(ig_media_id) || null, funcao: funcaoDe.get(ig_media_id) || null,
       }));
       const media = (xs: (number | null)[]) => { const v = xs.filter((x): x is number => x != null); return v.length ? Math.round((v.reduce((a, b) => a + b, 0) / v.length) * 100) / 100 : null; };
       const grupo = (key: (p: any) => string | null) => {
@@ -246,6 +271,32 @@ export const TOOLS: Tool[] = [
         destaques_por_compart_e_salvos: destaques,
         por_formato: grupo((p) => p.media_type),
         por_pilar: grupo((p) => p.pilar),
+        por_funcao: (() => {
+          // posts com função marcada contra a média do perfil no período (envios e salvamentos por alcance)
+          const base = { compart_por_alcance_pct: media(posts.map((p: any) => p.compart_por_alcance_pct)), salvos_por_alcance_pct: media(posts.map((p: any) => p.salvos_por_alcance_pct)) };
+          const dif = (x: number | null, b: number | null) => (x != null && b ? Math.round(((x - b) / b) * 1000) / 10 : null);
+          const grupos = grupo((p) => p.funcao).map((g) => ({ ...g, funcao: funcaoLabel(g.grupo) || g.grupo, envios_vs_media_pct: dif(g.compart_por_alcance_pct, base.compart_por_alcance_pct), salvos_vs_media_pct: dif(g.salvos_por_alcance_pct, base.salvos_por_alcance_pct) }));
+          const com = posts.filter((p: any) => p.funcao);
+          return {
+            media_do_perfil: base,
+            com_funcao: com.length ? { posts: com.length, compart_por_alcance_pct: media(com.map((p: any) => p.compart_por_alcance_pct)), salvos_por_alcance_pct: media(com.map((p: any) => p.salvos_por_alcance_pct)) } : null,
+            grupos,
+            aviso: com.length ? undefined : "Nenhum post do período veio de card com função marcada. A função só entra na conta quando o post do card tem o link do post (ou foi agendado pelo HUB).",
+          };
+        })(),
+        teste_de_gancho: await (async () => {
+          const { data: tg } = await ctx.sb.from("content_ideas").select("id, title, hook, ganchos_teste").eq("account_id", a.perfil_id).neq("ganchos_teste", "[]").is("archived_at", null).limit(20);
+          if (!tg?.length) return undefined;
+          const code = (u?: string | null) => String(u || "").match(/\/(?:reel|p|tv)\/([^/?#]+)/)?.[1] || null;
+          const porCodigo = new Map(posts.map((p: any) => [code(p.permalink), p]));
+          return tg.map((c: any) => ({
+            card_id: c.id, titulo: c.title, gancho_atual: c.hook,
+            ganchos: (c.ganchos_teste || []).map((g: any) => {
+              const p: any = porCodigo.get(code(g.post_url));
+              return { tipo: g.tipo, texto: g.texto, post_url: g.post_url || null, compart_por_alcance_pct: p?.compart_por_alcance_pct ?? null, salvos_por_alcance_pct: p?.salvos_por_alcance_pct ?? null, alcance: p?.reach ?? null, tempo_medio_assistido_s: p?.tempo_medio_assistido_s ?? null, sem_dados: p ? undefined : (g.post_url ? "post fora do período ou não sincronizado" : "sem link do Trial Reel") };
+            }),
+          }));
+        })(),
         tempo_medio_assistido_reels_s: media(posts.map((p: any) => p.tempo_medio_assistido_s)),
         conta,
         posts,
@@ -285,19 +336,19 @@ export const TOOLS: Tool[] = [
     needs: "creator",
     run: async (ctx, a) => {
       const periodo = Boolean(a.de || a.ate);
-      let q = ctx.sb.from("content_ideas").select("id, title, kind, format, pillar, hook, body, planned_for, created_at, content_statuses(name, stage)").is("archived_at", null).order(periodo ? "planned_for" : "created_at", { ascending: periodo }).limit(Math.min(50, Number(a.limite) || 20));
+      let q = ctx.sb.from("content_ideas").select("id, title, kind, format, pillar, funcao, ganchos_teste, hook, body, planned_for, created_at, content_statuses(name, stage)").is("archived_at", null).order(periodo ? "planned_for" : "created_at", { ascending: periodo }).limit(Math.min(50, Number(a.limite) || 20));
       if (a.perfil_id) q = q.eq("account_id", a.perfil_id);
       if (a.de) q = q.gte("planned_for", a.de);
       if (a.ate) q = q.lte("planned_for", a.ate);
       const { data, error } = await q;
       if (error) fail(error.message);
-      return { conteudos: (data || []).map((x: any) => ({ id: x.id, titulo: x.title, tipo: x.kind, formato: x.format, pilar: x.pillar, anel: anelDo(x.body), gancho: x.hook, data: x.planned_for, status: x.content_statuses?.name || null, criado_em: x.created_at })) };
+      return { conteudos: (data || []).map((x: any) => ({ id: x.id, titulo: x.title, tipo: x.kind, formato: x.format, pilar: x.pillar, anel: anelDo(x.body), funcao: x.funcao || null, ganchos_teste: (x.ganchos_teste || []).length ? x.ganchos_teste : undefined, gancho: x.hook, data: x.planned_for, status: x.content_statuses?.name || null, criado_em: x.created_at })) };
     },
   },
   {
     name: "enviar_campanha",
     title: "Enviar campanha ao Quadro",
-    description: "Grava uma campanha (série de posts com data) no Quadro de produção do CREATOR (também aparece na vista Calendário). Cada post vira um card com gancho, roteiro, legenda e CTA.",
+    description: "Grava uma campanha (série de posts com data) no Quadro de produção do CREATOR (também aparece na vista Calendário). Cada post vira um card com gancho, roteiro, legenda e CTA. Todo post leva uma função só (funcao) e o mix cobre as 5; a ideia mais forte de Reels pode levar ganchos_teste (5 ganchos para Trial Reels).",
     inputSchema: {
       type: "object",
       required: ["nome", "posts"],
@@ -309,7 +360,7 @@ export const TOOLS: Tool[] = [
           type: "array", minItems: 1, maxItems: 60,
           items: {
             type: "object", required: ["titulo"],
-            properties: { titulo: { type: "string" }, data: date, formato: { type: "string", enum: ["Reels", "Carrossel", "Stories", "Foto", "YouTube", "Live"] }, pilar: { type: "string" }, anel: { type: "string", enum: ["nucleo", "pessoas", "temas", "fontes"], description: "Anel da constelação de pauta: nucleo (produto e cliente ideal), pessoas (quem vive com ele), temas (assuntos maiores que o produto) ou fontes (notícia, famoso, data, acontecimento). Opcional." }, gancho: { type: "string" }, roteiro: { type: "string" }, legenda: { type: "string" }, cta: { type: "string" } },
+            properties: { titulo: { type: "string" }, data: date, formato: { type: "string", enum: ["Reels", "Carrossel", "Stories", "Foto", "YouTube", "Live"] }, pilar: { type: "string" }, anel: { type: "string", enum: ["nucleo", "pessoas", "temas", "fontes"], description: "Anel da constelação de pauta: nucleo (produto e cliente ideal), pessoas (quem vive com ele), temas (assuntos maiores que o produto) ou fontes (notícia, famoso, data, acontecimento). Opcional." }, funcao: funcaoProp, gancho: { type: "string" }, ganchos_teste: ganchosProp, roteiro: { type: "string" }, legenda: { type: "string" }, cta: { type: "string" } },
           },
         },
       },
@@ -324,7 +375,7 @@ export const TOOLS: Tool[] = [
         account_id: a.perfil_id || null, kind: "plano", status: "backlog", status_id,
         title: clip(p.titulo, 120) || "Post", format: p.formato || null, planned_for: p.data || null, pillar: clip(p.pilar || a.nome, 80), hook: clip(p.gancho, 300),
         body: `**Campanha:** ${a.nome}${a.objetivo ? ` · **Objetivo:** ${a.objetivo}` : ""}${ANEIS.includes(p.anel) ? ` · **Constelação:** ${p.anel}` : ""}\n\n**Gancho:** ${p.gancho || "-"}\n\n**Roteiro:**\n${p.roteiro || "-"}\n\n**Legenda:**\n${p.legenda || "-"}\n\n**CTA:** ${p.cta || "-"}\n\n_${ORIGIN}_`,
-        caption: p.legenda || null,
+        caption: p.legenda || null, ...funcaoCampos(p),
       }));
       const { data, error } = await ctx.sb.from("content_ideas").insert(rows).select("id");
       if (error) fail(error.message);
@@ -357,7 +408,7 @@ export const TOOLS: Tool[] = [
         direcao_editor: { type: "string", description: "Direção para o editor: ritmo, cortes, legenda na tela, trilha, zooms e onde entra cada B-roll. O Editor do HUB abre com ela no pedido" },
         direcao_motion: { type: "string", description: "Pedido para o Motion, se a peça precisar: o que animar, duração e em que momento entra. Vazio se não precisar" },
         anuncio: { type: "object", description: "Só quando a peça for anúncio (segue as regras de anúncio, não as de conteúdo).", properties: { objetivo: { type: "string", description: "Mensagens no WhatsApp, Vendas no site, Tráfego para o perfil ou Reconhecimento" }, publico: { type: "string" }, oferta: { type: "string", description: "oferta e motivo, com prazo" }, botao: { type: "string", description: "Enviar mensagem, Comprar agora, Saiba mais, Ver mais ou Cadastre-se" }, ganchos: { type: "string", description: "3 variações de gancho, uma por linha" }, texto: { type: "string", description: "texto principal, até 125 caracteres antes do 'mais'" }, titulo: { type: "string", description: "até 40 caracteres" } } },
-        data: date, pilar: { type: "string" }, estilo: { type: "string", description: "Estilo de edição sugerido, número do catálogo '01' a '12' (veja catalogo_de_estilos em listar_edicoes_premiere). O Editor do HUB já abre com ele" } },
+        data: date, pilar: { type: "string" }, anel: { type: "string", enum: ["nucleo", "pessoas", "temas", "fontes"], description: "Anel da constelação de pauta: nucleo (produto e cliente ideal), pessoas (quem vive com ele), temas (assuntos maiores que o produto) ou fontes (notícia, famoso, data, acontecimento). Opcional." }, funcao: funcaoProp, ganchos_teste: ganchosProp, estilo: { type: "string", description: "Estilo de edição sugerido, número do catálogo '01' a '12' (veja catalogo_de_estilos em listar_edicoes_premiere). O Editor do HUB já abre com ele" } },
     },
     needs: "creator:producao",
     run: async (ctx, a) => {
@@ -368,7 +419,7 @@ export const TOOLS: Tool[] = [
       if (!cenas.length && !a.roteiro) fail("Mande as cenas (vídeo) ou o roteiro (carrossel, foto).");
       const roteiro = cenas.length ? tabelaRoteiro(cenas) : a.roteiro;
       // o que o post precisa para ir ao ar e a direção de quem edita e anima
-      const extras = camposDoCard(a);
+      const extras = { ...camposDoCard(a), ...funcaoCampos(a) };
       const body = `${a.gancho ? `**Gancho:** ${a.gancho}\n\n` : ""}**Roteiro:**\n${roteiro}${a.legenda ? `\n\n**Legenda:**\n${a.legenda}` : ""}${est ? `\n\n**Estilo de edição:** ${est.num} · ${est.nome}` : ""}\n\n_${ORIGIN}_`;
       if (a.conteudo_id) {
         const { data: atual } = await ctx.sb.from("content_ideas").select("id, account_id, format, planned_for, pillar, hook").eq("id", a.conteudo_id).maybeSingle();
@@ -402,7 +453,7 @@ export const TOOLS: Tool[] = [
     description: "Grava uma lista de ideias de conteúdo no Quadro de produção, na etapa Ideia.",
     inputSchema: {
       type: "object", required: ["ideias"],
-      properties: { perfil_id: accountId, ideias: { type: "array", minItems: 1, maxItems: 30, items: { type: "object", required: ["titulo"], properties: { titulo: { type: "string" }, formato: { type: "string" }, descricao: { type: "string" }, gancho: { type: "string" } } } } },
+      properties: { perfil_id: accountId, ideias: { type: "array", minItems: 1, maxItems: 30, items: { type: "object", required: ["titulo"], properties: { titulo: { type: "string" }, formato: { type: "string" }, funcao: funcaoProp, descricao: { type: "string" }, gancho: { type: "string" }, ganchos_teste: ganchosProp } } } },
     },
     needs: "creator:producao",
     run: async (ctx, a) => {
@@ -412,7 +463,7 @@ export const TOOLS: Tool[] = [
       const status_id = await statusFor(ctx, "ideia");
       const { data, error } = await ctx.sb.from("content_ideas").insert(list.map((i) => ({
         account_id: a.perfil_id || null, kind: "ideia", status_id, title: clip(i.titulo, 200), format: i.formato || null, hook: clip(i.gancho, 300),
-        body: `${i.descricao || ""}\n\n_${ORIGIN}_`.trim(),
+        body: `${i.descricao || ""}\n\n_${ORIGIN}_`.trim(), ...funcaoCampos(i),
       }))).select("id");
       if (error) fail(error.message);
       return { ok: true, criados: data?.length || 0, onde: "CREATOR › Quadro de produção (etapa Ideia)" };
