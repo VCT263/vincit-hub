@@ -47,14 +47,14 @@ export default function ClaudeQueueBanner() {
             <span className="text-xs text-fog tabular-nums shrink-0">{elapsed}</span>
           </div>
           <p className="text-xs text-fog mt-1 ml-5">
-            {open ? "No Claude: envie a mensagem que já vem escrita" : "Esperando o Claude"}
+            {open && secs < 30 ? "O painel do Claude está respondendo" : "Esperando o Claude. Se o painel estiver fechado, abra de novo."}
             {items.length > 1 ? ` · mais ${items.length - 1} na fila` : ""}
           </p>
           <div className="mt-2 ml-5 h-1 rounded bg-white/10 overflow-hidden" aria-hidden>
             <div className="h-full w-1/3 bg-mint rounded animate-pulse" />
           </div>
-          {!open && (
-            <button type="button" onClick={() => setOpen(openClaudePopup())} className="btn btn-mint btn-sm mt-3 ml-5">Abrir Claude</button>
+          {(!open || secs >= 30) && (
+            <button type="button" onClick={() => setOpen(openClaudePopup(true))} className="btn btn-mint btn-sm mt-3 ml-5">Abrir Claude</button>
           )}
         </>
       ) : (
