@@ -23,7 +23,7 @@ function Tags({ value, onChange, ph, sugest, max }: { value: string[]; onChange:
       )}
       <div className={`${box} flex flex-wrap gap-2 items-center !py-2.5`}>
         {value.filter((v) => !sugest?.includes(v)).map((v) => (
-          <span key={v} className="inline-flex items-center gap-1.5 bg-[#151515] text-[#f4f2ee] rounded-full pl-3 pr-2 py-1 text-[14px]">{v}<button type="button" onClick={() => onChange(value.filter((x) => x !== v))} aria-label={`Tirar ${v}`} className="opacity-70 hover:opacity-100 px-1">×</button></span>
+          <span key={v} className="inline-flex items-center gap-1.5 max-w-full bg-[#151515] text-[#f4f2ee] rounded-full pl-3 pr-2 py-1 text-[14px]"><span className="truncate">{v}</span><button type="button" onClick={() => onChange(value.filter((x) => x !== v))} aria-label={`Tirar ${v}`} className="opacity-70 hover:opacity-100 px-1">×</button></span>
         ))}
         <input value={t} onChange={(e) => setT(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === ",") { e.preventDefault(); add(t); } }} onBlur={() => add(t)}
           placeholder={full ? `Máximo de ${max}` : sugest?.length ? "Outra? Escreva e aperte Enter" : ph} disabled={full} className="flex-1 min-w-32 bg-transparent outline-none text-[16px] py-1" enterKeyHint="done" />
@@ -124,7 +124,7 @@ function Cores({ value, onChange, other }: { value: string[]; onChange: (v: stri
         ); })}
       </div>
       <div className={`${box} flex flex-wrap gap-2 items-center !py-2.5`}>
-        {livres.map((v) => <span key={v} className="inline-flex items-center gap-1.5 bg-[#151515] text-[#f4f2ee] rounded-full pl-3 pr-2 py-1 text-[14px]">{v}<button type="button" onClick={() => tog(v)} className="px-1 opacity-70">×</button></span>)}
+        {livres.map((v) => <span key={v} className="inline-flex items-center gap-1.5 max-w-full bg-[#151515] text-[#f4f2ee] rounded-full pl-3 pr-2 py-1 text-[14px]"><span className="truncate">{v}</span><button type="button" onClick={() => tog(v)} className="px-1 opacity-70">×</button></span>)}
         <input value={t} onChange={(e) => setT(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); if (t.trim()) tog(t.trim()); setT(""); } }} onBlur={() => { if (t.trim()) tog(t.trim()); setT(""); }} placeholder="Outra cor ou tom? Escreva" className="flex-1 min-w-32 bg-transparent outline-none text-[16px] py-1" />
       </div>
     </div>
