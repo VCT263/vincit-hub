@@ -1,5 +1,6 @@
 "use client";
 import { briefEmTexto, normalizeBrief } from "@/lib/briefs";
+import { BLOCO_MAX_S, preEdicao, referenciaDe } from "@/lib/editor/prontidao";
 import { salvarNoDrive } from "@/lib/drive";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LOGS as LUT_LOGS, TODAS as LUT_TODAS } from "@/lib/luts/catalog";
@@ -55,6 +56,9 @@ export default function Editor() {
   const [addAs, setAddAs] = useState<"fala" | "broll">("fala");
   const [ask, setAsk] = useState("");
   const [plan, setPlan] = useState<{ id: string; status: string; plan?: any; note?: string } | null>(null);
+  // pré-edição: decupagem (storyboard) do conteúdo escolhido e a referência deste vídeo
+  const [shots, setShots] = useState<{ description: string | null }[]>([]);
+  const [refTxt, setRefTxt] = useState("");
   const [sugs, setSugs] = useState<Sugestao[] | null>(null);
   const [busca, setBusca] = useState<{ id: string; q: string; itens?: any[]; fontes?: Record<string, string>; loading?: boolean } | null>(null);
 
@@ -80,11 +84,28 @@ export default function Editor() {
   const camLevel = cameraLevel(p, kit);
   const cam = useMemo(() => speechCamera(words, camLevel), [words, camLevel]);
 
+  useEffect(() => {
+    setShots([]);
+    if (!contentId) return;
+    createClient().from("av_shots").select("description").eq("content_id", contentId).then(({ data }) => setShots((data as any) || []));
+  }, [contentId]);
+  const conteudo = contents.find((x) => x.id === contentId) || null;
+  const pre = useMemo(() => preEdicao({ kit: baseKit, kitId, conteudo, decupagem: shots }), [baseKit, kitId, conteudo, shots]);
+  async function salvarReferencia() {
+    const r = refTxt.trim();
+    if (!conteudo || r.length < 4) return;
+    const tb = { ...(conteudo.tech_brief || {}), referencia: r };
+    const { error } = await createClient().from("content_ideas").update({ tech_brief: tb }).eq("id", conteudo.id);
+    if (error) { setMsg(error.message); return; }
+    setContents((l) => l.map((x) => (x.id === conteudo.id ? { ...x, tech_brief: tb } : x)));
+    setRefTxt("");
+  }
+
   /* ---------- dados do HUB ---------- */
   useEffect(() => {
     const s = createClient();
     s.from("av_style_kits").select("id,name,data").order("updated_at", { ascending: false }).then(async ({ data }) => setKits((await kitsComMarca(s, (data as any) || [])) as any));
-    s.from("content_ideas").select("id,title,hook,format,body,account_id,final_url,ec_action_id,editor_brief").is("archived_at", null).order("updated_at", { ascending: false }).limit(80).then(({ data }) => {
+    s.from("content_ideas").select("id,title,hook,format,body,account_id,final_url,ec_action_id,editor_brief,tech_brief,revisions").is("archived_at", null).order("updated_at", { ascending: false }).limit(80).then(({ data }) => {
       setContents(data || []);
       // veio do card do Quadro (?c=): o conteúdo já entra escolhido
       const c = new URLSearchParams(window.location.search).get("c");
@@ -543,13 +564,19 @@ export default function Editor() {
 
   async function askClaude() {
     if (!words.length) { setMsg("Gere a legenda antes: o Claude usa a fala para montar o plano."); return; }
+    if (!pre.ok) { setMsg(`Antes de editar, falta: ${pre.itens.filter((i) => !i.ok).map((i) => i.nome.toLowerCase()).join(", ")}.`); return; }
     const s = createClient();
+    // marca no card que a edição passou pela pré-edição (para medir as revisões antes e depois)
+    if (conteudo) {
+      const tb = { ...(conteudo.tech_brief || {}), pre_edicao: { em: new Date().toISOString(), kit_id: kitId, revisoes_antes: Number(conteudo.revisions) || 0 } };
+      await s.from("content_ideas").update({ tech_brief: tb }).eq("id", conteudo.id);
+    }
     const row = {
       content_id: contentId || null, kit_id: kitId || null, project_name: "Editor do HUB", sequence_name: contents.find((c) => c.id === contentId)?.title || "Edição no HUB",
       fps: 30, duration_sec: +total.toFixed(2),
       timeline: layout(p).map((l) => ({ faixa: "V1", nome: media.find((m) => m.id === l.seg.mediaId)?.name, inicio: +l.start.toFixed(2), fim: +l.end.toFixed(2) })),
       transcript: words.map((w) => ({ inicio: +w.start.toFixed(2), fim: +w.end.toFixed(2), texto: w.t })),
-      request: [ask.trim(), wide ? "Plano para o editor do HUB (vídeo horizontal 16:9 para YouTube, formato série). Cortes são aplicados direto na timeline. B-rolls disponíveis: " + (media.filter((m) => m.broll).map((m) => m.name).join(", ") || "nenhum") : "Plano para o editor do HUB (vídeo vertical 9:16). Cortes são aplicados direto na timeline.", preset || baseKit?.estilo ? `Estilo escolhido: ${preset || baseKit?.estilo} (pode sugerir outro do catálogo em "estilo")` : "Sugira um estilo do catálogo (01 a 14) em \"estilo\""].filter(Boolean).join(" · "),
+      request: [ask.trim(), wide ? "Plano para o editor do HUB (vídeo horizontal 16:9 para YouTube, formato série). Cortes são aplicados direto na timeline. B-rolls disponíveis: " + (media.filter((m) => m.broll).map((m) => m.name).join(", ") || "nenhum") : "Plano para o editor do HUB (vídeo vertical 9:16). Cortes são aplicados direto na timeline.", preset || baseKit?.estilo ? `Estilo escolhido: ${preset || baseKit?.estilo} (pode sugerir outro do catálogo em "estilo")` : "Sugira um estilo do catálogo (01 a 14) em \"estilo\"", `Pré-edição conferida (kit, área segura, roteiro, referência, storyboard). Referência: ${referenciaDe({ kit: baseKit, conteudo }) || "-"}. Plano em blocos de até ${BLOCO_MAX_S} s`].filter(Boolean).join(" · "),
     };
     const { data, error } = await s.from("av_edit_sessions").insert(row).select("id,status").single();
     if (error) { setMsg(error.message); return; }
@@ -966,9 +993,26 @@ export default function Editor() {
           <div className="rounded-xl border border-purple-400/30 bg-purple-400/5 p-3 text-xs text-soft">
             <p className="font-semibold text-purple-300">Plano do Claude</p>
             <p className="mt-1">O Claude lê a fala, o roteiro e o kit e devolve cortes, zooms e textos. Usa a sua assinatura, sem API paga.</p>
+            <div className="mt-2 rounded-lg border border-line p-2">
+              <p className="text-[11px] font-semibold text-paper">Antes de editar {pre.ok ? <span className="text-mint">· tudo pronto</span> : <span className="text-amber-300">· {pre.itens.filter((i) => !i.ok).length} faltando</span>}</p>
+              <ul className="mt-1 grid grid-cols-2 gap-x-2 gap-y-0.5 text-[11px]">
+                {pre.itens.map((i) => (
+                  <li key={i.id} title={i.ok ? "" : i.falta} className={i.ok ? "text-fog" : "text-amber-300"}>
+                    {i.ok ? "✓" : "○"} {i.ok ? i.nome : <a href={i.onde} target="_blank" rel="noreferrer" className="underline">{i.nome}</a>}
+                  </li>
+                ))}
+              </ul>
+              {conteudo && !pre.itens.find((i) => i.id === "referencia")?.ok && (
+                <div className="flex gap-1.5 mt-1.5">
+                  <input value={refTxt} onChange={(e) => setRefTxt(e.target.value)} placeholder="Link ou descrição do vídeo de referência" className="input !py-1 text-xs" />
+                  <button onClick={salvarReferencia} disabled={refTxt.trim().length < 4} className="px-2 rounded-lg border border-line text-xs disabled:opacity-40">Salvar</button>
+                </div>
+              )}
+              <p className="text-[10px] text-fog mt-1">Ordem: roteiro, referência, storyboard e o plano do Claude em blocos de até {BLOCO_MAX_S} s.</p>
+            </div>
             <textarea value={ask} onChange={(e) => setAsk(e.target.value)} rows={2} placeholder="Ex.: ritmo rápido, gancho forte, CTA para comentar" className="input !py-1.5 text-xs mt-2" />
             {!plan || plan.status === "aplicado" || plan.status === "cancelado" ? (
-              <button disabled={!media.length || !!busy} onClick={askClaude} className="mt-2 px-3 py-1.5 rounded-lg border border-purple-400/50 text-purple-300 font-semibold disabled:opacity-40">Pedir plano ao Claude</button>
+              <button disabled={!media.length || !!busy || !pre.ok} title={pre.ok ? "" : "Complete a pré-edição acima"} onClick={askClaude} className="mt-2 px-3 py-1.5 rounded-lg border border-purple-400/50 text-purple-300 font-semibold disabled:opacity-40">Pedir plano ao Claude</button>
             ) : plan.status === "aguardando_plano" ? (
               <p className="mt-2 text-amber-300">Esperando o Claude… No Claude, peça: "faça o plano da edição do HUB".</p>
             ) : (
@@ -977,7 +1021,7 @@ export default function Editor() {
                 {plan.plan?.brief && <details className="mt-1"><summary className="cursor-pointer text-purple-300">Brief da edição</summary><pre className="mt-1 whitespace-pre-wrap text-[11px] text-fog">{briefEmTexto(normalizeBrief(plan.plan.brief, "edicao"))}</pre></details>}
                 <p className="text-fog">{["cortes", "zooms", "titulos"].map((k) => `${(plan.plan?.[k] || []).length} ${k}`).join(" · ")}</p>
                 {(plan.plan?.insercoes || []).length > 0 && <ul className="text-fog list-disc pl-4">{plan.plan.insercoes.slice(0, 6).map((x: any, i: number) => <li key={i}>B-roll em {fmt(+x.inicio)}: {x.midia}</li>)}</ul>}
-                <div className="flex gap-2"><button onClick={applyPlan} className="px-3 py-1.5 rounded-lg bg-purple-400 text-ink font-semibold">Aplicar</button><button onClick={() => setPlan(null)} className="px-3 py-1.5 rounded-lg border border-line">Descartar</button></div>
+                <div className="flex gap-2"><button onClick={applyPlan} className="px-3 py-1.5 rounded-lg bg-purple-400 text-ink font-semibold">Aplicar</button><button onClick={() => { createClient().from("av_edit_sessions").update({ status: "cancelado", updated_at: new Date().toISOString() }).eq("id", plan.id).then(() => {}); setPlan(null); }} className="px-3 py-1.5 rounded-lg border border-line">Descartar</button></div>
               </div>
             )}
           </div>

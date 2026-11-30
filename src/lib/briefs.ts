@@ -153,7 +153,7 @@ export const CAMPOS_EDICAO: Record<string, string> = {
 };
 
 /** Guia do refinador de edição: serve ao prompt abaixo e ao plano pelo conector (listar_edicoes_premiere). */
-export const GUIA_REFINAR_EDICAO = `Antes do plano, escreva o brief da edição no formato de 8 partes (tipo "edicao"): régua, formato, ideia única, visual do kit, movimento (câmera, zooms, transições amarrados na fala), nunca, conferir e cena a cena com os tempos da transcrição. No bloco "edicao" preencha: ${Object.entries(CAMPOS_EDICAO).map(([k, v]) => `${k} (${v})`).join("; ")}. O que só a pessoa sabe (preço, peça, data, aprovação) vai em falta_da_cliente; não invente.`;
+export const GUIA_REFINAR_EDICAO = `Antes do plano, escreva o brief da edição no formato de 8 partes (tipo "edicao"): régua, formato, ideia única, visual do kit, movimento (câmera, zooms, transições amarrados na fala), nunca, conferir e cena a cena com os tempos da transcrição (o storyboard: blocos de até 10 s cobrindo o vídeo inteiro, e o plano segue bloco a bloco). Textos e legendas respeitam a área segura do kit (area_segura) e a linguagem da referência do vídeo. No bloco "edicao" preencha: ${Object.entries(CAMPOS_EDICAO).map(([k, v]) => `${k} (${v})`).join("; ")}. O que só a pessoa sabe (preço, peça, data, aprovação) vai em falta_da_cliente; não invente.`;
 
 /** Prompt do refinador do editor: lê o pedido cru, a fala e o kit e devolve o brief de edição em JSON. */
 export function promptRefinarEdicao(o: { pedido: string; formato?: string; contexto?: string; fala?: string; regras?: Record<string, any>; ajuste?: string; briefAnterior?: Brief }) {
