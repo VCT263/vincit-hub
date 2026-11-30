@@ -1,4 +1,5 @@
 "use client";
+import { DEFAULT_TYPE } from "@/lib/brand-knowledge";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { AXES, LOCKUPS, cmyk, contrast, hexToRgb, loadFonts, lockupSvg, patternSvg, primaryLogo, readableOn, svgParts, type Pattern, type Swatch } from "@/lib/design";
 import { ARCHETYPES, MAP_AXES, NICHES, SCALES, archetypeMix } from "@/lib/brand-strategy";
@@ -8,11 +9,13 @@ import { PhotoScene, SCENES, Scene, SceneStyle, sceneKit, type Foto } from "./Sc
 import { MockupCover, byGroup, type Mockup } from "./MockupView";
 import { brandVoice } from "./MockupArt";
 import { brandPrompt } from "@/lib/brandPrompt";
+import { CODIGO } from "@/lib/brand-coerencia";
 import { createPortal } from "react-dom";
 import { useLite, useNear, usePrintAll } from "./lazy";
 import { grainBg, warmGrain } from "./grain";
 import { ArchetypeSlide, ChannelsSlide, ManifestoSlide, PositioningSlide, RewriteSlide, SituationsSlide, ToneSlide, ValuesSlide, VocabSlide, WeAreSlide, type Verbal } from "./VerbalSlides";
 import { ContentDirSlide, ThinkSlide, temConteudo, temPensa } from "./ThinkSlides";
+import { ArchitectureSlide, CharacterSlide, FlywheelSlide, JourneySlide, UniqueSlide, temArquitetura, temFlywheel, temJornada, temUniverso, temUnico } from "./StorySlides";
 import { ChecklistSlide, GrafiaSlide, NumerosSlide, temGrafia, temNumeros } from "./RulesSlides";
 import { ExpressionSlide, FeedGridSlide, FeedWhySlide, PhotoMoodSlide, PhotoRulesSlide, RealAppsSlide, type AppReal, type Feed, type FotoMood, FeedCompareSlide, FeedPlanSlide, FeedIdealWhySlide, FeedRefsSlide, type FeedIdeal } from "./RealSlides";
 import { FeedSlide, PostsSlide, SiteDesktopSlide, SiteFullSlide } from "./BrandShowcase";
@@ -49,7 +52,7 @@ const arr = (v: any): string[] => (Array.isArray(v) ? v : v ? [v] : []);
 export function useDeck(d: any, format: Format, mockups: Mockup[] = []) {
   const pal: Swatch[] = d.palette || [];
   const C: Record<string, string> = { Primária: "#2d6a4f", Apoio: "#52796f", Destaque: "#e9c46a", Escuro: "#141414", Claro: "#f4f4f2", ...Object.fromEntries(pal.map((s) => [s.role, s.hex])) };
-  const t = d.type || { title: "Bricolage Grotesque", body: "Inter", tw: 800 };
+  const t = d.type || DEFAULT_TYPE;
   useEffect(() => { loadFonts([t.title, t.body, t.accent || ""].filter(Boolean)); }, [t.title, t.body, t.accent]);
   const { w: W, h: H } = FORMATS[format];
   const x: Ctx = {
@@ -262,7 +265,7 @@ function buildSlides(d: any, x0: Ctx, t: any, mockups: Mockup[] = []): SlideDef[
         <div style={x.B({ fontSize: 20, lineHeight: 1.5, display: "flex", flexDirection: "column", gap: 26, justifyContent: "center" })}>
           <div><Label x={x} style={{ opacity: .55, marginBottom: 8 }}>O código do nicho</Label><p>{niche.codigos}</p></div>
           <Rule c={x.ink} />
-          <div><Label x={x} style={{ opacity: .55, marginBottom: 8 }}>Nossa decisão</Label><p style={x.T({ fontSize: 34, lineHeight: 1.1 })}>{st.codigo === "quebrar" ? "Quebrar o código para ser lembrada." : "Seguir o código com mais qualidade."}</p><p style={{ marginTop: 10 }}>{st.codigo === "quebrar" ? niche.quebrar : niche.codigos}</p></div>
+          <div><Label x={x} style={{ opacity: .55, marginBottom: 8 }}>Nossa decisão</Label><p style={x.T({ fontSize: 34, lineHeight: 1.1 })}>{CODIGO[st.codigo === "quebrar" ? "quebrar" : "seguir"].curto}</p><p style={{ marginTop: 10 }}>{st.codigo === "quebrar" ? niche.quebrar : niche.codigos}</p><p style={{ marginTop: 8, opacity: .7, fontSize: 16 }}>Risco que aceitamos: {CODIGO[st.codigo === "quebrar" ? "quebrar" : "seguir"].risco}</p></div>
           <Rule c={x.ink} />
           <div><Label x={x} style={{ opacity: .55, marginBottom: 8 }}>Clichês que evitamos</Label><p>{niche.evitar}</p></div>
         </div>
@@ -325,6 +328,16 @@ function buildSlides(d: any, x0: Ctx, t: any, mockups: Mockup[] = []): SlideDef[
   }
 
   if (temPensa(b)) S.push({ key: "pensa", tone: "light", section: "Plataforma · como a marca pensa", body: (x) => <ThinkSlide x={x} b={b} /> });
+
+  /* Narrativa: a marca como história antes da forma (atributo, jornada, universo, flywheel, arquitetura) */
+  if (temUnico(b) || temJornada(b) || temUniverso(b) || temFlywheel(b) || temArquitetura(b)) {
+    chapter("Narrativa", "A história que a marca conta: o cliente como herói, a marca como guia e o universo em que ela vive.");
+    if (temUnico(b)) S.push({ key: "unico", tone: "light", section: "Narrativa · o que só ela é", body: (x) => <UniqueSlide x={x} b={b} /> });
+    if (temJornada(b)) S.push({ key: "jornada", tone: "light", section: "Narrativa · jornada do herói", body: (x) => <JourneySlide x={x} b={b} /> });
+    if (temUniverso(b)) S.push({ key: "universo", tone: "light", section: "Narrativa · personagem e universo", body: (x) => <CharacterSlide x={x} b={b} /> });
+    if (temFlywheel(b)) S.push({ key: "flywheel", tone: "light", section: "Narrativa · flywheel", body: (x) => <FlywheelSlide x={x} b={b} /> });
+    if (temArquitetura(b)) S.push({ key: "arquitetura", tone: "light", section: "Narrativa · arquitetura de marcas", body: (x) => <ArchitectureSlide x={x} b={b} /> });
+  }
 
   /* 03 Arquétipos */
   if (mix.length) {

@@ -4,11 +4,21 @@ import { HARMONIES, ROLES, cmyk, contrast, harmony, hexToRgb, randomBase, readab
 import { I } from "@/components/icons";
 import { archetypeMix } from "@/lib/brand-strategy";
 import type { StepProps } from "./types";
+import { corEvitada, filtraEvitadas, hexEvitados } from "@/lib/brand-coerencia";
+import { AvisoTerritorio } from "./AvisoCoerencia";
 
-export default function ColorStep({ d, set }: StepProps) {
+export default function ColorStep({ d, set, go }: StepProps) {
   const pal: Swatch[] = d.palette?.length ? d.palette : harmony("#2d6a4f", "analoga");
   const [kind, setKind] = useState(d.harmony || "analoga");
-  const save = (p: Swatch[], k = kind) => set({ palette: p, harmony: k });
+  const [trocou, setTrocou] = useState("");
+  const evita = hexEvitados(d.brief?.cores_evita);
+  // cor que o cliente não quer é filtro duro: toda paleta gerada passa por aqui
+  const save = (p: Swatch[], k = kind) => {
+    const f = filtraEvitadas(p, d.brief?.cores_evita);
+    setTrocou(f.trocadas.length ? `Troquei ${f.trocadas.map((t) => `${t.de.toUpperCase()} por ${t.para.toUpperCase()}`).join(", ")}: perto de cor que o cliente não quer (${Array.from(new Set(f.trocadas.map((t) => t.por))).join(", ")}).` : "");
+    set({ palette: f.palette, harmony: k });
+  };
+  const manual = (p: Swatch[]) => set({ palette: p, harmony: kind });
   useEffect(() => { if (!d.palette?.length) save(pal); }, []); // eslint-disable-line
 
   const regen = (k = kind, base?: string) => {
@@ -19,7 +29,9 @@ export default function ColorStep({ d, set }: StepProps) {
     const h = (e: KeyboardEvent) => { if (e.code === "Space" && !(e.target as HTMLElement).closest("input,textarea,select,button")) { e.preventDefault(); regen(); } };
     window.addEventListener("keydown", h); return () => window.removeEventListener("keydown", h);
   });
-  const up = (i: number, patch: Partial<Swatch>) => save(pal.map((s, j) => (j === i ? { ...s, ...patch } : s)));
+  // ajuste manual não é trocado sozinho: só ganha o aviso na cor
+  const up = (i: number, patch: Partial<Swatch>) => manual(pal.map((s, j) => (j === i ? { ...s, ...patch } : s)));
+  const ruins = pal.map((s) => corEvitada(s.hex, evita));
   const mood = Array.from(new Set((d.refs || []).filter((r: any) => r.tipo === "gosto").flatMap((r: any) => r.colors || []))).slice(0, 15) as string[];
   const terr = (d.territories || []).find((t: any) => t.id === d.territory_id && t.paleta?.length);
   const concepts = [...(terr ? [{ nome: `Território ${terr.nome}`, paleta: terr.paleta }] : []), ...(d.concepts || []).filter((c: any) => c.paleta?.length)];
@@ -28,6 +40,10 @@ export default function ColorStep({ d, set }: StepProps) {
 
   return (
     <div className="space-y-5">
+      <AvisoTerritorio d={d} set={set} go={go} etapa="cores" />
+      {evita.length > 0 && <p className="text-xs text-fog">Fora da paleta, por pedido do cliente: {evita.map((e) => <span key={e.n} className="inline-flex items-center gap-1 mr-2 line-through decoration-danger"><span className="w-2.5 h-2.5 rounded-full inline-block" style={{ background: e.h }} />{e.n}</span>)}</p>}
+      {trocou && <p className="text-xs text-mint">{trocou}</p>}
+      {ruins.some(Boolean) && <p className="text-xs text-danger">Atenção: {ruins.map((r, i) => (r ? `${pal[i].role} ${pal[i].hex.toUpperCase()} parece ${r.n}` : "")).filter(Boolean).join("; ")}, cor que o cliente não quer. <button onClick={() => save(pal)} className="underline">Corrigir</button></p>}
       <div className="flex flex-wrap gap-2 items-center">
         {HARMONIES.map((h) => (
           <button key={h.k} onClick={() => { setKind(h.k); regen(h.k, pal[0].hex); }} className={`chip !px-3 !py-1.5 ${kind === h.k ? "chip-mint" : "hover:text-paper"}`} title={h.d}>{h.l}</button>

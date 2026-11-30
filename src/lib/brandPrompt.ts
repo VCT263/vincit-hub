@@ -2,6 +2,7 @@
    que vai junto de todo pedido de post, legenda, roteiro e edição de vídeo (fila do HUB e conector do Claude).
    Sem React: roda no navegador, nas rotas de API e no conector MCP. */
 import { regrasText } from "./regrasMarca";
+import { verbalCompleto } from "./brand-coerencia";
 
 const arr = (v: any): string[] => (Array.isArray(v) ? v.filter(Boolean).map(String) : v ? String(v).split(/\n+/).filter(Boolean) : []);
 const norm = (s: string) => (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
@@ -71,13 +72,13 @@ export function brandPrompt(d: any): string {
       fala.length ? `- Frases da marca (use como referência de ritmo, não copie sempre):\n${fala.map((f) => `  - "${f}"`).join("\n")}` : "",
       line("Slogan", b.slogan), line("Pilares de conteúdo", pilares), line("Valores", arr(b.valores)),
     ]),
-    block("Voz em detalhe", (() => { const v = d.verbal || {}; const T: Record<string, [string, string]> = { formal: ["formal", "casual"], serio: ["séria", "divertida"], respeito: ["respeitosa", "irreverente"], energia: ["entusiasmada", "objetiva"] }; return [
+    block("Voz em detalhe", (() => { const { verbal: v, auto } = verbalCompleto(d); const sug = (k: string) => (auto.includes(k) ? " (sugestão automática a partir do tom; revise)" : ""); const T: Record<string, [string, string]> = { formal: ["formal", "casual"], serio: ["séria", "divertida"], respeito: ["respeitosa", "irreverente"], energia: ["entusiasmada", "objetiva"] }; return [
       v.tom ? `- Tom (0 a 100): ${Object.entries(T).map(([k, [a, z]]) => `${a}↔${z} ${v.tom[k] ?? 50}`).join("; ")}` : "",
-      (v.somos || []).length ? `- Somos / mas não somos: ${v.somos.map((r: any) => `${r.somos}, mas não ${r.nao}`).join("; ")}` : "",
+      (v.somos || []).length ? `- Somos / mas não somos${sug("somos")}: ${v.somos.map((r: any) => `${r.somos}, mas não ${r.nao}`).join("; ")}` : "",
       line("Palavras que usamos", v.usamos), line("Palavras que evitamos", v.evitamos),
-      (v.trocas || []).length ? `- Trocas:\n${v.trocas.map((t: any) => `  - em vez de "${t.em_vez}", diga "${t.dizemos}"`).join("\n")}` : "",
-      (v.situacoes || []).length ? `- Tom por situação:\n${v.situacoes.map((t: any) => `  - ${t.quando}: ${t.tom} Ex.: "${t.exemplo}"`).join("\n")}` : "",
-      (v.canais || []).length ? `- Por canal:\n${v.canais.map((t: any) => `  - ${t.canal}: ${t.como}`).join("\n")}` : "",
+      (v.trocas || []).length ? `- Trocas${sug("trocas")}:\n${v.trocas.map((t: any) => `  - em vez de "${t.em_vez}", diga "${t.dizemos}"`).join("\n")}` : "",
+      (v.situacoes || []).length ? `- Tom por situação${sug("situacoes")}:\n${v.situacoes.map((t: any) => `  - ${t.quando}: ${t.tom} Ex.: "${t.exemplo}"`).join("\n")}` : "",
+      (v.canais || []).length ? `- Por canal${sug("canais")}:\n${v.canais.map((t: any) => `  - ${t.canal}: ${t.como}`).join("\n")}` : "",
     ]; })()),
     block("Nunca", [nunca.length ? nunca.map((n) => `- ${n}`).join("\n") : "", "- Clichês de IA: 'O resultado?', 'Não é X, é Y', trios em sequência, 'jornada', 'elevar', 'potencializar', anúncio de sinceridade."]),
     block("Regras de ouro", arr(b.regras_ouro).map((r) => `- ${r}`)),

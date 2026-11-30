@@ -4,10 +4,17 @@ import { ALL_FONTS, LOCKUPS, loadFonts, lockupSvg, logotypeSvg, symbolFont, font
 import { fontDef } from "@/lib/fonts";
 import { SvgView, FontSelect } from "../ui";
 import type { StepProps } from "./types";
+import { LOGO_VETADAS, logoVetada } from "@/lib/brand-coerencia";
+import { systemsFor } from "@/lib/brand-knowledge";
+import { archetypeMix } from "@/lib/brand-strategy";
+import { AvisoTerritorio } from "./AvisoCoerencia";
 
 export default function LogotypeStep({ d, set, go }: StepProps) {
   const pal: Record<string, string> = Object.fromEntries((d.palette || []).map((s: any) => [s.role, s.hex]));
-  const lt: Logotype = { text: d.brief?.nome || "Marca", font: d.type?.title || "Playfair Display", weight: 700, tracking: 20, upper: true, kern: [], color: pal["Escuro"] || "#141414", sub: "", ...(d.logotype || {}) };
+  // fontes do sistema tipográfico que combina com o briefing, sem as vetadas para logotipo
+  const sistemas = systemsFor(archetypeMix(d.strategy).map((m) => m.a.k), d.strategy?.nicho, { letras: d.cliente?.letras, estilos: d.cliente?.estilos, serifa: d.gosto?.eixos?.serifa });
+  const sugeridas = Array.from(new Set([d.type?.title, d.type?.accent, ...sistemas.slice(0, 3).flatMap((x) => [x.s.editorial, x.s.estrutura])].filter((f): f is string => !!f && !logoVetada(f)))).slice(0, 5);
+  const lt: Logotype = { text: d.brief?.nome || "Marca", font: sugeridas[0] || "Instrument Serif", weight: 700, tracking: 20, upper: true, kern: [], color: pal["Escuro"] || "#141414", sub: "", ...(d.logotype || {}) };
   const L = (patch: Partial<Logotype>) => set({ logotype: { ...lt, ...patch } });
   const [ready, setReady] = useState(0);
   useEffect(() => { loadFonts([lt.font]).then(() => setReady((x) => x + 1)); }, [lt.font]);
@@ -23,6 +30,7 @@ export default function LogotypeStep({ d, set, go }: StepProps) {
 
   return (
     <div className="space-y-5">
+      <AvisoTerritorio d={d} set={set} go={go} etapa="logotipo" />
       <section className="card p-5 rise grid lg:grid-cols-[1fr_320px] gap-5">
         <div>
           <div className="relative rounded-xl p-8 md:p-12 grid place-items-center min-h-56" style={{ background: pal["Claro"] || "#f4f4f2" }}>
@@ -48,6 +56,8 @@ export default function LogotypeStep({ d, set, go }: StepProps) {
         <div className="space-y-3">
           <div><label className="label">Nome</label><input value={lt.text} onChange={(e) => L({ text: e.target.value, kern: [] })} className="input" /></div>
           <div><label className="label">Fonte</label><FontSelect value={lt.font} onChange={pickFont} />
+            {logoVetada(lt.font) && !lt.svg && <p className="text-[11px] text-danger mt-1">{lt.font} é fonte padrão de IA e de template ({LOGO_VETADAS.slice(0, 4).join(", ")}…). Para sair do óbvio, use uma do sistema da marca:</p>}
+            {(logoVetada(lt.font) || !d.logotype) && !lt.svg && sugeridas.length > 0 && <div className="flex flex-wrap gap-1 mt-1">{sugeridas.filter((f) => f !== lt.font).map((f) => <button key={f} onClick={() => pickFont(f)} className="chip !text-[11px] hover:text-paper" style={{ fontFamily: `"${f}"` }}>{f}</button>)}</div>}
             {sf && !lt.svg && (sameAsSym
               ? <p className="text-[11px] text-fog mt-1">Mesma letra do símbolo ({sf.font} {sf.weight}).</p>
               : <button onClick={() => L({ font: sf.font, weight: nearWeight(sf.font, sf.weight), italic: sf.italic })} className="text-[11px] text-mint mt-1">Usar a letra do símbolo: {sf.font} {sf.weight}{sf.italic ? " itálico" : ""}</button>)}</div>

@@ -3,8 +3,9 @@ import { download, lockupSvg, monoSvg, patternSvg, svgParts, type Pattern } from
 import { I } from "@/components/icons";
 import { SvgView } from "../ui";
 import type { StepProps } from "./types";
+import { AvisoTerritorio } from "./AvisoCoerencia";
 
-export default function PatternStep({ d, set }: StepProps) {
+export default function PatternStep({ d, set, go }: StepProps) {
   const pal: Record<string, string> = Object.fromEntries((d.palette || []).map((s: any) => [s.role, s.hex]));
   const p: Pattern = { source: d.monogram ? "monograma" : "simbolo", scale: 120, gap: 60, rotate: 0, offset: true, opacity: 1, bg: pal["Primária"] || "#18F2B2", fg: pal["Escuro"] || "#000", ...(d.pattern || {}) };
   const P = (patch: Partial<Pattern>) => set({ pattern: { ...p, ...patch } });
@@ -16,6 +17,7 @@ export default function PatternStep({ d, set }: StepProps) {
 
   return (
     <div className="space-y-5">
+      <AvisoTerritorio d={d} set={set} go={go} etapa="grafismos" />
       <section className="card p-5 rise grid lg:grid-cols-[1fr_320px] gap-5">
         <div className="grid grid-cols-2 gap-3">
           <div className="rounded-xl overflow-hidden aspect-square border border-line"><SvgView svg={svg} className="w-full h-full" /></div>

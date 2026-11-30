@@ -4,6 +4,7 @@ import { ARCHETYPES, ARCH_GROUPS, ARCH_ROLES, MAP_AXES, NICHES, archetypeMix, ty
 import { behanceSearch, loadFonts, uid } from "@/lib/design";
 import { I } from "@/components/icons";
 import type { StepProps } from "./types";
+import { CODIGO, arqCruzado, sinaisDoProjeto } from "@/lib/brand-coerencia";
 
 type Dot = { id: string; name: string; x: number; y: number; me?: boolean };
 
@@ -16,6 +17,10 @@ export default function StrategyStep({ d, set }: StepProps) {
   const A = (k: string) => MAP_AXES.find((x) => x[0] === k)!;
   const name = d.brief?.nome || "Sua marca";
   const mix = archetypeMix(s);
+  // sugestão cruzando roda, palavras, estilos e história do fundador
+  const cruz = arqCruzado(sinaisDoProjeto(d));
+  const cruzTxt = cruz.mix.map((m) => `${m.a.l} ${m.pct}`).join(" / ");
+  const igual = cruz.mix.map((m) => m.a.k).join() === arch.slice(0, 3).join() && cruz.mix.every((m, i) => mix[i]?.pct === m.pct);
   useEffect(() => { loadFonts(mix.flatMap((m) => m.a.fontes)); }, [mix.map((m) => m.a.k).join()]); // eslint-disable-line
   const toggle = (k: string) => {
     const i = arch.indexOf(k);
@@ -56,14 +61,29 @@ export default function StrategyStep({ d, set }: StepProps) {
               <div className="flex flex-wrap gap-1.5 mt-3">{niche.busca.map((q) => <a key={q} href={behanceSearch(q)} target="_blank" rel="noreferrer" className="chip hover:text-paper">Behance: {q} ↗</a>)}</div></div>
           </div>
         )}
-        <label className="flex items-center gap-2 mt-4 text-sm text-fog">
-          Decisão:
-          {(["seguir", "quebrar"] as const).map((k) => <button key={k} onClick={() => up({ codigo: k })} className={`chip !px-3 !py-1 ${s.codigo === k ? "chip-mint" : ""}`}>{k === "seguir" ? "Seguir o código (reconhecível)" : "Quebrar o código (memorável)"}</button>)}
-        </label>
+        <div className="mt-4">
+          <p className="text-sm text-fog mb-2">Decisão (Neumeier, Zag): quando todo mundo vai num sentido, a marca escolhe se vai junto ou faz o contrário. Não existe meio-termo de &quot;seguir com mais qualidade&quot;.</p>
+          <div className="grid md:grid-cols-2 gap-2">
+            {(["seguir", "quebrar"] as const).map((k) => (
+              <button key={k} onClick={() => up({ codigo: k })} className={`rounded-xl border p-3 text-left ${s.codigo === k ? "border-mint bg-mint/10" : "border-line hover:border-fog"}`}>
+                <p className="font-semibold text-sm">{CODIGO[k].l}</p>
+                <p className="text-xs mt-1"><span className="text-mint">Ganho:</span> {CODIGO[k].ganho}</p>
+                <p className="text-xs mt-0.5"><span className="text-danger">Risco:</span> {CODIGO[k].risco}</p>
+                {niche && <p className="text-[11px] text-fog mt-1.5">{k === "seguir" ? niche.codigos : niche.quebrar}</p>}
+              </button>
+            ))}
+          </div>
+        </div>
       </section>
 
       <section className="card p-5 rise space-y-5">
         <div className="flex flex-wrap items-baseline justify-between gap-3"><p className="font-mono text-[10px] uppercase tracking-widest text-fog">02 · Expressão arquetípica</p><p className="text-xs text-fog">Escolha até 3, na ordem: predominante, secundário e apoio</p></div>
+        {cruz.mix.length > 0 && (
+          <div className="rounded-xl bg-panel2 p-3 flex flex-wrap items-center gap-3">
+            <p className="text-xs flex-1 min-w-60"><b className="text-paper">Leitura cruzada do briefing: {cruzTxt}.</b> <span className="text-fog">Junta {cruz.sinais.join(", ")}, não só o ponto da roda.{s.arq_sinais?.length ? "" : " Confira antes de seguir."}</span></p>
+            {!igual && <button onClick={() => up({ arquetipos: cruz.mix.map((m) => m.a.k), pesos: cruz.mix.map((m) => m.pct), arq_sinais: cruz.sinais })} className="btn btn-ghost btn-sm">Usar esta mistura</button>}
+          </div>
+        )}
         <div className="grid md:grid-cols-2 xl:grid-cols-4 gap-3">
           {ARCH_GROUPS.map((g) => (
             <div key={g.k}>

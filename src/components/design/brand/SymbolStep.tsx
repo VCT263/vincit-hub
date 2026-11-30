@@ -6,9 +6,10 @@ import { strategyText } from "@/lib/brand-strategy";
 import { I } from "@/components/icons";
 import { SvgView, FontSelect } from "../ui";
 import type { StepProps } from "./types";
+import { AvisoTerritorio } from "./AvisoCoerencia";
 
 
-export default function SymbolStep({ d, set }: StepProps) {
+export default function SymbolStep({ d, set, go }: StepProps) {
   const logos: Logo[] = d.logos || [];
   const b = d.brief || {};
   const pal: Record<string, string> = Object.fromEntries((d.palette || []).map((s: any) => [s.role, s.hex]));
@@ -132,6 +133,7 @@ export default function SymbolStep({ d, set }: StepProps) {
 
   return (
     <div className="space-y-5">
+      <AvisoTerritorio d={d} set={set} go={go} etapa="simbolo" />
       <div className="flex gap-1 bg-panel border border-line rounded-xl p-1 w-fit">
         {([["claude", "Símbolo"], ["monograma", "Monograma"], ["arquivo", "Enviar arquivo"]] as const).map(([k, l]) => (
           <button key={k} onClick={() => setTab(k)} className={`px-3 py-1.5 rounded-[9px] text-sm font-semibold ${tab === k ? "bg-mint text-[var(--color-on-mint,#06140e)]" : "text-fog hover:text-paper"}`}>{l}</button>

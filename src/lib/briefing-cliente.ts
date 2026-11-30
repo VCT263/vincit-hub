@@ -1,6 +1,7 @@
 import { AXES, harmony, type Swatch } from "./design";
 import { ARCHETYPES, type Archetype } from "./brand-strategy";
 import { TYPE_GUIDE } from "./brand-knowledge";
+import { arqCruzado, filtraEvitadas } from "./brand-coerencia";
 
 /* Briefing de marca para o cliente responder sem login (link público /b/<token>).
    As perguntas são as do briefing interno da Criação de marca, reescritas sem termos técnicos,
@@ -46,6 +47,16 @@ export const ETAPAS: Etapa[] = [
     { k: "custo", l: "E o que isso custa para o seu cliente? Conte um caso real, se tiver.", type: "textarea", ph: "Ex.: uma cliente comprou três calças pela internet e devolveu todas." },
     { k: "jeito", l: "Como você resolve isso? Explique o seu jeito, passo a passo.", type: "textarea", help: "Se esse jeito tiver um nome, escreva também.", ph: "Ex.: a gente separa a peça no tamanho certo antes de a cliente chegar e ajusta na hora." },
     { k: "lembrado", l: "Daqui a 3 anos, que frase você quer ouvir de um cliente sobre a sua marca?", ph: "Ex.: “lá eu sempre acho o meu número e saio me sentindo bonita”." },
+  ] },
+  { k: "profundo", t: "O que está por baixo", d: "As perguntas que um estrategista faz antes de desenhar. Elas decidem o que a marca combate e o lugar que ela dá ao cliente.", qs: [
+    { k: "como_visto", l: "Como o seu cliente quer ser visto pelos outros?", type: "textarea", help: "Não o que ele compra: a imagem que ele quer passar por estar com você.", ph: "Ex.: como alguém que constrói de verdade, e não como mais um que só posta." },
+    { k: "visto_hoje", l: "E como o mundo vê esse cliente hoje?", type: "textarea", ph: "Ex.: como pequeno e lento, porque não aparece em palco." },
+    { k: "odeia", l: "O que ele odeia, em si e no mundo?", type: "textarea", ph: "Ex.: depender de uma pessoa só; gente que vende atalho." },
+    { k: "vilao", l: "Contra o que a sua marca luta?", type: "textarea", help: "O vilão não é um concorrente: é uma ideia, um costume ou uma mentira do mercado.", ph: "Ex.: a ilusão do atalho e o improviso dentro de casa." },
+    { k: "dor_cultural", l: "Que dor o seu produto não resolve, mas a sua marca pode resolver?", type: "textarea", help: "Pertencimento, status, orgulho, sentir-se visto. É o que faz alguém vestir a marca.", ph: "Ex.: o construtor sério é visto como pequeno; a marca dá a ele o lugar de quem constrói." },
+    { k: "atributo", l: "Se a marca tivesse uma palavra só, qual seria?", help: "Uma palavra que guia todas as decisões. Se servir para qualquer marca, está genérica.", ph: "Ex.: Solidez" },
+    { k: "fundador", l: "De onde vem a sua visão? Conte um sacrifício real que você fez pelo negócio.", type: "textarea", help: "É daqui que sai a história que ninguém consegue copiar.", ph: "Ex.: aos 16 fiz um evento que deu prejuízo e paguei todo mundo do meu bolso." },
+    { k: "vantagem", l: "O que você tem que um concorrente não copia e que não depende só de você?", type: "textarea", ph: "Ex.: um método registrado e um sistema que a equipe usa sem mim." },
   ] },
   { k: "personalidade", t: "A personalidade", d: "Imagine que a sua marca é uma pessoa. Como ela é?", qs: [
     { k: "arq", l: "Arraste o ponto para onde a sua marca mora", type: "arquetipo", help: "Toda marca forte tem uma personalidade parecida com a de um personagem. Mova o ponto e veja quem a sua marca vai virando." },
@@ -218,16 +229,24 @@ export function toBrief(a: any = {}) {
     problema: join(a.crenca, a.custo ? `O que custa para o cliente: ${a.custo}` : ""),
     framework: a.jeito,
     visao: a.lembrado ? `Quer ouvir do cliente: ${a.lembrado}` : undefined,
+    identidade_cliente: join(a.como_visto ? `Quer ser visto como: ${a.como_visto}` : "", a.visto_hoje ? `Hoje é visto como: ${a.visto_hoje}` : "", a.odeia ? `Odeia: ${a.odeia}` : ""),
+    vilao: a.vilao,
+    dor_cultural: a.dor_cultural,
+    atributo: a.atributo,
+    historia_fundador: join(a.historia, a.fundador),
+    vantagem: a.vantagem,
   };
   for (const k of Object.keys(brief)) if (blank(brief[k])) delete brief[k];
   const refs = [
     ...((a.refs || []) as RefImg[]).map((r) => ({ id: r.id, img: r.img, tipo: r.tipo, note: r.note ? `Cliente: ${r.note}` : "Enviada pelo cliente" })),
     ...((a.links || []) as string[]).filter((u) => /^https?:\/\//.test(u)).map((u, i) => ({ id: `l${i}${Date.now().toString(36)}`, url: u, tipo: "gosto" as const, note: "Link enviado pelo cliente" })),
   ];
-  const mix = arqMix(a.arq);
-  const strategy = mix.length ? { arquetipos: mix.map((m) => m.a.k), pesos: mix.map((m) => m.pct) } : undefined;
+  // arquétipo cruzando roda, palavras, estilos e história do fundador (não só o ponto da roda)
+  const cruz = arqCruzado({ arq: a.arq, palavras: [...(a.palavras || []), a.atributo].filter(Boolean), estilos: a.estilos, historia: [a.historia, a.fundador, a.orgulho].filter(Boolean).join("\n") });
+  const strategy = cruz.mix.length ? { arquetipos: cruz.mix.map((m) => m.a.k), pesos: cruz.mix.map((m) => m.pct), arq_sinais: cruz.sinais } : undefined;
   const p0 = (a.paletas || [])[0] as Paleta | undefined;
-  const palette = p0 ? paletaDe(p0.base, p0.regra) : undefined;
+  // cor que o cliente não quer é filtro duro
+  const palette = p0 ? filtraEvitadas(paletaDe(p0.base, p0.regra), a.cores_evita).palette : undefined;
   return { brief, refs, strategy, palette };
 }
 

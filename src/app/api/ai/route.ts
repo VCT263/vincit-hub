@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import { brandPrompt } from "@/lib/brandPrompt";
 import { BRIEF_IA } from "@/lib/design";
 import { knowledgeText, TYPE_SYSTEMS } from "@/lib/brand-knowledge";
+import { LOGO_VETADAS } from "@/lib/brand-coerencia";
 import { promptTurno, promptBriefing, limparProposta } from "@/lib/entrevista";
 import { FORMATO_ROTEIRO } from "@/lib/roteiro";
 import { regrasTexto, modeloClienteDe } from "@/lib/regrasMarketing";
@@ -225,7 +226,7 @@ Use só esses números; quando faltar um dado, diga que falta. Responda em markd
     if (task === "brand_platform") {
       const schema = BRIEF_IA().map((f) => `"${f.k}": ${f.type === "chips" || f.type === "multi" ? "string[]" : "string"} // ${f.l}${f.options ? ` (escolha entre: ${f.options.join(" / ")})` : ""}`).join("\n");
       const text = await callClaude({
-        maxTokens: 7000,
+        maxTokens: 9000,
         webSearch: true,
         prompt: `Você é estrategista-chefe de um estúdio de branding. Monte a PLATAFORMA da marca abaixo para a equipe só revisar e refinar.
 Marca: ${data.nome || "(sem nome)"}
@@ -244,6 +245,7 @@ Como fazer:
 5. Nada de clichê de IA ('O resultado?', 'Não é X, é Y', 'jornada', 'elevar', 'potencializar', trios em sequência); no máximo 1 travessão no total.
 6. resumo: 1 parágrafo de 4 a 6 frases (quem é, para quem, o que defende, como quer ser lembrada). narrativa: o processo criativo em 4 blocos curtos separados por linha em branco, começando com "O que ouvimos:", "O que a pesquisa mostrou:", "A tensão:" e "A direção:"; cite as respostas do cliente e termine na direção visual e verbal que a marca deve seguir.
 7. chips: 3 a 6 itens curtos. manifesto: 8 a 14 linhas curtas. frase_mae: até 12 palavras. pilares: exatamente 3. fala: 5 frases que a marca diria; nunca: 5 que nunca diria.
+8. Estratégia profunda (como um estrategista de marca, não só designer): atributo = UMA palavra que guia tudo, seguida de ":" e do que ela significa para o cliente; vilao = uma ideia, costume ou mentira do mercado (nunca um concorrente); dor_cultural = a dor que o produto não resolve e a marca resolve (pertencimento, status, ser visto); posicionamento = frase de unicidade com "a única" ou "o único"; jornada = jornada do herói com o CLIENTE como herói e a marca como guia, uma linha por parte (Herói:, Mundo comum:, Vilão:, Guia:, Plano:, Chamado à ação:, Sucesso:, Fracasso evitado:); personagem = a marca como pessoa (idade, rotina, roupa, lugar); universo_valoriza e universo_rejeita = 4 a 6 itens; universo_estranho = o que seria estranho e o que é natural vindo da marca; flywheel = o ciclo em passos separados por "→" que volta ao primeiro; arquitetura = marca-mãe, filhas e onde cada uma aparece (se for marca única, diga isso). Use a história do fundador e a vantagem que o cliente contou; sem informação, deixe "".
 
 Responda SOMENTE com JSON, com estas chaves:
 {
@@ -296,7 +298,10 @@ ${(data.estrategia || "").slice(0, 3000)}
 Briefing:
 ${(data.brief || "").slice(0, 3000)}
 Regras:
-- Um território segue os códigos do nicho com mais qualidade, outro quebra os códigos de propósito, outro vem de fora do nicho (uma referência cultural, de material ou de ofício).
+- Um território segue o código do nicho de propósito (ganho: reconhecível em 1 segundo; risco: virar mais uma), outro quebra o código (Zag; ganho: memorável; risco: estranhamento, pede constância), outro vem de fora do nicho (uma referência cultural, de material ou de ofício). Diga em "ideia" qual é qual e o risco.${data.codigo ? ` A equipe decidiu ${data.codigo === "quebrar" ? "QUEBRAR" : "SEGUIR"} o código: dois dos três territórios vão nessa direção.` : ""}
+- Cores que o cliente não quer (campo "Cores e elementos a evitar") são proibidas na paleta, nem em tom parecido.
+- Tipografia: respeite os tipos de letra que o cliente marcou${data.letras?.length ? ` (${String(data.letras.join(", ")).slice(0, 200)})` : ""}. Nunca proponha para logotipo: ${LOGO_VETADAS.join(", ")}.
+- Cada território precisa conversar com o atributo único, o vilão e a narrativa da marca, quando houver.
 - Cada um precisa ser desenhável: diga a direção de forma do símbolo (geometria, traço, peso), a direção de cor e a de tipografia (serifa, grotesca, script, mono) de modo concreto.
 - Nada de clichê do nicho nem de frases genéricas de IA.
 - busca: 3 buscas curtas em inglês para achar referências no Behance (ex.: "minimal fashion branding serif").
