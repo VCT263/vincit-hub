@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useAI } from "@/lib/useAI";
-import { ALL_FONTS, SYMBOLS, briefText, buildLogo, loadFonts, monoSvg, monogramSvg, sanitizeSvg, shrink, uid, type Builder, type Logo, type Monogram, type SymbolRound } from "@/lib/design";
+import { ALL_FONTS, SYMBOLS, briefText, buildLogo, loadFonts, monoSvg, monogramSvg, sanitizeSvg, shrink, uid, fontWeights, nearWeight, type Builder, type Logo, type Monogram, type SymbolRound } from "@/lib/design";
 import { strategyText } from "@/lib/brand-strategy";
 import { I } from "@/components/icons";
 import { SvgView, FontSelect } from "../ui";
@@ -143,8 +143,8 @@ export default function SymbolStep({ d, set }: StepProps) {
           <div className="space-y-3">
             <div className="grid grid-cols-2 gap-2">
               <div><label className="label">Letras</label><input value={mono.letters} maxLength={3} onChange={(e) => M({ letters: e.target.value })} className="input" /></div>
-              <div><label className="label">Peso</label><select value={mono.weight} onChange={(e) => M({ weight: +e.target.value })} className="input">{[400, 600, 700, 800].map((w) => <option key={w}>{w}</option>)}</select></div>
-              <div className="col-span-2"><label className="label">Fonte</label><FontSelect value={mono.font} onChange={(f) => M({ font: f })} /></div>
+              <div><label className="label">Peso</label><select value={mono.weight} onChange={(e) => M({ weight: +e.target.value })} className="input">{Array.from(new Set([...fontWeights(mono.font), mono.weight])).sort((a, b) => a - b).map((w) => <option key={w}>{w}</option>)}</select></div>
+              <div className="col-span-2"><label className="label">Fonte</label><FontSelect value={mono.font} onChange={(f) => M({ font: f, weight: nearWeight(f, mono.weight) })} /></div>
             </div>
             <div><label className="label">Encaixe entre as letras</label><input type="range" min={-10} max={45} value={mono.overlap} onChange={(e) => M({ overlap: +e.target.value })} className="w-full accent-[var(--color-mint)]" /></div>
             <div className="flex flex-wrap gap-1.5">
