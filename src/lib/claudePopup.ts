@@ -1,5 +1,5 @@
 "use client";
-import { CLAUDE_QUEUE_URL } from "@/lib/painelApp";
+import { claudeQueueUrl } from "@/lib/painelApp";
 
 /**
  * Janela pop-up com uma conversa nova no Claude de quem está logado, já com o pedido
@@ -33,7 +33,7 @@ export function openClaudePopup(): boolean {
   if (popupOpen()) return true;
   const w = 440, h = Math.min(820, (window.screen?.availHeight || 900) - 80);
   const left = Math.max(0, (window.screen?.availWidth || 1400) - w - 24);
-  win = window.open(CLAUDE_QUEUE_URL, NAME, `popup=yes,width=${w},height=${h},left=${left},top=40`);
+  win = window.open(claudeQueueUrl(), NAME, `popup=yes,width=${w},height=${h},left=${left},top=40`);
   return !!win;
 }
 

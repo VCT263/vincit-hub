@@ -16,6 +16,14 @@ export const claudeNewChat = (q: string) => `https://claude.ai/new?q=${encodeURI
 /** pedido que faz o Claude responder a fila de IA do HUB */
 export const CLAUDE_QUEUE_PROMPT = "Responda os pedidos do HUB: chame listar_pedidos_ia do conector VINCIT HUB e responda cada pedido com responder_pedido_ia, exatamente no formato pedido.";
 export const CLAUDE_QUEUE_URL = claudeNewChat(CLAUDE_QUEUE_PROMPT);
+/** conversa fixa do HUB no Claude (link colado em Minha conta), guardada neste navegador */
+export const HUB_CHAT_KEY = "hub_claude_chat";
+export const isClaudeChatUrl = (u: string) => /^https:\/\/claude\.ai\/chat\/[0-9a-f-]{36}\/?$/i.test(u.trim());
+/** link que o HUB abre para o Claude responder a fila: a conversa fixa, se a pessoa colou uma; senão, uma nova */
+export function claudeQueueUrl(): string {
+  try { const u = localStorage.getItem(HUB_CHAT_KEY) || ""; if (isClaudeChatUrl(u)) return u.trim(); } catch {}
+  return CLAUDE_QUEUE_URL;
+}
 /** começar a trabalhar no HUB pelo Claude (painel aparece na conversa) */
 export const CLAUDE_PANEL_URL = claudeNewChat("Vamos trabalhar no VINCIT HUB. Chame comecar_no_hub.");
 export const HUB_URL = "https://vincit-hub.vercel.app";
@@ -63,7 +71,7 @@ button:hover{border-color:var(--act);color:var(--act)}button.p{background:var(--
 </style></head><body><div class="w" id="app"><p class="muted">Carregando o painel da VINCIT…</p></div>
 <script>
 (function(){
-var HUB=${JSON.stringify(HUB_URL)}, PAINEL=${JSON.stringify(CLAUDE_PANEL_URL)}, LOGO=${JSON.stringify(LOGO_SVG)};
+var FILA=${JSON.stringify(CLAUDE_QUEUE_PROMPT)}, HUB=${JSON.stringify(HUB_URL)}, PAINEL=${JSON.stringify(CLAUDE_PANEL_URL)}, LOGO=${JSON.stringify(LOGO_SVG)};
 var seq=0, wait={}, data=null, busy=false, erro="";
 function send(m){ window.parent.postMessage(m,"*"); }
 function req(method,params){ return new Promise(function(ok,no){ var id=++seq; wait[id]={ok:ok,no:no}; send({jsonrpc:"2.0",id:id,method:method,params:params||{}}); setTimeout(function(){ if(wait[id]){ delete wait[id]; no(new Error("sem resposta")); } },60000); }); }
@@ -84,7 +92,30 @@ function atualizar(){ if(busy) return; busy=true; erro=""; draw();
 }
 function pedir(t){ req("ui/message",{role:"user",content:[{type:"text",text:t}]}).catch(function(){ erro="Copie e mande ao Claude: "+t; draw(); }); }
 function abrir(u){ req("ui/open-link",{url:u}).catch(function(){ window.open(u,"_blank"); }); }
-window.__v={atualizar:atualizar,pedir:pedir,abrir:abrir};
+
+/* Responder sozinho: enquanto esta conversa estiver aberta, o painel olha a fila do HUB a cada 8 s
+   (chamada direta ao conector, não gasta mensagem) e, se tiver pedido novo, manda o pedido na conversa. */
+var auto=true, pedidos=0, vistos={}, ultimoEnvio=0;
+try{ auto=localStorage.getItem("vincit_auto")!=="0"; }catch(e){}
+function setAuto(on){ auto=on; try{ localStorage.setItem("vincit_auto",on?"1":"0"); }catch(e){} draw(); if(on) olhar(); }
+function olhar(){
+  if(!auto) return;
+  req("tools/call",{name:"listar_pedidos_ia",arguments:{}}).then(function(r){
+    var d=fromResult(r)||{}, ps=(d.pedidos||[]).filter(function(x){ return x.status==="pending"; });
+    pedidos=(d.pedidos||[]).length;
+    var novos=ps.filter(function(x){ return !vistos[x.id]; });
+    if(data&&data.pendencias) data.pendencias.pedidos_de_ia_na_fila=pedidos;
+    /* pedido novo manda já; se um pedido ficar parado mais de 3 min, manda de novo */
+    var parado=ps.length&&Date.now()-ultimoEnvio>180000;
+    if(novos.length||parado){ ps.forEach(function(x){ vistos[x.id]=1; }); ultimoEnvio=Date.now();
+      /* se houver mais de um painel nesta conversa, só um manda (trava de 20 s quando o navegador deixa) */
+      var livre=true; try{ var t=+localStorage.getItem("vincit_envio")||0; livre=Date.now()-t>20000; if(livre) localStorage.setItem("vincit_envio",String(Date.now())); }catch(e){}
+      if(livre) pedir(FILA); }
+    draw();
+  }).catch(function(){});
+}
+setInterval(olhar,8000);
+window.__v={atualizar:atualizar,pedir:pedir,abrir:abrir,setAuto:setAuto};
 /* selo Novo também para o que saiu ontem ou hoje (a 1a chamada já marca como visto) */
 function recente(d){ if(!d) return false; var t=new Date(); t.setDate(t.getDate()-1); return String(d)>=t.toISOString().slice(0,10); }
 function draw(){
@@ -102,7 +133,8 @@ function draw(){
   var ents=pe.entrevistas||[], fila=pe.pedidos_de_ia_na_fila||0;
   h+='<h2>Pendências</h2><div class="card">'+
     '<div class="row"><span>Pedidos de IA na fila</span><span class="acts"><span class="tag n '+(fila?'wa':'ok')+'">'+fila+'</span>'+(fila?'<button onclick="__v.pedir(\\'Responda os pedidos de IA do HUB\\')">Responder</button>':'')+'</span></div>'+
-    ents.map(function(e){ return '<div class="row"><span>Entrevista '+esc(e.perfil)+'</span><span class="tag wa">'+esc(e.status)+'</span></div>'; }).join("")+'</div>';
+    ents.map(function(e){ return '<div class="row"><span>Entrevista '+esc(e.perfil)+'</span><span class="tag wa">'+esc(e.status)+'</span></div>'; }).join("")+'</div>'+
+    '<p class="sub" style="margin:8px 2px 0"><label style="cursor:pointer"><input type="checkbox" '+(auto?'checked':'')+' onchange="__v.setAuto(this.checked)" style="accent-color:var(--act);vertical-align:-2px"> Responder sozinho os pedidos do HUB</label> enquanto esta conversa estiver aberta. Para o HUB abrir sempre esta conversa, copie o link dela e cole em Minha conta › Usar no Claude.</p>';
   var lista=nv.length?nv:ul;
   h+='<h2>Novidades de IA</h2><div class="card">'+(lista.length?lista.slice(0,4).map(function(n){ return '<div class="nv"><b>'+(nv.length||recente(n.data)?'<span class="tag novo">Novo</span> ':'')+esc(n.titulo)+'</b><p>'+esc(n.texto)+'</p></div>'; }).join(""):'<p class="muted">Sem novidades.</p>')+
     (nv.length?'':'<p class="sub" style="margin:6px 0 0">Nada novo desde a sua última visita.</p>')+'</div>';
@@ -117,7 +149,7 @@ function draw(){
 function size(){ note("ui/notifications/size-changed",{height:Math.ceil(document.documentElement.scrollHeight)}); }
 if(window.ResizeObserver) new ResizeObserver(size).observe(document.body);
 req("ui/initialize",{appInfo:{name:"vincit-painel",version:"1"},appCapabilities:{},protocolVersion:"2026-01-26"})
-  .then(function(r){ tema(r&&r.hostContext); note("ui/notifications/initialized",{}); })
+  .then(function(r){ tema(r&&r.hostContext); note("ui/notifications/initialized",{}); setTimeout(olhar,1500); })
   .catch(function(){ note("ui/notifications/initialized",{}); });
 })();
 </script></body></html>`;

@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import Ajuda from "@/components/ajuda/Ajuda";
 import { NOVIDADES, VERSAO_IA } from "@/lib/novidades";
 
-import { CLAUDE_PANEL_URL } from "@/lib/painelApp";
+import { CLAUDE_PANEL_URL, HUB_CHAT_KEY, isClaudeChatUrl } from "@/lib/painelApp";
 /** link do painel do HUB publicado no Claude (artifact) */
 export { CLAUDE_PANEL_URL };
 
@@ -12,6 +12,19 @@ export default function ClaudeSettings() {
   const [url, setUrl] = useState("https://vincit-hub.vercel.app/api/mcp");
   const [copied, setCopied] = useState(false);
   useEffect(() => setUrl(`${location.origin}/api/mcp`), []);
+  // conversa fixa do HUB no Claude: os botões de IA abrem sempre ela, sem criar conversa nova
+  const [chat, setChat] = useState("");
+  const [chatOk, setChatOk] = useState<"" | "salvo" | "erro">("");
+  useEffect(() => { try { setChat(localStorage.getItem(HUB_CHAT_KEY) || ""); } catch {} }, []);
+  function salvarChat(v: string) {
+    setChat(v);
+    const t = v.trim();
+    try {
+      if (!t) { localStorage.removeItem(HUB_CHAT_KEY); setChatOk(""); return; }
+      if (!isClaudeChatUrl(t)) { setChatOk("erro"); return; }
+      localStorage.setItem(HUB_CHAT_KEY, t); setChatOk("salvo");
+    } catch { setChatOk("erro"); }
+  }
 
   async function copy() {
     try { await navigator.clipboard.writeText(url); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch {}
@@ -38,6 +51,15 @@ export default function ClaudeSettings() {
       <div className="flex flex-wrap gap-2">
         <a href="https://claude.ai/settings/connectors" target="_blank" rel="noreferrer" className="btn btn-ghost btn-sm">Abrir conectores do Claude</a>
         {CLAUDE_PANEL_URL && <a href={CLAUDE_PANEL_URL} target="_blank" rel="noreferrer" className="btn btn-ghost btn-sm">Começar no HUB pelo Claude</a>}
+      </div>
+      <div>
+        <p className="label">Conversa do HUB no Claude</p>
+        <input className="input font-mono text-xs" placeholder="https://claude.ai/chat/…" value={chat} onChange={(e) => salvarChat(e.target.value)} />
+        <p className={"text-xs mt-1.5 " + (chatOk === "erro" ? "text-danger" : "text-fog")}>
+          {chatOk === "erro" ? "Cole o link de uma conversa do Claude (claude.ai/chat/…)."
+            : chatOk === "salvo" ? "Salvo neste navegador. Os botões de IA abrem sempre esta conversa e o painel responde sozinho."
+            : "Abra o painel no Claude (Começar no HUB pelo Claude), copie o link da conversa e cole aqui. Assim o HUB usa sempre a mesma conversa em vez de abrir uma nova a cada pedido."}
+        </p>
       </div>
       <p className="text-sm text-fog">No Claude, escolha o prompt <span className="text-paper">Começar no HUB</span> (botão + › VINCIT HUB). Regras, ferramentas e prompts se atualizam sozinhos a cada versão do HUB.</p>
       <details className="rounded-lg border border-line p-3">
