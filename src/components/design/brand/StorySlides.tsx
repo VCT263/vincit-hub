@@ -96,16 +96,16 @@ export function CharacterSlide({ x, b }: { x: X; b: any }) {
   const est = txt(b.universo_estranho);
   const lista = (l: string, xs: string[], riscado = false) => (
     <div style={{ borderTop: `2px solid ${x.ink}`, paddingTop: 12 }}>
-      <Label x={x} style={{ marginBottom: 10 }}>{l}</Label>
-      {xs.map((t) => <p key={t} style={x.T({ fontSize: 22, lineHeight: 1.15, padding: "6px 0", borderBottom: `1px solid ${x.ink}1f`, textDecoration: riscado ? "line-through" : "none", opacity: riscado ? .7 : 1 })}>{clip(t, 42)}</p>)}
+      <Label x={x} style={{ marginBottom: 14 }}>{l}</Label>
+      {xs.map((t) => <p key={t} style={x.T({ fontSize: tall ? 26 : 32, lineHeight: 1.15, padding: "12px 0", borderBottom: `1px solid ${x.ink}1f`, textDecoration: riscado ? "line-through" : "none", opacity: riscado ? .7 : 1 })}>{clip(t, 42)}</p>)}
     </div>
   );
   return (
     <div style={{ height: "100%", display: "grid", gridTemplateColumns: tall ? "1fr" : "1.1fr 1fr 1fr", gap: tall ? 18 : 40 }}>
       <div style={{ display: "flex", flexDirection: "column", gap: 16, minHeight: 0 }}>
         <h2 style={x.T({ fontSize: tall ? 52 : 72, textTransform: "uppercase", lineHeight: .92 })}>O perso&shy;nagem</h2>
-        {pers && <p style={x.B({ fontSize: fit(pers, 18, 14, 140, 420), lineHeight: 1.5 })}>{clip(pers, 420)}</p>}
-        {est && <div style={{ marginTop: "auto", background: `${x.ink}0d`, borderRadius: 10, padding: "12px 14px" }}><Label x={x} style={{ marginBottom: 6, fontSize: 10 }}>Estranho e natural</Label><p style={x.B({ fontSize: fit(est, 14, 12, 120, 360), lineHeight: 1.45 })}>{clip(est, 320)}</p></div>}
+        {pers && <p style={x.B({ fontSize: fit(pers, 24, 18, 140, 420), lineHeight: 1.5 })}>{clip(pers, 420)}</p>}
+        {est && <div style={{ marginTop: "auto", background: `${x.ink}0d`, borderRadius: 10, padding: "12px 14px" }}><Label x={x} style={{ marginBottom: 6, fontSize: 10 }}>Estranho e natural</Label><p style={x.B({ fontSize: fit(est, 18, 14, 120, 360), lineHeight: 1.45 })}>{clip(est, 320)}</p></div>}
       </div>
       {val.length > 0 && lista("No universo se valoriza", val)}
       {rej.length > 0 && lista("E se rejeita", rej, true)}
