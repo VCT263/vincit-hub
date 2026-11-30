@@ -129,7 +129,7 @@ export function FlywheelSlide({ x, b }: { x: X; b: any }) {
     <div style={{ height: "100%", display: "grid", gridTemplateColumns: tall ? "1fr" : "0.8fr 1.4fr", gap: tall ? 18 : 48, alignItems: "center" }}>
       <div>
         <h2 style={x.T({ fontSize: tall ? 56 : 84, textTransform: "uppercase", lineHeight: .92 })}>Fly&shy;wheel</h2>
-        <p style={x.B({ fontSize: 17, lineHeight: 1.5, marginTop: 18, maxWidth: 420, opacity: .8 })}>O ciclo que faz a {x.name} crescer com menos esforço a cada volta. Cada passo empurra o seguinte.</p>
+        <p style={x.B({ fontSize: 22, lineHeight: 1.5, marginTop: 18, maxWidth: 460, opacity: .8 })}>O ciclo que faz a {x.name} crescer com menos esforço a cada volta. Cada passo empurra o seguinte.</p>
       </div>
       <div style={{ position: "relative", width: "100%", aspectRatio: "1 / 1", maxHeight: tall ? x.H * .5 : x.H * .62, margin: "0 auto" }}>
         <div style={{ position: "absolute", inset: "8%", borderRadius: "50%", border: `2px dashed ${x.ink}40` }} />
@@ -137,8 +137,8 @@ export function FlywheelSlide({ x, b }: { x: X; b: any }) {
           const a = (i / n) * Math.PI * 2 - Math.PI / 2;
           return (
             <div key={i} style={{ position: "absolute", left: `${50 + R * Math.cos(a)}%`, top: `${50 + R * Math.sin(a)}%`, transform: "translate(-50%,-50%)", width: "30%", textAlign: "center" }}>
-              <span style={x.T({ display: "inline-grid", placeItems: "center", width: 34, height: 34, borderRadius: 99, background: i === 0 ? x.acc : x.ink, color: x.paper, fontSize: 16 })}>{i + 1}</span>
-              <p style={x.B({ fontSize: fit(p, 15, 12, 30, 90), lineHeight: 1.3, marginTop: 6, background: x.paper, padding: "2px 4px" })}>{clip(p, 80)}</p>
+              <span style={x.T({ display: "inline-grid", placeItems: "center", width: 44, height: 44, borderRadius: 99, background: i === 0 ? x.acc : x.ink, color: x.paper, fontSize: 20 })}>{i + 1}</span>
+              <p style={x.B({ fontSize: fit(p, 20, 15, 30, 90), lineHeight: 1.3, marginTop: 8, background: x.paper, padding: "2px 4px" })}>{clip(p, 80)}</p>
             </div>
           );
         })}
@@ -156,7 +156,7 @@ export function ArchitectureSlide({ x, b }: { x: X; b: any }) {
     <div style={{ height: "100%", display: "grid", gridTemplateColumns: tall ? "1fr" : "0.8fr 1.4fr", gap: tall ? 18 : 56, alignItems: "center" }}>
       <h2 style={x.T({ fontSize: tall ? 52 : 80, textTransform: "uppercase", lineHeight: .92 })}>Arquite&shy;tura de marcas</h2>
       <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-        {frases.slice(0, 6).map((f, i) => <p key={i} style={x.B({ fontSize: fit(t, 21, 15, 160, 600), lineHeight: 1.45, borderTop: `1px solid ${x.ink}30`, paddingTop: 10, fontWeight: i === 0 ? 700 : 400 })}>{clip(f, 220)}</p>)}
+        {frases.slice(0, 6).map((f, i) => <p key={i} style={x.B({ fontSize: fit(t, 30, 20, 160, 600), lineHeight: 1.4, borderTop: `1px solid ${x.ink}30`, paddingTop: 14, fontWeight: i === 0 ? 700 : 400 })}>{clip(f, 220)}</p>)}
       </div>
     </div>
   );
