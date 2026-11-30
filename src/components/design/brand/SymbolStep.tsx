@@ -225,6 +225,26 @@ export default function SymbolStep({ d, set }: StepProps) {
         </section>
       )}
 
+      {chosen && (
+        <section className="card p-5 rise">
+          <p className="font-mono text-[10px] uppercase tracking-widest text-fog mb-3">Teste da escolhida · {chosen.name}</p>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            {[["Fundo claro", pal["Claro"] || "#f4f4f2", false], ["Fundo escuro", pal["Escuro"] || "#111111", true], ["Cor primária", pal["Primária"] || "#6eefb6", true], ["Uma cor só", "#ffffff", false]].map(([l, bg, inv], i) => (
+              <div key={l as string}>
+                <div className="h-28 rounded-xl grid place-items-center p-4 border border-line" style={{ background: bg as string }}>
+                  {chosen.svg ? <SvgView svg={i === 3 ? monoSvg(chosen.svg, "#111111") : inv ? monoSvg(chosen.svg, "#ffffff") : chosen.svg} className="w-full h-full" />
+                    : <img src={chosen.img} alt="" className="max-h-full" style={inv ? { filter: "brightness(0) invert(1)" } : i === 3 ? { filter: "grayscale(1) contrast(2)" } : {}} />}
+                </div>
+                <p className="text-[11px] text-fog mt-1.5">{l as string}</p>
+              </div>
+            ))}
+          </div>
+          <div className="flex flex-wrap items-end gap-4 sm:gap-6 mt-4 bg-[#f4f4f2] rounded-xl p-4 w-fit max-w-full">
+            {[96, 48, 24].map((h) => <div key={h} className="max-w-full" style={{ height: h, width: h * 2.4 }}>{chosen.svg ? <SvgView svg={chosen.svg} className="w-full h-full" /> : <img src={chosen.img} alt="" className="h-full" />}</div>)}
+            <span className="text-[11px] text-neutral-500">ainda lê pequena?</span>
+          </div>
+        </section>
+      )}
       {logos.length > 0 && (
         <>
           <p className="font-mono text-[10px] uppercase tracking-widest text-fog pt-2">Opções · {logos.length} <span className="normal-case tracking-normal">(a estrela marca o símbolo escolhido)</span></p>
@@ -254,26 +274,6 @@ export default function SymbolStep({ d, set }: StepProps) {
         </>
       )}
 
-      {chosen && (
-        <section className="card p-5 rise">
-          <p className="font-mono text-[10px] uppercase tracking-widest text-fog mb-3">Teste da escolhida · {chosen.name}</p>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-            {[["Fundo claro", pal["Claro"] || "#f4f4f2", false], ["Fundo escuro", pal["Escuro"] || "#111111", true], ["Cor primária", pal["Primária"] || "#6eefb6", true], ["Uma cor só", "#ffffff", false]].map(([l, bg, inv], i) => (
-              <div key={l as string}>
-                <div className="h-28 rounded-xl grid place-items-center p-4 border border-line" style={{ background: bg as string }}>
-                  {chosen.svg ? <SvgView svg={i === 3 ? monoSvg(chosen.svg, "#111111") : inv ? monoSvg(chosen.svg, "#ffffff") : chosen.svg} className="w-full h-full" />
-                    : <img src={chosen.img} alt="" className="max-h-full" style={inv ? { filter: "brightness(0) invert(1)" } : i === 3 ? { filter: "grayscale(1) contrast(2)" } : {}} />}
-                </div>
-                <p className="text-[11px] text-fog mt-1.5">{l as string}</p>
-              </div>
-            ))}
-          </div>
-          <div className="flex flex-wrap items-end gap-4 sm:gap-6 mt-4 bg-[#f4f4f2] rounded-xl p-4 w-fit max-w-full">
-            {[96, 48, 24].map((h) => <div key={h} className="max-w-full" style={{ height: h, width: h * 2.4 }}>{chosen.svg ? <SvgView svg={chosen.svg} className="w-full h-full" /> : <img src={chosen.img} alt="" className="h-full" />}</div>)}
-            <span className="text-[11px] text-neutral-500">ainda lê pequena?</span>
-          </div>
-        </section>
-      )}
     </div>
   );
 }
