@@ -220,7 +220,7 @@ export async function svgWithFonts(svg: string, families: string[]) {
 }
 
 /* ───────────── Logo ───────────── */
-export type Logo = { id: string; name: string; svg?: string; img?: string; note?: string; fav?: boolean; source?: "claude" | "construtor" | "upload"; like?: 1 | -1; leva?: number; base?: string };
+export type Logo = { id: string; name: string; svg?: string; img?: string; note?: string; fav?: boolean; source?: "claude" | "construtor" | "upload"; like?: 1 | -1; leva?: number; base?: string; kind?: "monograma" };
 /** a letra que o símbolo escolhido usa (texto do SVG ou monograma), para o logotipo sair igual */
 export function symbolFont(d: any, font?: string): { font: string; weight: number; italic: boolean } | null {
   const logos: Logo[] = d.logos || [];
