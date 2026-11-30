@@ -173,8 +173,8 @@ export function Post9({ v, i }: { v: Voice; i: number }) {
     case 0: // manifesto: o sistema de posts da marca
       return <div style={box}><Bg c={v.base} v={v} />{v.dark ? <Quote v={v} size={360} c={hi} style={{ left: m, top: m }} /> : <Svg svg={v.dot(k.acc)} style={{ left: m, top: m + 20, width: 60, height: 60 }} />}<Phrase v={v} text={v.mae} style={k.T({ position: "absolute", left: m, right: m, top: 430, fontSize: 104, color: v.text, lineHeight: 1.03 })} /><Svg svg={v.stitch ? v.dot(hi) : k.mark(hi)} style={{ right: m, bottom: m, width: v.stitch ? 50 : 90, height: v.stitch ? 50 : 90 }} />{v.stitch && <Stitch w={W - 80} h={H - 80} size={16} c={k.acc} style={{ left: 40, top: 40 }} />}</div>;
     case 1: { // carrossel: pilar 01
-      const fg = v.onAcc;
-      return <div style={box}><Bg c={k.acc} v={v} grain={false} /><p style={k.T({ position: "absolute", left: m - 20, top: 30, fontSize: 560, color: v.dark ? mix(k.acc, k.ink, .18) : mix(k.acc, k.paper, .22), lineHeight: 1 })}>01</p><div style={A({ left: m, right: m, bottom: m * 1.4 })}><Caps v={v} size={26} c={fg}>Pilar 01</Caps><p style={k.T({ fontSize: 110, color: fg, lineHeight: 1.02, marginTop: 20 })}>{v.pilares[0] || v.terrNome}</p><Caps v={v} size={22} c={fg} style={{ marginTop: 40, opacity: .7 }}>Arraste →</Caps></div>{carousel}</div>;
+      const cb = v.regra ? k.paper : k.acc; const fg = v.regra ? k.ink : v.onAcc;
+      return <div style={box}><Bg c={cb} v={v} grain={false} /><p style={k.T({ position: "absolute", left: m - 20, top: 30, fontSize: 560, color: v.regra ? mix(cb, k.ink, .1) : v.dark ? mix(k.acc, k.ink, .18) : mix(k.acc, k.paper, .22), lineHeight: 1 })}>01</p><div style={A({ left: m, right: m, bottom: m * 1.4 })}><Caps v={v} size={26} c={fg}>Pilar 01</Caps><p style={k.T({ fontSize: 110, color: fg, lineHeight: 1.02, marginTop: 20 })}>{v.pilares[0] || v.terrNome}</p><Caps v={v} size={22} c={fg} style={{ marginTop: 40, opacity: .7 }}>Arraste →</Caps></div>{carousel}</div>;
     }
     case 2: { // grafismo + nome
       const pat = k.pat(v.dark ? k.ink : k.paper, hi, W, H);
@@ -202,7 +202,7 @@ export function Post9({ v, i }: { v: Voice; i: number }) {
       return <div style={box}><Bg c={v.dark ? mix(k.ink, "#fff", .05) : "#fffaf3"} v={v} /><Caps v={v} size={26} c={hi} style={{ position: "absolute", left: m, top: m * 1.4 }}>{v.biz === "moda" ? "Do nosso jeito" : "Regras da casa"}</Caps><div style={A({ left: m, right: m, top: 300 })}>{list.slice(0, 3).map((x, j) => <div key={j} style={{ display: "flex", gap: 34, alignItems: "baseline", borderTop: `2px solid ${mix(v.text, v.base, .8)}`, padding: "40px 0" }}><span style={k.B({ fontSize: 30, color: hi, fontWeight: 600 })}>0{j + 1}</span><p style={k.T({ fontSize: 66, color: v.text, lineHeight: 1.06 })}>{x}</p></div>)}</div>{carousel}</div>;
     }
     case 6: { // segunda frase na cor de apoio
-      const bg = v.dark ? v.soft : k.ink; const fg = v.dark ? v.light : k.paper;
+      const bg = v.dark ? v.soft : k.ink; const fg = v.dark && !v.regra ? v.light : k.paper;
       return <div style={box}><Bg c={bg} v={v} grain={false} />{v.dark && <div style={A({ inset: 0, backgroundImage: grainBg(GRAIN), opacity: .14, mixBlendMode: "screen" })} />}<p style={k.T({ position: "absolute", left: m, right: m, top: 420, fontSize: 84, color: fg, lineHeight: 1.08 })}>{v.b.proposito || v.frase3}</p><Logo svg={k.logo(fg)} h={50} style={{ left: m, bottom: m }} /></div>;
     }
     case 7: // lema + símbolo
@@ -277,7 +277,7 @@ export function FeedSlide({ v, W, H }: { v: Voice; W: number; H: number }) {
         <div style={{ display: "flex", gap: H * .025, marginTop: H * .045 }}>
           {(v.pilares.length ? v.pilares : offers(v)).slice(0, 4).map((p, i) => (
             <div key={p} style={{ width: H * .085, textAlign: "center" }}>
-              <div style={{ width: H * .085, height: H * .085, borderRadius: 99, border: `2px solid ${mix(fg, bg, .7)}`, padding: 4 }}><div style={{ width: "100%", height: "100%", borderRadius: 99, background: i % 2 ? (v.dark ? k.ink : k.paper) : k.acc, position: "relative" }}><Svg svg={i % 2 ? v.dot(v.dark ? v.light : k.acc) : k.mark(v.onAcc)} style={{ inset: "28%" }} /></div></div>
+              <div style={{ width: H * .085, height: H * .085, borderRadius: 99, border: `2px solid ${mix(fg, bg, .7)}`, padding: 4 }}><div style={{ width: "100%", height: "100%", borderRadius: 99, background: i % 2 ? (v.regra ? k.paper : v.dark ? k.ink : k.paper) : v.marca, position: "relative" }}><Svg svg={i % 2 ? v.dot(v.dark ? v.light : k.acc) : k.mark(v.onMarca)} style={{ inset: "28%" }} /></div></div>
               <p style={k.B({ fontSize: H * .014, color: fg, marginTop: 6, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" })}>{p.split(" ")[0]}</p>
             </div>
           ))}

@@ -46,6 +46,10 @@ export function brandVoice(d: any) {
   const base = dark ? k.ink : k.paper;
   const text = dark ? (usa603010(d) ? k.paper : k.C["Claro"]) : k.ink;
   const onAcc = dark ? k.ink : k.paper;
+  // 60-30-10: preenchimentos grandes (avatar, capas, cards) ficam na primária; o destaque só em ação e palavra-chave
+  const regra = usa603010(d);
+  const marca = regra ? base : k.acc;
+  const onMarca = regra ? text : onAcc;
   const kwStyle: CSSProperties = gradient
     ? { backgroundImage: `linear-gradient(100deg, ${light} 10%, ${mix(light, soft, .55)} 95%)`, WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" }
     : { color: light, fontStyle: "italic" };
@@ -54,7 +58,7 @@ export function brandVoice(d: any) {
   const sizes = sz ? Array.from({ length: Math.floor((+sz[2] - +sz[1]) / 2) + 1 }, (_, i) => String(+sz[1] + i * 2)) : [];
   const dot = (c: string) => (d.pattern?.svg ? monoSvg(d.pattern.svg, c) : k.mark(c));
   return {
-    k, b, terr, fala, dark, lema, trad, biz, city, light, soft, base, text, onAcc, kwStyle, kw, sizes, dot,
+    k, b, terr, fala, dark, regra, marca, onMarca, lema, trad, biz, city, light, soft, base, text, onAcc, kwStyle, kw, sizes, dot,
     grain: /grao|granul/.test(regras), corners: /canto|enquadra/.test(regras), stitch: !!d.pattern?.svg,
     latinScript: /latim|assinatura a mao/.test(regras) && !!t.accent,
     G: (s: CSSProperties = {}): CSSProperties => ({ fontFamily: `"${t.accent || t.title}"`, fontWeight: 400, lineHeight: 1, ...s }),
@@ -305,7 +309,7 @@ export function StatusBar({ v, w, c }: { v: Voice; w: number; c: string }) {
   );
 }
 export function Avatar({ v, size }: { v: Voice; size: number }) {
-  return <div style={{ width: size, height: size, borderRadius: 99, background: v.k.acc, position: "relative", flex: "none", boxShadow: `0 0 0 ${size * .06}px ${v.base}, 0 0 0 ${size * .1}px ${v.light}` }}><Svg svg={v.k.mark(v.onAcc)} style={{ inset: "22%" }} /></div>;
+  return <div style={{ width: size, height: size, borderRadius: 99, background: v.marca, position: "relative", flex: "none", boxShadow: `0 0 0 ${size * .06}px ${v.regra ? v.k.paper : v.base}, 0 0 0 ${size * .1}px ${v.light}` }}><Svg svg={v.k.mark(v.onMarca)} style={{ inset: "22%" }} /></div>;
 }
 
 /** story do Instagram, com a interface por cima */

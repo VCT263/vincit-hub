@@ -484,7 +484,7 @@ function buildSlides(d: any, x0: Ctx, t: any, mockups: Mockup[] = []): SlideDef[
           {(["60", "30", "10"] as const).map((g) => { const it = fatias.filter((f) => f.grupo === g); return (
             <div key={g} style={{ borderTop: `2px solid ${g === "10" ? x.C["Destaque"] : x.ink}`, paddingTop: 12 }}>
               <p style={x.B({ fontSize: 12, letterSpacing: ".2em", textTransform: "uppercase", fontWeight: 700 })}>{g}% · {g === "60" ? "Primária" : g === "30" ? "Apoio" : "Destaque"}</p>
-              <p style={x.B({ fontSize: 14, lineHeight: 1.45, marginTop: 6, opacity: .8 })}>{it.map((f) => f.nome).join(" + ")}{it[0] ? `. ${g === "30" ? "O claro e o escuro: respiro, texto e contraste." : it[0].uso}.` : ""}</p>
+              <p style={x.B({ fontSize: 14, lineHeight: 1.45, marginTop: 6, opacity: .8 })}>{it.map((f) => f.nome).join(" + ")}{it[0] ? `. ${g === "30" ? "O claro e o escuro: respiro, texto e contraste" : it[0].uso}.` : ""}</p>
             </div>
           ); })}
         </div>}
