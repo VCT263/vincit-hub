@@ -73,10 +73,10 @@ export function JourneySlide({ x, b }: { x: X; b: any }) {
         {j.map((s, i) => (
           <div key={s.p} style={{ background: guia(s.p) ? x.ink : `${x.ink}0d`, color: guia(s.p) ? x.paper : x.ink, borderRadius: 10, padding: "14px 16px", display: "flex", flexDirection: "column", gap: 6, minHeight: 0, overflow: "hidden" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
-              <p style={x.B({ fontSize: 11, letterSpacing: ".2em", textTransform: "uppercase", fontWeight: 700, color: guia(s.p) ? x.paper : x.acc })}>{s.p}</p>
+              <p style={x.B({ fontSize: 11, letterSpacing: ".14em", lineHeight: 1.2, whiteSpace: "nowrap", textTransform: "uppercase", fontWeight: 700, color: guia(s.p) ? x.paper : x.acc })}>{s.p}</p>
               <span style={x.T({ fontSize: 16, opacity: .5 })}>{String(i + 1).padStart(2, "0")}</span>
             </div>
-            <p style={x.B({ fontSize: fit(s.t, 16, 12, 60, 220), lineHeight: 1.4, color: "inherit" })}>{clip(s.t, tall ? 150 : 210)}</p>
+            <p style={x.B({ fontSize: fit(s.t, 21, 15, 60, 220), lineHeight: 1.35, color: "inherit", marginTop: 4 })}>{clip(s.t, tall ? 150 : 210)}</p>
           </div>
         ))}
       </div>
