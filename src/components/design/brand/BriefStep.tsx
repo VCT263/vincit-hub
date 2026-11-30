@@ -49,7 +49,7 @@ export default function BriefStep({ d, set }: StepProps) {
             {(ia.length > 0 || filled > 4) && <button onClick={() => gerar(true)} disabled={busy} className="btn btn-ghost btn-sm">Refazer tudo</button>}
             {d._brief_antes && <button onClick={() => set({ brief: d._brief_antes, _brief_antes: null })} disabled={busy} className="btn btn-ghost btn-sm">Voltar ao anterior</button>}
           </div>
-          <p className="text-xs text-fog">{d.cliente?.briefing_id ? "Usa as respostas do cliente no briefing" : "Usa o que já está preenchido aqui"}, pesquisa o nicho e os concorrentes na internet e preenche missão, pilares, persona, manifesto, voz e regras. Nome, cores e onde a marca aparece ficam como o cliente marcou. Sua parte é revisar e refinar.</p>
+          <p className="text-xs text-fog">{d.cliente?.briefing_id ? "Usa as respostas do cliente no briefing" : "Usa o que já está preenchido aqui"}, pesquisa o nicho e os concorrentes na internet e escreve o resumo e a narrativa da marca e preenche missão, pilares, persona, manifesto, voz e regras. Nome, cores e onde a marca aparece ficam como o cliente marcou. Sua parte é revisar e refinar.</p>
           {msg && <p className="text-xs text-mint">{msg}</p>}
         </section>
         {BRIEF.map((sec, si) => (
@@ -59,7 +59,7 @@ export default function BriefStep({ d, set }: StepProps) {
               {sec.fields.map((f) => (
                 <div key={f.k} className={f.type === "textarea" || f.type === "multi" || f.type === "chips" ? "md:col-span-2" : ""}>
                   <label className="label">{f.l}{ia.includes(f.k) && <span className="ml-2 text-[10px] uppercase tracking-wider text-mint">Claude · revisar</span>}</label>
-                  {f.type === "textarea" ? <textarea value={b[f.k] || ""} onChange={(e) => up(f.k, e.target.value)} placeholder={f.ph} rows={2} className="input resize-y" />
+                  {f.type === "textarea" ? <textarea value={b[f.k] || ""} onChange={(e) => up(f.k, e.target.value)} placeholder={f.ph} rows={["narrativa", "manifesto", "pesquisa"].includes(f.k) ? 8 : ["resumo"].includes(f.k) ? 4 : 2} className="input resize-y" />
                     : f.type === "chips" ? <Chips value={b[f.k] || []} onChange={(v) => up(f.k, v)} ph={f.ph} />
                     : f.type === "multi" ? (
                       <div className="flex flex-wrap gap-2">
