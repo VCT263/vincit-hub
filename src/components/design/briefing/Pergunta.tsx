@@ -33,44 +33,78 @@ function Tags({ value, onChange, ph, sugest, max }: { value: string[]; onChange:
   );
 }
 
+/* Moodboard: dois quadros, como num processo criativo de estúdio. À esquerda o que seguir (gosto),
+   à direita o que evitar (não gosto). Cada foto entra presa com fita, levemente torta, com a anotação à mão. */
+const FITA = ["-2deg", "1.5deg", "-1deg", "2.5deg", "-2.5deg", "1deg"];
 function Imagens({ value, onChange }: { value: RefImg[]; onChange: (v: RefImg[]) => void }) {
   const ref = useRef<HTMLInputElement>(null);
-  const [busy, setBusy] = useState(false);
+  const [lado, setLado] = useState<RefImg["tipo"]>("gosto");
+  const [busy, setBusy] = useState<RefImg["tipo"] | null>(null);
+  const [aberta, setAberta] = useState<string | null>(null);
+  const cheio = value.length >= 16;
+  function escolher(t: RefImg["tipo"]) { setLado(t); ref.current?.click(); }
   async function add(files: FileList | null) {
     if (!files) return;
-    setBusy(true);
+    setBusy(lado);
     const novas: RefImg[] = [];
     for (const f of Array.from(files).filter((x) => x.type.startsWith("image/")).slice(0, Math.max(0, 16 - value.length))) {
-      try { novas.push({ id: uid(), img: await shrink(f, 900, .78), tipo: "gosto" }); } catch {}
+      try { novas.push({ id: uid(), img: await shrink(f, 900, .78), tipo: lado }); } catch {}
     }
-    onChange([...value, ...novas]); setBusy(false);
+    onChange([...value, ...novas]); setBusy(null);
   }
   const up = (r: RefImg, p: Partial<RefImg>) => onChange(value.map((x) => (x.id === r.id ? { ...x, ...p } : x)));
+  const quadro = (t: RefImg["tipo"]) => {
+    const g = t === "gosto";
+    const itens = value.filter((r) => r.tipo === t);
+    const cor = g ? "#2f5d46" : "#9b2c1f";
+    return (
+      <div className="rounded-3xl p-3 sm:p-4 min-h-[260px] relative" style={{ background: g ? "#ebe7df" : "#efe6e2", backgroundImage: "radial-gradient(rgba(0,0,0,.05) 1px, transparent 1px)", backgroundSize: "14px 14px" }}>
+        <div className="flex items-start justify-between gap-2 mb-3 px-1">
+          <div>
+            <p className="text-[26px] leading-none" style={{ fontFamily: '"Caveat", cursive', fontWeight: 700, color: cor }}>{g ? "Seguir" : "Evitar"}</p>
+            <p className="text-[12.5px] mt-1" style={{ color: "#6f685e" }}>{g ? "o que você gosta e quer na marca" : "o que não combina com a marca"}</p>
+          </div>
+          <button type="button" onClick={() => escolher(t)} disabled={cheio || !!busy} className="shrink-0 rounded-full border px-3.5 py-2 text-[13.5px] bg-white/80" style={{ borderColor: cor, color: cor }}>{busy === t ? "Colando…" : "+ Imagens"}</button>
+        </div>
+        {!itens.length ? (
+          <button type="button" onClick={() => escolher(t)} disabled={cheio} className="w-full rounded-2xl border border-dashed py-10 text-center text-[13.5px]" style={{ borderColor: "#bdb6aa", color: "#8a847a" }}>
+            {g ? "Cole aqui prints, fotos e marcas que você admira" : "Cole aqui o que você não quer de jeito nenhum"}
+          </button>
+        ) : (
+          <div className="columns-2 gap-3 [column-fill:_balance]">
+            {itens.map((r, i) => (
+              <figure key={r.id} className="inline-block w-full break-inside-avoid mb-3 relative bg-white p-1.5 pb-2 shadow-[0_2px_8px_rgba(0,0,0,.12)]" style={{ transform: `rotate(${FITA[i % FITA.length]})` }}>
+                <span aria-hidden className="absolute -top-2 left-1/2 -translate-x-1/2 w-12 h-4 rotate-[-3deg]" style={{ background: g ? "rgba(210,200,160,.75)" : "rgba(220,170,160,.75)" }} />
+                <button type="button" onClick={() => setAberta(aberta === r.id ? null : r.id)} className="relative block w-full" aria-label="Anotar ou mover">
+                  <img loading="lazy" decoding="async" src={r.img} alt="" className={`block w-full ${g ? "" : "grayscale-[35%]"}`} />
+                  {!g && <span aria-hidden className="pointer-events-none absolute inset-0" style={{ background: "linear-gradient(to top right, transparent calc(50% - 1.5px), rgba(155,44,31,.6) 50%, transparent calc(50% + 1.5px))" }} />}
+                </button>
+                {r.note && aberta !== r.id && <figcaption className="text-[17px] leading-tight mt-1.5 px-0.5" style={{ fontFamily: '"Caveat", cursive', color: cor }}>{r.note}</figcaption>}
+                {aberta === r.id && (
+                  <div className="mt-2 space-y-2">
+                    <input autoFocus value={r.note || ""} onChange={(e) => up(r, { note: e.target.value })} placeholder={g ? "O que você gosta aqui?" : "O que incomoda aqui?"} className={`${box} !py-2 !px-2.5 !text-[14px]`} />
+                    <div className="flex gap-1.5">
+                      <button type="button" onClick={() => { up(r, { tipo: g ? "evitar" : "gosto" }); setAberta(null); }} className="flex-1 rounded-lg border border-[#d0cabf] py-1.5 text-[12.5px]">{g ? "→ Evitar" : "← Seguir"}</button>
+                      <button type="button" onClick={() => { onChange(value.filter((x) => x.id !== r.id)); setAberta(null); }} className="rounded-lg border border-[#d0cabf] px-3 py-1.5 text-[12.5px]" aria-label="Tirar imagem">Tirar</button>
+                      <button type="button" onClick={() => setAberta(null)} className="rounded-lg bg-[#151515] text-white px-3 py-1.5 text-[12.5px]">Ok</button>
+                    </div>
+                  </div>
+                )}
+              </figure>
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  };
   return (
     <div className="space-y-3">
       <input ref={ref} type="file" accept="image/*" multiple hidden onChange={(e) => { add(e.target.files); e.target.value = ""; }} />
-      <button type="button" onClick={() => ref.current?.click()} disabled={busy || value.length >= 16}
-        className="w-full border border-dashed border-[#bdb6aa] rounded-2xl py-8 text-center hover:border-[#151515] transition-colors">
-        <span className="block font-medium text-[15px]">{busy ? "Preparando as imagens…" : "Escolher imagens"}</span>
-        <span className="block text-[13px] text-[#8a847a] mt-1">Prints do Instagram, Pinterest, fotos. Até 16.</span>
-      </button>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        {value.map((r) => (
-          <div key={r.id} className="bg-white/70 border border-[#d9d4cb] rounded-2xl overflow-hidden">
-            <div className="relative bg-[#e9e5de]">
-              <img loading="lazy" decoding="async" src={r.img} alt="" className="w-full max-h-64 object-contain" />
-              <button type="button" onClick={() => onChange(value.filter((x) => x.id !== r.id))} className="absolute top-2 right-2 w-9 h-9 rounded-full bg-[#151515]/80 text-white text-lg leading-none" aria-label="Tirar imagem">×</button>
-            </div>
-            <div className="p-3 space-y-2.5">
-              <div className="grid grid-cols-2 gap-2">
-                <button type="button" onClick={() => up(r, { tipo: "gosto" })} className={`${pill(r.tipo === "gosto")} !rounded-xl`}>Gosto</button>
-                <button type="button" onClick={() => up(r, { tipo: "evitar" })} className={`${pill(r.tipo === "evitar")} !rounded-xl ${r.tipo === "evitar" ? "!bg-[#9b2c1f] !border-[#9b2c1f]" : ""}`}>Não gosto</button>
-              </div>
-              <input value={r.note || ""} onChange={(e) => up(r, { note: e.target.value })} placeholder={r.tipo === "gosto" ? "O que você gosta aqui?" : "O que incomoda aqui?"} className={`${box} !py-2.5 !text-[15px]`} />
-            </div>
-          </div>
-        ))}
+      <div className="grid md:grid-cols-2 gap-3">
+        {quadro("gosto")}
+        {quadro("evitar")}
       </div>
+      <p className="text-[12.5px]" style={{ color: "#8a847a" }}>Toque numa imagem para escrever o porquê ou trocar de lado. {value.length} de 16 imagens.</p>
     </div>
   );
 }

@@ -69,7 +69,7 @@ export const ETAPAS: Etapa[] = [
     { k: "letra_eixos", l: "E o jeito da letra?", type: "letra_eixos", help: "Dentro de cada tipo, pequenos detalhes mudam tudo. Arraste para o lado que combina mais." },
   ] },
   { k: "referencias", t: "Referências", d: "Imagens dizem mais que palavras. Envie prints, fotos ou links do que você gosta e do que não gosta.", qs: [
-    { k: "refs", l: "Imagens de referência", type: "imagens", help: "Marque cada uma como “gosto” ou “não gosto” e, se puder, diga o porquê." },
+    { k: "refs", l: "Monte o seu moodboard", type: "imagens", help: "Cole de um lado o que seguir e do outro o que evitar: prints, fotos, marcas, embalagens, lugares. Se puder, escreva o porquê em cada uma." },
     { k: "links", l: "Links (Pinterest, Instagram, sites)", type: "chips", ph: "Cole o link e aperte Enter" },
     { k: "antes", l: "Já fez uma marca ou logo antes? O que gostou e o que não gostou?", type: "textarea", help: "Se não gostou de algum trabalho anterior, conte o que incomodou. É uma das respostas mais úteis." },
   ] },

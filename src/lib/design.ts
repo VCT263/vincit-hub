@@ -28,6 +28,10 @@ export const stepOf = (k?: string): Step => (k === "logo" ? "simbolo" : (STEPS.s
 import { MANIFESTO_FIELDS } from "./manifesto";
 export type BF = { k: string; l: string; type?: "text" | "textarea" | "chips" | "multi"; options?: string[]; ph?: string };
 export const BRIEF: { k: string; l: string; fields: BF[] }[] = [
+  { k: "narrativa", l: "Narrativa da marca", fields: [
+    { k: "resumo", l: "A marca em um parágrafo", type: "textarea", ph: "O Claude escreve a partir do briefing: quem é, para quem, o que defende e como quer ser lembrada." },
+    { k: "narrativa", l: "Narrativa do processo criativo (do briefing à direção)", type: "textarea", ph: "O Claude conta o caminho: o que o cliente disse, o que a pesquisa mostrou, as tensões e a direção que sai disso para a marca." },
+  ] },
   { k: "essencia", l: "Essência", fields: [
     { k: "nome", l: "Nome da marca", ph: "Ex.: ISYS" },
     { k: "slogan", l: "Assinatura ou slogan (se tiver)", ph: "Ex.: moda que acompanha você" },

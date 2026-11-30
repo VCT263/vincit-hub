@@ -242,7 +242,8 @@ Como fazer:
 3. Preencha todos os campos com base nas respostas do cliente. Escreva com a voz da marca, concreta, curta, sem jargão de agência. Onde a resposta do cliente já for boa, refine sem mudar o sentido.
 4. Nunca invente números, clientes, prêmios ou resultados. Sem informação para um campo: "" ou [].
 5. Nada de clichê de IA ('O resultado?', 'Não é X, é Y', 'jornada', 'elevar', 'potencializar', trios em sequência); no máximo 1 travessão no total.
-6. chips: 3 a 6 itens curtos. manifesto: 8 a 14 linhas curtas. frase_mae: até 12 palavras. pilares: exatamente 3. fala: 5 frases que a marca diria; nunca: 5 que nunca diria.
+6. resumo: 1 parágrafo de 4 a 6 frases (quem é, para quem, o que defende, como quer ser lembrada). narrativa: o processo criativo em 4 blocos curtos separados por linha em branco, começando com "O que ouvimos:", "O que a pesquisa mostrou:", "A tensão:" e "A direção:"; cite as respostas do cliente e termine na direção visual e verbal que a marca deve seguir.
+7. chips: 3 a 6 itens curtos. manifesto: 8 a 14 linhas curtas. frase_mae: até 12 palavras. pilares: exatamente 3. fala: 5 frases que a marca diria; nunca: 5 que nunca diria.
 
 Responda SOMENTE com JSON, com estas chaves:
 {
