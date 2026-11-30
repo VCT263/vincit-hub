@@ -34,7 +34,7 @@ const Sec = ({ n, t, d, children }: { n: string; t: string; d: string; children:
   </section>
 );
 
-export default function RulesStep({ d, set }: StepProps) {
+export default function RulesStep({ d, set, go }: StepProps) {
   const r = regrasDe(d);
   const up = (patch: Partial<Regras>) => set({ regras: { ...r, ...patch, atualizado: new Date().toISOString().slice(0, 10) } });
   const [perfil, setPerfil] = useState<any>(null);
@@ -113,22 +113,28 @@ export default function RulesStep({ d, set }: StepProps) {
           <button type="button" onClick={() => { navigator.clipboard?.writeText(check.map((c) => `☐ ${c}`).join("\n")).then(() => { setCopiou(true); setTimeout(() => setCopiou(false), 1500); }, () => {}); }} className="btn btn-ghost btn-sm mt-4"><I.copy className="w-3.5 h-3.5" />{copiou ? "Copiado" : "Copiar checklist"}</button>
         </section>
 
-        {pares.length > 0 && (
-          <section className="card p-5 rise">
-            <p className="font-mono text-[10px] uppercase tracking-widest text-fog">Contraste calculado</p>
-            <p className="text-xs text-fog mt-1 mb-3">Da paleta da etapa Cores (WCAG). Não precisa digitar.</p>
-            <div className="space-y-1.5">
-              {pares.slice(0, 12).map((p, i) => (
-                <div key={i} className="flex items-center gap-2 text-xs">
-                  <span className="w-14 h-7 rounded-md grid place-items-center font-semibold shrink-0 border border-line" style={{ background: p.bg.hex, color: p.fg.hex }}>Aa</span>
-                  <span className="flex-1 min-w-0 truncate">{p.fg.nome} com {p.bg.nome}</span>
-                  <span className="font-mono text-fog">{razaoBR(p.razao)}</span>
-                  <span className={`chip !text-[10px] !px-2 !py-0.5 ${p.uso === "Nunca" ? "!text-danger" : p.uso === "Tudo" ? "chip-mint" : ""}`}>{p.uso}</span>
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
+        {pares.length > 0 && (() => {
+          const ruins = pares.filter((p) => p.uso === "Nunca");
+          return (
+            <section className="card p-5 rise">
+              <p className="font-mono text-[10px] uppercase tracking-widest text-fog">Contraste</p>
+              {ruins.length ? (
+                <>
+                  <p className="text-xs text-fog mt-1 mb-3">Combinações da paleta que não dão leitura. Evite ou ajuste em <button type="button" onClick={() => go("cores")} className="text-mint">Cores</button>.</p>
+                  <div className="space-y-1.5">
+                    {ruins.slice(0, 8).map((p, i) => (
+                      <div key={i} className="flex items-center gap-2 text-xs">
+                        <span className="w-14 h-7 rounded-md grid place-items-center font-semibold shrink-0 border border-line" style={{ background: p.bg.hex, color: p.fg.hex }}>Aa</span>
+                        <span className="flex-1 min-w-0 truncate">{p.fg.nome} com {p.bg.nome}</span>
+                        <span className="font-mono text-fog">{razaoBR(p.razao)}</span>
+                      </div>
+                    ))}
+                  </div>
+                </>
+              ) : <p className="text-xs text-fog mt-1">Todas as combinações da paleta dão leitura. O detalhe fica em <button type="button" onClick={() => go("cores")} className="text-mint">Cores</button>.</p>}
+            </section>
+          );
+        })()}
 
         <section className="card p-5 rise text-sm space-y-2">
           <p className="font-mono text-[10px] uppercase tracking-widest text-fog">Onde mais mora</p>

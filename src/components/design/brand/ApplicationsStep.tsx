@@ -81,6 +81,16 @@ export default function ApplicationsStep({ d, set, go }: StepProps) {
           </div>
           <a href="/design/mockups" className="btn btn-ghost !py-1.5 text-sm">Biblioteca e importar ↗</a>
         </div>
+        <details className="card p-3 text-sm">
+          <summary className="cursor-pointer text-fog">Não achou o objeto? Mockups em PSD e no Canva</summary>
+          <div className="space-y-2 mt-2">
+        <p className="text-xs text-fog">Para um objeto que não está aqui: baixe o logo em PNG ou SVG na etapa Apresentação e cole no objeto inteligente do PSD, ou use o editor online do site (sem Photoshop). Uso comercial e para clientes liberado, sem crédito; só não pode repassar os arquivos PSD. No Canva, os Mockups aplicam a imagem em celular, caneca, camiseta e outros objetos com um clique.</p>
+        <div className="flex flex-wrap gap-1.5">
+          {MOCKUPS.map(([l, slug]) => <a key={slug} href={`https://mockups-design.com/${slug}/`} target="_blank" rel="noreferrer" className="chip hover:border-mint">{l} ↗</a>)}
+          <a href="https://www.canva.com/mockups/" target="_blank" rel="noreferrer" className="chip hover:border-mint">Canva Mockups ↗</a>
+        </div>
+          </div>
+        </details>
         {lib === null ? <div className="card h-40 animate-pulse" /> : !lib.length ? <p className="text-sm text-fog card p-6 text-center">Nenhum mockup na biblioteca ainda.</p> : (
           <>
             <div className="flex flex-wrap gap-1.5">
@@ -194,14 +204,6 @@ export default function ApplicationsStep({ d, set, go }: StepProps) {
         <Mockups d={d} />
       </section>
 
-      <div className="card p-4 space-y-2">
-        <p className="font-semibold text-sm">Mockups fotográficos (PSD e Canva)</p>
-        <p className="text-xs text-fog">Para um objeto que não está aqui: baixe o logo em PNG ou SVG na etapa Apresentação e cole no objeto inteligente do PSD, ou use o editor online do site (sem Photoshop). Uso comercial e para clientes liberado, sem crédito; só não pode repassar os arquivos PSD. No Canva, os Mockups aplicam a imagem em celular, caneca, camiseta e outros objetos com um clique.</p>
-        <div className="flex flex-wrap gap-1.5">
-          {MOCKUPS.map(([l, slug]) => <a key={slug} href={`https://mockups-design.com/${slug}/`} target="_blank" rel="noreferrer" className="chip hover:border-mint">{l} ↗</a>)}
-          <a href="https://www.canva.com/mockups/" target="_blank" rel="noreferrer" className="chip hover:border-mint">Canva Mockups ↗</a>
-        </div>
-      </div>
       <p className="text-xs text-fog">As cenas usam a assinatura principal, o símbolo, a paleta, as fontes e o grafismo. Se algo não funcionar aqui, ajuste em <button onClick={() => go("logotipo")} className="text-mint">Logotipo</button>, <button onClick={() => go("cores")} className="text-mint">Cores</button> ou <button onClick={() => go("grafismos")} className="text-mint">Grafismos</button>.</p>
     </div>
   );
