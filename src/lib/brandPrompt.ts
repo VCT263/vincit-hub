@@ -3,6 +3,7 @@
    Sem React: roda no navegador, nas rotas de API e no conector MCP. */
 import { regrasText } from "./regrasMarca";
 import { verbalCompleto } from "./brand-coerencia";
+import { corEscura, usa603010 } from "./corRegra";
 
 const arr = (v: any): string[] => (Array.isArray(v) ? v.filter(Boolean).map(String) : v ? String(v).split(/\n+/).filter(Boolean) : []);
 const norm = (s: string) => (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
@@ -12,6 +13,7 @@ const block = (title: string, lines: (string | false | undefined | null)[]) => {
 /** fundo principal: a cor que lidera a proporção da paleta (ex.: "Preto 70%") */
 function leadColor(d: any) {
   const pal: any[] = d.palette || [];
+  if (usa603010(d)) { const p = pal.find((s) => s.role === "Primária"); if (p) return p; }
   const first = norm(d.brief?.proporcao || "").trim().split(/[\s,]+/)[0] || "";
   return pal.find((p) => first && norm(p.name || "").startsWith(first)) || pal.find((p) => p.role === "Claro");
 }
@@ -21,7 +23,8 @@ export function brandVideoKit(d: any) {
   const pal: any[] = d.palette || [];
   const C = (r: string) => pal.find((p) => p.role === r)?.hex;
   const lead = leadColor(d);
-  const dark = lead && lead.role === "Escuro";
+  const dark = lead && (lead.role === "Escuro" || (usa603010(d) && corEscura(lead.hex)));
+  const regra = usa603010(d);
   const t = d.type || {};
   const serif = /bodoni|playfair|serif|garamond|cormorant|didot|fraunces|gloock|dm serif/i.test(t.title || "");
   const tom = norm(d.brief?.matriz_tom || "");
@@ -30,7 +33,9 @@ export function brandVideoKit(d: any) {
   // ritmo de edição pelo tom da marca: elegante e acolhedora = calmo; direta e provocadora = rápido
   const calmo = conta(/eleg|sofistic|acolhe|leve|calm|delica|suave/g) > conta(/diret|firme|provoca|ousad|rapid|energ|intens|cinemat/g);
   return {
-    cores: { destaque: C("Primária") || "#F5C84C", texto: dark ? C("Claro") || "#FFFFFF" : C("Escuro") || "#111111", fundo: dark ? C("Escuro") || "#000000" : C("Claro") || "#FFFFFF" },
+    cores: regra
+      ? { destaque: C("Destaque") || C("Primária") || "#F5C84C", texto: dark ? C("Claro") || "#FFFFFF" : C("Escuro") || "#111111", fundo: lead?.hex || C("Primária") || "#000000" }
+      : { destaque: C("Primária") || "#F5C84C", texto: dark ? C("Claro") || "#FFFFFF" : C("Escuro") || "#111111", fundo: dark ? C("Escuro") || "#000000" : C("Claro") || "#FFFFFF" },
     fontes: { titulo: t.title || "Anton", legenda: `${t.body || "Inter"} ${serif ? "Bold" : "Black"}` },
     legenda: { estilo: serif ? (calmo ? "editorial" : "serifa") : "impacto", palavras_por_tela: calmo ? 4 : 3, caixa_alta: !serif, altura: 0.64 },
     regras: { corte_max_s: calmo ? 5 : 3.5, silencio_ms: calmo ? 450 : 300, trilha_db: -18 },
@@ -84,7 +89,7 @@ export function brandPrompt(d: any): string {
     block("Regras de ouro", arr(b.regras_ouro).map((r) => `- ${r}`)),
     block("Visual", [
       pal.length ? `- Paleta:\n${pal.map((p) => `  - ${p.name || p.role} ${String(p.hex).toUpperCase()} (${role[p.role] || p.role})`).join("\n")}` : "",
-      line("Proporção", b.proporcao), lead ? `- Fundo principal: ${lead.name} ${String(lead.hex).toUpperCase()}` : "",
+      line("Proporção", b.proporcao), usa603010(d) ? "- Regra 60-30-10: 60% primária (fundos e grandes áreas), 30% apoio (o claro e o escuro: respiro, texto e contraste), 10% destaque (só ação e ênfase: botão, preço, palavra-chave)." : "", lead ? `- Fundo principal: ${lead.name} ${String(lead.hex).toUpperCase()}` : "",
       line("Títulos", t.title && `${t.title}${t.tw ? ` ${t.tw}` : ""}`), line("Texto", t.body), line("Gesto (usar pouco, só em assinatura ou selo)", t.accent),
       line("Uso das letras", terr.tipo), line("Grafismo", [terr.forma, d.pattern?.nome].filter(Boolean).map((x: string) => x.replace(/\.$/, "")).join("; ")),
       line("Cor no território", terr.cor), line("Regras visuais", arr(b.regras_visuais)), line("Elementos recorrentes", arr(b.elementos)),

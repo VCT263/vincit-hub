@@ -13,6 +13,7 @@ import { CODIGO } from "@/lib/brand-coerencia";
 import { createPortal } from "react-dom";
 import { useLite, useNear, usePrintAll } from "./lazy";
 import { grainBg, warmGrain } from "./grain";
+import { papeisCor, proporcaoCores, usa603010 } from "@/lib/corRegra";
 import { ArchetypeSlide, ChannelsSlide, ManifestoSlide, PositioningSlide, RewriteSlide, SituationsSlide, ToneSlide, ValuesSlide, VocabSlide, WeAreSlide, type Verbal } from "./VerbalSlides";
 import { ContentDirSlide, ThinkSlide, temConteudo, temPensa } from "./ThinkSlides";
 import { ArchitectureSlide, CharacterSlide, FlywheelSlide, JourneySlide, UniqueSlide, temArquitetura, temFlywheel, temJornada, temUniverso, temUnico } from "./StorySlides";
@@ -56,7 +57,7 @@ export function useDeck(d: any, format: Format, mockups: Mockup[] = []) {
   useEffect(() => { loadFonts([t.title, t.body, t.accent || ""].filter(Boolean)); }, [t.title, t.body, t.accent]);
   const { w: W, h: H } = FORMATS[format];
   const x: Ctx = {
-    style: styleFor(d), W, H, C, ink: C["Escuro"], paper: C["Claro"], acc: C["Primária"], name: d.brief?.nome || "Marca", year: new Date().getFullYear(),
+    style: styleFor(d), W, H, C, ...papeisCor(d, C), name: d.brief?.nome || "Marca", year: new Date().getFullYear(),
     T: (s = {}) => ({ fontFamily: `"${t.title}"`, fontWeight: t.tw || 700, fontStyle: t.ti ? "italic" : "normal", lineHeight: .92, letterSpacing: "-.015em", ...s }),
     G: (s = {}) => ({ fontFamily: `"${t.accent || t.title}"`, fontWeight: 400, lineHeight: 1, ...s }), hasG: !!t.accent,
     B: (s = {}) => ({ fontFamily: `"${t.body}"`, ...s }),
@@ -450,8 +451,10 @@ function buildSlides(d: any, x0: Ctx, t: any, mockups: Mockup[] = []): SlideDef[
       </div>
     </div>
   ) });
+  const fatias = proporcaoCores(d);
+  const regra = usa603010(d);
   S.push({ key: "cores", tone: "light", section: "Identidade visual · cores", bare: true, body: (x) => (
-    <div style={{ position: "absolute", inset: 0, display: "grid", gridTemplateColumns: pal.map((_, i) => (i === 0 ? "2.2fr" : "1fr")).join(" ") }}>
+    <div style={{ position: "absolute", inset: 0, display: "grid", gridTemplateColumns: pal.map((sw, i) => { const f = regra ? fatias.find((z) => z.hex === sw.hex) : null; return f ? `${Math.max(f.pct, 8)}fr` : i === 0 ? "2.2fr" : "1fr"; }).join(" ") }}>
       {pal.map((s, i) => { const [r, g, bb] = hexToRgb(s.hex); const fg = readableOn(s.hex); return (
         <div key={s.role + s.hex} style={{ background: s.hex, color: fg, padding: "48px 32px", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
           {i === 0 ? <h2 style={x.T({ fontSize: 120, textTransform: "uppercase" })}>Cores</h2> : <span />}
@@ -464,13 +467,29 @@ function buildSlides(d: any, x0: Ctx, t: any, mockups: Mockup[] = []): SlideDef[
       ); })}
     </div>
   ) });
-  S.push({ key: "proporcao", tone: "light", section: "Identidade visual · uso das cores", body: (x) => (
+  if (fatias.length) S.push({ key: "proporcao", tone: "light", section: "Identidade visual · uso das cores", body: (x) => (
     <div style={{ display: "grid", gridTemplateRows: "auto 1fr auto", height: "100%", gap: 30 }}>
-      <h2 style={x.T({ fontSize: 72, textTransform: "uppercase" })}>Proporção</h2>
-      <div style={{ display: "flex", border: `1px solid ${x.ink}22` }}>{[[x.paper, 55, "Fundos claros"], [x.ink, 20, "Texto e contraste"], [x.acc, 15, "Cor da marca"], [x.C["Apoio"], 7, "Apoio"], [x.C["Destaque"], 3, "Destaque"]].map(([c, p, l]) => (
-        <div key={l as string} style={{ width: `${p}%`, background: c as string, color: readableOn(c as string), padding: 18, display: "flex", flexDirection: "column", justifyContent: "flex-end" }}><span style={x.T({ fontSize: 40 })}>{p}%</span>{(p as number) >= 7 && <span style={x.B({ fontSize: 12, marginTop: 6 })}>{l}</span>}</div>
-      ))}</div>
-      <p style={x.B({ fontSize: 16, opacity: .7 })}>Quanto mais rara a cor, mais ela chama atenção. CMYK é aproximado: confirme a prova com a gráfica.</p>
+      <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 40 }}>
+        <h2 style={x.T({ fontSize: 72, textTransform: "uppercase" })}>Proporção</h2>
+        {regra && <p style={x.T({ fontSize: 64, letterSpacing: "-.02em" })}>60 <span style={{ opacity: .35 }}>·</span> 30 <span style={{ opacity: .35 }}>·</span> <span style={{ color: x.C["Destaque"] }}>10</span></p>}
+      </div>
+      <div style={{ display: "grid", gridTemplateRows: regra ? "1fr auto" : "1fr", gap: 14 }}>
+        <div style={{ display: "flex", border: `1px solid ${x.ink}22` }}>{fatias.map((f) => (
+          <div key={f.role + f.hex} style={{ width: `${f.pct}%`, background: f.hex, color: readableOn(f.hex), padding: 18, display: "flex", flexDirection: "column", justifyContent: "flex-end", overflow: "hidden" }}>
+            <span style={x.T({ fontSize: f.pct >= 10 ? 40 : 26 })}>{f.pct}%</span>
+            {f.pct >= 7 && <span style={x.B({ fontSize: 12, marginTop: 6, whiteSpace: "nowrap" })}>{f.nome}</span>}
+          </div>
+        ))}</div>
+        {regra && <div style={{ display: "grid", gridTemplateColumns: "60fr 30fr 10fr", gap: 14 }}>
+          {(["60", "30", "10"] as const).map((g) => { const it = fatias.filter((f) => f.grupo === g); return (
+            <div key={g} style={{ borderTop: `2px solid ${g === "10" ? x.C["Destaque"] : x.ink}`, paddingTop: 12 }}>
+              <p style={x.B({ fontSize: 12, letterSpacing: ".2em", textTransform: "uppercase", fontWeight: 700 })}>{g}% · {g === "60" ? "Primária" : g === "30" ? "Apoio" : "Destaque"}</p>
+              <p style={x.B({ fontSize: 14, lineHeight: 1.45, marginTop: 6, opacity: .8 })}>{it.map((f) => f.nome).join(" + ")}{it[0] ? `. ${g === "30" ? "O claro e o escuro: respiro, texto e contraste." : it[0].uso}.` : ""}</p>
+            </div>
+          ); })}
+        </div>}
+      </div>
+      <p style={x.B({ fontSize: 16, opacity: .7 })}>{regra ? "Regra 60-30-10: a primária domina, o claro e o escuro sustentam e o destaque aparece pouco, só onde precisa de ação. " : ""}Quanto mais rara a cor, mais ela chama atenção. CMYK é aproximado: confirme a prova com a gráfica.</p>
     </div>
   ) });
   S.push({ key: "tipo", tone: "light", section: "Identidade visual · tipografia", bare: true, body: (x) => {

@@ -4,6 +4,7 @@ import { monoSvg, svgParts, svgUrl } from "@/lib/design";
 import { sceneKit } from "./Scenes";
 import { SvgView } from "../ui";
 import { grainBg, warmGrain } from "./grain";
+import { corEscura, usa603010 } from "@/lib/corRegra";
 
 /* Peças desenhadas para cada objeto dos mockups fotográficos.
    Nada de logo carimbado no meio: cada área recebe a peça que ela é de verdade (carta, cartão, story, claquete…)
@@ -30,7 +31,8 @@ export function brandVoice(d: any) {
   const pal: any[] = d.palette || [];
   const nameOf = (role: string) => norm(pal.find((p) => p.role === role)?.name || "");
   const first = norm(b.proporcao || "").trim().split(/[\s,]+/)[0] || "";
-  const dark = !!first && nameOf("Escuro").startsWith(first);
+  // 60-30-10: o fundo é a primária (k.ink ou k.paper já trazem ela); escuro quando ela é escura
+  const dark = usa603010(d) ? corEscura(k.C["Primária"]) : !!first && nameOf("Escuro").startsWith(first);
   const regras = norm([...(b.regras_visuais || []), ...(b.elementos || []), terr.forma, terr.cor, terr.tipo, terr.metafora].filter(Boolean).join(" "));
   const t = d.type || {};
   const lema: string = b.slogan || k.slogan;
@@ -42,7 +44,7 @@ export function brandVoice(d: any) {
   const light = k.acc;
   const soft = k.C["Apoio"];
   const base = dark ? k.ink : k.paper;
-  const text = dark ? k.C["Claro"] : k.ink;
+  const text = dark ? (usa603010(d) ? k.paper : k.C["Claro"]) : k.ink;
   const onAcc = dark ? k.ink : k.paper;
   const kwStyle: CSSProperties = gradient
     ? { backgroundImage: `linear-gradient(100deg, ${light} 10%, ${mix(light, soft, .55)} 95%)`, WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" }

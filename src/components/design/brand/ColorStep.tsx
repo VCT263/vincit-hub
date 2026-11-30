@@ -6,6 +6,7 @@ import { archetypeMix } from "@/lib/brand-strategy";
 import type { StepProps } from "./types";
 import { corEvitada, filtraEvitadas, hexEvitados } from "@/lib/brand-coerencia";
 import { AvisoTerritorio } from "./AvisoCoerencia";
+import { REGRA_603010, papeisCor, proporcaoCores, proporcaoTexto603010, usa603010 } from "@/lib/corRegra";
 
 export default function ColorStep({ d, set, go }: StepProps) {
   const pal: Swatch[] = d.palette?.length ? d.palette : harmony("#2d6a4f", "analoga");
@@ -37,6 +38,13 @@ export default function ColorStep({ d, set, go }: StepProps) {
   const concepts = [...(terr ? [{ nome: `Território ${terr.nome}`, paleta: terr.paleta }] : []), ...(d.concepts || []).filter((c: any) => c.paleta?.length)];
   const mix = archetypeMix(d.strategy);
   const C = Object.fromEntries(pal.map((s) => [s.role, s.hex]));
+  const regra = usa603010(d);
+  const fatias = proporcaoCores({ ...d, palette: pal });
+  const pp = papeisCor(d, C);
+  // liga a regra e já reescreve a proporção da plataforma (vai para o manual, as peças e os prompts)
+  const ligar = (on: boolean) => set(on
+    ? { cor_regra: REGRA_603010, brief: { ...(d.brief || {}), proporcao: proporcaoTexto603010({ ...d, palette: pal }), _proporcao_antes: d.brief?._proporcao_antes ?? d.brief?.proporcao ?? "" } }
+    : { cor_regra: null, brief: { ...(d.brief || {}), proporcao: d.brief?._proporcao_antes || "" } });
 
   return (
     <div className="space-y-5">
@@ -90,6 +98,22 @@ export default function ColorStep({ d, set, go }: StepProps) {
         </section>
       )}
 
+      <section className="card p-5 space-y-3">
+        <div className="flex items-center gap-2 flex-wrap">
+          <p className="font-mono text-[10px] uppercase tracking-widest text-fog mr-auto">Proporção de uso</p>
+          <button onClick={() => ligar(true)} className={`chip !px-3 !py-1.5 ${regra ? "chip-mint" : "hover:text-paper"}`} title="60% primária, 30% o claro e o escuro, 10% destaque">Regra 60-30-10</button>
+          <button onClick={() => regra && ligar(false)} className={`chip !px-3 !py-1.5 ${!regra ? "chip-mint" : "hover:text-paper"}`} title="Usa o texto de proporção da Plataforma">Livre</button>
+        </div>
+        {fatias.length > 0 && (
+          <div className="flex h-14 rounded-xl overflow-hidden border border-line">
+            {fatias.map((f) => <div key={f.role + f.hex} className="flex flex-col justify-end px-2 pb-1.5 min-w-0" style={{ width: `${f.pct}%`, background: f.hex, color: readableOn(f.hex) }}><span className="font-display font-bold text-sm leading-none">{f.pct}%</span>{f.pct >= 10 && <span className="text-[10px] truncate opacity-80">{f.nome}</span>}</div>)}
+          </div>
+        )}
+        <p className="text-xs text-fog">{regra
+          ? "60% primária (fundos e grandes áreas), 30% apoio (o claro e o escuro, para respiro, texto e contraste) e 10% destaque, só em ação e ênfase. O manual, os mockups, o site, os posts e o direcionamento para a IA seguem essa divisão. Troque o papel de cada cor nos seletores acima."
+          : `Hoje segue o texto da Plataforma${d.brief?.proporcao ? `: ${d.brief.proporcao}` : ""}. A regra 60-30-10 divide sozinha: 60% primária, 30% o claro e o escuro, 10% destaque.`}</p>
+      </section>
+
       <section className="grid md:grid-cols-2 gap-4">
         <div className="card p-5">
           <p className="font-mono text-[10px] uppercase tracking-widest text-fog mb-3">Contraste do texto</p>
@@ -109,16 +133,16 @@ export default function ColorStep({ d, set, go }: StepProps) {
         </div>
         <div className="card p-5">
           <p className="font-mono text-[10px] uppercase tracking-widest text-fog mb-3">Prévia em uso</p>
-          <div className="rounded-xl p-5" style={{ background: C["Claro"], color: C["Escuro"] }}>
-            <p className="font-mono text-[10px] tracking-widest" style={{ color: C["Primária"] }}>NOVIDADE</p>
+          <div className="rounded-xl p-5" style={regra ? { background: C["Primária"], color: readableOn(C["Primária"] || "#000") === "#ffffff" ? C["Claro"] : C["Escuro"] } : { background: C["Claro"], color: C["Escuro"] }}>
+            <p className="font-mono text-[10px] tracking-widest" style={{ color: pp.acc }}>NOVIDADE</p>
             <p className="font-display font-extrabold text-2xl mt-1">{d.brief?.nome || "Sua marca"}</p>
             <p className="text-sm opacity-80 mt-1">{d.brief?.slogan || "Uma frase curta sobre o que a marca entrega."}</p>
             <div className="flex gap-2 mt-4">
-              <span className="px-3 py-1.5 rounded-lg text-sm font-semibold" style={{ background: C["Primária"], color: readableOn(C["Primária"] || "#000") }}>Comprar</span>
-              <span className="px-3 py-1.5 rounded-lg text-sm font-semibold" style={{ background: C["Destaque"], color: readableOn(C["Destaque"] || "#000") }}>Ver mais</span>
+              <span className="px-3 py-1.5 rounded-lg text-sm font-semibold" style={{ background: C["Destaque"], color: readableOn(C["Destaque"] || "#000") }}>Comprar</span>
+              <span className="px-3 py-1.5 rounded-lg text-sm font-semibold border" style={regra ? { borderColor: "currentColor" } : { background: C["Primária"], color: readableOn(C["Primária"] || "#000") }}>Ver mais</span>
             </div>
           </div>
-          <p className="text-[11px] text-fog mt-2">Regra prática: 60% neutro, 30% primária e apoio, 10% destaque.</p>
+          <p className="text-[11px] text-fog mt-2">{regra ? "Primária no fundo, claro no texto, destaque só no botão de ação." : "Destaque só na ação; a regra 60-30-10 fica no bloco Proporção de uso."}</p>
         </div>
       </section>
     </div>
