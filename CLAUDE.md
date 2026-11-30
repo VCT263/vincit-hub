@@ -1,0 +1,21 @@
+# VINCIT HUB: regras deste repositório
+
+O HUB é a plataforma de gestão do grupo e tem DADO REAL de cliente. Supabase hxylhqtdhdsunjmgamqc é produção (o mesmo banco do conector Palas Atena). Deploy na Vercel.
+
+## Antes de mudar
+- Nada se testa onde há dado real ou cliente vendo. Teste no preview da Vercel que cada PR gera, nunca direto em produção.
+- Toda mudança entra por PR. A Checagem (GitHub Actions) roda `tsc --noEmit` em cada PR; a Vercel faz o build do preview. Os dois precisam estar verdes antes de juntar.
+- Rode local antes de subir: `npm ci && npx tsc --noEmit`.
+
+## Banco
+- Migração só aditiva (criar tabela, coluna, índice), sempre idempotente (`if not exists`). Apagar coluna, tabela ou dado pede o ok do Vinícius.
+- Guarde toda migração aplicada em `supabase/migrations/` no mesmo PR da mudança, para o repositório contar a história do banco.
+- O conector Palas Atena (tabelas `cerebro_*`) mora em outro repositório, VCT263/palas-atena. Não mexa nessas tabelas daqui.
+
+## Onde fica o quê
+- Conector MCP do HUB: `src/lib/mcp.ts` e `src/app/api/mcp/route.ts`. OAuth: `/api/oauth/metadata` e `/api/oauth/register`.
+- `premiere-plugin/`: plugin do HUB para o Premiere. O editor de vídeo do IPM fica em outro repositório (VCT263/edits).
+
+## Escrita
+- Português do Brasil, direto. Nada inventado: número, nome, case e depoimento só reais.
+- Passo técnico para o Vinícius: um por vez, dizendo onde rodar (Terminal, Claude Code ou chat), o comando pronto e o risco.
