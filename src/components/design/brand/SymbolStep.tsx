@@ -92,6 +92,28 @@ export default function SymbolStep({ d, set }: StepProps) {
     } else if (f.type.startsWith("image/")) add({ id: uid(), name: f.name.replace(/\.\w+$/, ""), img: await shrink(f, 1200, .92), source: "upload" });
   }
 
+  const nao = logos.filter((l) => l.like === -1);
+  const card = (l: Logo) => (
+  <div key={l.id} className={`card overflow-hidden ${chosen?.id === l.id ? "!border-mint" : ""} ${l.like === -1 ? "opacity-60" : ""}`}>
+    <div className="h-36 grid place-items-center p-4" style={{ background: pal["Claro"] || "#f4f4f2" }}>
+      {l.svg ? <SvgView svg={l.svg} className="w-full h-full" /> : <img src={l.img} alt="" className="max-h-full max-w-full" />}
+    </div>
+    <div className="p-3">
+      <div className="flex items-center gap-2">
+        <input value={l.name} onChange={(e) => save(logos.map((x) => (x.id === l.id ? { ...x, name: e.target.value } : x)))} className="flex-1 bg-transparent font-semibold text-sm outline-none min-w-0" />
+        <button onClick={() => choose(l.id)} className={chosen?.id === l.id ? "text-mint" : "text-fog hover:text-paper"} aria-label="Escolher esta">{chosen?.id === l.id ? "★" : "☆"}</button>
+        <button onClick={() => save(logos.filter((x) => x.id !== l.id))} className="text-fog hover:text-danger" aria-label="Tirar"><I.trash className="w-3.5 h-3.5" /></button>
+      </div>
+      {l.note && <p className="text-xs text-fog mt-1 line-clamp-3">{l.note}</p>}
+      <div className="flex flex-wrap items-center gap-1.5 mt-2">
+        <button onClick={() => mark(l.id, 1)} className={`chip !px-2.5 !py-1 ${l.like === 1 ? "chip-mint" : ""}`} aria-pressed={l.like === 1}>♥ Gostei</button>
+        <button onClick={() => mark(l.id, -1)} className={`chip !px-2.5 !py-1 ${l.like === -1 ? "!border-danger !text-danger" : ""}`} aria-pressed={l.like === -1}>Não</button>
+        <p className="ml-auto font-mono text-[10px] text-fog/70 uppercase text-right">{l.kind === "monograma" ? "Monograma · " : ""}{l.source === "claude" ? "Claude" : l.source === "upload" ? "Arquivo" : "Construtor"}{l.leva ? ` · leva ${l.leva}` : ""}</p>
+      </div>
+      {l.base && <p className="text-[11px] text-fog/80 mt-1">carrega: {l.base}</p>}
+    </div>
+  </div>
+  );
   const B = (k: keyof Builder, v: any) => {
     const next = { ...bl, [k]: v };
     if (k === "font") next.weight = nearWeight(v, bl.weight);
@@ -247,30 +269,14 @@ export default function SymbolStep({ d, set }: StepProps) {
       )}
       {logos.length > 0 && (
         <>
-          <p className="font-mono text-[10px] uppercase tracking-widest text-fog pt-2">Opções · {logos.length} <span className="normal-case tracking-normal">(a estrela marca o símbolo escolhido)</span></p>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {logos.map((l) => (
-              <div key={l.id} className={`card overflow-hidden ${chosen?.id === l.id ? "!border-mint" : ""} ${l.like === -1 ? "opacity-60" : ""}`}>
-                <div className="h-40 grid place-items-center p-5" style={{ background: pal["Claro"] || "#f4f4f2" }}>
-                  {l.svg ? <SvgView svg={l.svg} className="w-full h-full" /> : <img src={l.img} alt="" className="max-h-full max-w-full" />}
-                </div>
-                <div className="p-3">
-                  <div className="flex items-center gap-2">
-                    <input value={l.name} onChange={(e) => save(logos.map((x) => (x.id === l.id ? { ...x, name: e.target.value } : x)))} className="flex-1 bg-transparent font-semibold text-sm outline-none min-w-0" />
-                    <button onClick={() => choose(l.id)} className={chosen?.id === l.id ? "text-mint" : "text-fog hover:text-paper"} aria-label="Escolher esta">{chosen?.id === l.id ? "★" : "☆"}</button>
-                    <button onClick={() => save(logos.filter((x) => x.id !== l.id))} className="text-fog hover:text-danger" aria-label="Tirar"><I.trash className="w-3.5 h-3.5" /></button>
-                  </div>
-                  {l.note && <p className="text-xs text-fog mt-1 line-clamp-3">{l.note}</p>}
-                  <div className="flex items-center gap-1.5 mt-2">
-                    <button onClick={() => mark(l.id, 1)} className={`chip !px-2.5 !py-1 ${l.like === 1 ? "chip-mint" : ""}`} aria-pressed={l.like === 1}>♥ Gostei</button>
-                    <button onClick={() => mark(l.id, -1)} className={`chip !px-2.5 !py-1 ${l.like === -1 ? "!border-danger !text-danger" : ""}`} aria-pressed={l.like === -1}>Não</button>
-                    <p className="ml-auto font-mono text-[10px] text-fog/70 uppercase text-right">{l.kind === "monograma" ? "Monograma · " : ""}{l.source === "claude" ? "Claude" : l.source === "upload" ? "Arquivo" : "Construtor"}{l.leva ? ` · leva ${l.leva}` : ""}</p>
-                  </div>
-                  {l.base && <p className="text-[11px] text-fog/80 mt-1">carrega: {l.base}</p>}
-                </div>
-              </div>
-            ))}
-          </div>
+          <p className="font-mono text-[10px] uppercase tracking-widest text-fog pt-2">Opções · {logos.length - nao.length} <span className="normal-case tracking-normal">(gostei primeiro, depois as novas; a estrela marca o símbolo escolhido)</span></p>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">{[...logos.filter((l) => l.like === 1), ...logos.filter((l) => !l.like)].map(card)}</div>
+          {nao.length > 0 && (
+            <details className="card p-3">
+              <summary className="cursor-pointer text-sm text-fog">Não gostei · {nao.length} <span className="text-[11px]">(continuam guiando as próximas levas)</span></summary>
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-3">{nao.map(card)}</div>
+            </details>
+          )}
         </>
       )}
 
