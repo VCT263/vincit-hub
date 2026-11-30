@@ -4,6 +4,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { lockupSvg, patternSvg, primaryLogo, readableOn, svgUrl, type Pattern } from "@/lib/design";
 import { SvgView } from "../ui";
 import { grainBg, warmGrain } from "./grain";
+import { papeisCor } from "@/lib/corRegra";
 
 /* Aplicações em objetos reais, montadas só com CSS (perspectiva, luz e sombra) a partir do próprio sistema
    da marca: nada de imagem paga nem API. Cada cena é desenhada em W×H e serve tanto para a etapa
@@ -52,7 +53,8 @@ export function sceneKit(d: any) {
   const B = (s: CSSProperties = {}): CSSProperties => ({ fontFamily: `"${t.body}"`, ...s });
   const slogan = d.brief?.slogan || d.brief?.frase_mae || (d.brief?.fala || [])[0] || name;
   const handle = "@" + name.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9._]/g, "");
-  return { C, t, name, hasSym, mark, logo, pat, on, T, B, slogan, handle, acc: C["Primária"], ink: C["Escuro"], paper: C["Claro"] };
+  // papéis de desenho: com a regra 60-30-10 a primária vira o fundo que domina e o destaque vira a ênfase
+  return { C, t, name, hasSym, mark, logo, pat, on, T, B, slogan, handle, ...papeisCor(d, C) };
 }
 type K = ReturnType<typeof sceneKit>;
 
