@@ -6,6 +6,8 @@ import { createClient } from "@/lib/supabase/client";
 import { I } from "@/components/icons";
 import CopyButton from "@/components/CopyButton";
 import Previa from "@/components/design/paginas/Previa";
+import SeoTela from "@/components/design/paginas/SeoTela";
+import { comSeo, type SeoTela as Seo, type Termo } from "@/lib/seo";
 import { timeAgo } from "@/lib/design";
 import { DESTINOS, STATUS, TIPOS, htmlUnico, pedidoNuvemshop, pedidoParaClaude, type Comentario, type Pagina, type Status } from "@/lib/paginas";
 
@@ -16,7 +18,8 @@ export default function Estudio() {
   const [p, setP] = useState<Pagina | null | undefined>(undefined);
   const [perfil, setPerfil] = useState<string>("");
   const [vi, setVi] = useState<number>(-1); // índice da versão vista (-1 = atual)
-  const [slug, setSlug] = useState("");
+  const [slug, setSlug] = useState(sp.get("tela") || "");
+  const [busca, setBusca] = useState<{ termos: Termo[]; site?: string }>({ termos: [] });
   const [modo, setModo] = useState<"phone" | "desk">("phone");
   const [comentar, setComentar] = useState(false);
   const [novo, setNovo] = useState<{ x: number; y: number } | null>(null);
@@ -28,7 +31,10 @@ export default function Estudio() {
   async function carregar() {
     const { data } = await createClient().from("web_pages").select("*").eq("id", id).maybeSingle();
     setP((data as any) || null);
-    if (data?.account_id) createClient().from("ig_accounts").select("username").eq("id", data.account_id).maybeSingle().then(({ data: a }) => setPerfil(a?.username || ""));
+    if (data?.account_id) {
+      createClient().from("ig_accounts").select("username").eq("id", data.account_id).maybeSingle().then(({ data: a }) => setPerfil(a?.username || ""));
+      createClient().from("seo_fichas").select("termos, negocio").eq("account_id", data.account_id).maybeSingle().then(({ data: f }) => setBusca({ termos: (f?.termos as Termo[]) || [], site: (f?.negocio as any)?.site }));
+    }
   }
   useEffect(() => { carregar(); }, [id]);
   // enquanto está com o Claude, confere a cada 20 s se a versão nova chegou
@@ -69,9 +75,14 @@ export default function Estudio() {
   async function mudarStatus(s: Status) {
     await salvar({ status: s, ...(s === "aprovado" ? { approved: { nome: "Equipe", em: new Date().toISOString(), v: versoes.length } } : {}) });
   }
+  async function salvarSeo(s: Seo) {
+    if (!p || !tela) return;
+    const { data } = await createClient().from("web_pages").select("seo").eq("id", p.id).maybeSingle();
+    await salvar({ seo: { ...((data?.seo as any) || p.seo || {}), [tela.slug]: s } } as any);
+  }
   function baixar() {
     if (!v || !p) return;
-    const blob = new Blob([htmlUnico(p.title, v.telas)], { type: "text/html" });
+    const blob = new Blob([htmlUnico(p.title, v.telas.map((t) => ({ ...t, html: comSeo(t.html, (p.seo || {})[t.slug]) })))], { type: "text/html" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob); a.download = `${p.title.replace(/[^\w\- ]+/g, "").trim() || "pagina"}-v${v.n}.html`; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
@@ -226,11 +237,15 @@ export default function Estudio() {
             </div>
           )}
 
+          {v && tela && (
+            <SeoTela seo={(p.seo || {})[tela.slug]} html={tela.html} nome={tela.nome} termos={busca.termos} perfilId={p.account_id} site={busca.site} onSalvar={salvarSeo} />
+          )}
+
           {v && (
             <div>
               <p className="font-mono text-[11px] text-fog tracking-widest uppercase mb-2">Entregar</p>
               <div className="flex flex-col gap-2">
-                {tela && <CopyButton text={tela.html} label={`Copiar código de "${tela.nome}"`} />}
+                {tela && <CopyButton text={comSeo(tela.html, (p.seo || {})[tela.slug])} label={`Copiar código de "${tela.nome}"`} />}
                 <button onClick={baixar} className="btn btn-ghost btn-sm justify-start"><I.download className="w-3.5 h-3.5" />Baixar site (.html com todas as telas)</button>
                 <CopyButton text={pedidoNuvemshop(p)} label="Pedido para montar na Nuvemshop" />
                 {p.status !== "entregue" && p.approved && <button onClick={() => mudarStatus("entregue")} className="btn btn-ghost btn-sm justify-start">Marcar como entregue</button>}

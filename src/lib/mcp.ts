@@ -17,6 +17,7 @@ import { TEMAS, REGRAS_CONDUCAO, contextoPerfil, esquemaBriefing, limparProposta
 import { kitsComMarca } from "./kitMarca";
 import { HUB_URL, PAINEL_URI } from "@/lib/painelApp";
 import { SKILL_PAGINAS, slugify } from "@/lib/paginas";
+import { SKILL_SEO, checarFicha, checarTela, dadosEstruturados, fichaVazia, principais, slugSeo, INTENCOES } from "@/lib/seo";
 import { FUNCAO_KEYS, GANCHOS, funcaoKey, funcaoLabel, limparGanchos } from "@/lib/funcaoPost";
 
 /**
@@ -177,7 +178,14 @@ export const TOOLS: Tool[] = [
       // marca do Design ligada a cada perfil: o direcionamento completo para a IA
       const { data: marcas } = await ctx.sb.from("design_projects").select("data").eq("kind", "marca").is("archived_at", null).not("data->>perfil_id", "is", null);
       const porPerfil = new Map((marcas || []).map((m: any) => [m.data?.perfil_id, m.data]));
-      return { perfis: (data || []).map((p: any) => { const r = comRegras(p); return porPerfil.has(p.id) ? { ...r, direcionamento_marca: brandPrompt(porPerfil.get(p.id)) } : r; }) };
+      // ficha de busca (Design › Busca e SEO): palavras do produto para legenda, gancho e páginas
+      const { data: fichas } = await ctx.sb.from("seo_fichas").select("account_id, termos");
+      const busca = new Map((fichas || []).map((f: any) => [f.account_id, principais(f).slice(0, 10).map((t) => t.termo)]));
+      return { perfis: (data || []).map((p: any) => {
+        const r: any = comRegras(p);
+        if (busca.get(p.id)?.length) r.termos_de_busca = busca.get(p.id);
+        return porPerfil.has(p.id) ? { ...r, direcionamento_marca: brandPrompt(porPerfil.get(p.id)) } : r;
+      }) };
     },
   },
   {
@@ -799,8 +807,11 @@ export const TOOLS: Tool[] = [
       const atualV = versoes[versoes.length - 1] || null;
       const comHtml = a.incluir_html ?? (p.status === "pedido" && !!atualV);
       const d = marca?.data || {};
+      const { data: ficha } = p.account_id ? await ctx.sb.from("seo_fichas").select("termos, perguntas, negocio").eq("account_id", p.account_id).maybeSingle() : { data: null as any };
       return {
-        pagina: { id: p.id, titulo: p.title, tipo: p.tipo, status: p.status, briefing: p.briefing, pedido_de_ajuste: p.pedido },
+        pagina: { id: p.id, titulo: p.title, tipo: p.tipo, status: p.status, briefing: p.briefing, pedido_de_ajuste: p.pedido, seo_das_telas: p.seo || {} },
+        busca: ficha ? { termos_de_busca: principais(ficha), perguntas: ficha.perguntas, negocio: ficha.negocio } : "Perfil sem ficha de busca. Proponha os termos com ler_seo/salvar_seo antes de escrever o SEO das telas.",
+        skill_seo: SKILL_SEO.telas,
         perfil: acc ? { ...acc, perfil: `@${acc.username}` } : null,
         direcionamento_marca: marca ? brandPrompt(d) : null,
         marca: marca ? { nome: marca.title, letras: d.type || null, paleta: d.palette || null, logotipo_svg: clip(d.logotype?.svg, 60000), grafismo_svg: clip(d.pattern?.svg, 20000) } : null,
@@ -808,7 +819,7 @@ export const TOOLS: Tool[] = [
         comentarios_abertos: (p.comments || []).filter((c: any) => !c.resolvido).map((c: any) => ({ id: c.id, tela: c.tela, onde: `${c.modo === "desk" ? "notebook" : "celular"}, ${Math.round(c.x)}% da largura, ${Math.round(c.y)} px do topo`, texto: c.texto, quem: c.nome, versao: c.v })),
         versao_atual: atualV ? { n: atualV.n, nota: atualV.nota, telas: atualV.telas.map((t: any) => (comHtml ? t : { slug: t.slug, nome: t.nome, tamanho_kb: Math.round((t.html || "").length / 1024) })) } : null,
         skill_criar_paginas: SKILL_PAGINAS,
-        como_gravar: "salvar_pagina com id, telas [{slug, nome, html}] (todas as telas da versão, inclusive as que não mudaram), nota (o que mudou) e resolver_comentarios (ids atendidos).",
+        como_gravar: "salvar_pagina com id, telas [{slug, nome, html, seo: {titulo, descricao, endereco}}] (todas as telas da versão, inclusive as que não mudaram), nota (o que mudou) e resolver_comentarios (ids atendidos).",
         telas_no_hub: `${HUB_URL}/design/paginas/${p.id}`,
       };
     },
@@ -824,7 +835,7 @@ export const TOOLS: Tool[] = [
         titulo: { type: "string", description: "nome da página (só ao criar)" },
         tipo: { type: "string", enum: ["landing", "site", "loja", "pagina"] },
         perfil_id: accountId,
-        telas: { type: "array", maxItems: 8, items: { type: "object", required: ["nome", "html"], properties: { slug: { type: "string", description: "id curto da tela, usado nos links href=\"#tela-<slug>\"" }, nome: { type: "string" }, html: { type: "string", description: "documento HTML completo da tela" } } } },
+        telas: { type: "array", maxItems: 8, items: { type: "object", required: ["nome", "html"], properties: { slug: { type: "string", description: "id curto da tela, usado nos links href=\"#tela-<slug>\"" }, nome: { type: "string" }, html: { type: "string", description: "documento HTML completo da tela" }, seo: { type: "object", description: "SEO da tela (skill_seo): titulo 25-60, descricao 70-160, endereco com hífen", properties: { titulo: { type: "string" }, descricao: { type: "string" }, endereco: { type: "string" }, indexar: { type: "boolean" } } } } } },
         nota: { type: "string", description: "o que esta versão traz ou mudou (aparece no histórico)" },
         resolver_comentarios: { type: "array", items: { type: "string" }, description: "ids dos comentários atendidos nesta versão" },
       },
@@ -839,12 +850,12 @@ export const TOOLS: Tool[] = [
       if (new Set(telas.map((t: any) => t.slug)).size !== telas.length) fail("Duas telas com o mesmo slug.");
       let pg: any = null;
       if (a.id) {
-        const { data } = await ctx.sb.from("web_pages").select("id, versions, comments").eq("id", a.id).maybeSingle();
+        const { data } = await ctx.sb.from("web_pages").select("id, versions, comments, seo").eq("id", a.id).maybeSingle();
         if (!data) fail("Página não encontrada. Use paginas_pendentes.");
         pg = data;
       } else {
         await account(ctx, a.perfil_id);
-        const { data, error } = await ctx.sb.from("web_pages").insert({ title: clip(a.titulo, 120) || "Nova página", tipo: ["landing", "site", "loja", "pagina"].includes(a.tipo) ? a.tipo : "landing", account_id: a.perfil_id || null, owner_id: ctx.userId }).select("id, versions, comments").single();
+        const { data, error } = await ctx.sb.from("web_pages").insert({ title: clip(a.titulo, 120) || "Nova página", tipo: ["landing", "site", "loja", "pagina"].includes(a.tipo) ? a.tipo : "landing", account_id: a.perfil_id || null, owner_id: ctx.userId }).select("id, versions, comments, seo").single();
         if (error) fail(error.message);
         pg = data;
       }
@@ -852,13 +863,105 @@ export const TOOLS: Tool[] = [
       const n = versoes.length + 1;
       const resolver = new Set((a.resolver_comentarios || []).map(String));
       const comments = (pg.comments || []).map((c: any) => (resolver.has(c.id) ? { ...c, resolvido: true } : c));
+      // SEO por tela: o que vier nesta versão substitui o da mesma tela; o resto continua
+      const seoNovo: Record<string, any> = { ...(pg.seo || {}) };
+      (Array.isArray(a.telas) ? a.telas : []).slice(0, 8).forEach((t: any, i: number) => {
+        if (!t?.seo || typeof t.seo !== "object") return;
+        const k = telas[i].slug, x = t.seo;
+        seoNovo[k] = { ...(seoNovo[k] || {}), ...(x.titulo ? { titulo: clip(x.titulo, 120) } : {}), ...(x.descricao ? { descricao: clip(x.descricao, 320) } : {}), ...(x.endereco ? { endereco: slugSeo(x.endereco) } : {}), ...(typeof x.indexar === "boolean" ? { indexar: x.indexar } : {}) };
+      });
       const { error } = await ctx.sb.from("web_pages").update({
         versions: [...versoes, { n, nota: clip(a.nota, 600), em: new Date().toISOString(), por: "claude", telas }],
-        comments, status: "revisao", pedido: null, approved: null,
+        comments, status: "revisao", pedido: null, approved: null, seo: seoNovo,
       }).eq("id", pg.id);
       if (error) fail(error.message);
       const { data: tk } = await ctx.sb.from("web_pages").select("share_token").eq("id", pg.id).maybeSingle();
-      return { ok: true, id: pg.id, versao: n, telas: telas.map((t: any) => t.slug), ver_no_hub: `${HUB_URL}/design/paginas/${pg.id}`, link_do_cliente: tk ? `${HUB_URL}/w/${tk.share_token}` : null };
+      const semSeo = telas.filter((t: any) => !seoNovo[t.slug]?.titulo).map((t: any) => t.nome);
+      return { ok: true, id: pg.id, versao: n, telas: telas.map((t: any) => t.slug), ...(semSeo.length ? { aviso_seo: `Telas sem título para o Google: ${semSeo.join(", ")}. Grave o seo de cada tela (skill_seo).` } : {}), ver_no_hub: `${HUB_URL}/design/paginas/${pg.id}`, link_do_cliente: tk ? `${HUB_URL}/w/${tk.share_token}` : null };
+    },
+  },
+  {
+    name: "ler_seo",
+    title: "Busca e SEO: ler a ficha",
+    description: "Design › Busca e SEO, para qualquer perfil. Traz a ficha de busca do perfil (termos e perguntas que o cliente usa para procurar, dados do negócio), a checagem por canal (site e páginas, Perfil da Empresa no Google, busca do Instagram, respostas das IAs) com o que falta, o SEO de cada tela das páginas do perfil, os dados estruturados prontos e as regras (skill_seo). Use antes de montar ou revisar a ficha, de escrever o SEO das telas e de preencher SEO de produto e categoria na loja.",
+    inputSchema: { type: "object", required: ["perfil_id"], properties: { perfil_id: { type: "string", description: "id do perfil (de listar_perfis)" } } },
+    readOnly: true,
+    needs: "creator",
+    run: async (ctx, a) => {
+      const { data: acc } = await ctx.sb.from("ig_accounts").select("id, username, name, niche, goals, briefing").eq("id", a.perfil_id).maybeSingle();
+      if (!acc) fail("Perfil não encontrado. Use listar_perfis para ver os ids dos seus perfis.");
+      const [{ data: f }, { data: pgs }, { data: posts }] = await Promise.all([
+        ctx.sb.from("seo_fichas").select("*").eq("account_id", a.perfil_id).maybeSingle(),
+        ctx.sb.from("web_pages").select("id, title, seo, versions").eq("account_id", a.perfil_id).is("archived_at", null),
+        ctx.sb.from("ig_posts").select("caption").eq("account_id", a.perfil_id).order("posted_at", { ascending: false }).limit(20),
+      ]);
+      const ficha: any = f || fichaVazia(a.perfil_id);
+      const paginas = (pgs || []).map((p: any) => ({ id: p.id, title: p.title, seo: p.seo || {}, telas: (p.versions || []).at(-1)?.telas || [] }));
+      const { canais, nota } = checarFicha(ficha, { perfil: acc, paginas, legendas: (posts || []).map((x: any) => x.caption || "") });
+      return {
+        perfil: { id: acc.id, perfil: `@${acc.username}`, nome: acc.name, nicho: acc.niche, publico: acc.briefing?.publico || null },
+        ficha: f ? { termos: ficha.termos, perguntas: ficha.perguntas, negocio: ficha.negocio, notas: ficha.notas } : "Sem ficha ainda: proponha termos, perguntas e dados do negócio, mostre à pessoa e grave com salvar_seo.",
+        nota_geral: nota,
+        canais: canais.map((c) => ({ canal: c.nome, falta: c.itens.filter((i) => !i.ok).map((i) => i.dica ? `${i.texto} (${i.dica})` : i.texto), feito: c.itens.filter((i) => i.ok).map((i) => i.texto) })),
+        paginas: paginas.map((p: any) => ({ id: p.id, titulo: p.title, telas: p.telas.map((t: any) => ({ slug: t.slug, nome: t.nome, seo: p.seo?.[t.slug] || null, falta: checarTela(p.seo?.[t.slug], t.html, ficha.termos).filter((i) => !i.ok).map((i) => i.texto) })) })),
+        dados_estruturados: f ? dadosEstruturados(ficha) : null,
+        intencoes: INTENCOES.map((i) => `${i.k}: ${i.d}`),
+        skill_seo: SKILL_SEO,
+        como_gravar: "salvar_seo com perfil_id e o que mudou (termos, perguntas, negocio, notas). SEO das telas: salvar_pagina com seo em cada tela, ou salvar_seo com telas [{pagina_id, slug, titulo, descricao, endereco}].",
+        tela_no_hub: `${HUB_URL}/design/seo?perfil=${acc.id}`,
+      };
+    },
+  },
+  {
+    name: "salvar_seo",
+    title: "Busca e SEO: gravar a ficha",
+    description: "Grava a ficha de busca de um perfil (Design › Busca e SEO): termos (substitui a lista), perguntas (substitui a lista), negocio (junta com o que já existe), notas e o SEO de telas de páginas do perfil. Mostre à pessoa antes de gravar. Nada inventado: endereço, telefone, horário, prazo e preço só reais; se faltar, deixe em branco e pergunte.",
+    inputSchema: {
+      type: "object", required: ["perfil_id"],
+      properties: {
+        perfil_id: { type: "string", description: "id do perfil (de listar_perfis)" },
+        termos: { type: "array", maxItems: 30, items: { type: "object", required: ["termo"], properties: { termo: { type: "string" }, intencao: { type: "string", enum: ["comprar", "saber", "local", "marca"] }, prioridade: { type: "integer", enum: [1, 2, 3] }, nota: { type: "string" } } } },
+        perguntas: { type: "array", maxItems: 20, items: { type: "object", required: ["pergunta"], properties: { pergunta: { type: "string" }, resposta: { type: "string" } } } },
+        negocio: { type: "object", description: "nome, categoria, descricao, cidade, area_atendida, endereco, cep, telefone, whatsapp, email, horario, site, google_perfil, instagram" },
+        notas: { type: "string" },
+        telas: { type: "array", maxItems: 30, items: { type: "object", required: ["pagina_id", "slug"], properties: { pagina_id: { type: "string" }, slug: { type: "string" }, titulo: { type: "string" }, descricao: { type: "string" }, endereco: { type: "string" }, indexar: { type: "boolean" } } } },
+      },
+    },
+    needs: "creator",
+    run: async (ctx, a) => {
+      await account(ctx, a.perfil_id);
+      const { data: atual } = await ctx.sb.from("seo_fichas").select("*").eq("account_id", a.perfil_id).maybeSingle();
+      const CAMPOS = ["nome", "categoria", "descricao", "cidade", "area_atendida", "endereco", "cep", "telefone", "whatsapp", "email", "horario", "site", "google_perfil", "instagram"];
+      const row: any = { account_id: a.perfil_id };
+      if (Array.isArray(a.termos)) row.termos = a.termos.filter((t: any) => t?.termo?.trim()).slice(0, 30).map((t: any) => ({ termo: clip(t.termo.trim(), 80), intencao: ["comprar", "saber", "local", "marca"].includes(t.intencao) ? t.intencao : "comprar", prioridade: [1, 2, 3].includes(Number(t.prioridade)) ? Number(t.prioridade) : 2, ...(t.nota ? { nota: clip(t.nota, 200) } : {}) }));
+      if (Array.isArray(a.perguntas)) row.perguntas = a.perguntas.filter((p: any) => p?.pergunta?.trim()).slice(0, 20).map((p: any) => ({ pergunta: clip(p.pergunta.trim(), 200), resposta: clip(p.resposta || "", 800) || "" }));
+      if (a.negocio && typeof a.negocio === "object") {
+        const n: any = { ...(atual?.negocio || {}) };
+        for (const k of CAMPOS) if (typeof a.negocio[k] === "string") n[k] = clip(a.negocio[k].trim(), 400);
+        row.negocio = n;
+      }
+      if (typeof a.notas === "string") row.notas = clip(a.notas, 4000);
+      if (!atual) row.owner_id = ctx.userId;
+      const { error } = atual
+        ? await ctx.sb.from("seo_fichas").update(row).eq("id", atual.id)
+        : await ctx.sb.from("seo_fichas").insert(row);
+      if (error) fail(error.message);
+      const telasGravadas: string[] = [];
+      const porPagina = new Map<string, any[]>();
+      for (const t of Array.isArray(a.telas) ? a.telas : []) { if (t?.pagina_id && t?.slug) porPagina.set(t.pagina_id, [...(porPagina.get(t.pagina_id) || []), t]); }
+      for (const [pid, ts] of porPagina) {
+        const { data: pg } = await ctx.sb.from("web_pages").select("id, account_id, seo").eq("id", pid).maybeSingle();
+        if (!pg || pg.account_id !== a.perfil_id) fail(`A página ${pid} não é deste perfil.`);
+        const seo: any = { ...(pg!.seo || {}) };
+        for (const t of ts) {
+          const k = String(t.slug);
+          seo[k] = { ...(seo[k] || {}), ...(t.titulo ? { titulo: clip(t.titulo, 120) } : {}), ...(t.descricao ? { descricao: clip(t.descricao, 320) } : {}), ...(t.endereco ? { endereco: slugSeo(t.endereco) } : {}), ...(typeof t.indexar === "boolean" ? { indexar: t.indexar } : {}) };
+          telasGravadas.push(`${pid}:${k}`);
+        }
+        const { error: e2 } = await ctx.sb.from("web_pages").update({ seo }).eq("id", pid);
+        if (e2) fail(e2.message);
+      }
+      return { ok: true, gravado: Object.keys(row).filter((k) => !["account_id", "owner_id"].includes(k)), telas: telasGravadas, ver_no_hub: `${HUB_URL}/design/seo?perfil=${a.perfil_id}` };
     },
   },
 ];
