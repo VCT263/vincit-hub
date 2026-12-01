@@ -12,7 +12,7 @@ import { porMes } from "@/lib/igHistorico";
 import { NOVIDADES, VERSAO_IA, novidadesDesde } from "@/lib/novidades";
 import { briefingProgress } from "@/lib/briefing";
 import { FORMATO_ROTEIRO, rowsFromScript } from "@/lib/roteiro";
-import { AD_RULES_TEXT } from "@/lib/anuncio";
+import { AD_RULES_TEXT, ANGULOS, DECISOES, ESTRUTURA_TEXTO, FORMATOS_AD, LIMITES, OBJETIVOS, checarAnuncio, comUtm, decidir, diversidade, nomeNoGerenciador, objetivoDe, proximoCodigo, type AdBrief, type LinhaLeitura } from "@/lib/anuncio";
 import { TEMAS, REGRAS_CONDUCAO, contextoPerfil, esquemaBriefing, limparProposta, type Turno } from "@/lib/entrevista";
 import { kitsComMarca } from "./kitMarca";
 import { HUB_URL, PAINEL_URI } from "@/lib/painelApp";
@@ -989,6 +989,216 @@ export const TOOLS: Tool[] = [
     },
   },
 ];
+
+/* Central de anúncios (01/12/2026): campanha paga, anúncios como cards do Quadro e a leitura semanal do Gerenciador.
+   O Claude lê o Gerenciador pelo MCP oficial da Meta (só leitura) e grava aqui; nada chama a API da Meta pelo HUB. */
+const adCampanhaCampos = (a: any) => {
+  const out: Record<string, any> = {};
+  if (a.nome) out.nome = clip(a.nome, 120);
+  if (a.objetivo) out.objetivo = objetivoDe(a.objetivo)?.k || "vendas";
+  if (a.status && ["rascunho", "no_ar", "pausada", "encerrada"].includes(a.status)) out.status = a.status;
+  for (const k of ["inicio", "fim"]) if (a[k]) out[k] = a[k];
+  for (const k of ["verba_diaria", "verba_total", "alvo"]) if (a[k] != null && !isNaN(Number(a[k]))) out[k] = Number(a[k]);
+  for (const k of ["oferta", "destino_url", "metrica", "estrutura", "notas"]) if (a[k]) out[k] = clip(a[k], 4000);
+  if (a.publico && typeof a.publico === "object") out.publico = a.publico;
+  if (a.meta_ids && typeof a.meta_ids === "object") out.meta_ids = a.meta_ids;
+  return out;
+};
+const linhaProps = {
+  type: "object",
+  properties: {
+    nome: { type: "string", description: "nome do anúncio no Gerenciador" }, codigo: { type: "string", description: "código do card (A01…), se estiver no nome" }, conteudo_id: { type: "string" },
+    dias_no_ar: { type: "number" }, gasto: { type: "number" }, impressoes: { type: "number" }, alcance: { type: "number" }, frequencia: { type: "number" },
+    cliques_link: { type: "number" }, ctr_link: { type: "number", description: "% (ex.: 1.2)" }, ctr_anterior: { type: "number", description: "CTR do link na leitura anterior, % (para ver fadiga)" }, cpc: { type: "number" }, cpm: { type: "number" },
+    views_3s: { type: "number" }, thruplay: { type: "number" }, conversas: { type: "number" }, compras: { type: "number" }, receita: { type: "number" }, cadastros: { type: "number" },
+    status_meta: { type: "string", description: "status de veiculação na Meta, se houver: aprendizado, aprendizado limitado, fadiga criativa, criativo limitado" },
+    decisao: { type: "string", enum: Object.keys(DECISOES) }, motivo: { type: "string" },
+  },
+};
+TOOLS.push(
+  {
+    name: "ler_anuncios",
+    title: "Ler a central de anúncios",
+    description: "Traz a central de anúncios de um perfil: campanhas pagas (objetivo, verba, oferta, destino, métrica e alvo), os anúncios do Quadro de cada campanha (código, ângulo, formato, ganchos, texto, checagem das regras), a diversidade de criativos, a última leitura do Gerenciador com a decisão de cada anúncio e os posts orgânicos com mais envios por alcance, candidatos a virar anúncio. Também devolve a estrutura de campanha recomendada e os limites da decisão. Use antes de planejar anúncios ou de ler o Gerenciador.",
+    inputSchema: { type: "object", required: ["perfil_id"], properties: { perfil_id: { type: "string", description: "id do perfil (de listar_perfis)" }, campanha_id: { type: "string", description: "Só esta campanha. Opcional." } } },
+    readOnly: true,
+    needs: "creator:producao",
+    run: async (ctx, a) => {
+      const acc: any = await account(ctx, a.perfil_id);
+      let qc = ctx.sb.from("ad_campaigns").select("*").eq("account_id", a.perfil_id).is("archived_at", null).order("created_at", { ascending: false }).limit(20);
+      if (a.campanha_id) qc = qc.eq("id", a.campanha_id);
+      const since = new Date(Date.now() - 60 * 864e5).toISOString();
+      const [{ data: camps, error }, { data: cards }, { data: leituras }, { data: posts }] = await Promise.all([
+        qc,
+        ctx.sb.from("content_ideas").select("id, title, format, hook, planned_for, ad_brief, content_statuses(name, stage)").eq("account_id", a.perfil_id).eq("is_ad", true).is("archived_at", null).order("created_at").limit(100),
+        ctx.sb.from("ad_readings").select("id, campaign_id, de, ate, fonte, totais, anuncios, texto, created_at").eq("account_id", a.perfil_id).order("created_at", { ascending: false }).limit(10),
+        ctx.sb.from("ig_posts").select("media_type, caption, permalink, posted_at, reach, shares, saved, avg_watch_ms").eq("account_id", a.perfil_id).gte("posted_at", since).gt("reach", 0).limit(200),
+      ]);
+      if (error) fail(/ad_campaigns/.test(error.message) ? "A central de anúncios ainda não foi ligada no banco deste HUB." : error.message);
+      const anuncios = (cards || []).map((c: any) => ({ id: c.id, titulo: c.title, formato: c.format, gancho: c.hook, data: c.planned_for, etapa: c.content_statuses?.name || null, ...c.ad_brief, checagem: checarAnuncio(c) }));
+      const candidatos = (posts || []).map((p: any) => ({ tipo: p.media_type, gancho: clip(String(p.caption || "").split("\n")[0], 160), link: p.permalink, data: String(p.posted_at).slice(0, 10), alcance: p.reach, envios_por_alcance_pct: Math.round(((p.shares || 0) / p.reach) * 10000) / 100, salvos_por_alcance_pct: Math.round(((p.saved || 0) / p.reach) * 10000) / 100, assistido_s: p.avg_watch_ms ? Math.round(p.avg_watch_ms / 100) / 10 : null }))
+        .sort((x: any, y: any) => y.envios_por_alcance_pct - x.envios_por_alcance_pct).slice(0, 6);
+      return {
+        perfil: `@${acc?.username}`,
+        campanhas: (camps || []).map((c: any) => {
+          const meus = anuncios.filter((x: any) => x.campanha_id === c.id);
+          const ult = (leituras || []).find((l: any) => l.campaign_id === c.id);
+          return { ...c, objetivo_texto: objetivoDe(c.objetivo)?.l, decide_por: objetivoDe(c.objetivo)?.decide, anuncios: meus, diversidade: diversidade(meus), ultima_leitura: ult || null, nome_no_gerenciador_exemplo: meus[0] ? nomeNoGerenciador(acc?.username || "", c.nome, meus[0]) : null };
+        }),
+        anuncios_sem_campanha: anuncios.filter((x: any) => !x.campanha_id || !(camps || []).some((c: any) => c.id === x.campanha_id)),
+        leituras_recentes: (leituras || []).slice(0, 3),
+        candidatos_do_organico: candidatos,
+        estrutura_recomendada: ESTRUTURA_TEXTO,
+        limites_da_decisao: LIMITES,
+        decisoes: DECISOES,
+        como_ler_o_gerenciador: "Leia pelo conector oficial da Meta (Meta Ads, mcp.facebook.com/ads) em só leitura: gasto, impressões, alcance, frequência, cliques no link, CTR do link, CPM, views de 3 s, ThruPlay e o resultado do objetivo (compras e valor, conversas, cadastros) por anúncio, nos últimos 7 dias e nos 7 anteriores. Sem esse conector, peça à pessoa a exportação do Gerenciador (CSV) e leia dela. Nunca invente números.",
+      };
+    },
+  },
+  {
+    name: "salvar_campanha_anuncio",
+    title: "Salvar campanha de anúncio",
+    description: "Cria ou atualiza uma campanha paga do perfil na central de anúncios: nome, objetivo (vendas, mensagens, trafego, engajamento, cadastros, reconhecimento), status, datas, verba diária e total, oferta, link de destino, público (região, idade, % descoberta e aquecimento), a métrica que decide e o alvo, a estrutura no Gerenciador e os ids da Meta. Não sobe nada na Meta. Mostre à pessoa antes de gravar.",
+    inputSchema: {
+      type: "object", required: ["perfil_id"],
+      properties: {
+        perfil_id: { type: "string" }, campanha_id: { type: "string", description: "Para atualizar uma campanha que já existe" },
+        nome: { type: "string" }, objetivo: { type: "string", enum: OBJETIVOS.map((o) => o.k) }, status: { type: "string", enum: ["rascunho", "no_ar", "pausada", "encerrada"] },
+        inicio: date, fim: date, verba_diaria: { type: "number" }, verba_total: { type: "number" }, oferta: { type: "string", description: "oferta real da loja e o motivo, com prazo" },
+        destino_url: { type: "string" }, metrica: { type: "string", description: "cpa, custo_conversa, cpc, custo_thruplay, cpl ou cpm" }, alvo: { type: "number", description: "valor-alvo da métrica em R$ (ex.: 40)" },
+        publico: { type: "object", properties: { regiao: { type: "string" }, idade: { type: "string" }, descoberta_pct: { type: "number" }, aquecimento_pct: { type: "number" }, observacao: { type: "string" } } },
+        estrutura: { type: "string", description: "como montar no Gerenciador (campanhas, conjuntos, orçamento, posicionamentos)" }, meta_ids: { type: "object" }, notas: { type: "string" },
+      },
+    },
+    needs: "creator:producao",
+    run: async (ctx, a) => {
+      await account(ctx, a.perfil_id);
+      const campos = adCampanhaCampos(a);
+      if (a.campanha_id) {
+        const { error } = await ctx.sb.from("ad_campaigns").update({ ...campos, updated_at: new Date().toISOString() }).eq("id", a.campanha_id).eq("account_id", a.perfil_id);
+        if (error) fail(error.message);
+        return { ok: true, id: a.campanha_id, atualizada: true, onde: `${HUB_URL}/creator/anuncios?perfil=${a.perfil_id}` };
+      }
+      if (!campos.nome) fail("Dê um nome à campanha.");
+      const { data, error } = await ctx.sb.from("ad_campaigns").insert({ account_id: a.perfil_id, ...campos, utm_campaign: String(campos.nome).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") }).select("id").single();
+      if (error) fail(error.message);
+      return { ok: true, id: data?.id, onde: `${HUB_URL}/creator/anuncios?perfil=${a.perfil_id}` };
+    },
+  },
+  {
+    name: "enviar_anuncios",
+    title: "Enviar anúncios ao Quadro",
+    description: "Grava os anúncios de uma campanha como cards do Quadro de produção (etapa Roteiro), já marcados como anúncio: código, conceito, ângulo, formato no Gerenciador, roteiro (cenas, em vídeo), 3 ganchos, texto principal, título, botão, oferta, link de destino (o HUB põe as UTMs) e direção para o editor. Cada card entra no fluxo normal: gravação, edição, aprovação. Siga as regras de anúncio e varie ângulo e formato entre os anúncios (Andromeda). Com conteudo_id, completa um card que já existe.",
+    inputSchema: {
+      type: "object", required: ["perfil_id", "campanha_id", "anuncios"],
+      properties: {
+        perfil_id: { type: "string" }, campanha_id: { type: "string", description: "de ler_anuncios ou salvar_campanha_anuncio" },
+        anuncios: {
+          type: "array", minItems: 1, maxItems: 12,
+          items: {
+            type: "object", required: ["titulo", "angulo", "formato_ad"],
+            properties: {
+              conteudo_id: { type: "string", description: "card existente para completar (ex.: post orgânico que vira anúncio). Opcional" },
+              titulo: { type: "string", description: "nome interno do anúncio" }, conceito: { type: "string", description: "a ideia em 1 frase" },
+              angulo: { type: "string", enum: ANGULOS.map((x) => x.k) }, formato_ad: { type: "string", enum: FORMATOS_AD.map((x) => x.k) },
+              gancho: { type: "string", description: "gancho principal (1º segundo)" }, ganchos: { type: "array", items: { type: "string" }, maxItems: 5, description: "3 variações de gancho; o resto igual" },
+              cenas: { type: "array", maxItems: 20, items: { type: "object", properties: { tempo: { type: "string" }, etapa: { type: "string" }, fala: { type: "string" }, plano: { type: "string" }, camera: { type: "string" }, direcao: { type: "string" }, broll: { type: "string" }, texto_tela: { type: "string" } } } },
+              roteiro: { type: "string", description: "estático ou carrossel: o conteúdo tela a tela" },
+              texto: { type: "string", description: "texto principal, até 125 caracteres" }, titulo_anuncio: { type: "string", description: "título, até 40 caracteres" }, botao: { type: "string" },
+              oferta: { type: "string" }, publico: { type: "string" }, url_destino: { type: "string" }, direcao_editor: { type: "string" }, data: date, origem_post: { type: "string", description: "link do post orgânico de origem, se for o caso" },
+              hipotese: { type: "string", description: "o que este anúncio testa, em 1 frase" }, persona: { type: "string", description: "para quem fala" }, referencia: { type: "string", description: "link do anúncio ou post que inspirou" },
+              imagem_cliente: { type: "string", enum: ["nao_usa", "autorizada", "falta"], description: "se usa foto ou vídeo de cliente, e se a autorização existe" },
+            },
+          },
+        },
+      },
+    },
+    needs: "creator:producao",
+    run: async (ctx, a) => {
+      const acc: any = await account(ctx, a.perfil_id);
+      const { data: camp, error: ce } = await ctx.sb.from("ad_campaigns").select("id, nome, objetivo, oferta, destino_url").eq("id", a.campanha_id).eq("account_id", a.perfil_id).maybeSingle();
+      if (ce || !camp) fail("Campanha não encontrada. Crie com salvar_campanha_anuncio ou veja os ids em ler_anuncios.");
+      const { data: existentes } = await ctx.sb.from("content_ideas").select("ad_brief").eq("account_id", a.perfil_id).eq("is_ad", true);
+      const ja = (existentes || []).filter((x: any) => x.ad_brief?.campanha_id === camp!.id);
+      const status_id = await statusFor(ctx, "roteiro");
+      const out: any[] = [];
+      for (const ad of (a.anuncios || []).slice(0, 12)) {
+        const codigo = proximoCodigo([...ja, ...out.map((o) => ({ ad_brief: { codigo: o.codigo } }))]);
+        const ganchos = (Array.isArray(ad.ganchos) ? ad.ganchos : []).map((g: any) => String(g).trim()).filter(Boolean).slice(0, 5);
+        const brief: AdBrief = {
+          campanha_id: camp!.id, codigo, conceito: clip(ad.conceito, 300) || undefined, angulo: ad.angulo, formato_ad: ad.formato_ad,
+          objetivo: objetivoDe(camp!.objetivo)?.l, oferta: clip(ad.oferta || camp!.oferta, 500) || undefined, publico: clip(ad.publico, 300) || undefined,
+          botao: clip(ad.botao || objetivoDe(camp!.objetivo)?.botao, 60) || undefined, ganchos: ganchos.join("\n") || undefined,
+          texto: clip(ad.texto, 500) || undefined, titulo: clip(ad.titulo_anuncio, 80) || undefined, origem_post: clip(ad.origem_post, 300) || undefined,
+          hipotese: clip(ad.hipotese, 300) || undefined, persona: clip(ad.persona, 200) || undefined, referencia: clip(ad.referencia, 400) || undefined,
+          imagem_cliente: ["nao_usa", "autorizada", "falta"].includes(ad.imagem_cliente) ? ad.imagem_cliente : undefined,
+        };
+        const destino = ad.url_destino || camp!.destino_url;
+        if (destino) brief.url_destino = comUtm(destino, camp!.nome, codigo);
+        Object.keys(brief).forEach((k) => (brief as any)[k] === undefined && delete (brief as any)[k]);
+        const cenas: any[] = Array.isArray(ad.cenas) ? ad.cenas.slice(0, 20) : [];
+        const roteiro = cenas.length ? tabelaRoteiro(cenas) : ad.roteiro || "";
+        const formato = ad.formato_ad === "video_9x16" ? "Reels" : ad.formato_ad === "carrossel" ? "Carrossel" : "Foto";
+        const body = `**Anúncio ${codigo}** · **Campanha:** ${camp!.nome} · **Ângulo:** ${ANGULOS.find((x) => x.k === ad.angulo)?.l || ad.angulo} · **Formato:** ${FORMATOS_AD.find((x) => x.k === ad.formato_ad)?.l || ad.formato_ad}${ad.conceito ? `\n\n**Conceito:** ${ad.conceito}` : ""}\n\n**Gancho:** ${ad.gancho || ganchos[0] || "-"}\n\n**Roteiro:**\n${roteiro || "-"}\n\n_${ORIGIN}_`;
+        const row: Record<string, any> = { account_id: a.perfil_id, is_ad: true, ad_brief: brief, title: clip(`${codigo} · ${ad.titulo}`, 120), format: formato, hook: clip(ad.gancho || ganchos[0], 300), body, kind: "copy", pillar: clip(camp!.nome, 80), funcao: ["engajamento", "reconhecimento"].includes(camp!.objetivo) ? "alcancar" : "proximo_passo" };
+        if (ad.data) row.planned_for = ad.data;
+        if (ad.direcao_editor) row.editor_brief = clip(ad.direcao_editor, 4000);
+        if (status_id) row.status_id = status_id;
+        let id = ad.conteudo_id as string | undefined;
+        if (id) {
+          const { error } = await ctx.sb.from("content_ideas").update(row).eq("id", id);
+          if (error) fail(error.message);
+        } else {
+          const { data, error } = await ctx.sb.from("content_ideas").insert(row).select("id").single();
+          if (error) fail(error.message);
+          id = data?.id;
+        }
+        const planos = id && cenas.length ? await refazerFolha(ctx, id, roteiro) : 0;
+        out.push({ id, codigo, nome_no_gerenciador: nomeNoGerenciador(acc?.username || "", camp!.nome, brief), url_destino: brief.url_destino || null, checagem: checarAnuncio({ ad_brief: brief }), planos });
+      }
+      const novos = (a.anuncios || []).slice(0, 12).map((x: any) => ({ ad_brief: { angulo: x.angulo, formato_ad: x.formato_ad } }));
+      return { ok: true, anuncios: out, diversidade_da_campanha: diversidade([...ja, ...novos]), onde: `${HUB_URL}/creator/anuncios?perfil=${a.perfil_id}` };
+    },
+  },
+  {
+    name: "salvar_leitura_anuncios",
+    title: "Salvar leitura do Gerenciador",
+    description: "Grava a leitura semanal do Gerenciador de Anúncios de um perfil: o período, os totais e uma linha por anúncio com os números reais (gasto, impressões, alcance, frequência, cliques e CTR do link, CPM, views de 3 s, ThruPlay, conversas, compras, receita, cadastros). O HUB acha o card de cada anúncio pelo código no nome e sugere a decisão (aprendendo, escalar, manter, trocar gancho, repor criativo, pausar) com o motivo; mande decisao/motivo só se a sua leitura for diferente. Mande também o texto da leitura (o que fazer na semana). Números só do Gerenciador ou da exportação; nunca invente.",
+    inputSchema: {
+      type: "object", required: ["perfil_id", "anuncios"],
+      properties: {
+        perfil_id: { type: "string" }, campanha_id: { type: "string" }, de: date, ate: date,
+        fonte: { type: "string", enum: ["meta_mcp", "exportacao", "manual"], default: "meta_mcp" },
+        totais: { type: "object", properties: { gasto: { type: "number" }, impressoes: { type: "number" }, alcance: { type: "number" }, frequencia: { type: "number" }, cliques_link: { type: "number" }, conversas: { type: "number" }, compras: { type: "number" }, receita: { type: "number" }, cadastros: { type: "number" } } },
+        anuncios: { type: "array", minItems: 1, maxItems: 60, items: linhaProps },
+        texto: { type: "string", description: "Leitura em Markdown: o que escalar, pausar, repor e qual gancho testar" },
+      },
+    },
+    needs: "creator:producao",
+    run: async (ctx, a) => {
+      await account(ctx, a.perfil_id);
+      let camp: any = null;
+      if (a.campanha_id) {
+        const { data } = await ctx.sb.from("ad_campaigns").select("id, objetivo, alvo, nome").eq("id", a.campanha_id).eq("account_id", a.perfil_id).maybeSingle();
+        if (!data) fail("Campanha não encontrada. Veja os ids em ler_anuncios.");
+        camp = data;
+      }
+      const { data: cards } = await ctx.sb.from("content_ideas").select("id, ad_brief").eq("account_id", a.perfil_id).eq("is_ad", true);
+      const porCodigo = new Map<string, string>();
+      (cards || []).forEach((c: any) => { if (c.ad_brief?.codigo && (!camp || c.ad_brief?.campanha_id === camp.id)) porCodigo.set(String(c.ad_brief.codigo).toUpperCase(), c.id); });
+      const linhas = (a.anuncios || []).slice(0, 60).map((l: LinhaLeitura) => {
+        const cod = (l.codigo || /\bA\d{2,3}\b/i.exec(l.nome || "")?.[0] || "").toUpperCase();
+        const sugerida = decidir(l, { objetivo: camp?.objetivo, alvo: camp?.alvo });
+        return { ...l, codigo: cod || undefined, conteudo_id: l.conteudo_id || porCodigo.get(cod) || null, decisao: l.decisao || sugerida.decisao, motivo: l.motivo || sugerida.motivo, decisao_sugerida: sugerida.decisao };
+      });
+      const { data, error } = await ctx.sb.from("ad_readings").insert({ account_id: a.perfil_id, campaign_id: camp?.id || null, de: a.de || null, ate: a.ate || null, fonte: a.fonte || "meta_mcp", totais: a.totais || {}, anuncios: linhas, texto: clip(a.texto, 12000) }).select("id").single();
+      if (error) fail(error.message);
+      const resumo: Record<string, number> = {};
+      linhas.forEach((l: any) => (resumo[l.decisao] = (resumo[l.decisao] || 0) + 1));
+      return { ok: true, id: data?.id, decisoes: resumo, sem_card: linhas.filter((l: any) => !l.conteudo_id).map((l: any) => l.nome || l.codigo), onde: `${HUB_URL}/creator/anuncios?perfil=${a.perfil_id}` };
+    },
+  },
+);
 
 export function allowed(t: Tool, acc: Access) {
   if (!t.needs || acc.role === "superadmin") return true;
