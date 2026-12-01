@@ -14,8 +14,19 @@ export type Negocio = {
 };
 export type Ficha = {
   id?: string; account_id: string; negocio: Negocio; termos: Termo[]; perguntas: Pergunta[];
-  canais: Record<string, Record<string, boolean>>; notas?: string | null; updated_at?: string;
+  canais: Record<string, Record<string, boolean>>; notas?: string | null; updated_at?: string; console?: Console | null;
 };
+export const SC_SCOPE = "https://www.googleapis.com/auth/webmasters.readonly";
+export type Consulta = { termo: string; cliques: number; impressoes: number; ctr: number; posicao: number };
+export type Console = { site: string; de: string; ate: string; atualizado: string; consultas: Consulta[]; paginas: (Omit<Consulta, "termo"> & { pagina: string })[] };
+/** consultas que valem trabalho: posição 4 a 15 com impressão (subir para o topo) e CTR baixo no topo (título e descrição) */
+export function oportunidades(c?: Console | null) {
+  const xs = c?.consultas || [];
+  return {
+    quase_no_topo: xs.filter((x) => x.posicao >= 4 && x.posicao <= 15 && x.impressoes >= 10).sort((a, b) => b.impressoes - a.impressoes).slice(0, 10),
+    ctr_baixo: xs.filter((x) => x.posicao <= 5 && x.impressoes >= 20 && x.ctr < 0.03).sort((a, b) => b.impressoes - a.impressoes).slice(0, 10),
+  };
+}
 export type SeoTela = { titulo?: string; descricao?: string; endereco?: string; imagem?: string; indexar?: boolean };
 
 export const INTENCOES: { k: Intencao; l: string; d: string }[] = [
@@ -47,7 +58,7 @@ export type Contexto = {
 /** checklist manual por canal (marcado à mão na ficha) */
 export const MANUAIS: Record<Canal["k"], { id: string; texto: string; dica?: string }[]> = {
   site: [
-    { id: "search_console", texto: "Site cadastrado no Google Search Console", dica: "Grátis. Mostra por quais buscas o site aparece. Na Nuvemshop: Configurações › Google Search Console." },
+    { id: "search_console", texto: "Site verificado no Google Search Console e sitemap enviado", dica: "Grátis. Na Nuvemshop há tutorial de verificação e de envio do sitemap. Pode levar até 4 semanas para indexar." },
     { id: "produtos_seo", texto: "Produtos e categorias com título e descrição para o Google", dica: "Na Nuvemshop: cada produto e categoria tem o bloco SEO. Use os termos de 'Comprar'." },
     { id: "fotos_alt", texto: "Fotos com nome e texto alternativo que descrevem a peça" },
   ],
@@ -110,6 +121,7 @@ export function checarFicha(f: Ficha, ctx: Contexto = {}): { canais: Canal[]; no
       itens: [
         { id: "termos", texto: `${termos.length} termos de busca na ficha`, ok: termos.length >= 5, dica: "Pelo menos 5, com 2 de 'Comprar' e 1 de 'Perto de mim' se houver loja física." },
         { id: "site", texto: n.site ? `Site: ${n.site}` : "Endereço do site não informado", ok: !!n.site },
+        { id: "console", texto: f.console?.consultas?.length ? `Search Console ligado: ${f.console.consultas.length} consultas em 28 dias` : "Search Console sem dados no HUB", ok: !!f.console?.consultas?.length, dica: "Ligue o Search Console do site e clique em Atualizar na ficha. É grátis e mostra por quais buscas o site aparece." },
         { id: "telas", texto: telas.length ? `${telasOk} de ${telas.length} telas com SEO em dia` : "Nenhuma página do perfil no HUB", ok: telas.length > 0 && telasOk === telas.length },
         ...manual("site"),
       ],
@@ -146,6 +158,24 @@ export function checarFicha(f: Ficha, ctx: Contexto = {}): { canais: Canal[]; no
   return { canais, nota: pct(todos) };
 }
 export const notaCanal = (c: Canal) => pct(c.itens);
+
+/**
+ * Ordem do que mais pesa (estudo de 01/12/2026): base da ficha, depois Google local (categoria e avaliações
+ * lideram a pesquisa Whitespark 2026), base técnica do site (Search Console, títulos), Instagram e IAs.
+ * Negócio sem endereço nem área atendida pula o Google local.
+ */
+const PESO: Record<string, number> = {
+  "site:termos": 100, "google:perfil_criado": 95, "google:categoria": 90, "google:nap": 88, "google:avaliacoes": 85,
+  "site:search_console": 80, "site:console": 78, "site:telas": 75, "site:produtos_seo": 74, "instagram:nome": 70, "instagram:bio": 68,
+  "ia:descricao": 66, "ia:perguntas": 64, "instagram:legendas": 62, "google:horario": 60, "google:contato": 60, "google:fotos": 58,
+  "ia:mesmos_dados": 56, "site:site": 55, "instagram:gancho": 54, "google:link": 50, "site:fotos_alt": 48, "ia:dados": 46,
+  "google:perguntas": 44, "google:posts": 40, "instagram:alt": 38, "ia:citada": 36, "ia:teste": 34,
+};
+export function proximosPassos(canais: Canal[], n: Negocio = {}, max = 3) {
+  const local = !!(n.endereco || n.area_atendida || n.cidade);
+  return canais.flatMap((c) => c.itens.filter((i) => !i.ok && (local || c.k !== "google")).map((i) => ({ ...i, canal: c.nome, peso: PESO[`${c.k}:${i.id}`] ?? 30 })))
+    .sort((a, b) => b.peso - a.peso).slice(0, max);
+}
 
 /** dados estruturados (schema.org) do negócio e das perguntas, para colar no site */
 export function dadosEstruturados(f: Ficha): string {

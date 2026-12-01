@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 import PageHead from "@/components/PageHead";
 import CopyButton from "@/components/CopyButton";
 import { I } from "@/components/icons";
-import { INTENCOES, checarFicha, checarTela, dadosEstruturados, fichaVazia, notaCanal, pedidoSeo, type Contexto, type Ficha, type Negocio } from "@/lib/seo";
+import { INTENCOES, checarFicha, checarTela, dadosEstruturados, fichaVazia, notaCanal, oportunidades, pedidoSeo, proximosPassos, type Contexto, type Ficha, type Negocio } from "@/lib/seo";
 
 type Perfil = { id: string; username: string; name: string | null };
 
@@ -42,6 +42,7 @@ function BuscaSeo() {
   const [sujo, setSujo] = useState(false);
   const [msg, setMsg] = useState("");
   const [aba, setAba] = useState<"termos" | "perguntas" | "negocio">("termos");
+  const [sc, setSc] = useState<{ busy?: boolean; erro?: string; conectar?: string }>({});
 
   useEffect(() => {
     createClient().from("ig_accounts").select("id, username, name").order("created_at").then(({ data }) => {
@@ -74,6 +75,15 @@ function BuscaSeo() {
   const check = useMemo(() => (f ? checarFicha(f, ctx) : null), [f, ctx]);
   const perfil = perfis?.find((p) => p.id === pid);
 
+  async function atualizarConsole() {
+    if (!f) return;
+    if (sujo) await salvar();
+    setSc({ busy: true });
+    const r = await fetch("/api/seo/console", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ account_id: pid }) });
+    const j = await r.json().catch(() => ({}));
+    if (j.console) { setF((x) => (x ? { ...x, console: j.console } : x)); setSc({}); }
+    else setSc({ erro: j.erro || "Não deu para ler o Search Console.", conectar: j.conectar });
+  }
   function muda(patch: Partial<Ficha>) { if (!f) return; setF({ ...f, ...patch }); setSujo(true); }
   async function salvar(ficha = f) {
     if (!ficha) return;
@@ -132,6 +142,25 @@ function BuscaSeo() {
               })}
             </div>
           </section>
+
+          {(() => {
+            const passos = proximosPassos(check.canais, f.negocio);
+            if (!passos.length) return null;
+            return (
+              <section className="card p-4 sm:p-5 mb-5">
+                <p className="font-mono text-[11px] text-fog tracking-widest uppercase mb-3">Próximos passos · o que mais pesa primeiro</p>
+                <ol className="grid md:grid-cols-3 gap-3">
+                  {passos.map((x, i) => (
+                    <li key={x.canal + x.id} className="rounded-xl bg-panel2 p-3">
+                      <p className="font-mono text-[11px] text-mint">0{i + 1} · {x.canal}</p>
+                      <p className="text-sm font-medium mt-1">{x.texto}</p>
+                      {x.dica && <p className="text-xs text-fog mt-1">{x.dica}</p>}
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            );
+          })()}
 
           <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
             <section className="card p-4 sm:p-5 min-w-0">
@@ -215,6 +244,27 @@ function BuscaSeo() {
                   </ul>
                 </div>
               ))}
+
+              <div className="card p-4">
+                <div className="flex items-center justify-between gap-2 mb-2">
+                  <p className="font-mono text-[11px] text-fog tracking-widest uppercase">Search Console</p>
+                  <button onClick={atualizarConsole} disabled={sc.busy || !f.negocio?.site} className="btn btn-ghost btn-sm">{sc.busy ? "Lendo…" : "Atualizar"}</button>
+                </div>
+                {sc.erro && <p className="text-xs text-[#f2c46d] mb-2">{sc.erro} {sc.conectar && <a href={sc.conectar} className="text-mint underline">Conectar</a>}</p>}
+                {!f.negocio?.site ? <p className="text-sm text-fog">Salve o site na aba Negócio para ler as buscas do Google.</p>
+                  : !f.console ? <p className="text-sm text-fog">Mostra por quais buscas o site aparece, em que posição e quantos cliques teve. Grátis.</p> : (() => {
+                    const op = oportunidades(f.console);
+                    const linha = (x: any) => <li key={x.termo} className="flex justify-between gap-2 text-[12.5px]"><span className="truncate">{x.termo}</span><span className="font-mono text-fog shrink-0">{x.impressoes} imp · pos {x.posicao}</span></li>;
+                    return (
+                      <div className="flex flex-col gap-3">
+                        <p className="text-[11px] text-fog">{f.console.de} a {f.console.ate} · {f.console.consultas.length} consultas</p>
+                        <div><p className="text-xs font-medium mb-1">Mais vistas</p><ul className="flex flex-col gap-0.5">{f.console.consultas.slice(0, 6).map(linha)}</ul></div>
+                        {op.quase_no_topo.length > 0 && <div><p className="text-xs font-medium mb-1">Quase no topo (posição 4 a 15)</p><ul className="flex flex-col gap-0.5">{op.quase_no_topo.slice(0, 5).map(linha)}</ul></div>}
+                        {op.ctr_baixo.length > 0 && <div><p className="text-xs font-medium mb-1">No topo, mas pouco clique: rever título e descrição</p><ul className="flex flex-col gap-0.5">{op.ctr_baixo.slice(0, 5).map(linha)}</ul></div>}
+                      </div>
+                    );
+                  })()}
+              </div>
 
               <div className="card p-4">
                 <p className="font-mono text-[11px] text-fog tracking-widest uppercase mb-2">Páginas do perfil</p>

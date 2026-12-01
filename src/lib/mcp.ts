@@ -17,7 +17,7 @@ import { TEMAS, REGRAS_CONDUCAO, contextoPerfil, esquemaBriefing, limparProposta
 import { kitsComMarca } from "./kitMarca";
 import { HUB_URL, PAINEL_URI } from "@/lib/painelApp";
 import { SKILL_PAGINAS, slugify } from "@/lib/paginas";
-import { SKILL_SEO, checarFicha, checarTela, dadosEstruturados, fichaVazia, principais, slugSeo, INTENCOES } from "@/lib/seo";
+import { SKILL_SEO, checarFicha, checarTela, dadosEstruturados, fichaVazia, principais, slugSeo, INTENCOES, oportunidades, proximosPassos } from "@/lib/seo";
 import { FUNCAO_KEYS, GANCHOS, funcaoKey, funcaoLabel, limparGanchos } from "@/lib/funcaoPost";
 
 /**
@@ -95,9 +95,11 @@ const ganchosProp = {
   type: "array", maxItems: 5, description: "Teste de gancho (Trial Reels): a mesma ideia em 5 ganchos, um de cada tipo, com o resto do roteiro e a chamada iguais. Só na ideia mais forte de Reels",
   items: { type: "object", required: ["tipo", "texto"], properties: { tipo: { type: "string", enum: GANCHOS.map((g) => g.k) }, texto: { type: "string", description: "o gancho falado, até 1,5 s" } } },
 };
-/** função e ganchos de teste vindos do conector → colunas do card */
+const termoProp = { type: "string", description: "Termo de busca do post (da ficha de Busca e SEO, termos_de_busca do perfil): vai falado no gancho, na 1ª linha da legenda e no texto da capa. Opcional; use em posts de alcançar e salvar." };
+/** função, ganchos de teste e termo de busca vindos do conector → colunas do card */
 const funcaoCampos = (x: any) => {
   const out: Record<string, any> = {};
+  if (typeof x?.termo_busca === "string" && x.termo_busca.trim()) out.termo_busca = clip(x.termo_busca.trim(), 80);
   const f = funcaoKey(x?.funcao); if (f) out.funcao = f;
   const g = limparGanchos(x?.ganchos_teste); if (g.length) out.ganchos_teste = g;
   return out;
@@ -293,6 +295,18 @@ export const TOOLS: Tool[] = [
             aviso: com.length ? undefined : "Nenhum post do período veio de card com função marcada. A função só entra na conta quando o post do card tem o link do post (ou foi agendado pelo HUB).",
           };
         })(),
+        busca: await (async () => {
+          // ficha de Busca e SEO: posts com um termo da ficha na legenda contra os sem termo
+          const { data: fi } = await ctx.sb.from("seo_fichas").select("termos").eq("account_id", a.perfil_id).maybeSingle();
+          const termos = principais(fi || { termos: [] }).map((t) => t.termo);
+          if (!termos.length) return { aviso: "Perfil sem ficha de Busca e SEO. Monte com ler_seo e salvar_seo." };
+          const n = (x: any) => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+          const brutos = (data || []) as any[];
+          const comT = posts.filter((_: any, i: number) => termos.some((t) => n(brutos[i]?.caption).includes(n(t))));
+          const semT = posts.filter((_: any, i: number) => !termos.some((t) => n(brutos[i]?.caption).includes(n(t))));
+          const resumo = (ps: any[]) => (ps.length ? { posts: ps.length, alcance_medio: media(ps.map((p) => p.reach)), compart_por_alcance_pct: media(ps.map((p) => p.compart_por_alcance_pct)), salvos_por_alcance_pct: media(ps.map((p) => p.salvos_por_alcance_pct)), views_por_alcance_pct: media(ps.map((p) => p.views_por_alcance_pct)) } : null);
+          return { termos_da_ficha: termos.slice(0, 10), com_termo_na_legenda: resumo(comT), sem_termo: resumo(semT), leitura: "Compare alcance e views por alcance: termo na legenda e no gancho ajuda o post a aparecer na busca do Instagram e do Google para quem não segue. Poucos posts = hipótese." };
+        })(),
         teste_de_gancho: await (async () => {
           const { data: tg } = await ctx.sb.from("content_ideas").select("id, title, hook, ganchos_teste").eq("account_id", a.perfil_id).neq("ganchos_teste", "[]").is("archived_at", null).limit(20);
           if (!tg?.length) return undefined;
@@ -345,13 +359,13 @@ export const TOOLS: Tool[] = [
     needs: "creator",
     run: async (ctx, a) => {
       const periodo = Boolean(a.de || a.ate);
-      let q = ctx.sb.from("content_ideas").select("id, title, kind, format, pillar, funcao, ganchos_teste, hook, body, planned_for, created_at, content_statuses(name, stage)").is("archived_at", null).order(periodo ? "planned_for" : "created_at", { ascending: periodo }).limit(Math.min(50, Number(a.limite) || 20));
+      let q = ctx.sb.from("content_ideas").select("id, title, kind, format, pillar, funcao, termo_busca, ganchos_teste, hook, body, planned_for, created_at, content_statuses(name, stage)").is("archived_at", null).order(periodo ? "planned_for" : "created_at", { ascending: periodo }).limit(Math.min(50, Number(a.limite) || 20));
       if (a.perfil_id) q = q.eq("account_id", a.perfil_id);
       if (a.de) q = q.gte("planned_for", a.de);
       if (a.ate) q = q.lte("planned_for", a.ate);
       const { data, error } = await q;
       if (error) fail(error.message);
-      return { conteudos: (data || []).map((x: any) => ({ id: x.id, titulo: x.title, tipo: x.kind, formato: x.format, pilar: x.pillar, anel: anelDo(x.body), funcao: x.funcao || null, ganchos_teste: (x.ganchos_teste || []).length ? x.ganchos_teste : undefined, gancho: x.hook, data: x.planned_for, status: x.content_statuses?.name || null, criado_em: x.created_at })) };
+      return { conteudos: (data || []).map((x: any) => ({ id: x.id, titulo: x.title, tipo: x.kind, formato: x.format, pilar: x.pillar, anel: anelDo(x.body), funcao: x.funcao || null, termo_busca: x.termo_busca || undefined, ganchos_teste: (x.ganchos_teste || []).length ? x.ganchos_teste : undefined, gancho: x.hook, data: x.planned_for, status: x.content_statuses?.name || null, criado_em: x.created_at })) };
     },
   },
   {
@@ -369,7 +383,7 @@ export const TOOLS: Tool[] = [
           type: "array", minItems: 1, maxItems: 60,
           items: {
             type: "object", required: ["titulo"],
-            properties: { titulo: { type: "string" }, data: date, formato: { type: "string", enum: ["Reels", "Carrossel", "Stories", "Foto", "YouTube", "Live"] }, pilar: { type: "string" }, anel: { type: "string", enum: ["nucleo", "pessoas", "temas", "fontes"], description: "Anel da constelação de pauta: nucleo (produto e cliente ideal), pessoas (quem vive com ele), temas (assuntos maiores que o produto) ou fontes (notícia, famoso, data, acontecimento). Opcional." }, funcao: funcaoProp, gancho: { type: "string" }, ganchos_teste: ganchosProp, roteiro: { type: "string" }, legenda: { type: "string" }, cta: { type: "string" } },
+            properties: { titulo: { type: "string" }, data: date, formato: { type: "string", enum: ["Reels", "Carrossel", "Stories", "Foto", "YouTube", "Live"] }, pilar: { type: "string" }, anel: { type: "string", enum: ["nucleo", "pessoas", "temas", "fontes"], description: "Anel da constelação de pauta: nucleo (produto e cliente ideal), pessoas (quem vive com ele), temas (assuntos maiores que o produto) ou fontes (notícia, famoso, data, acontecimento). Opcional." }, funcao: funcaoProp, termo_busca: termoProp, gancho: { type: "string" }, ganchos_teste: ganchosProp, roteiro: { type: "string" }, legenda: { type: "string" }, cta: { type: "string" } },
           },
         },
       },
@@ -417,7 +431,7 @@ export const TOOLS: Tool[] = [
         direcao_editor: { type: "string", description: "Direção para o editor: ritmo, cortes, legenda na tela, trilha, zooms e onde entra cada B-roll. O Editor do HUB abre com ela no pedido" },
         direcao_motion: { type: "string", description: "Pedido para o Motion, se a peça precisar: o que animar, duração e em que momento entra. Vazio se não precisar" },
         anuncio: { type: "object", description: "Só quando a peça for anúncio (segue as regras de anúncio, não as de conteúdo).", properties: { objetivo: { type: "string", description: "Mensagens no WhatsApp, Vendas no site, Tráfego para o perfil ou Reconhecimento" }, publico: { type: "string" }, oferta: { type: "string", description: "oferta e motivo, com prazo" }, botao: { type: "string", description: "Enviar mensagem, Comprar agora, Saiba mais, Ver mais ou Cadastre-se" }, ganchos: { type: "string", description: "3 variações de gancho, uma por linha" }, texto: { type: "string", description: "texto principal, até 125 caracteres antes do 'mais'" }, titulo: { type: "string", description: "até 40 caracteres" } } },
-        data: date, pilar: { type: "string" }, anel: { type: "string", enum: ["nucleo", "pessoas", "temas", "fontes"], description: "Anel da constelação de pauta: nucleo (produto e cliente ideal), pessoas (quem vive com ele), temas (assuntos maiores que o produto) ou fontes (notícia, famoso, data, acontecimento). Opcional." }, funcao: funcaoProp, ganchos_teste: ganchosProp, estilo: { type: "string", description: "Estilo de edição sugerido, número do catálogo '01' a '12' (veja catalogo_de_estilos em listar_edicoes_premiere). O Editor do HUB já abre com ele" } },
+        data: date, pilar: { type: "string" }, anel: { type: "string", enum: ["nucleo", "pessoas", "temas", "fontes"], description: "Anel da constelação de pauta: nucleo (produto e cliente ideal), pessoas (quem vive com ele), temas (assuntos maiores que o produto) ou fontes (notícia, famoso, data, acontecimento). Opcional." }, funcao: funcaoProp, termo_busca: termoProp, ganchos_teste: ganchosProp, estilo: { type: "string", description: "Estilo de edição sugerido, número do catálogo '01' a '12' (veja catalogo_de_estilos em listar_edicoes_premiere). O Editor do HUB já abre com ele" } },
     },
     needs: "creator:producao",
     run: async (ctx, a) => {
@@ -462,7 +476,7 @@ export const TOOLS: Tool[] = [
     description: "Grava uma lista de ideias de conteúdo no Quadro de produção, na etapa Ideia.",
     inputSchema: {
       type: "object", required: ["ideias"],
-      properties: { perfil_id: accountId, ideias: { type: "array", minItems: 1, maxItems: 30, items: { type: "object", required: ["titulo"], properties: { titulo: { type: "string" }, formato: { type: "string" }, funcao: funcaoProp, descricao: { type: "string" }, gancho: { type: "string" }, ganchos_teste: ganchosProp } } } },
+      properties: { perfil_id: accountId, ideias: { type: "array", minItems: 1, maxItems: 30, items: { type: "object", required: ["titulo"], properties: { titulo: { type: "string" }, formato: { type: "string" }, funcao: funcaoProp, termo_busca: termoProp, descricao: { type: "string" }, gancho: { type: "string" }, ganchos_teste: ganchosProp } } } },
     },
     needs: "creator:producao",
     run: async (ctx, a) => {
@@ -902,11 +916,14 @@ export const TOOLS: Tool[] = [
         perfil: { id: acc.id, perfil: `@${acc.username}`, nome: acc.name, nicho: acc.niche, publico: acc.briefing?.publico || null },
         ficha: f ? { termos: ficha.termos, perguntas: ficha.perguntas, negocio: ficha.negocio, notas: ficha.notas } : "Sem ficha ainda: proponha termos, perguntas e dados do negócio, mostre à pessoa e grave com salvar_seo.",
         nota_geral: nota,
+        proximos_passos: proximosPassos(canais, ficha.negocio).map((i) => `${i.canal}: ${i.texto}${i.dica ? ` (${i.dica})` : ""}`),
+        search_console: ficha.console ? { site: ficha.console.site, periodo: `${ficha.console.de} a ${ficha.console.ate}`, atualizado: ficha.console.atualizado, top_consultas: ficha.console.consultas.slice(0, 30), top_paginas: ficha.console.paginas.slice(0, 15), ...oportunidades(ficha.console) } : "Sem dados do Search Console. Na tela Busca e SEO: salvar o site na ficha, verificar o site no Search Console e clicar em Atualizar.",
         canais: canais.map((c) => ({ canal: c.nome, falta: c.itens.filter((i) => !i.ok).map((i) => i.dica ? `${i.texto} (${i.dica})` : i.texto), feito: c.itens.filter((i) => i.ok).map((i) => i.texto) })),
         paginas: paginas.map((p: any) => ({ id: p.id, titulo: p.title, telas: p.telas.map((t: any) => ({ slug: t.slug, nome: t.nome, seo: p.seo?.[t.slug] || null, falta: checarTela(p.seo?.[t.slug], t.html, ficha.termos).filter((i) => !i.ok).map((i) => i.texto) })) })),
         dados_estruturados: f ? dadosEstruturados(ficha) : null,
         intencoes: INTENCOES.map((i) => `${i.k}: ${i.d}`),
         skill_seo: SKILL_SEO,
+        loja_nuvemshop: "Se o perfil tiver loja na Nuvemshop e o conector da loja estiver ligado: liste os produtos (list_products com seo_title e seo_description) e preencha os vazios com update_product, usando os termos de intenção comprar. Nunca mude preço, estoque, nome ou URL de produto com mais de 1 mês; mostre a lista antes de gravar.",
         como_gravar: "salvar_seo com perfil_id e o que mudou (termos, perguntas, negocio, notas). SEO das telas: salvar_pagina com seo em cada tela, ou salvar_seo com telas [{pagina_id, slug, titulo, descricao, endereco}].",
         tela_no_hub: `${HUB_URL}/design/seo?perfil=${acc.id}`,
       };

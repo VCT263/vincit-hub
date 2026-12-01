@@ -35,3 +35,9 @@ create or replace trigger seo_fichas_touch before update on public.seo_fichas
 -- Fica fora das versões para não se perder quando o Claude grava uma versão nova.
 alter table public.web_pages add column if not exists seo jsonb not null default '{}'::jsonb;
 comment on column public.web_pages.seo is 'SEO por tela: {slug: {titulo, descricao, endereco, imagem, indexar}}';
+
+-- Search Console do site do perfil (consultas e páginas dos últimos 28 dias), atualizado pela ficha
+alter table public.seo_fichas add column if not exists console jsonb;
+-- termo de busca do card do Quadro (vem da ficha): falado no gancho e na 1ª linha da legenda
+alter table public.content_ideas add column if not exists termo_busca text;
+comment on column public.content_ideas.termo_busca is 'Termo de busca do post, da ficha de Busca e SEO do perfil';
