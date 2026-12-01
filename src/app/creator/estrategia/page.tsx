@@ -79,17 +79,17 @@ export default function Estrategia() {
               <div className="max-w-3xl"><p className="label text-mint">Diagnóstico</p><p className="leading-relaxed">{p.diagnostico}</p>
                 {p.posicionamento && <p className="mt-4 font-display text-xl leading-snug">“{p.posicionamento}”</p>}</div>
               <div className="w-40"><div className="flex justify-between text-xs mb-1"><span className="text-fog">Execução</span><span className="font-mono text-mint">{pct}%</span></div><div className="h-2 bg-panel2 rounded-full overflow-hidden"><div className="h-full bg-mint" style={{ width: `${pct}%` }} /></div>
-                <button onClick={del} className="text-[11px] text-fog hover:text-danger mt-3">Excluir estratégia</button></div>
+                <button onClick={del} className="text-[0.6875rem] text-fog hover:text-danger mt-3">Excluir estratégia</button></div>
             </div>
           </section>
 
           {p.meta && <section className="card p-5"><p className="label text-mint">Meta</p><p className="font-semibold">{p.meta.principal}</p>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-2 mt-4">{(p.meta.kpis || []).map((k: any, i: number) => <div key={i} className="bg-panel2 rounded-xl p-3"><p className="text-xs text-fog">{k.nome}</p><p className="font-display font-bold text-lg mt-1">{k.atual} → <span className="text-mint">{k.alvo}</span></p><p className="text-[11px] text-fog mt-1">{k.como_medir}</p></div>)}</div></section>}
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-2 mt-4">{(p.meta.kpis || []).map((k: any, i: number) => <div key={i} className="bg-panel2 rounded-xl p-3"><p className="text-xs text-fog">{k.nome}</p><p className="font-display font-bold text-lg mt-1">{k.atual} → <span className="text-mint">{k.alvo}</span></p><p className="text-[0.6875rem] text-fog mt-1">{k.como_medir}</p></div>)}</div></section>}
 
           <div className="grid lg:grid-cols-3 gap-4">
             {(p.fases || []).map((ph: any, i: number) => (
               <section key={i} className="card p-5">
-                <p className="font-mono text-[11px] text-mint">FASE {i + 1}</p>
+                <p className="font-mono text-[0.6875rem] text-mint">FASE {i + 1}</p>
                 <p className="font-display font-bold mt-1">{ph.titulo}</p>
                 <p className="text-sm text-fog mt-1 mb-3">{ph.foco}</p>
                 <ul className="space-y-1.5">{(ph.acoes || []).map((a: any) => { const on = cur.done.includes(a.id); return (
@@ -101,7 +101,7 @@ export default function Estrategia() {
 
           <div className="grid lg:grid-cols-2 gap-4">
             {!!p.alavancas?.length && <section className="card p-5"><p className="label text-mint">Alavancas de crescimento</p>
-              <ul className="space-y-2">{p.alavancas.map((a: any, i: number) => <li key={i} className="bg-panel2 rounded-xl p-3 text-sm"><div className="flex items-center gap-2 mb-1"><b>{a.nome}</b><span className="text-[10px] px-1.5 rounded" style={{ background: LV[a.impacto] + "22", color: LV[a.impacto] }}>impacto {a.impacto}</span><span className="text-[10px] text-fog">esforço {a.esforco}</span></div>{a.acao}</li>)}</ul></section>}
+              <ul className="space-y-2">{p.alavancas.map((a: any, i: number) => <li key={i} className="bg-panel2 rounded-xl p-3 text-sm"><div className="flex items-center gap-2 mb-1"><b>{a.nome}</b><span className="text-[0.625rem] px-1.5 rounded" style={{ background: LV[a.impacto] + "22", color: LV[a.impacto] }}>impacto {a.impacto}</span><span className="text-[0.625rem] text-fog">esforço {a.esforco}</span></div>{a.acao}</li>)}</ul></section>}
             <section className="card p-5 space-y-4">
               {p.cadencia && <div><p className="label text-mint">Cadência</p><p className="text-sm">{p.cadencia.semana}</p><p className="text-sm text-fog mt-1">Mix: {p.cadencia.mix}</p>{!!p.cadencia.melhores_formatos?.length && <div className="flex flex-wrap gap-1 mt-2">{p.cadencia.melhores_formatos.map((x: string) => <span key={x} className="chip">{x}</span>)}</div>}</div>}
               {!!p.series?.length && <div><p className="label text-mint">Séries / quadros</p><ul className="space-y-1.5 text-sm">{p.series.map((s: any, i: number) => <li key={i}><b>{s.nome}</b> <span className="text-fog">({s.frequencia})</span> — {s.ideia}</li>)}</ul></div>}
@@ -111,7 +111,7 @@ export default function Estrategia() {
           </div>
 
           <div className="card p-5 flex flex-wrap items-center gap-3 border-mint-dim">
-            <p className="flex-1 min-w-[220px] text-sm">Transforme a estratégia em conteúdo: gere o calendário da semana ou do mês já alinhado à meta, cadência e séries.</p>
+            <p className="flex-1 min-w-[13.75rem] text-sm">Transforme a estratégia em conteúdo: gere o calendário da semana ou do mês já alinhado à meta, cadência e séries.</p>
             <Link href={`/creator/pauta?gerar=1&perfil=${accId}&estrategia=${encodeURIComponent(strategyText)}`} className="btn btn-mint btn-sm"><I.board className="w-4 h-4" />Planejar conteúdo</Link>
           </div>
         </div>

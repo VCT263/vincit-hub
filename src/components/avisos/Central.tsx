@@ -102,7 +102,7 @@ export default function Central({ modo, limite, aoNavegar }: { modo: Modo; limit
   if (!notas) return <p className="text-sm text-fog px-2 py-6">Carregando avisos…</p>;
 
   const pop = modo === "pop", pagina = modo === "pagina";
-  const kicker = "font-mono text-[11px] tracking-widest uppercase";
+  const kicker = "font-mono text-[0.6875rem] tracking-widest uppercase";
 
   const chips = (
     <div className={`flex gap-1.5 overflow-x-auto scroll-thin ${pop ? "px-2 pb-2" : "pb-1"}`}>
@@ -130,10 +130,10 @@ export default function Central({ modo, limite, aoNavegar }: { modo: Modo; limit
       ))}
     </div>
   ) : (
-    <ul className={pop ? "max-h-[min(60vh,520px)] overflow-y-auto scroll-thin px-1" : ""}>
+    <ul className={pop ? "max-h-[min(60vh,32.5rem)] overflow-y-auto scroll-thin px-1" : ""}>
       {(pop ? grupos(visiveis) : [{ titulo: "", itens: visiveis }]).map((g) => (
         <li key={g.titulo || "todos"}>
-          {g.titulo && <p className={`${kicker} text-fog/80 px-2 pt-3 pb-1 text-[10px]`}>{g.titulo}</p>}
+          {g.titulo && <p className={`${kicker} text-fog/80 px-2 pt-3 pb-1 text-[0.625rem]`}>{g.titulo}</p>}
           <ul className={pop ? "" : "grid md:grid-cols-2 gap-x-6"}>
             {g.itens.map((n) => <Item key={n.id} n={n} aba={aba} acoes={{ lidas, naoLida, adiar, concluir, amanha, recebido }} aoNavegar={aoNavegar} />)}
           </ul>
@@ -149,7 +149,7 @@ export default function Central({ modo, limite, aoNavegar }: { modo: Modo; limit
         <div className="flex items-center justify-between px-3 pt-2.5 pb-2">
           <div className="flex items-baseline gap-2">
             <p className="font-display font-extrabold text-lg tracking-tight">Avisos</p>
-            {abertos.length > 0 && <span className={`${kicker} text-mint text-[10px]`}>{abertos.length} não lido{abertos.length === 1 ? "" : "s"}</span>}
+            {abertos.length > 0 && <span className={`${kicker} text-mint text-[0.625rem]`}>{abertos.length} não lido{abertos.length === 1 ? "" : "s"}</span>}
           </div>
           {abertos.length > 0 && <button type="button" onClick={() => lidas(abertos.map((x) => x.id))} className="text-xs text-fog hover:text-mint">Marcar tudo como lido</button>}
         </div>
@@ -187,7 +187,7 @@ export default function Central({ modo, limite, aoNavegar }: { modo: Modo; limit
         <div>
           <p className={`${kicker} text-mint`}>Seu dia · Avisos</p>
           <h1 className="font-display text-3xl md:text-5xl font-extrabold tracking-tight mt-2">Avisos</h1>
-          <p className="mt-3 text-[15px] md:text-base">
+          <p className="mt-3 text-[0.9375rem] md:text-base">
             {abertos.length ? (
               <>
                 <span>{abertos.length} pedindo atenção</span>
@@ -207,8 +207,8 @@ export default function Central({ modo, limite, aoNavegar }: { modo: Modo; limit
         <nav className="flex gap-1 bg-panel border border-line rounded-xl p-1 shrink-0">
           {([["abertos", "Não lidos", abertos.length], ["adiados", "Adiados", nAdiados], ["lidos", "Lidos", null]] as const).map(([k, l, n]) => (
             <button key={k} onClick={() => { setAba(k); setCat("todas"); }}
-              className={`px-3 py-1.5 rounded-[9px] text-sm font-semibold transition-colors ${aba === k ? "bg-mint text-[var(--color-on-mint,#000)]" : "text-fog hover:text-paper hover:bg-panel2"}`}>
-              {l}{n ? <span className="ml-1.5 font-mono text-[11px] opacity-80">{n}</span> : null}
+              className={`px-3 py-1.5 rounded-[0.5625rem] text-sm font-semibold transition-colors ${aba === k ? "bg-mint text-[var(--color-on-mint,#000)]" : "text-fog hover:text-paper hover:bg-panel2"}`}>
+              {l}{n ? <span className="ml-1.5 font-mono text-[0.6875rem] opacity-80">{n}</span> : null}
             </button>
           ))}
         </nav>
@@ -225,7 +225,7 @@ function Chip({ ativo, onClick, label, n }: { ativo: boolean; onClick: () => voi
   return (
     <button type="button" onClick={onClick}
       className={`shrink-0 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition-colors ${ativo ? "border-mint/60 bg-mint/10 text-mint" : "border-line text-fog hover:text-paper hover:border-fog/50"}`}>
-      {label}<span className="font-mono text-[10px] opacity-80">{n}</span>
+      {label}<span className="font-mono text-[0.625rem] opacity-80">{n}</span>
     </button>
   );
 }
@@ -254,18 +254,18 @@ function Item({ n, aba, acoes, grande, aoNavegar }: { n: Nota; aba: Aba; acoes: 
   const rodar = (f: () => Promise<void>) => async () => { setOcupado(true); try { await f(); } finally { setOcupado(false); } };
   const tarefa = n.source_type === "task" && !!n.source_id && ["tarefa_atrasada", "tarefa_hoje", "lembrete"].includes(n.kind);
   const cobranca = n.source_type === "transaction" && n.kind === "cobranca_vencida" && !!n.source_id;
-  const btn = "inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-semibold transition-colors disabled:opacity-50";
+  const btn = "inline-flex items-center gap-1 rounded-md px-2 py-1 text-[0.6875rem] font-semibold transition-colors disabled:opacity-50";
   const ghost = `${btn} text-fog hover:text-paper hover:bg-panel2`;
   const lido = !!n.read_at;
 
   return (
     <li className={`group relative flex gap-3 rounded-xl px-2 ${grande ? "py-3" : "py-2.5"} hover:bg-panel2/60 transition-colors ${lido ? "opacity-70" : ""}`}>
-      <span className={`shrink-0 grid place-items-center rounded-[10px] ${grande ? "w-9 h-9" : "w-8 h-8"} ${TOM_CLS[m.tom]}`}><Icone className="w-4 h-4" /></span>
+      <span className={`shrink-0 grid place-items-center rounded-[0.625rem] ${grande ? "w-9 h-9" : "w-8 h-8"} ${TOM_CLS[m.tom]}`}><Icone className="w-4 h-4" /></span>
       <div className="flex-1 min-w-0">
-        <Link href={n.href || "/"} onClick={() => { if (!lido) acoes.lidas([n.id]); aoNavegar?.(); }} className={`block ${grande ? "text-[15px]" : "text-sm"} leading-snug hover:text-mint ${grande ? "" : "line-clamp-2"}`}>
+        <Link href={n.href || "/"} onClick={() => { if (!lido) acoes.lidas([n.id]); aoNavegar?.(); }} className={`block ${grande ? "text-[0.9375rem]" : "text-sm"} leading-snug hover:text-mint ${grande ? "" : "line-clamp-2"}`}>
           {m.titulo}
         </Link>
-        <p className="mt-0.5 text-[11px] text-fog flex flex-wrap items-center gap-x-1.5">
+        <p className="mt-0.5 text-[0.6875rem] text-fog flex flex-wrap items-center gap-x-1.5">
           <span className={m.tom === "danger" ? "text-danger" : m.tom === "warn" ? "text-[#e3c27a]" : ""}>{m.label}</span>
           <span>·</span><span>{ha(n.created_at)}</span>
           {aba === "adiados" && n.snoozed_until && <><span>·</span><span>volta {new Date(n.snoozed_until).toLocaleString("pt-BR", { weekday: "short", hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" })}</span></>}
@@ -273,7 +273,7 @@ function Item({ n, aba, acoes, grande, aoNavegar }: { n: Nota; aba: Aba; acoes: 
 
         {menu ? (
           <div className="mt-1.5 flex flex-wrap items-center gap-1">
-            <span className="text-[11px] text-fog mr-1">Lembrar em</span>
+            <span className="text-[0.6875rem] text-fog mr-1">Lembrar em</span>
             {opcoesAdiar().map((o) => <button key={o.label} disabled={ocupado} onClick={rodar(async () => { await acoes.adiar(n.id, o.ate); setMenu(false); })} className={`${btn} border border-line text-paper hover:border-mint hover:text-mint`}>{o.label}</button>)}
             <button onClick={() => setMenu(false)} className={ghost}>Cancelar</button>
           </div>

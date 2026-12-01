@@ -55,7 +55,7 @@ export default function GoogleSettings() {
   const Toggle = ({ on, onChange, label, hint }: { on: boolean; onChange: (v: boolean) => void; label: string; hint: string }) => (
     <label className="flex items-start gap-3 cursor-pointer py-2">
       <button type="button" role="switch" aria-checked={on} onClick={() => onChange(!on)} className={`mt-0.5 w-9 h-5 rounded-full relative shrink-0 transition-colors ${on ? "bg-mint" : "bg-line"}`}>
-        <span className={`absolute top-0.5 w-4 h-4 rounded-full bg-paper transition-all ${on ? "left-[18px]" : "left-0.5"}`} />
+        <span className={`absolute top-0.5 w-4 h-4 rounded-full bg-paper transition-all ${on ? "left-[1.125rem]" : "left-0.5"}`} />
       </button>
       <span className="text-sm">{label}<span className="block text-xs text-fog">{hint}</span></span>
     </label>
@@ -75,7 +75,7 @@ export default function GoogleSettings() {
         <div className="mt-4">
           <div className="flex flex-wrap items-center justify-between gap-2 bg-panel2 rounded-xl px-3 py-2.5">
             <p className="text-sm"><span className="inline-block w-2 h-2 rounded-full bg-mint mr-2" />Conectado{st.email ? <> como <b>{st.email}</b></> : ""}</p>
-            <p className="text-[11px] text-fog">{st.last_sync_at ? "Último envio " + new Date(st.last_sync_at).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "Ainda sem envio"}</p>
+            <p className="text-[0.6875rem] text-fog">{st.last_sync_at ? "Último envio " + new Date(st.last_sync_at).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "Ainda sem envio"}</p>
           </div>
           {st.last_error && <p className="text-xs text-danger mt-2">{st.last_error}</p>}
           <div className="mt-2 divide-y divide-line">

@@ -141,9 +141,9 @@ export default async function Resumo({ searchParams }: { searchParams: Promise<{
       )}
       <section className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 rise">
         <div className="visor md:pr-10">
-          <p className="font-mono text-[11px] text-mint tracking-widest uppercase">{dateLabel}</p>
-          <h1 className="font-display text-[38px] leading-[1.12] md:text-[51px] md:leading-[1.08] font-bold mt-2">Seu dia na <span className="text-mint">{casa}</span> <Ajuda tela className="relative -top-1.5 ml-1" /></h1>
-          <p className="mt-3 text-[15px] md:text-base">
+          <p className="font-mono text-[0.6875rem] text-mint tracking-widest uppercase">{dateLabel}</p>
+          <h1 className="font-display text-[2.375rem] leading-[1.12] md:text-[3.1875rem] md:leading-[1.08] font-bold mt-2">Seu dia na <span className="text-mint">{casa}</span> <Ajuda tela className="relative -top-1.5 ml-1" /></h1>
+          <p className="mt-3 text-[0.9375rem] md:text-base">
             {agora.length ? agora.map((a, i) => <span key={i}>{i > 0 && <span className="text-fog"> · </span>}<span className={a.red ? "text-danger" : ""}>{a.t}</span></span>) : <span className="text-fog">Nada pedindo atenção agora. Bom momento para planejar.</span>}
           </p>
         </div>
@@ -172,13 +172,13 @@ export default async function Resumo({ searchParams }: { searchParams: Promise<{
 
       <section className="card p-5 mb-4 rise" style={{ animationDelay: ".12s" }}>
         <Secao n={3} titulo="Semana" href="/tarefas?view=semana" link="Abrir visão Semana" />
-        <div className="grid grid-flow-col auto-cols-[minmax(110px,1fr)] gap-2 overflow-x-auto scroll-thin pb-1">
+        <div className="grid grid-flow-col auto-cols-[minmax(6.875rem,1fr)] gap-2 overflow-x-auto scroll-thin pb-1">
           {week.map((w, i) => {
             const empty = !w.nt && !w.grav && !w.reun && !w.pub && !w.rec;
             return (
               <Link key={w.d} href="/tarefas?view=semana" className={`rounded-xl border p-3 text-sm hover:border-slate ${w.d === today ? "border-mint/60 bg-mint/5" : "border-line"} ${empty ? "opacity-60" : ""}`}>
-                <p className={`font-mono text-[11px] tracking-widest ${w.d === today ? "text-mint" : "text-fog"}`}>{WD3[(i + 1) % 7]} {w.d.slice(8)}</p>
-                <div className="mt-1.5 space-y-0.5 text-[13px] text-fog">
+                <p className={`font-mono text-[0.6875rem] tracking-widest ${w.d === today ? "text-mint" : "text-fog"}`}>{WD3[(i + 1) % 7]} {w.d.slice(8)}</p>
+                <div className="mt-1.5 space-y-0.5 text-[0.8125rem] text-fog">
                   {empty && <p>livre</p>}
                   {w.nt > 0 && <p>{w.nt} tarefa{w.nt > 1 ? "s" : ""}</p>}
                   {w.grav > 0 && <p>{w.grav} gravaç{w.grav > 1 ? "ões" : "ão"}</p>}
@@ -209,12 +209,12 @@ export default async function Resumo({ searchParams }: { searchParams: Promise<{
               <div>
                 <p className="text-xs text-fog">Faturado no mês</p>
                 <p className="font-display text-2xl font-bold tabular-nums mt-1">{brlShort(faturado)}</p>
-                {goal > 0 && <><div className="h-1.5 bg-panel2 rounded-full mt-2 overflow-hidden"><div className="h-full bg-mint rounded-full" style={{ width: `${pct}%` }} /></div><p className="text-[11px] text-fog mt-1">{pct}% da meta</p></>}
+                {goal > 0 && <><div className="h-1.5 bg-panel2 rounded-full mt-2 overflow-hidden"><div className="h-full bg-mint rounded-full" style={{ width: `${pct}%` }} /></div><p className="text-[0.6875rem] text-fog mt-1">{pct}% da meta</p></>}
               </div>
               <div>
                 <p className="text-xs text-fog">A receber em 7 dias</p>
                 <p className="font-display text-2xl font-bold tabular-nums mt-1">{brlShort(receber7)}</p>
-                {vencidas.length > 0 && <p className="text-[11px] text-danger mt-1">{vencidas.length} vencida{vencidas.length > 1 ? "s" : ""} · {brl(vencidas.reduce((a, t) => a + Number(t.amount), 0))}</p>}
+                {vencidas.length > 0 && <p className="text-[0.6875rem] text-danger mt-1">{vencidas.length} vencida{vencidas.length > 1 ? "s" : ""} · {brl(vencidas.reduce((a, t) => a + Number(t.amount), 0))}</p>}
               </div>
             </div>
           </Link>

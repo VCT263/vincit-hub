@@ -71,11 +71,11 @@ export default function Rotina() {
       {mode === "planejar" ? (
         <div className="grid lg:grid-cols-2 gap-4 mb-4">
           <section className="card p-5">
-            <p className="font-mono text-[11px] tracking-widest uppercase text-danger mb-3">Ficou da semana passada · {leftover.length}</p>
+            <p className="font-mono text-[0.6875rem] tracking-widest uppercase text-danger mb-3">Ficou da semana passada · {leftover.length}</p>
             {!leftover.length ? <p className="text-sm text-fog py-4">Nada pendente da semana passada.</p> : (
               <ul className="divide-y divide-line/60">{leftover.map((t) => (
                 <li key={t.id} className="py-2.5 flex flex-wrap items-center gap-2">
-                  <Check t={t} /><span className="text-[15px] flex-1 min-w-[140px] truncate">{t.title}</span>
+                  <Check t={t} /><span className="text-[0.9375rem] flex-1 min-w-[8.75rem] truncate">{t.title}</span>
                   <Pill onClick={() => setDue([t.id], td)}>Para hoje</Pill>
                   {pick === t.id
                     ? <input type="date" autoFocus className="input !py-1 !w-auto text-xs" min={td} onChange={(e) => e.target.value && setDue([t.id], e.target.value)} onBlur={() => setPick(null)} />
@@ -86,12 +86,12 @@ export default function Rotina() {
             )}
           </section>
           <section className="card p-5">
-            <div className="flex items-center justify-between mb-3"><p className="font-mono text-[11px] tracking-widest uppercase text-fog">Vence nesta semana · {due.length}</p><Link href="/tarefas?view=semana" className="text-xs text-fog hover:text-mint">Ver na visão Semana</Link></div>
+            <div className="flex items-center justify-between mb-3"><p className="font-mono text-[0.6875rem] tracking-widest uppercase text-fog">Vence nesta semana · {due.length}</p><Link href="/tarefas?view=semana" className="text-xs text-fog hover:text-mint">Ver na visão Semana</Link></div>
             {!due.length ? <p className="text-sm text-fog py-4">Nada com prazo nesta semana.</p> : (
               <ul className="divide-y divide-line/60">{due.map((x, i) => (
                 <li key={i}><Link href={x.href} className="py-2.5 flex items-center gap-4 hover:text-mint">
-                  <span className={`font-mono text-[11px] w-8 ${x.d === td ? "text-mint" : "text-fog"}`}>{wd(x.d)}</span>
-                  <span className="text-[15px] flex-1 truncate">{x.title}</span><OriginTag tag={x.tag} />
+                  <span className={`font-mono text-[0.6875rem] w-8 ${x.d === td ? "text-mint" : "text-fog"}`}>{wd(x.d)}</span>
+                  <span className="text-[0.9375rem] flex-1 truncate">{x.title}</span><OriginTag tag={x.tag} />
                 </Link></li>
               ))}</ul>
             )}
@@ -100,18 +100,18 @@ export default function Rotina() {
       ) : (
         <div className="grid lg:grid-cols-3 gap-4 mb-4">
           <section className="card p-5">
-            <p className="font-mono text-[11px] tracking-widest uppercase text-fog">Concluídas na semana</p>
+            <p className="font-mono text-[0.6875rem] tracking-widest uppercase text-fog">Concluídas na semana</p>
             <p className="font-display text-4xl font-bold mt-2 tabular-nums text-mint">{doneWeek.length}</p>
             <ul className="mt-3 space-y-1 text-sm text-fog">{doneWeek.slice(0, 6).map((t) => <li key={t.id} className="truncate line-through">{t.title}</li>)}</ul>
           </section>
           <section className="card p-5">
-            <div className="flex items-center justify-between"><p className="font-mono text-[11px] tracking-widest uppercase text-fog">Ficaram abertas</p>
+            <div className="flex items-center justify-between"><p className="font-mono text-[0.6875rem] tracking-widest uppercase text-fog">Ficaram abertas</p>
               {openWeek.length > 0 && <button onClick={() => setDue(openWeek.map((t) => t.id), addDays(start, 7))} className="text-xs text-mint hover:underline">Jogar para a próxima semana</button>}</div>
             <p className="font-display text-4xl font-bold mt-2 tabular-nums">{openWeek.length}</p>
             <ul className="mt-3 space-y-1.5">{openWeek.slice(0, 6).map((t) => <li key={t.id} className="flex items-center gap-2 text-sm"><Check t={t} /><span className="truncate">{t.title}</span></li>)}</ul>
           </section>
           <section className="card p-5">
-            <p className="font-mono text-[11px] tracking-widest uppercase text-fog">Conteúdos da semana</p>
+            <p className="font-mono text-[0.6875rem] tracking-widest uppercase text-fog">Conteúdos da semana</p>
             <p className="font-display text-4xl font-bold mt-2 tabular-nums">{published.length}<span className="text-lg text-fog font-normal"> de {d.content.length}</span></p>
             <p className="text-sm text-fog mt-2">publicados entre {start.slice(8)}/{start.slice(5, 7)} e {end.slice(8)}/{end.slice(5, 7)}.</p>
           </section>
@@ -119,7 +119,7 @@ export default function Rotina() {
       )}
 
       <section className="card p-5">
-        <p className="font-mono text-[11px] tracking-widest uppercase text-fog mb-4">Rotinas</p>
+        <p className="font-mono text-[0.6875rem] tracking-widest uppercase text-fog mb-4">Rotinas</p>
         <RoutinesPanel wide spaces={d.spaces} statuses={d.statuses} tasks={d.tasks} today={td} onChanged={load} />
       </section>
     </>

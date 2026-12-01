@@ -85,7 +85,7 @@ export default async function AgencyHome() {
               <circle cx="64" cy="64" r={R} fill="none" stroke="var(--color-line)" strokeWidth="10" />
               <circle cx="64" cy="64" r={R} fill="none" stroke="var(--color-mint)" strokeWidth="10" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - Math.min(pct, 100) / 100)} />
             </svg>
-            <div className="absolute inset-0 grid place-items-center text-center"><div><p className="font-display text-3xl font-extrabold">{pct}%</p><p className="text-[10px] text-fog uppercase tracking-wider">da meta</p></div></div>
+            <div className="absolute inset-0 grid place-items-center text-center"><div><p className="font-display text-3xl font-extrabold">{pct}%</p><p className="text-[0.625rem] text-fog uppercase tracking-wider">da meta</p></div></div>
           </div>
         </div>
       </section>
@@ -113,19 +113,19 @@ export default async function AgencyHome() {
 
       <div className="grid lg:grid-cols-5 gap-5 mb-5">
         <section className="lg:col-span-3 card p-5">
-          <div className="flex items-center justify-between mb-5"><h2 className="secao-titulo"><span className="font-mono text-[11px] text-mint tracking-[.2em] mr-2.5 align-[3px]">01</span>Faturamento recebido</h2><Link href="/agency/financeiro" className="text-xs text-fog hover:text-mint">Financeiro</Link></div>
+          <div className="flex items-center justify-between mb-5"><h2 className="secao-titulo"><span className="font-mono text-[0.6875rem] text-mint tracking-[.2em] mr-2.5 align-[3px]">01</span>Faturamento recebido</h2><Link href="/agency/financeiro" className="text-xs text-fog hover:text-mint">Financeiro</Link></div>
           <div className="flex items-end gap-3 h-44">
             {byMonth.map(({ m, v }) => (
               <div key={m} className="flex-1 flex flex-col items-center gap-2 h-full justify-end">
-                <span className="text-[10px] font-mono text-fog">{v ? brlShort(v) : ""}</span>
+                <span className="text-[0.625rem] font-mono text-fog">{v ? brlShort(v) : ""}</span>
                 <div className={`w-full rounded-t-md ${m === today.slice(0, 7) ? "bg-mint" : "bg-slate"}`} style={{ height: `${Math.max(2, (v / maxM) * 100)}%` }} />
-                <span className="text-[11px] text-fog capitalize">{new Date(m + "-15").toLocaleDateString("pt-BR", { month: "short" })}</span>
+                <span className="text-[0.6875rem] text-fog capitalize">{new Date(m + "-15").toLocaleDateString("pt-BR", { month: "short" })}</span>
               </div>
             ))}
           </div>
         </section>
         <section className="lg:col-span-2 card p-5">
-          <h2 className="secao-titulo mb-4"><span className="font-mono text-[11px] text-mint tracking-[.2em] mr-2.5 align-[3px]">02</span>Melhores clientes</h2>
+          <h2 className="secao-titulo mb-4"><span className="font-mono text-[0.6875rem] text-mint tracking-[.2em] mr-2.5 align-[3px]">02</span>Melhores clientes</h2>
           {!top.length ? <p className="text-fog text-sm">Os clientes aparecem aqui conforme os recebimentos forem marcados como pagos.</p> : (
             <ul className="space-y-3">
               {top.map((t, i) => (
@@ -139,7 +139,7 @@ export default async function AgencyHome() {
 
       <div className="grid lg:grid-cols-3 gap-5">
         <section className="card p-5 lg:col-span-2">
-          <div className="flex items-center justify-between mb-4"><h2 className="secao-titulo"><span className="font-mono text-[11px] text-mint tracking-[.2em] mr-2.5 align-[3px]">03</span>Projetos em andamento</h2><Link href="/tarefas?view=projetos" className="text-xs text-fog hover:text-mint">Ver quadro</Link></div>
+          <div className="flex items-center justify-between mb-4"><h2 className="secao-titulo"><span className="font-mono text-[0.6875rem] text-mint tracking-[.2em] mr-2.5 align-[3px]">03</span>Projetos em andamento</h2><Link href="/tarefas?view=projetos" className="text-xs text-fog hover:text-mint">Ver quadro</Link></div>
           {!ativos.length ? <p className="text-fog text-sm py-6 text-center">Nenhum projeto ativo. <Link href="/tarefas?view=projetos" className="text-mint underline">Criar projeto</Link></p> : (
             <ul className="divide-y divide-line">
               {ativos.slice(0, 7).map((p: any) => {
@@ -157,17 +157,17 @@ export default async function AgencyHome() {
           )}
         </section>
         <section className="card p-5">
-          <div className="flex items-center justify-between mb-4"><h2 className="secao-titulo"><span className="font-mono text-[11px] text-mint tracking-[.2em] mr-2.5 align-[3px]">04</span>Próximos 14 dias</h2><Link href="/agenda" className="text-xs text-fog hover:text-mint">Agenda</Link></div>
+          <div className="flex items-center justify-between mb-4"><h2 className="secao-titulo"><span className="font-mono text-[0.6875rem] text-mint tracking-[.2em] mr-2.5 align-[3px]">04</span>Próximos 14 dias</h2><Link href="/agenda" className="text-xs text-fog hover:text-mint">Agenda</Link></div>
           {!events?.length ? <p className="text-fog text-sm">Nada agendado.</p> : (
             <ul className="space-y-2">
               {events.map((e) => { const k = EVENT_KINDS.find((x) => x.k === e.kind); return (
                 <li key={e.id} className="flex items-center gap-3 bg-panel2 rounded-lg px-3 py-2.5">
                   <span className="w-1 self-stretch rounded" style={{ background: k?.c }} />
-                  <div className="min-w-0 flex-1"><p className="text-sm truncate">{e.title}</p><p className="text-[11px] text-fog">{k?.l} · {new Date(e.starts_at).toLocaleString("pt-BR", { weekday: "short", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" })}</p></div>
+                  <div className="min-w-0 flex-1"><p className="text-sm truncate">{e.title}</p><p className="text-[0.6875rem] text-fog">{k?.l} · {new Date(e.starts_at).toLocaleString("pt-BR", { weekday: "short", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" })}</p></div>
                 </li>); })}
             </ul>
           )}
-          <p className="text-[11px] text-fog mt-4">Funil: {DEAL_STAGES.filter((d) => !["ganho", "perdido"].includes(d.k)).map((d) => `${d.l} ${(deals || []).filter((x) => x.stage === d.k).length}`).join(" · ")}</p>
+          <p className="text-[0.6875rem] text-fog mt-4">Funil: {DEAL_STAGES.filter((d) => !["ganho", "perdido"].includes(d.k)).map((d) => `${d.l} ${(deals || []).filter((x) => x.stage === d.k).length}`).join(" · ")}</p>
         </section>
       </div>
     </>

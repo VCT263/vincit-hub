@@ -41,7 +41,7 @@ export default function DiaNav() {
   const cur = { space: q.get("space"), projeto: q.get("projeto"), inbox: q.get("inbox"), view: q.get("view") };
   const isActive = (h: string) => (h === "/" ? path === "/" : path === h || path.startsWith(h + "/")) && !(h === "/tarefas" && (cur.space || cur.projeto || cur.inbox || cur.view === "projetos"));
   const sub = (active: boolean) => `flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-sm transition-colors ${active ? "relative text-white bg-white/[.05] [&>svg]:text-mint before:absolute before:left-0 before:top-2 before:bottom-2 before:w-0.5 before:rounded-full before:bg-mint" : "text-fog hover:text-paper hover:bg-panel2"}`;
-  const count = (n: number) => (n ? <span className="ml-auto text-[11px] font-mono text-fog">{n}</span> : null);
+  const count = (n: number) => (n ? <span className="ml-auto text-[0.6875rem] font-mono text-fog">{n}</span> : null);
 
   return (
     <>
@@ -53,11 +53,11 @@ export default function DiaNav() {
         <nav className="flex flex-col gap-0.5">
           {items.map(({ href, label, Icon }) => (
             <Link key={href} href={href} className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors ${isActive(href) ? "relative text-white bg-white/[.05] [&>svg]:text-mint before:absolute before:left-0 before:top-2 before:bottom-2 before:w-0.5 before:rounded-full before:bg-mint" : "text-fog hover:text-paper hover:bg-panel2"}`}>
-              <Icon className="w-[18px] h-[18px]" /> {label}
+              <Icon className="w-[1.125rem] h-[1.125rem]" /> {label}
               {href === "/tarefas" && count(open.filter((t) => !t.inbox).length)}
             </Link>
           ))}
-          <p className="text-[10px] uppercase tracking-widest text-fog/70 px-3 pt-4 pb-1 font-mono">Espaços</p>
+          <p className="text-[0.625rem] uppercase tracking-widest text-fog/70 px-3 pt-4 pb-1 font-mono">Espaços</p>
           <Link href="/tarefas?inbox=1" className={sub(onTasks && !!cur.inbox)}>
             <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinejoin="round"><path d="M3 13l3-8h12l3 8v6H3zM3 13h5l1 2h6l1-2h5" /></svg>
             Inbox {count(open.filter((t) => t.inbox).length)}
@@ -77,7 +77,7 @@ export default function DiaNav() {
             </Link>
           ))}
         </nav>
-        <p className="mt-auto pt-6 px-2 text-[11px] text-fog font-mono">VINCIT HUB</p>
+        <p className="mt-auto pt-6 px-2 text-[0.6875rem] text-fog font-mono">VINCIT HUB</p>
       </aside>
       <nav className="lg:hidden flex gap-2 overflow-x-auto scroll-thin px-4 py-3 border-b border-line">
         {items.map(({ href, label }) => (

@@ -14,7 +14,7 @@ const typeColor = (t: string) => ({ Reels: "#18F2B2", Carrossel: "#8fb0c4", Foto
 const firstSentence = (s: string) => (s.match(/^.*?[.!?](\s|$)/)?.[0] || s).trim();
 
 function Stat({ n, l }: { n: string; l: string }) {
-  return <div className="bg-panel2 rounded-xl px-3 py-2 text-center min-w-[72px]"><p className="font-display font-bold text-lg leading-none">{n}</p><p className="text-[10px] text-fog mt-1">{l}</p></div>;
+  return <div className="bg-panel2 rounded-xl px-3 py-2 text-center min-w-[4.5rem]"><p className="font-display font-bold text-lg leading-none">{n}</p><p className="text-[0.625rem] text-fog mt-1">{l}</p></div>;
 }
 
 /** miniatura do post quando a Meta devolve a mídia; senão, um bloco com a cor do formato */
@@ -96,9 +96,9 @@ export default function RefProfiles() {
           <button disabled={busy} className="btn btn-mint"><I.spark className="w-4 h-4" />{busy ? "Analisando… (até 1 min)" : "Analisar perfil"}</button>
         </div>
         <button type="button" onClick={() => setShowPaste(!showPaste)} className="text-xs text-fog hover:text-mint mt-3">{showPaste ? "− Ocultar material extra" : "+ Colar material extra (legendas, roteiros, transcrições)"}</button>
-        {showPaste && <textarea className="input min-h-[120px] mt-2" value={f.paste} onChange={(e) => setF({ ...f, paste: e.target.value })} placeholder="Opcional no YouTube. No Instagram, é necessário quando o perfil não é profissional ou sua conta não está conectada à Meta." />}
+        {showPaste && <textarea className="input min-h-[7.5rem] mt-2" value={f.paste} onChange={(e) => setF({ ...f, paste: e.target.value })} placeholder="Opcional no YouTube. No Instagram, é necessário quando o perfil não é profissional ou sua conta não está conectada à Meta." />}
         {err && <p className="text-danger text-sm mt-3">{err}</p>}
-        <p className="text-[11px] text-fog mt-3">Instagram: leitura automática de perfis profissionais usando sua conta conectada à Meta. YouTube: últimos 15 vídeos do canal com visualizações.</p>
+        <p className="text-[0.6875rem] text-fog mt-3">Instagram: leitura automática de perfis profissionais usando sua conta conectada à Meta. YouTube: últimos 15 vídeos do canal com visualizações.</p>
       </form>
 
       {!!list.length && (
@@ -139,13 +139,13 @@ export default function RefProfiles() {
                 <p className="label text-mint mb-0">O que mais funcionou nos últimos {bars.length} posts</p>
                 <div className="flex flex-wrap gap-1.5">{mix.map(([t, n]) => <span key={t} className="chip"><span className="w-2 h-2 rounded-full" style={{ background: typeColor(t) }} />{t} {Math.round((n / bars.length) * 100)}%</span>)}</div>
               </div>
-              <div className="flex items-end gap-[3px] h-28 bg-panel2 rounded-xl px-3 pt-3 pb-2">
+              <div className="flex items-end gap-[0.1875rem] h-28 bg-panel2 rounded-xl px-3 pt-3 pb-2">
                 {bars.map((b) => (
                   <a key={b.i} href={b.url} target="_blank" rel="noopener noreferrer" title={`${b.x.toFixed(1)}× a mediana · ${b.type} · ${b.date || ""}\n${b.title.slice(0, 120)}`}
-                    className="flex-1 min-w-[3px] rounded-t transition-opacity hover:opacity-100" style={{ height: `${Math.max(6, (b.x / maxX) * 100)}%`, background: typeColor(b.type), opacity: b.top ? 1 : 0.35 }} />
+                    className="flex-1 min-w-[0.1875rem] rounded-t transition-opacity hover:opacity-100" style={{ height: `${Math.max(6, (b.x / maxX) * 100)}%`, background: typeColor(b.type), opacity: b.top ? 1 : 0.35 }} />
                 ))}
               </div>
-              <p className="text-[11px] text-fog mt-1.5">Do mais antigo ao mais recente. Barras acesas são os destaques; passe o mouse para ver o post.</p>
+              <p className="text-[0.6875rem] text-fog mt-1.5">Do mais antigo ao mais recente. Barras acesas são os destaques; passe o mouse para ver o post.</p>
             </div>
           )}
 
@@ -156,7 +156,7 @@ export default function RefProfiles() {
                 <a key={i} href={t.it?.url} target="_blank" rel="noopener noreferrer" className="flex gap-3 rounded-xl border border-line bg-panel2 p-3 hover:border-mint-dim">
                   <Thumb it={t.it} />
                   <div className="min-w-0">
-                    <p className="font-display font-extrabold text-2xl text-mint leading-none">{t.x ? `${t.x.toFixed(1)}×` : `#${i + 1}`}<span className="text-[10px] font-mono text-fog font-normal ml-1.5">{t.it?.type}</span></p>
+                    <p className="font-display font-extrabold text-2xl text-mint leading-none">{t.x ? `${t.x.toFixed(1)}×` : `#${i + 1}`}<span className="text-[0.625rem] font-mono text-fog font-normal ml-1.5">{t.it?.type}</span></p>
                     <p className="text-xs text-fog line-clamp-1 mt-1">{t.it?.title || `Item ${t.n}`}</p>
                     <p className="text-sm mt-1 line-clamp-3">{t.por_que}</p>
                   </div>
@@ -171,7 +171,7 @@ export default function RefProfiles() {
               {Object.entries(a.estilo).map(([k, v]) => (
                 <details key={k} className="bg-panel2 rounded-xl p-3 group">
                   <summary className="cursor-pointer list-none">
-                    <p className="text-[10px] uppercase tracking-wide text-mint">{ESTILO[k] || k.replace("_", " ")}</p>
+                    <p className="text-[0.625rem] uppercase tracking-wide text-mint">{ESTILO[k] || k.replace("_", " ")}</p>
                     <p className="text-sm mt-1 line-clamp-3 group-open:line-clamp-none">{String(v)}</p>
                   </summary>
                 </details>
@@ -196,17 +196,17 @@ export default function RefProfiles() {
               return (
                 <div key={x.id} onClick={() => setSel(on ? sel.filter((y) => y !== x.id) : [...sel, x.id])} className={`rounded-xl border p-4 cursor-pointer transition-colors flex flex-col ${on ? "border-mint bg-mint/5" : "border-line bg-panel2 hover:border-slate"}`}>
                   <div className="flex items-center gap-2 mb-2">
-                    <span className={`w-5 h-5 rounded-md border grid place-items-center text-[11px] shrink-0 ${on ? "bg-mint border-mint text-ink" : "border-slate"}`}>{on && "✓"}</span>
-                    <span className="text-[10px] uppercase tracking-widest text-fog">{TIPOS[x.tipo] || x.tipo}</span>
+                    <span className={`w-5 h-5 rounded-md border grid place-items-center text-[0.6875rem] shrink-0 ${on ? "bg-mint border-mint text-ink" : "border-slate"}`}>{on && "✓"}</span>
+                    <span className="text-[0.625rem] uppercase tracking-widest text-fog">{TIPOS[x.tipo] || x.tipo}</span>
                   </div>
                   <p className="font-semibold leading-snug">{x.titulo}</p>
-                  {x.exemplo && <p className="font-display text-[15px] leading-snug mt-2 text-mint">“{x.exemplo}”</p>}
+                  {x.exemplo && <p className="font-display text-[0.9375rem] leading-snug mt-2 text-mint">“{x.exemplo}”</p>}
                   <details onClick={(e) => e.stopPropagation()} className="mt-auto pt-3 text-sm">
                     <summary className="cursor-pointer text-xs text-fog hover:text-mint w-fit">como adaptar</summary>
                     <div className="space-y-1.5 mt-2">
                       <p className="text-fog"><b className="text-paper/80 font-medium">Eles:</b> {x.o_que_eles_fazem}</p>
                       <p><b className="text-mint font-medium">Você:</b> {x.como_adaptar}</p>
-                      {card && <Link href={`/creator/laboratorio?tab=criar&carta=${card.id}`} className="inline-block text-[11px] text-mint hover:underline">Carta {card.n} · {card.name} → criar no Laboratório</Link>}
+                      {card && <Link href={`/creator/laboratorio?tab=criar&carta=${card.id}`} className="inline-block text-[0.6875rem] text-mint hover:underline">Carta {card.n} · {card.name} → criar no Laboratório</Link>}
                     </div>
                   </details>
                 </div>

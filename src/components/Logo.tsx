@@ -11,8 +11,8 @@ export default function Logo({ className = "h-6", brand, vincitOnly }: { classNa
   if (vincitOnly || !b?.logo) return <Vincit className={className} />;
   return (
     <span className="inline-flex items-center gap-2.5 shrink-0">
-      <img src={b.logo} alt={b.name || "Logo"} className={className + " w-auto max-w-[160px] object-contain object-left select-none"} draggable={false} />
-      <span className="flex items-center gap-1 text-[9px] uppercase tracking-wider text-fog/80 border-l border-line pl-2.5 leading-none whitespace-nowrap">by <Vincit className="h-2.5 opacity-80" /> <span className="font-mono">HUB</span></span>
+      <img src={b.logo} alt={b.name || "Logo"} className={className + " w-auto max-w-[10rem] object-contain object-left select-none"} draggable={false} />
+      <span className="flex items-center gap-1 text-[0.5625rem] uppercase tracking-wider text-fog/80 border-l border-line pl-2.5 leading-none whitespace-nowrap">by <Vincit className="h-2.5 opacity-80" /> <span className="font-mono">HUB</span></span>
     </span>
   );
 }

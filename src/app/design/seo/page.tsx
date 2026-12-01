@@ -120,9 +120,9 @@ function BuscaSeo() {
 
       {!f || !check ? <div className="card h-80 animate-pulse" /> : (
         <>
-          <section className="grid gap-3 md:grid-cols-[180px_1fr] mb-5">
+          <section className="grid gap-3 md:grid-cols-[11.25rem_1fr] mb-5">
             <div className="card p-5 flex flex-col justify-center">
-              <p className="font-mono text-[10px] uppercase tracking-widest text-fog">Ficha em dia</p>
+              <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog">Ficha em dia</p>
               <p className="font-display font-bold text-5xl mt-1">{check.nota}<span className="text-2xl text-fog">%</span></p>
               <p className="text-xs text-fog mt-1">{f.updated_at ? "Conta só o que já está feito" : "Ficha ainda não salva"}</p>
             </div>
@@ -148,11 +148,11 @@ function BuscaSeo() {
             if (!passos.length) return null;
             return (
               <section className="card p-4 sm:p-5 mb-5">
-                <p className="font-mono text-[11px] text-fog tracking-widest uppercase mb-3">Próximos passos · o que mais pesa primeiro</p>
+                <p className="font-mono text-[0.6875rem] text-fog tracking-widest uppercase mb-3">Próximos passos · o que mais pesa primeiro</p>
                 <ol className="grid md:grid-cols-3 gap-3">
                   {passos.map((x, i) => (
                     <li key={x.canal + x.id} className="rounded-xl bg-panel2 p-3">
-                      <p className="font-mono text-[11px] text-mint">0{i + 1} · {x.canal}</p>
+                      <p className="font-mono text-[0.6875rem] text-mint">0{i + 1} · {x.canal}</p>
                       <p className="text-sm font-medium mt-1">{x.texto}</p>
                       {x.dica && <p className="text-xs text-fog mt-1">{x.dica}</p>}
                     </li>
@@ -202,7 +202,7 @@ function BuscaSeo() {
                         <input className="input" value={p.pergunta} placeholder="Pergunta" onChange={(e) => muda({ perguntas: f.perguntas.map((x, j) => (j === i ? { ...x, pergunta: e.target.value } : x)) })} />
                         <button onClick={() => muda({ perguntas: f.perguntas.filter((_, j) => j !== i) })} className="text-fog hover:text-white px-2" aria-label="Tirar pergunta"><I.trash className="w-4 h-4" /></button>
                       </div>
-                      <textarea className="input !min-h-[70px]" value={p.resposta || ""} placeholder="Resposta de 2 a 4 frases, com dado concreto" onChange={(e) => muda({ perguntas: f.perguntas.map((x, j) => (j === i ? { ...x, resposta: e.target.value } : x)) })} />
+                      <textarea className="input !min-h-[4.375rem]" value={p.resposta || ""} placeholder="Resposta de 2 a 4 frases, com dado concreto" onChange={(e) => muda({ perguntas: f.perguntas.map((x, j) => (j === i ? { ...x, resposta: e.target.value } : x)) })} />
                     </div>
                   ))}
                   <button onClick={() => muda({ perguntas: [...f.perguntas, { pergunta: "", resposta: "" }] })} className="btn btn-ghost btn-sm self-start"><I.plus className="w-3.5 h-3.5" />Pergunta</button>
@@ -231,14 +231,14 @@ function BuscaSeo() {
             <aside className="flex flex-col gap-3 min-w-0">
               {check.canais.map((c) => (
                 <div key={c.k} className="card p-4">
-                  <p className="font-mono text-[11px] text-fog tracking-widest uppercase mb-2">{c.nome}</p>
+                  <p className="font-mono text-[0.6875rem] text-fog tracking-widest uppercase mb-2">{c.nome}</p>
                   <ul className="flex flex-col gap-1.5">
                     {c.itens.map((it) => (
-                      <li key={it.id} className="text-[13px] flex gap-2 items-start" title={it.dica}>
+                      <li key={it.id} className="text-[0.8125rem] flex gap-2 items-start" title={it.dica}>
                         {it.manual
                           ? <input type="checkbox" className="mt-0.5 accent-[var(--color-mint)]" checked={it.ok} onChange={(e) => marcar(c.k, it.id, e.target.checked)} aria-label={it.texto} />
                           : <span className={`mt-1.5 w-2 h-2 rounded-full shrink-0 ${it.ok ? "bg-mint" : "bg-[#f2c46d]"}`} />}
-                        <span className={it.ok ? "" : "text-fog"}>{it.texto}{it.dica && !it.ok && <span className="block text-[11px] text-fog/80">{it.dica}</span>}</span>
+                        <span className={it.ok ? "" : "text-fog"}>{it.texto}{it.dica && !it.ok && <span className="block text-[0.6875rem] text-fog/80">{it.dica}</span>}</span>
                       </li>
                     ))}
                   </ul>
@@ -247,17 +247,17 @@ function BuscaSeo() {
 
               <div className="card p-4">
                 <div className="flex items-center justify-between gap-2 mb-2">
-                  <p className="font-mono text-[11px] text-fog tracking-widest uppercase">Search Console</p>
+                  <p className="font-mono text-[0.6875rem] text-fog tracking-widest uppercase">Search Console</p>
                   <button onClick={atualizarConsole} disabled={sc.busy || !f.negocio?.site} className="btn btn-ghost btn-sm">{sc.busy ? "Lendo…" : "Atualizar"}</button>
                 </div>
                 {sc.erro && <p className="text-xs text-[#f2c46d] mb-2">{sc.erro} {sc.conectar && <a href={sc.conectar} className="text-mint underline">Conectar</a>}</p>}
                 {!f.negocio?.site ? <p className="text-sm text-fog">Salve o site na aba Negócio para ler as buscas do Google.</p>
                   : !f.console ? <p className="text-sm text-fog">Mostra por quais buscas o site aparece, em que posição e quantos cliques teve. Grátis.</p> : (() => {
                     const op = oportunidades(f.console);
-                    const linha = (x: any) => <li key={x.termo} className="flex justify-between gap-2 text-[12.5px]"><span className="truncate">{x.termo}</span><span className="font-mono text-fog shrink-0">{x.impressoes} imp · pos {x.posicao}</span></li>;
+                    const linha = (x: any) => <li key={x.termo} className="flex justify-between gap-2 text-[0.7812rem]"><span className="truncate">{x.termo}</span><span className="font-mono text-fog shrink-0">{x.impressoes} imp · pos {x.posicao}</span></li>;
                     return (
                       <div className="flex flex-col gap-3">
-                        <p className="text-[11px] text-fog">{f.console.de} a {f.console.ate} · {f.console.consultas.length} consultas</p>
+                        <p className="text-[0.6875rem] text-fog">{f.console.de} a {f.console.ate} · {f.console.consultas.length} consultas</p>
                         <div><p className="text-xs font-medium mb-1">Mais vistas</p><ul className="flex flex-col gap-0.5">{f.console.consultas.slice(0, 6).map(linha)}</ul></div>
                         {op.quase_no_topo.length > 0 && <div><p className="text-xs font-medium mb-1">Quase no topo (posição 4 a 15)</p><ul className="flex flex-col gap-0.5">{op.quase_no_topo.slice(0, 5).map(linha)}</ul></div>}
                         {op.ctr_baixo.length > 0 && <div><p className="text-xs font-medium mb-1">No topo, mas pouco clique: rever título e descrição</p><ul className="flex flex-col gap-0.5">{op.ctr_baixo.slice(0, 5).map(linha)}</ul></div>}
@@ -267,16 +267,16 @@ function BuscaSeo() {
               </div>
 
               <div className="card p-4">
-                <p className="font-mono text-[11px] text-fog tracking-widest uppercase mb-2">Páginas do perfil</p>
+                <p className="font-mono text-[0.6875rem] text-fog tracking-widest uppercase mb-2">Páginas do perfil</p>
                 {!ctx.paginas?.length ? <p className="text-sm text-fog">Nenhuma ainda. <Link href="/design/paginas" className="text-mint">Criar página</Link></p> : (
                   <ul className="flex flex-col gap-1">
                     {ctx.paginas.flatMap((p) => p.telas.map((t) => {
                       const its = checarTela(p.seo?.[t.slug], t.html, f.termos), ok = its.filter((x) => x.ok).length;
                       return (
                         <li key={p.id + t.slug}>
-                          <Link href={`/design/paginas/${p.id}?tela=${t.slug}`} className="flex justify-between gap-2 text-[13px] px-2 py-1.5 rounded-lg hover:bg-panel2">
+                          <Link href={`/design/paginas/${p.id}?tela=${t.slug}`} className="flex justify-between gap-2 text-[0.8125rem] px-2 py-1.5 rounded-lg hover:bg-panel2">
                             <span className="truncate">{p.title} · {t.nome}</span>
-                            <span className={`font-mono text-[11px] ${ok === its.length ? "text-mint" : "text-fog"}`}>{ok}/{its.length}</span>
+                            <span className={`font-mono text-[0.6875rem] ${ok === its.length ? "text-mint" : "text-fog"}`}>{ok}/{its.length}</span>
                           </Link>
                         </li>
                       );

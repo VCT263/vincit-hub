@@ -28,5 +28,5 @@ export function toHtml(md: string) {
   return out;
 }
 export default function Markdown({ text }: { text: string }) {
-  return <div className="md text-[14px]" dangerouslySetInnerHTML={{ __html: toHtml(text) }} />;
+  return <div className="md text-[0.875rem]" dangerouslySetInnerHTML={{ __html: toHtml(text) }} />;
 }

@@ -95,7 +95,7 @@ export default function Projeto() {
       <Link href={`/tarefas?projeto=${id}`} className="inline-flex items-center gap-2 text-sm text-fog hover:text-paper mb-6"><I.back className="w-4 h-4" />Tarefas do projeto</Link>
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 rise">
         <div>
-          <p className="font-mono text-[11px] text-mint tracking-widest uppercase">{p.type || "Projeto"}</p>
+          <p className="font-mono text-[0.6875rem] text-mint tracking-widest uppercase">{p.type || "Projeto"}</p>
           <h1 className="font-display text-3xl md:text-4xl font-extrabold tracking-tight mt-1">{p.title}</h1>
           <p className="text-fog mt-1 text-sm">{p.ag_clients?.name || "Sem cliente"} · prazo <span className={late ? "text-danger" : ""}>{dt(p.due_date)}</span>{p.responsible ? ` · ${p.responsible}` : ""}</p>
         </div>
@@ -104,7 +104,7 @@ export default function Projeto() {
       {msg && <div className="card px-4 py-3 mb-5 text-sm text-mint border-mint-dim flex justify-between gap-3">{msg}<button onClick={() => setMsg(null)} className="text-fog">×</button></div>}
 
       <div className="card p-2 mb-5 overflow-x-auto scroll-thin">
-        <div className="flex min-w-[640px]">
+        <div className="flex min-w-[40rem]">
           {PROJECT_STAGES.map((st, i) => (
             <button key={st.k} onClick={() => setStage(st.k)} className={`flex-1 px-3 py-2.5 rounded-lg text-xs font-medium transition-colors ${i === stageIdx ? "bg-mint text-black" : i < stageIdx ? "text-mint" : "text-fog hover:text-paper"}`}>
               {i < stageIdx ? "✓ " : ""}{st.l}
@@ -175,9 +175,9 @@ export default function Projeto() {
             <ol className="relative border-l border-line ml-2 space-y-4">
               {events.map((e) => (
                 <li key={e.id} className="pl-4 relative">
-                  <span className={`absolute -left-[5px] top-1.5 w-2.5 h-2.5 rounded-full ${e.kind === "cliente" ? "bg-mint" : e.kind === "entrega" ? "bg-[#8fb0c4]" : "bg-line"}`} />
+                  <span className={`absolute -left-[0.3125rem] top-1.5 w-2.5 h-2.5 rounded-full ${e.kind === "cliente" ? "bg-mint" : e.kind === "entrega" ? "bg-[#8fb0c4]" : "bg-line"}`} />
                   <p className="text-sm">{e.kind === "cliente" && <span className="text-mint font-medium">{e.author}: </span>}{e.text}</p>
-                  <p className="text-[11px] text-fog">{new Date(e.created_at).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}</p>
+                  <p className="text-[0.6875rem] text-fog">{new Date(e.created_at).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}</p>
                 </li>
               ))}
               {!events.length && <p className="text-fog text-sm pl-4">Sem registros ainda.</p>}
@@ -190,7 +190,7 @@ export default function Projeto() {
             <h2 className="font-display font-bold text-lg mb-3">Financeiro do projeto</h2>
             <div className="grid grid-cols-2 gap-2 mb-4 text-center">
               {[["Valor", brl(p.value)], ["Recebido", brl(received)], ["Custos", brl(costs)], ["Margem", brl((Number(p.value) || billed) - costs)]].map(([k, v]) => (
-                <div key={k} className="bg-panel2 rounded-lg py-2.5"><p className="font-mono text-xs">{v}</p><p className="text-[11px] text-fog mt-0.5">{k}</p></div>
+                <div key={k} className="bg-panel2 rounded-lg py-2.5"><p className="font-mono text-xs">{v}</p><p className="text-[0.6875rem] text-fog mt-0.5">{k}</p></div>
               ))}
             </div>
             <ul className="space-y-1.5 mb-3">

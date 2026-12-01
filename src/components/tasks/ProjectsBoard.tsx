@@ -56,13 +56,13 @@ export default function ProjectsBoard({ onChanged }: { onChanged?: () => void })
       {p.error && <p className="text-danger text-sm mb-4">{p.error}</p>}
 
       {view === "quadro" ? (
-        <div className="grid grid-flow-col auto-cols-[minmax(250px,1fr)] gap-3 overflow-x-auto scroll-thin pb-4 -mx-4 px-4 md:mx-0 md:px-0">
+        <div className="grid grid-flow-col auto-cols-[minmax(15.625rem,1fr)] gap-3 overflow-x-auto scroll-thin pb-4 -mx-4 px-4 md:mx-0 md:px-0">
           {PROJECT_STAGES.map((s) => {
             const col = p.rows.filter((x) => x.stage === s.k);
             const total = col.reduce((a, x) => a + Number(x.value || 0), 0);
             return (
-              <div key={s.k} onDragOver={(e) => e.preventDefault()} onDrop={() => drag && move(drag, s.k)} className="bg-panel/60 border border-line rounded-2xl p-3 min-h-[420px]">
-                <div className="flex items-center justify-between px-1 mb-3"><p className="font-display font-bold text-sm">{s.l}</p><span className="font-mono text-[11px] text-fog">{col.length}{total ? ` · ${brlShort(total)}` : ""}</span></div>
+              <div key={s.k} onDragOver={(e) => e.preventDefault()} onDrop={() => drag && move(drag, s.k)} className="bg-panel/60 border border-line rounded-2xl p-3 min-h-[26.25rem]">
+                <div className="flex items-center justify-between px-1 mb-3"><p className="font-display font-bold text-sm">{s.l}</p><span className="font-mono text-[0.6875rem] text-fog">{col.length}{total ? ` · ${brlShort(total)}` : ""}</span></div>
                 <div className="space-y-2">
                   {col.map((x) => {
                     const late = x.due_date && x.due_date < t && x.stage !== "entregue";
@@ -91,7 +91,7 @@ export default function ProjectsBoard({ onChanged }: { onChanged?: () => void })
         </div>
       ) : (
         <div className="card overflow-x-auto scroll-thin">
-          <table className="w-full text-sm min-w-[720px]">
+          <table className="w-full text-sm min-w-[45rem]">
             <thead><tr className="text-left text-fog text-xs border-b border-line">{["Projeto", "Cliente", "Etapa", "Responsável", "Prazo", "Valor"].map((h) => <th key={h} className="p-3 font-normal">{h}</th>)}</tr></thead>
             <tbody>{p.rows.map((x) => (
               <tr key={x.id} className="border-b border-line/60 hover:bg-panel2/50 cursor-pointer" onClick={() => router.push(`/tarefas?projeto=${x.id}`)}>

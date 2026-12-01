@@ -16,14 +16,14 @@ export default function Solicitacoes() {
   return (
     <section className="mb-8 rise">
       <div className="flex items-center gap-3 mb-3">
-        <p className="font-mono text-[11px] text-mint tracking-widest uppercase">Solicitações recebidas{rows.length ? ` · ${rows.length}` : ""}</p>
+        <p className="font-mono text-[0.6875rem] text-mint tracking-widest uppercase">Solicitações recebidas{rows.length ? ` · ${rows.length}` : ""}</p>
         <Link href="/design/briefings" className="text-xs text-fog hover:text-paper ml-auto">{aguardando ? `${aguardando} aguardando o cliente · ` : ""}ver briefings →</Link>
       </div>
       {!rows.length ? <p className="card p-4 text-sm text-fog">Nenhum briefing novo. Assim que o cliente responder, ele aparece aqui.</p> : (
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {rows.map((b) => (
             <Link key={b.id} href={`/design/briefings/${b.id}`} className="card p-4 border-mint-dim hover:border-mint transition-colors block">
-              <div className="flex items-center gap-2"><span className="w-2 h-2 rounded-full bg-mint" /><p className="text-[11px] text-fog">Briefing respondido{b.answered_at ? ` · ${new Date(b.answered_at).toLocaleDateString("pt-BR")}` : ""}</p></div>
+              <div className="flex items-center gap-2"><span className="w-2 h-2 rounded-full bg-mint" /><p className="text-[0.6875rem] text-fog">Briefing respondido{b.answered_at ? ` · ${new Date(b.answered_at).toLocaleDateString("pt-BR")}` : ""}</p></div>
               <p className="font-display text-lg font-bold mt-2 truncate">{b.marca || b.title}</p>
               <p className="text-xs text-fog mt-0.5 truncate">{b.respondent || b.client_name || "Cliente"}</p>
               {b.nao_quer && <p className="text-xs mt-3 line-clamp-2 border-l-2 border-danger pl-2"><span className="text-danger">Não quer:</span> {b.nao_quer}</p>}

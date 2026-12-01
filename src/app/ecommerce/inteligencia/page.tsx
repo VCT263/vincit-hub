@@ -91,18 +91,18 @@ function Persona({ D, save, profile }: { D: any; save: (p: any) => void; profile
       </section>
       <aside className="space-y-4">
         <section className="card p-5">
-          <p className="font-mono text-[10px] uppercase tracking-widest text-mint">Retrato</p>
+          <p className="font-mono text-[0.625rem] uppercase tracking-widest text-mint">Retrato</p>
           <div className="flex items-center gap-3 mt-3">
             <span className="w-12 h-12 rounded-full bg-mint/15 text-mint grid place-items-center font-display font-bold text-lg">{(p.nome || "?").replace(/^a\s+/i, "").slice(0, 1).toUpperCase()}</span>
             <div><p className="font-display font-bold text-lg">{p.nome || "Sem nome ainda"}</p><p className="text-xs text-fog">{p.idade || profile?.publico || "preencha ao lado"}</p></div>
           </div>
           <div className="h-1.5 rounded-full bg-line mt-4 overflow-hidden"><div className="h-full bg-mint" style={{ width: `${(filled / PERSONA.length) * 100}%` }} /></div>
-          <p className="text-[11px] text-fog mt-1">{filled}/{PERSONA.length} respostas</p>
+          <p className="text-[0.6875rem] text-fog mt-1">{filled}/{PERSONA.length} respostas</p>
         </section>
         <section className="card p-5">
-          <p className="font-mono text-[10px] uppercase tracking-widest text-fog mb-2">Pautas que saem daqui</p>
+          <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog mb-2">Pautas que saem daqui</p>
           {ideas.length ? <ul className="space-y-2 text-sm">{ideas.map((x, i) => <li key={i} className="flex gap-2"><I.spark className="w-4 h-4 text-mint shrink-0 mt-0.5" />{x}</li>)}</ul> : <p className="text-sm text-fog">Responda dores, objeções, ocasiões e gatilhos para virar pauta de conteúdo.</p>}
-          <p className="text-[11px] text-fog mt-3">As campanhas pedidas ao Claude no chat usam esta persona.</p>
+          <p className="text-[0.6875rem] text-fog mt-3">As campanhas pedidas ao Claude no chat usam esta persona.</p>
         </section>
       </aside>
     </div>
@@ -124,9 +124,9 @@ function Mix({ D, save, buyCap }: { D: any; save: (p: any) => void; buyCap: numb
   return (
     <div className="grid lg:grid-cols-[1fr_340px] gap-4 items-start">
       <section className="card p-5 overflow-x-auto">
-        <p className="font-mono text-[10px] uppercase tracking-widest text-fog mb-3">Compra planejada por categoria</p>
-        <table className="w-full text-sm min-w-[640px]">
-          <thead><tr className="text-left text-[11px] text-fog"><th className="pb-2 pr-2 font-normal">Categoria</th><th className="pb-2 pr-2 font-normal">Tipo</th><th className="pb-2 pr-2 font-normal">Peças</th><th className="pb-2 pr-2 font-normal">Custo un.</th><th className="pb-2 pr-2 font-normal">Preço un.</th><th className="pb-2 pr-2 font-normal text-right">Investimento</th><th className="pb-2 pr-2 font-normal text-right">Markup</th><th /></tr></thead>
+        <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog mb-3">Compra planejada por categoria</p>
+        <table className="w-full text-sm min-w-[40rem]">
+          <thead><tr className="text-left text-[0.6875rem] text-fog"><th className="pb-2 pr-2 font-normal">Categoria</th><th className="pb-2 pr-2 font-normal">Tipo</th><th className="pb-2 pr-2 font-normal">Peças</th><th className="pb-2 pr-2 font-normal">Custo un.</th><th className="pb-2 pr-2 font-normal">Preço un.</th><th className="pb-2 pr-2 font-normal text-right">Investimento</th><th className="pb-2 pr-2 font-normal text-right">Markup</th><th /></tr></thead>
           <tbody>
             {rows.map((r) => (
               <tr key={r.id} className="border-t border-line">
@@ -147,7 +147,7 @@ function Mix({ D, save, buyCap }: { D: any; save: (p: any) => void; buyCap: numb
       </section>
       <aside className="space-y-4">
         <section className="card p-5">
-          <p className="font-mono text-[10px] uppercase tracking-widest text-fog mb-3">Pirâmide da coleção</p>
+          <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog mb-3">Pirâmide da coleção</p>
           <div className="space-y-3">
             {byTipo.slice().reverse().map(({ t, p, share }) => {
               const [l, target, hint] = TIPOS[t], off = tot.pecas ? share - target : 0;
@@ -155,15 +155,15 @@ function Mix({ D, save, buyCap }: { D: any; save: (p: any) => void; buyCap: numb
                 <div key={t}>
                   <div className="flex justify-between text-sm"><span className="font-semibold">{l}</span><span className="tabular-nums">{pct(share)} <span className="text-fog text-xs">ideal ~{target}%</span></span></div>
                   <div className="relative h-2 rounded-full bg-line mt-1 overflow-hidden"><div className="h-full bg-mint" style={{ width: `${Math.min(100, share)}%` }} /><span className="absolute top-0 h-full w-0.5 bg-paper/70" style={{ left: `${target}%` }} /></div>
-                  <p className="text-[11px] text-fog mt-0.5">{p} peças · {hint}{tot.pecas && Math.abs(off) >= 10 ? (off > 0 ? " · acima do ideal" : " · abaixo do ideal") : ""}</p>
+                  <p className="text-[0.6875rem] text-fog mt-0.5">{p} peças · {hint}{tot.pecas && Math.abs(off) >= 10 ? (off > 0 ? " · acima do ideal" : " · abaixo do ideal") : ""}</p>
                 </div>
               );
             })}
           </div>
-          <p className="text-[11px] text-fog mt-3">Proporção de referência do varejo de moda; ajuste ao perfil da loja.</p>
+          <p className="text-[0.6875rem] text-fog mt-3">Proporção de referência do varejo de moda; ajuste ao perfil da loja.</p>
         </section>
         <section className="card p-5 text-sm space-y-2">
-          <p className="font-mono text-[10px] uppercase tracking-widest text-fog">Contra o teto de compra</p>
+          <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog">Contra o teto de compra</p>
           <div className="flex justify-between"><span className="text-fog">Investimento planejado</span><span className="tabular-nums">{brl(tot.custo)}</span></div>
           <div className="flex justify-between"><span className="text-fog">Teto do mês (Plano)</span><span className="tabular-nums">{brl(buyCap)}</span></div>
           {buyCap != null && tot.custo > 0 && <p className={tot.custo > buyCap ? "text-danger" : "text-mint"}>{tot.custo > buyCap ? `Passa ${brl(tot.custo - buyCap)} do teto` : `Sobra ${brl(buyCap - tot.custo)}`}</p>}
@@ -192,7 +192,7 @@ function Pricing({ D, save }: { D: any; save: (p: any) => void }) {
   return (
     <div className="grid lg:grid-cols-[1fr_380px] gap-4 items-start">
       <section className="card p-5">
-        <p className="font-mono text-[10px] uppercase tracking-widest text-fog mb-3">Calculadora</p>
+        <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog mb-3">Calculadora</p>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           {field("custo", "Custo da peça R$")}
           {field("markup", "Markup (×)", true)}
@@ -202,18 +202,18 @@ function Pricing({ D, save }: { D: any; save: (p: any) => void }) {
           {field("cartao", "Taxa cartão %", true)}
           {field("comissao", "Comissão %", true)}
         </div>
-        <p className="text-[11px] text-fog mt-2">Markup, imposto, taxas e extras ficam salvos como padrão da loja. Se preencher o preço, ele vale no lugar do markup.</p>
+        <p className="text-[0.6875rem] text-fog mt-2">Markup, imposto, taxas e extras ficam salvos como padrão da loja. Se preencher o preço, ele vale no lugar do markup.</p>
         <div className="grid grid-cols-3 gap-3 mt-5">
-          <div className="rounded-xl bg-panel2 p-4"><p className="text-[11px] text-fog">Preço</p><p className="font-display text-2xl font-extrabold tabular-nums">{brl(preco)}</p></div>
-          <div className="rounded-xl bg-panel2 p-4"><p className="text-[11px] text-fog">Sobra por peça</p><p className={`font-display text-2xl font-extrabold tabular-nums ${m0 != null && m0 < 0 ? "text-danger" : ""}`}>{brl(m0)}</p><p className="text-[11px] text-fog">{preco && m0 != null ? `${pct((m0 / preco) * 100)} do preço` : ""}</p></div>
-          <div className="rounded-xl bg-panel2 p-4"><p className="text-[11px] text-fog">Desconto máximo</p><p className="font-display text-2xl font-extrabold tabular-nums">{maxDisc != null ? pct(Math.max(0, maxDisc)) : "–"}</p><p className="text-[11px] text-fog">antes de ficar no prejuízo</p></div>
+          <div className="rounded-xl bg-panel2 p-4"><p className="text-[0.6875rem] text-fog">Preço</p><p className="font-display text-2xl font-extrabold tabular-nums">{brl(preco)}</p></div>
+          <div className="rounded-xl bg-panel2 p-4"><p className="text-[0.6875rem] text-fog">Sobra por peça</p><p className={`font-display text-2xl font-extrabold tabular-nums ${m0 != null && m0 < 0 ? "text-danger" : ""}`}>{brl(m0)}</p><p className="text-[0.6875rem] text-fog">{preco && m0 != null ? `${pct((m0 / preco) * 100)} do preço` : ""}</p></div>
+          <div className="rounded-xl bg-panel2 p-4"><p className="text-[0.6875rem] text-fog">Desconto máximo</p><p className="font-display text-2xl font-extrabold tabular-nums">{maxDisc != null ? pct(Math.max(0, maxDisc)) : "–"}</p><p className="text-[0.6875rem] text-fog">antes de ficar no prejuízo</p></div>
         </div>
         {preco && c.custo != null ? (
           <div className="mt-5">
             <p className="text-xs text-fog mb-2">Se der desconto</p>
             <div className="divide-y divide-line text-sm">
               {[10, 20, 30, 40, 50].map((d) => { const p = preco * (1 - d / 100), m = margin(p)!; return (
-                <div key={d} className="py-1.5 grid grid-cols-[60px_1fr_1fr_1fr] gap-2 tabular-nums"><span className="text-fog">{d}%</span><span>{brl(p)}</span><span className={m < 0 ? "text-danger" : ""}>sobra {brl(m)}</span><span className="text-fog">{pct((m / p) * 100)}</span></div>
+                <div key={d} className="py-1.5 grid grid-cols-[3.75rem_1fr_1fr_1fr] gap-2 tabular-nums"><span className="text-fog">{d}%</span><span>{brl(p)}</span><span className={m < 0 ? "text-danger" : ""}>sobra {brl(m)}</span><span className="text-fog">{pct((m / p) * 100)}</span></div>
               ); })}
             </div>
             <form onSubmit={(e) => { e.preventDefault(); if (!name.trim()) return; save({ products: [{ id: rid(), nome: name.trim(), custo: c.custo, preco, sobra: m0 }, ...products].slice(0, 60) }); setName(""); }} className="flex gap-2 mt-4">
@@ -223,12 +223,12 @@ function Pricing({ D, save }: { D: any; save: (p: any) => void }) {
         ) : null}
       </section>
       <aside className="card p-5">
-        <p className="font-mono text-[10px] uppercase tracking-widest text-fog mb-3">Peças calculadas ({products.length})</p>
+        <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog mb-3">Peças calculadas ({products.length})</p>
         {products.length === 0 && <p className="text-sm text-fog">Guarde aqui as peças que você calculou para consultar na hora da compra ou da liquidação.</p>}
         <div className="divide-y divide-line">
           {products.map((x) => (
             <div key={x.id} className="py-2 flex items-center gap-2 text-sm">
-              <div className="flex-1 min-w-0"><p className="truncate">{x.nome}</p><p className="text-[11px] text-fog tabular-nums">custo {brl(x.custo)} · preço {brl(x.preco)} · sobra {brl(x.sobra)}</p></div>
+              <div className="flex-1 min-w-0"><p className="truncate">{x.nome}</p><p className="text-[0.6875rem] text-fog tabular-nums">custo {brl(x.custo)} · preço {brl(x.preco)} · sobra {brl(x.sobra)}</p></div>
               <button onClick={() => save({ products: products.filter((y) => y.id !== x.id) })} className="text-fog hover:text-danger" aria-label="Remover"><I.trash className="w-4 h-4" /></button>
             </div>
           ))}
@@ -257,14 +257,14 @@ function Competitors({ D, save }: { D: any; save: (p: any) => void }) {
               <div key={k}><label className="label">{l}</label>{k === "insta" || k === "faixa" ? <input className="input text-sm" defaultValue={x[k] || ""} onBlur={(e) => upd(x.id, k, e.target.value)} /> : <textarea rows={2} className="input !min-h-0 text-sm" defaultValue={x[k] || ""} onBlur={(e) => upd(x.id, k, e.target.value)} />}</div>
             ))}
             <div className="flex items-center justify-between pt-1">
-              <p className="text-[11px] text-fog">{x.visto ? `atualizado em ${x.visto.split("-").reverse().join("/")}` : ""}</p>
+              <p className="text-[0.6875rem] text-fog">{x.visto ? `atualizado em ${x.visto.split("-").reverse().join("/")}` : ""}</p>
               {x.insta && <a href={`https://instagram.com/${String(x.insta).replace(/^@/, "").replace(/^https?:\/\/(www\.)?instagram\.com\//, "")}`} target="_blank" rel="noreferrer" className="text-xs text-mint">Abrir perfil →</a>}
             </div>
           </section>
         ))}
-        <button onClick={() => set([...xs, { id: rid(), visto: todayBR() }])} className="card p-5 grid place-items-center text-fog hover:text-paper min-h-[160px]"><span className="flex items-center gap-2"><I.plus className="w-4 h-4" />Concorrente</span></button>
+        <button onClick={() => set([...xs, { id: rid(), visto: todayBR() }])} className="card p-5 grid place-items-center text-fog hover:text-paper min-h-[10rem]"><span className="flex items-center gap-2"><I.plus className="w-4 h-4" />Concorrente</span></button>
       </div>
-      <p className="text-[11px] text-fog mt-3">Reveja uma vez por mês: vitrine, preço, coleção nova e o que mais engaja no Instagram deles.</p>
+      <p className="text-[0.6875rem] text-fog mt-3">Reveja uma vez por mês: vitrine, preço, coleção nova e o que mais engaja no Instagram deles.</p>
     </>
   );
 }

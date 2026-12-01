@@ -108,9 +108,9 @@ export default function SymbolStep({ d, set, go }: StepProps) {
       <div className="flex flex-wrap items-center gap-1.5 mt-2">
         <button onClick={() => mark(l.id, 1)} className={`chip !px-2.5 !py-1 ${l.like === 1 ? "chip-mint" : ""}`} aria-pressed={l.like === 1}>♥ Gostei</button>
         <button onClick={() => mark(l.id, -1)} className={`chip !px-2.5 !py-1 ${l.like === -1 ? "!border-danger !text-danger" : ""}`} aria-pressed={l.like === -1}>Não</button>
-        <p className="ml-auto font-mono text-[10px] text-fog/70 uppercase text-right">{l.source === "claude" ? "Claude" : l.source === "upload" ? "Arquivo" : "Construtor"}{l.leva ? ` · leva ${l.leva}` : ""}</p>
+        <p className="ml-auto font-mono text-[0.625rem] text-fog/70 uppercase text-right">{l.source === "claude" ? "Claude" : l.source === "upload" ? "Arquivo" : "Construtor"}{l.leva ? ` · leva ${l.leva}` : ""}</p>
       </div>
-      {l.base && <p className="text-[11px] text-fog/80 mt-1">carrega: {l.base}</p>}
+      {l.base && <p className="text-[0.6875rem] text-fog/80 mt-1">carrega: {l.base}</p>}
     </div>
   </div>
   );
@@ -118,11 +118,11 @@ export default function SymbolStep({ d, set, go }: StepProps) {
     const nao = list.filter((l) => l.like === -1);
     return list.length > 0 && (
       <>
-        <p className="font-mono text-[10px] uppercase tracking-widest text-fog pt-2">{what} · {list.length - nao.length} <span className="normal-case tracking-normal">(gostei primeiro, depois as novas; a estrela marca o escolhido)</span></p>
+        <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog pt-2">{what} · {list.length - nao.length} <span className="normal-case tracking-normal">(gostei primeiro, depois as novas; a estrela marca o escolhido)</span></p>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">{[...list.filter((l) => l.like === 1), ...list.filter((l) => !l.like)].map(card)}</div>
         {nao.length > 0 && (
           <details className="card p-3">
-            <summary className="cursor-pointer text-sm text-fog">Não gostei · {nao.length} <span className="text-[11px]">(continuam guiando as próximas levas)</span></summary>
+            <summary className="cursor-pointer text-sm text-fog">Não gostei · {nao.length} <span className="text-[0.6875rem]">(continuam guiando as próximas levas)</span></summary>
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-3">{nao.map(card)}</div>
           </details>
         )}
@@ -136,7 +136,7 @@ export default function SymbolStep({ d, set, go }: StepProps) {
       <AvisoTerritorio d={d} set={set} go={go} etapa="simbolo" />
       <div className="flex gap-1 bg-panel border border-line rounded-xl p-1 w-fit">
         {([["claude", "Símbolo"], ["monograma", "Monograma"], ["arquivo", "Enviar arquivo"]] as const).map(([k, l]) => (
-          <button key={k} onClick={() => setTab(k)} className={`px-3 py-1.5 rounded-[9px] text-sm font-semibold ${tab === k ? "bg-mint text-[var(--color-on-mint,#000)]" : "text-fog hover:text-paper"}`}>{l}</button>
+          <button key={k} onClick={() => setTab(k)} className={`px-3 py-1.5 rounded-[0.5625rem] text-sm font-semibold ${tab === k ? "bg-mint text-[var(--color-on-mint,#000)]" : "text-fog hover:text-paper"}`}>{l}</button>
         ))}
       </div>
 
@@ -190,7 +190,7 @@ export default function SymbolStep({ d, set, go }: StepProps) {
                 <div className="flex flex-wrap gap-1.5 items-center">{swatches.map((c) => <button key={c} onClick={() => M({ [k]: c } as any)} className={`w-6 h-6 rounded-md border ${mono[k] === c ? "border-paper ring-2 ring-mint" : "border-line"}`} style={{ background: c }} aria-label={c} />)}</div></div>
             ))}
             <button onClick={() => add({ id: uid(), name: `Monograma ${mono.letters}`, svg: monogramSvg(mono), source: "construtor" })} className="btn btn-ghost w-full">Guardar também como opção de símbolo</button>
-            <p className="text-[11px] text-fog">O monograma escolhido (montado aqui ou ★ numa opção do Claude abaixo) vira a versão reduzida, o favicon e o grafismo.</p>
+            <p className="text-[0.6875rem] text-fog">O monograma escolhido (montado aqui ou ★ numa opção do Claude abaixo) vira a versão reduzida, o favicon e o grafismo.</p>
           </div>
         </section>
       )}
@@ -215,7 +215,7 @@ export default function SymbolStep({ d, set, go }: StepProps) {
               <p className="text-sm text-fog mt-1">Marque <b className="text-paper">Gostei</b> nas opções que têm algo certo e <b className="text-paper">Não</b> nas que fogem do que você quer. O Claude lê o que as escolhidas têm em comum e cria ideias novas com essas qualidades (não refaz as escolhidas), fugindo das recusadas e sempre dentro do briefing e do território. Cada leva fica lembrada, então as próximas chegam mais perto do seu gosto.</p>
               <p className="text-xs text-fog mt-2">{liked.length} gostei · {disliked.length} não{rounds.length ? ` · ${rounds.length} ${rounds.length === 1 ? "leva feita" : "levas feitas"}` : ""}</p>
               <textarea value={nota} onChange={(e) => setNota(e.target.value)} rows={2} className="input mt-3 w-full" placeholder="O que quer ver na próxima? Ex.: mais leve, traço fino, sem círculo em volta, a curva da opção 2 com o corte da 4" />
-              {rounds.at(-1)?.leitura && <p className="text-xs text-fog mt-2"><span className="font-mono uppercase text-[10px] tracking-widest">O que o Claude entendeu do gosto · </span>{rounds.at(-1)!.leitura}</p>}
+              {rounds.at(-1)?.leitura && <p className="text-xs text-fog mt-2"><span className="font-mono uppercase text-[0.625rem] tracking-widest">O que o Claude entendeu do gosto · </span>{rounds.at(-1)!.leitura}</p>}
               {!liked.length && <p className="text-xs text-fog mt-2">Marque ao menos uma opção com Gostei para pedir a leva.</p>}
               {error && tab !== "claude" && <p className="text-xs text-danger mt-2">{error}</p>}
             </div>
@@ -226,7 +226,7 @@ export default function SymbolStep({ d, set, go }: StepProps) {
 
       {tab !== "monograma" && chosen && (
         <section className="card p-5 rise">
-          <p className="font-mono text-[10px] uppercase tracking-widest text-fog mb-3">Teste da escolhida · {chosen.name}</p>
+          <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog mb-3">Teste da escolhida · {chosen.name}</p>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             {[["Fundo claro", pal["Claro"] || "#f4f4f2", false], ["Fundo escuro", pal["Escuro"] || "#111111", true], ["Cor primária", pal["Primária"] || "#6eefb6", true], ["Uma cor só", "#ffffff", false]].map(([l, bg, inv], i) => (
               <div key={l as string}>
@@ -234,11 +234,11 @@ export default function SymbolStep({ d, set, go }: StepProps) {
                   {chosen.svg ? <SvgView svg={i === 3 ? monoSvg(chosen.svg, "#111111") : inv ? monoSvg(chosen.svg, "#ffffff") : chosen.svg} className="w-full h-full" />
                     : <img src={chosen.img} alt="" className="max-h-full" style={inv ? { filter: "brightness(0) invert(1)" } : i === 3 ? { filter: "grayscale(1) contrast(2)" } : {}} />}
                 </div>
-                <p className="text-[11px] text-fog mt-1.5">{l as string}</p>
+                <p className="text-[0.6875rem] text-fog mt-1.5">{l as string}</p>
               </div>
             ))}
           </div>
-          <p className="text-[11px] text-fog mt-3">O teste em tamanho pequeno e o favicon ficam na Construção técnica.</p>
+          <p className="text-[0.6875rem] text-fog mt-3">O teste em tamanho pequeno e o favicon ficam na Construção técnica.</p>
         </section>
       )}
       {tab !== "monograma" && optionList(syms, "Símbolos")}

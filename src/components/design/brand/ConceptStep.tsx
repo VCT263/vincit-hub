@@ -78,7 +78,7 @@ export default function ConceptStep({ d, set }: StepProps) {
 
       {edit && (
         <section className="card p-5 space-y-3">
-          <p className="font-mono text-[10px] uppercase tracking-widest text-fog">Território</p>
+          <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog">Território</p>
           <div className="grid md:grid-cols-2 gap-3">
             {([["nome", "Nome do território"], ["metafora", "Metáfora"], ["forma", "Direção de forma"], ["cor", "Direção de cor"], ["tipo", "Direção tipográfica"]] as const).map(([k, l]) => (
               <div key={k}><label className="label">{l}</label><input value={(edit as any)[k] || ""} onChange={(e) => setEdit({ ...edit, [k]: e.target.value })} className="input" /></div>

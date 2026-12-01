@@ -637,7 +637,7 @@ export default function Editor() {
       <link rel="stylesheet" href={FONTS_CSS} />
       <div className="flex flex-wrap items-end justify-between gap-4 mb-5">
         <div>
-          <p className="font-mono text-[11px] tracking-[.2em] text-mint uppercase">Audiovisual · Pós-produção</p>
+          <p className="font-mono text-[0.6875rem] tracking-[.2em] text-mint uppercase">Audiovisual · Pós-produção</p>
           <h1 className="font-display text-3xl font-extrabold tracking-tight mt-1">Editor <Ajuda tela className="relative -top-1 ml-1" /></h1>
           <p className="text-sm text-fog mt-1 max-w-2xl">Cortes, legenda automática no estilo do cliente, títulos, B-roll e câmera, em 9:16 para Reels ou 16:9 para YouTube. Tudo roda no seu computador. Para vídeos maiores, use o <Link href="/audiovisual/premiere" className="text-mint">Premiere com o Claude</Link>.</p>
         </div>
@@ -668,7 +668,7 @@ export default function Editor() {
         </div>
       )}
 
-      <div className={`grid gap-3 ${wide ? "lg:grid-cols-[280px_minmax(0,1fr)_260px]" : "lg:grid-cols-[300px_minmax(0,1fr)_290px]"}`}>
+      <div className={`grid gap-3 ${wide ? "lg:grid-cols-[17.5rem_minmax(0,1fr)_260px]" : "lg:grid-cols-[18.75rem_minmax(0,1fr)_290px]"}`}>
         {/* ---------- esquerda ---------- */}
         <aside className="card p-3 min-w-0 order-2 lg:order-1">
           <div className="flex flex-wrap gap-1 mb-3">
@@ -711,7 +711,7 @@ export default function Editor() {
               </ul>
               {(p.overlays || []).length > 0 && (
                 <div className="space-y-2">
-                  <p className="font-mono text-[10px] tracking-[.14em] text-fog uppercase">B-rolls na timeline</p>
+                  <p className="font-mono text-[0.625rem] tracking-[.14em] text-fog uppercase">B-rolls na timeline</p>
                   {(p.overlays || []).map((o) => (
                     <div key={o.id} className="rounded-xl border border-line p-2 space-y-1.5">
                       <div className="flex justify-between text-xs"><span className="truncate">{media.find((m) => m.id === o.mediaId)?.name}</span><button onClick={() => update((pp) => ({ ...pp, overlays: (pp.overlays || []).filter((x) => x.id !== o.id) }))} className="text-red-400">Apagar</button></div>
@@ -736,10 +736,10 @@ export default function Editor() {
               <button disabled={!media.length || !!busy} onClick={transcribeAll} className="w-full px-3 py-2 rounded-xl border border-mint-dim text-mint text-sm font-semibold disabled:opacity-40">Gerar legenda automática</button>
               <p className="text-xs text-fog">O Whisper roda no seu navegador, sem custo. Na primeira vez ele baixa o modelo (uns 80 MB).</p>
               <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={p.captionsOn} onChange={(e) => update((pp) => ({ ...pp, captionsOn: e.target.checked }))} />Mostrar legenda no vídeo</label>
-              <div className="max-h-[420px] overflow-y-auto space-y-1 pr-1">
+              <div className="max-h-[26.25rem] overflow-y-auto space-y-1 pr-1">
                 {screens.map((s, i) => (
                   <div key={i} className={`rounded-lg p-2 text-sm border ${t >= s.start && t < s.end ? "border-mint-dim" : "border-transparent"}`}>
-                    <button onClick={() => seek(s.start + 0.01)} className="font-mono text-[10px] text-fog">{fmt(s.start)}</button>
+                    <button onClick={() => seek(s.start + 0.01)} className="font-mono text-[0.625rem] text-fog">{fmt(s.start)}</button>
                     <div className="flex flex-wrap gap-1 mt-1">
                       {s.words.map((w) => (
                         <input key={w.key} value={w.t} onChange={(e) => setP((pp) => ({ ...pp, edits: { ...pp.edits, [w.key]: e.target.value } }))} className="bg-transparent border-b border-line focus:border-mint outline-none text-sm" style={{ width: `${Math.max(2, w.t.length) + 1}ch` }} />
@@ -762,13 +762,13 @@ export default function Editor() {
               <p className="text-xs text-fog">Usa o quadro do cursor como fundo, o texto do momento e as cores do kit. Também dá para criar e pedir ao Claude em <Link href="/audiovisual/motion" className="text-mint">Motion</Link>.</p>
               {(p.motions || []).length > 0 && (
                 <div className="space-y-2">
-                  <p className="font-mono text-[10px] tracking-[.14em] text-fog uppercase">No vídeo</p>
+                  <p className="font-mono text-[0.625rem] tracking-[.14em] text-fog uppercase">No vídeo</p>
                   {(p.motions || []).map((m) => (
                     <div key={m.id} className="rounded-xl border border-line p-2 space-y-1.5">
                       <div className="flex justify-between gap-2 text-xs"><span className="truncate font-semibold">{m.nome}</span><button onClick={() => update((pp) => ({ ...pp, motions: (pp.motions || []).filter((x) => x.id !== m.id) }))} className="text-red-400 shrink-0">Tirar</button></div>
                       <div className="grid grid-cols-2 gap-1.5 items-end">
                         <NumIn label="Começa em" value={m.start} onChange={(v) => setMo(m.id, { start: Math.max(0, v) })} />
-                        <span className="text-[11px] text-fog pb-2">{motionDuration(m.spec).toFixed(1)} s</span>
+                        <span className="text-[0.6875rem] text-fog pb-2">{motionDuration(m.spec).toFixed(1)} s</span>
                       </div>
                       <label className="flex items-center gap-2 text-xs"><input type="checkbox" checked={!m.transparente} onChange={(e) => setMo(m.id, { transparente: !e.target.checked })} />Cobrir o vídeo (com fundo)</label>
                       <div className="flex gap-1"><button onClick={() => setStudio({ id: m.motionId, titulo: m.nome, spec: m.spec })} className="chip">Editar</button><button onClick={() => seek(m.start + 0.01)} className="chip">Ir até</button></div>
@@ -776,7 +776,7 @@ export default function Editor() {
                   ))}
                 </div>
               )}
-              <p className="font-mono text-[10px] tracking-[.14em] text-fog uppercase">Meus motions</p>
+              <p className="font-mono text-[0.625rem] tracking-[.14em] text-fog uppercase">Meus motions</p>
               {motions.length === 0 && <p className="text-xs text-fog">Nenhum motion salvo ainda.</p>}
               {motions.some((m) => m.pasta) && (
                 <select value={motionPasta} onChange={(e) => setMotionPasta(e.target.value)} aria-label="Pasta dos motions" className="input text-xs">
@@ -787,23 +787,23 @@ export default function Editor() {
               <div className="grid grid-cols-2 gap-2">
                 {motions.filter((m) => !motionPasta || m.pasta === motionPasta).map((m) => m.html ? (
                   <div key={m.id} className="rounded-xl border border-line p-1.5">
-                    <div className="aspect-[9/12] rounded-lg bg-white/5 grid place-items-center text-[10px] text-fog text-center p-2">Motion HyperFrames<br />{m.pasta || ""}</div>
-                    <p className="text-[11px] font-semibold truncate mt-1">{m.titulo}</p>
+                    <div className="aspect-[9/12] rounded-lg bg-white/5 grid place-items-center text-[0.625rem] text-fog text-center p-2">Motion HyperFrames<br />{m.pasta || ""}</div>
+                    <p className="text-[0.6875rem] font-semibold truncate mt-1">{m.titulo}</p>
                     <div className="flex flex-wrap gap-1 mt-1">
-                      <button disabled={!total || !!busy} onClick={() => motionHtml(m, "cima")} className="chip !text-[10px] disabled:opacity-40">Por cima</button>
-                      <button disabled={!!busy} onClick={() => motionHtml(m, "inicio")} className="chip !text-[10px]">Clipe no início</button>
-                      <button disabled={!!busy} onClick={() => motionHtml(m, "fim")} className="chip !text-[10px]">No fim</button>
-                      <Link href={`/audiovisual/motion?id=${m.id}`} className="chip !text-[10px]">Editar</Link>
+                      <button disabled={!total || !!busy} onClick={() => motionHtml(m, "cima")} className="chip !text-[0.625rem] disabled:opacity-40">Por cima</button>
+                      <button disabled={!!busy} onClick={() => motionHtml(m, "inicio")} className="chip !text-[0.625rem]">Clipe no início</button>
+                      <button disabled={!!busy} onClick={() => motionHtml(m, "fim")} className="chip !text-[0.625rem]">No fim</button>
+                      <Link href={`/audiovisual/motion?id=${m.id}`} className="chip !text-[0.625rem]">Editar</Link>
                     </div>
                   </div>
                 ) : (
                   <div key={m.id} className="rounded-xl border border-line p-1.5">
                     <MotionThumb spec={m.spec} />
-                    <p className="text-[11px] font-semibold truncate mt-1">{m.titulo}</p>
+                    <p className="text-[0.6875rem] font-semibold truncate mt-1">{m.titulo}</p>
                     <div className="flex flex-wrap gap-1 mt-1">
-                      <button disabled={!total} onClick={() => motionOver(m)} className="chip !text-[10px] disabled:opacity-40">Por cima</button>
-                      <button disabled={!!busy} onClick={() => motionClip(m, "inicio")} className="chip !text-[10px]">Clipe no início</button>
-                      <button disabled={!!busy} onClick={() => motionClip(m, "fim")} className="chip !text-[10px]">No fim</button>
+                      <button disabled={!total} onClick={() => motionOver(m)} className="chip !text-[0.625rem] disabled:opacity-40">Por cima</button>
+                      <button disabled={!!busy} onClick={() => motionClip(m, "inicio")} className="chip !text-[0.625rem]">Clipe no início</button>
+                      <button disabled={!!busy} onClick={() => motionClip(m, "fim")} className="chip !text-[0.625rem]">No fim</button>
                     </div>
                   </div>
                 ))}
@@ -814,11 +814,11 @@ export default function Editor() {
           {tab === "textos" && (
             <div className="space-y-3">
               <div className="flex flex-wrap gap-1.5">
-                <p className="w-full font-mono text-[10px] tracking-[.14em] text-fog uppercase">Lettering</p>
+                <p className="w-full font-mono text-[0.625rem] tracking-[.14em] text-fog uppercase">Lettering</p>
                 {LETTERING_KINDS.map((k) => <button key={k} onClick={() => addTitle(k)} className="chip">+ {TITLE_LABEL[k]}</button>)}
-                <p className="w-full font-mono text-[10px] tracking-[.14em] text-fog uppercase mt-1">Motion</p>
+                <p className="w-full font-mono text-[0.625rem] tracking-[.14em] text-fog uppercase mt-1">Motion</p>
                 {MOTION_KINDS.map((k) => <button key={k} onClick={() => addTitle(k)} className="chip">+ {TITLE_LABEL[k]}</button>)}
-                <p className="w-full font-mono text-[10px] tracking-[.14em] text-fog uppercase mt-1">Câmera no cursor</p>
+                <p className="w-full font-mono text-[0.625rem] tracking-[.14em] text-fog uppercase mt-1">Câmera no cursor</p>
                 {CAMERA_MOVES.map(([k, l]) => <button key={k} onClick={() => update((pp) => ({ ...pp, zooms: [...pp.zooms, { id: uid(), start: tRef.current, end: Math.min(total, tRef.current + (k === "push" || k === "pull" ? 3 : k === "punch" ? 1.5 : 0.6)), scale: k === "push" || k === "pull" ? 118 : 112, tipo: k }] }))} className="chip">+ {l}</button>)}
               </div>
               {p.titles.map((tt) => (
@@ -859,7 +859,7 @@ export default function Editor() {
 
         {/* ---------- centro ---------- */}
         <div className="card p-3 flex flex-col items-center gap-3 order-1 lg:order-2 min-w-0">
-          <div className={`relative w-full ${wide ? "" : "max-w-[320px]"}`}>
+          <div className={`relative w-full ${wide ? "" : "max-w-[20rem]"}`}>
             <canvas key={wide ? "h" : "v"} ref={canvasRef} width={W} height={H} className={`w-full rounded-2xl border border-line bg-black ${wide ? "aspect-video" : "aspect-[9/16]"}`} />
             {grade && <AreaSegura w={W} h={H} />}
           </div>
@@ -869,7 +869,7 @@ export default function Editor() {
             <button onClick={() => setGrade((g) => !g)} className={`chip ${grade ? "chip-mint" : ""}`} title="Margem de 35 px e as faixas que o app do Instagram cobre">Área segura</button>
           </div>
           {result && (
-            <div className="w-full max-w-[320px] rounded-xl border border-mint-dim p-3 text-sm">
+            <div className="w-full max-w-[20rem] rounded-xl border border-mint-dim p-3 text-sm">
               <p className="font-semibold">Vídeo pronto · {(result.size / 1048576).toFixed(1)} MB</p>
               <a href={result.url} download={`${(contents.find((c) => c.id === contentId)?.title || "video").replace(/[^\p{L}\p{N} _-]/gu, "").slice(0, 60)}.mp4`} className="mt-2 inline-flex px-3 py-1.5 rounded-lg bg-mint text-ink font-semibold">Baixar MP4</a>
               <button disabled={drive?.busy || drive?.ok} onClick={salvarDrive} className="mt-2 ml-2 inline-flex px-3 py-1.5 rounded-lg border border-mint-dim text-mint font-semibold disabled:opacity-50">{drive?.busy ? "Salvando…" : drive?.ok ? "No Drive" : "Salvar no Drive"}</button>
@@ -883,16 +883,16 @@ export default function Editor() {
         {/* ---------- direita ---------- */}
         <aside className="card p-3 min-w-0 order-3 space-y-2">
           <div className="flex items-baseline justify-between">
-            <p className="font-mono text-[10px] tracking-[.14em] text-fog uppercase">Estilo de edição</p>
-            <Link href="/audiovisual/kit#catalogo" className="text-[11px] text-mint">ver catálogo</Link>
+            <p className="font-mono text-[0.625rem] tracking-[.14em] text-fog uppercase">Estilo de edição</p>
+            <Link href="/audiovisual/kit#catalogo" className="text-[0.6875rem] text-mint">ver catálogo</Link>
           </div>
-          <div className="space-y-1 max-h-[420px] overflow-y-auto pr-1">
+          <div className="space-y-1 max-h-[26.25rem] overflow-y-auto pr-1">
             {catalogo.map((e) => {
               const on = preset === e.num;
               return (
                 <button key={e.num} disabled={!media.length || !!busy} onClick={() => applyPreset(e.num)} className={`w-full text-left rounded-xl border px-3 py-2 disabled:opacity-50 ${on ? "border-mint bg-mint/5" : "border-line"}`}>
-                  <p className="text-sm font-semibold"><span className="font-mono text-mint mr-1.5">{e.num}</span>{e.nome}{baseKit?.estilo === e.num && <span className="ml-1.5 text-[10px] font-mono text-amber-300">PADRÃO</span>}</p>
-                  {on ? <><p className="text-xs text-fog mt-0.5">{e.resumo}</p><p className="text-[10px] text-soft mt-1">{estiloTags(e).join(" · ")}</p></> : <p className="text-[11px] text-fog truncate">{e.uso}</p>}
+                  <p className="text-sm font-semibold"><span className="font-mono text-mint mr-1.5">{e.num}</span>{e.nome}{baseKit?.estilo === e.num && <span className="ml-1.5 text-[0.625rem] font-mono text-amber-300">PADRÃO</span>}</p>
+                  {on ? <><p className="text-xs text-fog mt-0.5">{e.resumo}</p><p className="text-[0.625rem] text-soft mt-1">{estiloTags(e).join(" · ")}</p></> : <p className="text-[0.6875rem] text-fog truncate">{e.uso}</p>}
                 </button>
               );
             })}
@@ -900,7 +900,7 @@ export default function Editor() {
           <div className="rounded-xl border border-amber-300/30 bg-amber-300/5 p-3 text-xs">
             <div className="flex items-center justify-between gap-2">
               <p className="text-sm font-semibold text-amber-200">Sugestões da edição</p>
-              <Link href="/audiovisual/kit" className="text-[11px] text-fog">ajustar no kit</Link>
+              <Link href="/audiovisual/kit" className="text-[0.6875rem] text-fog">ajustar no kit</Link>
             </div>
             <p className="text-fog mt-1">Lê a fala e o roteiro e sugere lettering, imagem de inserção, motion e câmera nos pontos certos, seguindo o kit.</p>
             <div className="flex gap-2 mt-2">
@@ -908,14 +908,14 @@ export default function Editor() {
               {sugs && sugs.some((x) => x.camada !== "insercao") && <button onClick={aceitarTodas} className="px-3 py-1.5 rounded-lg bg-amber-300 text-ink font-semibold">Aceitar todas</button>}
             </div>
             {sugs && (
-              <ul className="mt-2 space-y-1.5 max-h-[420px] overflow-y-auto pr-1">
+              <ul className="mt-2 space-y-1.5 max-h-[26.25rem] overflow-y-auto pr-1">
                 {sugs.map((sg) => (
                   <li key={sg.id} className="rounded-lg border border-line p-2">
                     <div className="flex items-start gap-2">
-                      <button onClick={() => seek(sg.t + 0.01)} className="font-mono text-[10px] text-fog shrink-0 mt-0.5">{fmt(sg.t)}</button>
+                      <button onClick={() => seek(sg.t + 0.01)} className="font-mono text-[0.625rem] text-fog shrink-0 mt-0.5">{fmt(sg.t)}</button>
                       <div className="min-w-0 flex-1">
-                        <p><span className={`font-mono text-[9px] uppercase tracking-wider mr-1 ${sg.camada === "lettering" ? "text-purple-300" : sg.camada === "motion" ? "text-mint" : sg.camada === "camera" ? "text-sky-300" : "text-amber-200"}`}>{CAMADA_LABEL[sg.camada]}</span>{sg.resumo}</p>
-                        <p className="text-fog text-[11px]">{sg.motivo}</p>
+                        <p><span className={`font-mono text-[0.5625rem] uppercase tracking-wider mr-1 ${sg.camada === "lettering" ? "text-purple-300" : sg.camada === "motion" ? "text-mint" : sg.camada === "camera" ? "text-sky-300" : "text-amber-200"}`}>{CAMADA_LABEL[sg.camada]}</span>{sg.resumo}</p>
+                        <p className="text-fog text-[0.6875rem]">{sg.motivo}</p>
                       </div>
                       <button onClick={() => aceitar(sg)} className="text-mint font-semibold shrink-0" title={sg.camada === "insercao" ? "Buscar imagem" : "Aceitar"}>{sg.camada === "insercao" ? "Buscar" : "✓"}</button>
                       <button onClick={() => setSugs((l) => (l || []).filter((x) => x.id !== sg.id))} className="text-fog shrink-0" title="Descartar">✕</button>
@@ -933,12 +933,12 @@ export default function Editor() {
                                 <button key={it.fonte + it.id} onClick={() => usarImagem(sg, it)} title={`${it.fonte}${it.autor ? ` · ${it.autor}` : ""}${it.licenca ? ` · ${it.licenca}` : ""}`} className="relative aspect-square rounded-md overflow-hidden border border-line hover:border-mint">
                                   {/* eslint-disable-next-line @next/next/no-img-element */}
                                   <img src={it.thumb} alt="" className="w-full h-full object-cover" loading="lazy" />
-                                  <span className="absolute bottom-0 left-0 right-0 bg-black/60 text-[9px] px-1 truncate">{it.fonte}</span>
+                                  <span className="absolute bottom-0 left-0 right-0 bg-black/60 text-[0.5625rem] px-1 truncate">{it.fonte}</span>
                                 </button>
                               ))}
                             </div>
                             {!(busca.itens || []).length && <p className="text-fog">Nada encontrado. Tente outra palavra.</p>}
-                            <p className="text-[10px] text-fog">{Object.entries(busca.fontes || {}).map(([k, v]) => `${k}: ${v}`).join(" · ")}</p>
+                            <p className="text-[0.625rem] text-fog">{Object.entries(busca.fontes || {}).map(([k, v]) => `${k}: ${v}`).join(" · ")}</p>
                           </>
                         )}
                       </div>
@@ -954,7 +954,7 @@ export default function Editor() {
             <p className="text-xs text-fog mt-0.5">Zoom in e zoom out lentos a cada frase, mais fundo nas perguntas e exclamações, e um toque rápido nas palavras fortes. Usa a legenda gerada.</p>
             <div className="grid grid-cols-4 gap-1 mt-2">
               {CAMERA_LEVELS.map((l, i) => (
-                <button key={l} onClick={() => update((pp) => ({ ...pp, camera: i }))} className={`rounded-lg border px-1 py-1.5 text-[11px] font-semibold ${camLevel === i ? "border-mint text-mint" : "border-line text-fog"}`}>{l}</button>
+                <button key={l} onClick={() => update((pp) => ({ ...pp, camera: i }))} className={`rounded-lg border px-1 py-1.5 text-[0.6875rem] font-semibold ${camLevel === i ? "border-mint text-mint" : "border-line text-fog"}`}>{l}</button>
               ))}
             </div>
             <div className="flex flex-wrap gap-x-3 gap-y-1 mt-2 text-xs">
@@ -962,24 +962,24 @@ export default function Editor() {
               <label className="flex items-center gap-1.5"><input type="checkbox" checked={!!p.fade} onChange={(e) => update((pp) => ({ ...pp, fade: e.target.checked }))} />Fade no começo e no fim</label>
             </div>
             <div className="grid grid-cols-2 gap-2 mt-2">
-              <label className="text-[11px] text-fog">Cor
+              <label className="text-[0.6875rem] text-fog">Cor
                 <select value={p.look || "natural"} onChange={(e) => update((pp) => ({ ...pp, look: e.target.value }))} className="input !py-1 text-xs mt-0.5">{LOOKS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
               </label>
-              <label className="text-[11px] text-fog">Transição
+              <label className="text-[0.6875rem] text-fog">Transição
                 <select value={p.transicao || "corte"} onChange={(e) => update((pp) => ({ ...pp, transicao: e.target.value }))} className="input !py-1 text-xs mt-0.5">{TRANSITIONS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
               </label>
             </div>
             <div className="grid grid-cols-2 gap-2 mt-2">
-              <label className="text-[11px] text-fog">Gravado em log
+              <label className="text-[0.6875rem] text-fog">Gravado em log
                 <select value={p.logCamera || ""} onChange={(e) => update((pp) => ({ ...pp, logCamera: e.target.value || undefined }))} className="input !py-1 text-xs mt-0.5"><option value="">Não (vídeo normal)</option>{LUT_LOGS.map(([v, n]) => <option key={v} value={v}>{n}</option>)}</select>
               </label>
-              <label className="text-[11px] text-fog">LUT da biblioteca
+              <label className="text-[0.6875rem] text-fog">LUT da biblioteca
                 <select value={p.lut || ""} onChange={(e) => update((pp) => ({ ...pp, lut: e.target.value || undefined }))} className="input !py-1 text-xs mt-0.5"><option value="">Nenhuma</option>{LUT_TODAS.filter((x) => x.look).map((x) => <option key={x.id} value={x.look}>{x.marca} · {x.nome}</option>)}</select>
               </label>
             </div>
-            <a href="/audiovisual/luts" className="text-[11px] text-fog underline mt-1 inline-block">Ver as LUTs com prévia e onde baixar</a>
+            <a href="/audiovisual/luts" className="text-[0.6875rem] text-fog underline mt-1 inline-block">Ver as LUTs com prévia e onde baixar</a>
             <label className="flex items-center gap-1.5 text-xs mt-1.5"><input type="checkbox" checked={!!p.grao} onChange={(e) => update((pp) => ({ ...pp, grao: e.target.checked }))} />Grão de filme</label>
-            {camLevel > 0 && media.length > 0 && !words.length && <p className="text-[11px] text-amber-300 mt-1.5">Gere a legenda (aba Legenda) para a câmera seguir a fala.</p>}
+            {camLevel > 0 && media.length > 0 && !words.length && <p className="text-[0.6875rem] text-amber-300 mt-1.5">Gere a legenda (aba Legenda) para a câmera seguir a fala.</p>}
           </div>
           <div className="rounded-xl border border-sky-400/30 bg-sky-400/5 p-3 text-xs text-soft">
             <p className="font-semibold text-sky-300">Levar para o Premiere</p>
@@ -994,8 +994,8 @@ export default function Editor() {
             <p className="font-semibold text-purple-300">Plano do Claude</p>
             <p className="mt-1">O Claude lê a fala, o roteiro e o kit e devolve cortes, zooms e textos. Usa a sua assinatura, sem API paga.</p>
             <div className="mt-2 rounded-lg border border-line p-2">
-              <p className="text-[11px] font-semibold text-paper">Antes de editar {pre.ok ? <span className="text-mint">· tudo pronto</span> : <span className="text-amber-300">· {pre.itens.filter((i) => !i.ok).length} faltando</span>}</p>
-              <ul className="mt-1 grid grid-cols-2 gap-x-2 gap-y-0.5 text-[11px]">
+              <p className="text-[0.6875rem] font-semibold text-paper">Antes de editar {pre.ok ? <span className="text-mint">· tudo pronto</span> : <span className="text-amber-300">· {pre.itens.filter((i) => !i.ok).length} faltando</span>}</p>
+              <ul className="mt-1 grid grid-cols-2 gap-x-2 gap-y-0.5 text-[0.6875rem]">
                 {pre.itens.map((i) => (
                   <li key={i.id} title={i.ok ? "" : i.falta} className={i.ok ? "text-fog" : "text-amber-300"}>
                     {i.ok ? "✓" : "○"} {i.ok ? i.nome : <a href={i.onde} target="_blank" rel="noreferrer" className="underline">{i.nome}</a>}
@@ -1008,7 +1008,7 @@ export default function Editor() {
                   <button onClick={salvarReferencia} disabled={refTxt.trim().length < 4} className="px-2 rounded-lg border border-line text-xs disabled:opacity-40">Salvar</button>
                 </div>
               )}
-              <p className="text-[10px] text-fog mt-1">Ordem: roteiro, referência, storyboard e o plano do Claude em blocos de até {BLOCO_MAX_S} s.</p>
+              <p className="text-[0.625rem] text-fog mt-1">Ordem: roteiro, referência, storyboard e o plano do Claude em blocos de até {BLOCO_MAX_S} s.</p>
             </div>
             <textarea value={ask} onChange={(e) => setAsk(e.target.value)} rows={2} placeholder="Ex.: ritmo rápido, gancho forte, CTA para comentar" className="input !py-1.5 text-xs mt-2" />
             {!plan || plan.status === "aplicado" || plan.status === "cancelado" ? (
@@ -1018,7 +1018,7 @@ export default function Editor() {
             ) : (
               <div className="mt-2 space-y-2">
                 {plan.plan?.resumo && <p className="text-paper">{plan.plan.resumo}</p>}
-                {plan.plan?.brief && <details className="mt-1"><summary className="cursor-pointer text-purple-300">Brief da edição</summary><pre className="mt-1 whitespace-pre-wrap text-[11px] text-fog">{briefEmTexto(normalizeBrief(plan.plan.brief, "edicao"))}</pre></details>}
+                {plan.plan?.brief && <details className="mt-1"><summary className="cursor-pointer text-purple-300">Brief da edição</summary><pre className="mt-1 whitespace-pre-wrap text-[0.6875rem] text-fog">{briefEmTexto(normalizeBrief(plan.plan.brief, "edicao"))}</pre></details>}
                 <p className="text-fog">{["cortes", "zooms", "titulos"].map((k) => `${(plan.plan?.[k] || []).length} ${k}`).join(" · ")}</p>
                 {(plan.plan?.insercoes || []).length > 0 && <ul className="text-fog list-disc pl-4">{plan.plan.insercoes.slice(0, 6).map((x: any, i: number) => <li key={i}>B-roll em {fmt(+x.inicio)}: {x.midia}</li>)}</ul>}
                 <div className="flex gap-2"><button onClick={applyPlan} className="px-3 py-1.5 rounded-lg bg-purple-400 text-ink font-semibold">Aplicar</button><button onClick={() => { createClient().from("av_edit_sessions").update({ status: "cancelado", updated_at: new Date().toISOString() }).eq("id", plan.id).then(() => {}); setPlan(null); }} className="px-3 py-1.5 rounded-lg border border-line">Descartar</button></div>
@@ -1029,7 +1029,7 @@ export default function Editor() {
 
         {/* ---------- timeline ---------- */}
         <div className="card p-3 lg:col-span-3 order-4 overflow-x-auto">
-          <div ref={tlRef} onClick={clickTl} className="relative min-w-[640px] select-none cursor-pointer">
+          <div ref={tlRef} onClick={clickTl} className="relative min-w-[40rem] select-none cursor-pointer">
             <Track name="TEXTO">{p.titles.map((x) => <Block key={x.id} left={pct(x.start)} width={pct(x.end - x.start)} cls="bg-purple-400 text-ink">{x.text}</Block>)}</Track>
             <Track name="LEGENDA">{p.captionsOn && screens.map((s, i) => <Block key={i} left={pct(s.start)} width={pct(s.end - s.start)} cls="bg-amber-300/80 text-ink">{s.words.map((w) => w.t).join(" ")}</Block>)}</Track>
             <Track name="ZOOM">{p.zooms.map((z) => <Block key={z.id} left={pct(z.start)} width={pct(z.end - z.start)} cls="border border-dashed border-mint text-mint">{CAMERA_MOVES.find((m) => m[0] === (z.tipo || "punch"))?.[1]} {z.scale}%</Block>)}</Track>
@@ -1046,7 +1046,7 @@ export default function Editor() {
             </Track>
             <div className="absolute top-0 bottom-0 w-0.5 bg-red-400 pointer-events-none" style={{ left: `calc(64px + (100% - 64px) * ${total ? t / total : 0})` }} />
           </div>
-          <p className="text-[11px] text-fog mt-2">Espaço toca e pausa · clique na timeline para ir até o ponto · S divide o trecho no cursor.</p>
+          <p className="text-[0.6875rem] text-fog mt-2">Espaço toca e pausa · clique na timeline para ir até o ponto · S divide o trecho no cursor.</p>
         </div>
       </div>
 
@@ -1087,13 +1087,13 @@ const FONTS_LOAD = ['400 40px "Anton"', '900 40px "Inter"', '800 40px "Inter"', 
 function Track({ name, children }: { name: string; children: React.ReactNode }) {
   return (
     <div className="flex items-center h-9 border-b border-line/60">
-      <span className="w-16 shrink-0 font-mono text-[10px] tracking-wider text-fog">{name}</span>
+      <span className="w-16 shrink-0 font-mono text-[0.625rem] tracking-wider text-fog">{name}</span>
       <div className="relative flex-1 h-6">{children}</div>
     </div>
   );
 }
 function Block({ left, width, cls, children, onClick }: { left: string; width: string; cls: string; children: React.ReactNode; onClick?: (e: React.MouseEvent) => void }) {
-  return <div onClick={onClick} className={`absolute top-0 h-6 rounded-md px-1.5 text-[10px] font-mono flex items-center overflow-hidden whitespace-nowrap ${cls}`} style={{ left, width }}>{children}</div>;
+  return <div onClick={onClick} className={`absolute top-0 h-6 rounded-md px-1.5 text-[0.625rem] font-mono flex items-center overflow-hidden whitespace-nowrap ${cls}`} style={{ left, width }}>{children}</div>;
 }
 function Range({ label, value, max, onChange }: { label: string; value: number; max: number; onChange: (v: number) => void }) {
   return (

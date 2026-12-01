@@ -83,11 +83,11 @@ function Plan({ ctx }: { ctx: any }) {
           <button onClick={() => shift(1)} className="btn btn-ghost btn-sm" aria-label="Próximo trimestre"><I.arrow className="w-4 h-4" /></button>
         </div>
       </PageHead>
-      {saved && <p className="fixed bottom-[calc(88px+env(safe-area-inset-bottom))] md:bottom-4 right-4 z-40 chip chip-mint bg-panel">{saved}</p>}
+      {saved && <p className="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] md:bottom-4 right-4 z-40 chip chip-mint bg-panel">{saved}</p>}
 
       <section className="card p-5 overflow-x-auto mb-4">
-        <p className="font-mono text-[10px] uppercase tracking-widest text-fog mb-3">Metas do trimestre</p>
-        <table className="w-full text-sm min-w-[640px]">
+        <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog mb-3">Metas do trimestre</p>
+        <table className="w-full text-sm min-w-[40rem]">
           <thead><tr className="text-left text-fog text-xs">
             <th className="pb-2 pr-3 font-normal">Mês</th><th className="pb-2 pr-3 font-normal">Meta mínima</th><th className="pb-2 pr-3 font-normal">Meta</th><th className="pb-2 pr-3 font-normal">Super meta</th><th className="pb-2 font-normal">Vendido (fechamento)</th>
           </tr></thead>
@@ -107,7 +107,7 @@ function Plan({ ctx }: { ctx: any }) {
             </tr>
           </tbody>
         </table>
-        <p className="text-[11px] text-fog mt-3">O vendido entra uma vez por mês, no fechamento, com o total do sistema da loja. O acompanhamento diário continua lá.</p>
+        <p className="text-[0.6875rem] text-fog mt-3">O vendido entra uma vez por mês, no fechamento, com o total do sistema da loja. O acompanhamento diário continua lá.</p>
       </section>
 
       <div className="grid lg:grid-cols-3 gap-4 mb-4">
@@ -122,7 +122,7 @@ function Plan({ ctx }: { ctx: any }) {
                 {r.goal ? (
                   <div className="space-y-1">{weeks.map((w) => (
                     <div key={w.from} className="flex justify-between text-xs tabular-nums"><span className="text-fog">{fmtDay(w.from)} a {fmtDay(w.to)}</span><span>{brl((Number(r.goal) / days) * w.days)}</span></div>
-                  ))}<p className="text-[11px] text-fog pt-1">Por dia: {brl(Number(r.goal) / days)} (dias corridos)</p></div>
+                  ))}<p className="text-[0.6875rem] text-fog pt-1">Por dia: {brl(Number(r.goal) / days)} (dias corridos)</p></div>
                 ) : <p className="text-xs text-fog">Defina a meta do mês.</p>}
               </div>
               <div className="grid grid-cols-2 gap-2">
@@ -131,7 +131,7 @@ function Plan({ ctx }: { ctx: any }) {
                 <div className="col-span-2"><label className="label">Meta individual da equipe (opcional)</label>{Text({ m, k: "team_goal", ph: "Ex.: R$ 15 mil por vendedora" })}</div>
               </div>
               <div className="border-t border-line pt-3 grid grid-cols-2 gap-2">
-                <p className="col-span-2 font-mono text-[10px] uppercase tracking-widest text-fog">Compra</p>
+                <p className="col-span-2 font-mono text-[0.625rem] uppercase tracking-widest text-fog">Compra</p>
                 <div><label className="label">Teto de compra</label>{Money({ m, k: "buy_cap" })}</div>
                 <div><label className="label">Receber até</label>{Text({ m, k: "buy_until", type: "date" })}</div>
                 <div className="col-span-2"><label className="label">O que vou comprar</label>{Text({ m, k: "buy_notes", ph: "Coleção, oportunidade, reposição…" })}</div>
@@ -144,7 +144,7 @@ function Plan({ ctx }: { ctx: any }) {
 
       <div className="grid lg:grid-cols-2 gap-4 mb-4">
         <section className="card p-5 space-y-3">
-          <p className="font-mono text-[10px] uppercase tracking-widest text-fog">Conferência contra o estoque</p>
+          <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog">Conferência contra o estoque</p>
           <div><label className="label">Estoque atual a preço de venda (do sistema da loja)</label>
             <input inputMode="decimal" className="input" defaultValue={q.stock_value ?? ""} key={`sv-${yq.year}-${yq.quarter}-${q.id || "n"}`} onBlur={(e) => saveQuarter({ stock_value: e.target.value })} placeholder="R$" /></div>
           {stockRatio != null && <p className="text-xs text-fog">O estoque cobre {stockRatio.toFixed(1).replace(".", ",")}× a meta do trimestre ({brl(totGoal)}).</p>}
@@ -169,7 +169,7 @@ function Plan({ ctx }: { ctx: any }) {
         </section>
 
         <section className="card p-5 space-y-3">
-          <p className="font-mono text-[10px] uppercase tracking-widest text-fog">Prioridades</p>
+          <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog">Prioridades</p>
           {[0, 1, 2].map((i) => (
             <div key={i} className="flex items-center gap-3"><span className="font-display text-2xl text-fog w-5">{i + 1}</span>
               <input className="input" defaultValue={q.priorities?.[i] || ""} key={`p${i}-${yq.year}-${yq.quarter}-${q.id || "n"}`} placeholder="Prioridade do trimestre"
@@ -181,9 +181,9 @@ function Plan({ ctx }: { ctx: any }) {
       </div>
 
       <section className="card p-5 overflow-x-auto mb-4">
-        <p className="font-mono text-[10px] uppercase tracking-widest text-fog mb-3">Meu plano em uma olhada</p>
-        <table className="w-full text-sm min-w-[560px]">
-          <thead><tr className="text-left text-fog text-xs"><th className="pb-2 pr-3 font-normal"></th>{months.map((m) => <th key={m} className="pb-2 pr-3 font-normal uppercase tracking-widest text-[10px]">{label(m)}</th>)}</tr></thead>
+        <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog mb-3">Meu plano em uma olhada</p>
+        <table className="w-full text-sm min-w-[35rem]">
+          <thead><tr className="text-left text-fog text-xs"><th className="pb-2 pr-3 font-normal"></th>{months.map((m) => <th key={m} className="pb-2 pr-3 font-normal uppercase tracking-widest text-[0.625rem]">{label(m)}</th>)}</tr></thead>
           <tbody>
             <tr className="border-t border-line"><td className="py-2 pr-3 font-display font-bold">Meta</td>{months.map((m) => <td key={m} className="py-2 pr-3 tabular-nums">{brl(rows[m]?.goal)}</td>)}</tr>
             <tr className="border-t border-line"><td className="py-2 pr-3 font-display font-bold">Teto de compra</td>{months.map((m) => <td key={m} className="py-2 pr-3 tabular-nums">{brl(rows[m]?.buy_cap)}</td>)}</tr>
@@ -197,7 +197,7 @@ function Plan({ ctx }: { ctx: any }) {
       </section>
 
       <section className="card p-5">
-        <p className="font-mono text-[10px] uppercase tracking-widest text-fog mb-3">Fechamento do trimestre</p>
+        <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog mb-3">Fechamento do trimestre</p>
         <div className="grid md:grid-cols-3 gap-3 mb-4">
           {months.map((m) => {
             const r = rows[m] || {}, sold = Number(r.result) || 0;
@@ -219,7 +219,7 @@ function Plan({ ctx }: { ctx: any }) {
           </div>
         )}
         <label className="label">O que funcionou, o que mudar e o que fica para o próximo trimestre</label>
-        <textarea className="input !min-h-[110px]" defaultValue={q.closing || ""} key={`closing-${yq.year}-${yq.quarter}`} onBlur={(e) => e.target.value !== (q.closing || "") && saveQuarter({ closing: e.target.value })} placeholder="Quer um texto pronto? Peça o fechamento ao Claude no chat do projeto, sem custo." />
+        <textarea className="input !min-h-[6.875rem]" defaultValue={q.closing || ""} key={`closing-${yq.year}-${yq.quarter}`} onBlur={(e) => e.target.value !== (q.closing || "") && saveQuarter({ closing: e.target.value })} placeholder="Quer um texto pronto? Peça o fechamento ao Claude no chat do projeto, sem custo." />
       </section>
     </>
   );

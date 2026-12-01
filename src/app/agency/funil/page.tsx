@@ -56,17 +56,17 @@ export default function Funil() {
       </PageHead>
       <div className="grid grid-cols-3 gap-3 mb-5">
         {[["Em negociação", brlShort(open.reduce((a, x) => a + Number(x.value || 0), 0)), `${open.length} oportunidades`], ["Fechado", brlShort(wonRows.reduce((a, x) => a + Number(x.value || 0), 0)), `${wonRows.length} negócios`], ["Conversão", conv + "%", "fechados / finalizados"]].map(([k, v, s]) => (
-          <div key={k} className="card p-4"><p className="text-xs text-fog">{k}</p><p className="font-display text-2xl font-bold mt-1">{v}</p><p className="text-[11px] text-fog">{s}</p></div>
+          <div key={k} className="card p-4"><p className="text-xs text-fog">{k}</p><p className="font-display text-2xl font-bold mt-1">{v}</p><p className="text-[0.6875rem] text-fog">{s}</p></div>
         ))}
       </div>
       {clients.rows.length === 0 && <p className="text-sm text-fog mb-4">Dica: cadastre o lead em Clientes (status “Lead”) para vincular à oportunidade.</p>}
 
-      <div className="grid grid-flow-col auto-cols-[minmax(230px,1fr)] gap-3 overflow-x-auto scroll-thin pb-4 -mx-4 px-4 md:mx-0 md:px-0">
+      <div className="grid grid-flow-col auto-cols-[minmax(14.375rem,1fr)] gap-3 overflow-x-auto scroll-thin pb-4 -mx-4 px-4 md:mx-0 md:px-0">
         {DEAL_STAGES.map((s) => {
           const col = d.rows.filter((x) => x.stage === s.k);
           return (
-            <div key={s.k} onDragOver={(e) => e.preventDefault()} onDrop={() => drag && move(drag, s.k)} className={`border rounded-2xl p-3 min-h-[360px] ${s.k === "ganho" ? "bg-mint/[.04] border-mint-dim" : s.k === "perdido" ? "bg-panel/30 border-line" : "bg-panel/60 border-line"}`}>
-              <div className="flex items-center justify-between px-1 mb-3"><p className="font-display font-bold text-sm">{s.l}</p><span className="font-mono text-[11px] text-fog">{col.length} · {brlShort(col.reduce((a, x) => a + Number(x.value || 0), 0))}</span></div>
+            <div key={s.k} onDragOver={(e) => e.preventDefault()} onDrop={() => drag && move(drag, s.k)} className={`border rounded-2xl p-3 min-h-[22.5rem] ${s.k === "ganho" ? "bg-mint/[.04] border-mint-dim" : s.k === "perdido" ? "bg-panel/30 border-line" : "bg-panel/60 border-line"}`}>
+              <div className="flex items-center justify-between px-1 mb-3"><p className="font-display font-bold text-sm">{s.l}</p><span className="font-mono text-[0.6875rem] text-fog">{col.length} · {brlShort(col.reduce((a, x) => a + Number(x.value || 0), 0))}</span></div>
               <div className="space-y-2">
                 {col.map((x) => (
                   <div key={x.id} draggable onDragStart={() => setDrag(x.id)} onDragEnd={() => setDrag(null)} onClick={() => setForm(x)} className="bg-panel2 border border-line rounded-xl p-3 cursor-grab hover:border-mint-dim">

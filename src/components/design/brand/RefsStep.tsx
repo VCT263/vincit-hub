@@ -43,7 +43,7 @@ export default function RefsStep({ d, set }: StepProps) {
   return (
     <div className="space-y-5">
       <section className="card p-5 rise">
-        <p className="font-mono text-[10px] uppercase tracking-widest text-fog mb-3">Pesquisar referências</p>
+        <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog mb-3">Pesquisar referências</p>
         <div className="flex flex-col md:flex-row gap-2">
           <input value={q} onChange={(e) => setQ(e.target.value)} className="input md:max-w-sm" placeholder="Ex.: moda feminina minimalista" />
           <div className="flex gap-2 flex-wrap">
@@ -70,7 +70,7 @@ export default function RefsStep({ d, set }: StepProps) {
 
       {allColors.length > 0 && (
         <section className="card p-4 flex items-center gap-3 flex-wrap rise">
-          <p className="font-mono text-[10px] uppercase tracking-widest text-fog">Cores do moodboard</p>
+          <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog">Cores do moodboard</p>
           <div className="flex gap-1">{allColors.map((c) => <span key={c} title={c} className="w-7 h-7 rounded-md border border-line" style={{ background: c }} />)}</div>
           <span className="text-xs text-fog">Ficam disponíveis na etapa Cores.</span>
         </section>
@@ -84,7 +84,7 @@ export default function RefsStep({ d, set }: StepProps) {
             <div key={r.id} className={`card overflow-hidden break-inside-avoid group ${r.tipo === "evitar" ? "opacity-70" : ""}`}>
               {r.img ? <img src={r.img} alt="" className="w-full" /> : (
                 <a href={r.url} target="_blank" rel="noreferrer" className="block p-4 bg-panel2 hover:text-mint">
-                  <I.link className="w-4 h-4 mb-2" /><p className="text-sm font-semibold truncate">{host(r.url || "")}</p><p className="text-[11px] text-fog truncate">{r.url}</p>
+                  <I.link className="w-4 h-4 mb-2" /><p className="text-sm font-semibold truncate">{host(r.url || "")}</p><p className="text-[0.6875rem] text-fog truncate">{r.url}</p>
                 </a>
               )}
               {r.colors?.length ? <div className="flex h-2">{r.colors.map((c) => <span key={c} className="flex-1" style={{ background: c }} />)}</div> : null}

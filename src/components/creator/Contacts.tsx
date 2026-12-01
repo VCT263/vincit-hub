@@ -23,13 +23,13 @@ export default function Contacts() {
         <button onClick={csv} disabled={!list.length} className="btn btn-ghost btn-sm ml-auto">Exportar CSV</button>
       </div>
       <div className="card overflow-x-auto">
-        <table className="w-full text-sm min-w-[600px]">
+        <table className="w-full text-sm min-w-[37.5rem]">
           <thead><tr className="text-left text-fog text-xs border-b border-line">{["Contato", "Etiquetas", "Respostas coletadas", "Última interação"].map((h) => <th key={h} className="p-3 font-normal">{h}</th>)}</tr></thead>
           <tbody>
             {list.map((r) => (
               <tr key={r.id} className="border-b border-line/60">
-                <td className="p-3">{r.username ? <a href={`https://instagram.com/${r.username}`} target="_blank" rel="noopener noreferrer" className="hover:text-mint">@{r.username}</a> : <span className="text-fog">{r.igsid}</span>}<p className="text-[11px] text-fog">via @{r.ig_accounts?.username}{r.waiting ? ` · em fluxo (${r.waiting})` : ""}</p></td>
-                <td className="p-3"><div className="flex flex-wrap gap-1">{(r.tags || []).map((t: string) => <span key={t} className="chip text-[10px]">{t}</span>)}</div></td>
+                <td className="p-3">{r.username ? <a href={`https://instagram.com/${r.username}`} target="_blank" rel="noopener noreferrer" className="hover:text-mint">@{r.username}</a> : <span className="text-fog">{r.igsid}</span>}<p className="text-[0.6875rem] text-fog">via @{r.ig_accounts?.username}{r.waiting ? ` · em fluxo (${r.waiting})` : ""}</p></td>
+                <td className="p-3"><div className="flex flex-wrap gap-1">{(r.tags || []).map((t: string) => <span key={t} className="chip text-[0.625rem]">{t}</span>)}</div></td>
                 <td className="p-3 text-xs">{Object.entries(r.fields || {}).map(([k, v]) => <p key={k}><span className="text-fog">{k}:</span> {String(v)}</p>)}</td>
                 <td className="p-3 text-xs text-fog">{r.last_interaction ? new Date(r.last_interaction).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "–"}</td>
               </tr>

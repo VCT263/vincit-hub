@@ -47,7 +47,7 @@ export default function RemoverPerfil({ acc }: { acc: { id: string; owner_id: st
               <button onClick={apagar} className="btn btn-sm mt-3 self-start bg-danger/15 text-danger hover:bg-danger/25"><I.trash className="w-3.5 h-3.5" />Apagar de vez</button>
             </div>
           </div>
-          <p className="text-[11px] text-fog mt-3">As duas opções pedem a sua senha de novo. O Instagram em si não é afetado: só sai do HUB.</p>
+          <p className="text-[0.6875rem] text-fog mt-3">As duas opções pedem a sua senha de novo. O Instagram em si não é afetado: só sai do HUB.</p>
         </>
       ) : (
         <>

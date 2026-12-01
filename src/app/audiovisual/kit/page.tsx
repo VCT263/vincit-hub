@@ -236,7 +236,7 @@ export default function KitPage() {
           <div className="flex gap-1.5 overflow-x-auto pb-2 mb-3">
             {CAMADAS.map(([k, l, h]) => (
               <button key={k} onClick={() => { setCamada(k); setFoco(""); }} title={h} className={`shrink-0 rounded-xl border px-3 py-2 text-left ${camada === k ? "border-mint bg-mint/5" : "border-line"}`}>
-                <p className={`text-sm font-semibold ${camada === k ? "text-mint" : ""}`}>{l}</p><p className="text-[11px] text-fog">{h}</p>
+                <p className={`text-sm font-semibold ${camada === k ? "text-mint" : ""}`}>{l}</p><p className="text-[0.6875rem] text-fog">{h}</p>
               </button>
             ))}
           </div>
@@ -316,7 +316,7 @@ export default function KitPage() {
                   </div>
                 <div className="mt-3 max-w-md">
                     <Field label="Estilo dos efeitos sonoros"><EstiloSomSelect value={d.regras?.som_estilo} onChange={(v) => set(["regras", "som_estilo"], v)} vazio="Sem estilo definido" /></Field>
-                    <p className="text-[11px] text-fog mt-1">O Motion exporta com os sons deste estilo, e o Claude segue o mesmo estilo na edição.</p>
+                    <p className="text-[0.6875rem] text-fog mt-1">O Motion exporta com os sons deste estilo, e o Claude segue o mesmo estilo na edição.</p>
                   </div>
                   {d.regras?.paleta_som?.acoes && Object.keys(d.regras.paleta_som.acoes).length > 0 && (
                     <div className="mt-4">
@@ -324,7 +324,7 @@ export default function KitPage() {
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                         {Object.entries(d.regras.paleta_som.acoes).map(([id, a]) => (
                           <button key={id} type="button" className="flex items-center gap-2 text-left rounded-md border border-line px-2.5 py-1.5 hover:bg-white/5" onClick={() => { const au = new Audio(a.url); au.volume = a.ganho ?? 1; au.play().catch(() => {}); }}>
-                            <span className="text-xs">▶</span><span className="text-xs font-medium">{id}</span><span className="text-[11px] text-fog truncate">{a.desc}</span>
+                            <span className="text-xs">▶</span><span className="text-xs font-medium">{id}</span><span className="text-[0.6875rem] text-fog truncate">{a.desc}</span>
                           </button>
                         ))}
                       </div>
@@ -338,15 +338,15 @@ export default function KitPage() {
                     <Field label="Base (px)"><input type="number" step={10} className="input" placeholder={String(AREA_SEGURA_PADRAO.base)} value={d.area_segura?.base ?? ""} onChange={(e) => set(["area_segura", "base"], e.target.value === "" ? undefined : +e.target.value)} /></Field>
                     <Field label="Lados (px)"><input type="number" step={10} className="input" placeholder={String(AREA_SEGURA_PADRAO.lados)} value={d.area_segura?.lados ?? ""} onChange={(e) => set(["area_segura", "lados"], e.target.value === "" ? undefined : +e.target.value)} /></Field>
                   </div>
-                  {!d.area_segura?.topo && <button type="button" className="text-[11px] text-mint underline mt-1.5" onClick={() => set(["area_segura"], { ...AREA_SEGURA_PADRAO })}>Usar o padrão do Instagram (topo 250, base 420, lados 60 no 1080x1920)</button>}
+                  {!d.area_segura?.topo && <button type="button" className="text-[0.6875rem] text-mint underline mt-1.5" onClick={() => set(["area_segura"], { ...AREA_SEGURA_PADRAO })}>Usar o padrão do Instagram (topo 250, base 420, lados 60 no 1080x1920)</button>}
                   <div className="mt-3">
-                    <Field label="Vídeos de referência da marca (um link por linha)"><textarea className="input min-h-[64px] text-xs" placeholder="https://www.instagram.com/reel/..." value={(d.referencias || []).join("\n")} onChange={(e) => set(["referencias"], e.target.value.split("\n").map((x) => x.trim()).filter(Boolean))} /></Field>
-                    <p className="text-[11px] text-fog mt-1">Vale para todos os vídeos da marca. Um vídeo pode ter a referência dele no Editor.</p>
+                    <Field label="Vídeos de referência da marca (um link por linha)"><textarea className="input min-h-[4rem] text-xs" placeholder="https://www.instagram.com/reel/..." value={(d.referencias || []).join("\n")} onChange={(e) => set(["referencias"], e.target.value.split("\n").map((x) => x.trim()).filter(Boolean))} /></Field>
+                    <p className="text-[0.6875rem] text-fog mt-1">Vale para todos os vídeos da marca. Um vídeo pode ter a referência dele no Editor.</p>
                   </div>
                 </Group>
                 <Group title="Vocabulário da marca">
                   <p className="text-xs text-fog mb-2">Nomes que a transcrição erra. Uma troca por linha, no formato errado = certo. O Editor corrige a legenda sozinho.</p>
-                  <textarea className="input min-h-[84px] font-mono text-xs" placeholder={"isis = ISYS\nvinsthub = VINCIT HUB"} value={d.vocabulario || ""} onChange={(e) => set(["vocabulario"], e.target.value)} />
+                  <textarea className="input min-h-[5.25rem] font-mono text-xs" placeholder={"isis = ISYS\nvinsthub = VINCIT HUB"} value={d.vocabulario || ""} onChange={(e) => set(["vocabulario"], e.target.value)} />
                 </Group>
               </>)}
 
@@ -355,7 +355,7 @@ export default function KitPage() {
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                   {CAPTION_STYLES.map(([v, full]) => { const [l, h] = [full.split(" (")[0], (full.match(/\((.*)\)/) || [])[1] || ""]; return (
                     <button key={v} onClick={() => set(["legenda", "estilo"], v)} className={`text-left rounded-xl border p-2.5 ${d.legenda?.estilo === v ? "border-mint bg-mint/5" : "border-line"}`}>
-                      <p className="text-sm font-semibold">{l}</p><p className="text-[11px] text-fog leading-snug mt-0.5">{h}</p>
+                      <p className="text-sm font-semibold">{l}</p><p className="text-[0.6875rem] text-fog leading-snug mt-0.5">{h}</p>
                     </button>); })}
                 </div>
                 <Group title="Animação de entrada">
@@ -448,13 +448,13 @@ export default function KitPage() {
 
             <aside className="card p-4 lg:sticky lg:top-4 self-start">
               <div className="flex items-center justify-between">
-                <p className="font-mono text-[10px] tracking-[.14em] text-fog uppercase">Prévia ao vivo</p>
-                <div className="flex rounded-lg border border-line overflow-hidden text-[11px]">
+                <p className="font-mono text-[0.625rem] tracking-[.14em] text-fog uppercase">Prévia ao vivo</p>
+                <div className="flex rounded-lg border border-line overflow-hidden text-[0.6875rem]">
                   {[[false, "9:16"], [true, "16:9"]].map(([v, l]) => <button key={String(v)} onClick={() => setWide(v as boolean)} className={`px-2 py-1 font-semibold ${wide === v ? "bg-mint/10 text-mint" : "text-fog"}`}>{l as string}</button>)}
                 </div>
               </div>
               <Preview kit={d} wide={wide} demo={demo} estilo={camada === "identidade" ? estiloByNum(d.estilo) : undefined} />
-              <p className="text-[11px] text-fog mt-2">{demo.label ? `${demo.label}: entra num momento da fala e sai.` : "A prévia repete uma fala de exemplo."} Textos e animações nunca ficam fixos o vídeo todo.</p>
+              <p className="text-[0.6875rem] text-fog mt-2">{demo.label ? `${demo.label}: entra num momento da fala e sai.` : "A prévia repete uma fala de exemplo."} Textos e animações nunca ficam fixos o vídeo todo.</p>
             </aside>
           </div>
         </>
@@ -524,7 +524,7 @@ function Opt({ on, foco, title, desc, onToggle, onFoco }: { on: boolean; foco: b
   return (
     <div onClick={onFoco} className={`cursor-pointer rounded-xl border p-3 flex gap-2.5 items-start ${foco ? "border-mint bg-mint/5" : "border-line hover:border-mint-dim"}`}>
       <input type="checkbox" checked={on} onClick={(e) => e.stopPropagation()} onChange={onToggle} className="mt-1 accent-[var(--color-mint)]" title="O Editor pode sugerir" />
-      <span className="min-w-0"><span className="block text-sm font-semibold">{title}</span><span className="block text-[11px] text-fog leading-snug mt-0.5">{desc}</span></span>
+      <span className="min-w-0"><span className="block text-sm font-semibold">{title}</span><span className="block text-[0.6875rem] text-fog leading-snug mt-0.5">{desc}</span></span>
     </div>
   );
 }
@@ -548,19 +548,19 @@ function Catalogo({ ver, setVer, wide, setWide, kit, kitName }: { ver: string; s
         <aside className="lg:sticky lg:top-4 self-start min-w-0">
           <div className="flex items-center justify-between gap-2">
             <p className="font-semibold"><span className="font-mono text-mint mr-1.5">{e.num}</span>{e.nome}</p>
-            <div className="flex rounded-lg border border-line overflow-hidden text-[11px] shrink-0">
+            <div className="flex rounded-lg border border-line overflow-hidden text-[0.6875rem] shrink-0">
               {[[false, "9:16"], [true, "16:9"]].map(([v, l]) => <button key={String(v)} onClick={() => setWide(v as boolean)} className={`px-2 py-1 font-semibold ${wide === v ? "bg-mint/10 text-mint" : "text-fog"}`}>{l as string}</button>)}
             </div>
           </div>
           <Preview kit={kitComEstilo(kit, e)} wide={wide} estilo={e} demo={demoDoEstilo(e)} />
           <p className="text-sm text-soft mt-3">{e.resumo}</p>
-          <div className="flex flex-wrap gap-1 mt-2">{estiloTags(e).map((t) => <span key={t} className="rounded-md border border-line px-1.5 py-0.5 text-[11px] text-fog">{t}</span>)}</div>
+          <div className="flex flex-wrap gap-1 mt-2">{estiloTags(e).map((t) => <span key={t} className="rounded-md border border-line px-1.5 py-0.5 text-[0.6875rem] text-fog">{t}</span>)}</div>
           <dl className="text-xs mt-3 space-y-1">
             <div><dt className="inline text-fog">Lettering: </dt><dd className="inline">{e.fontes.titulo} nos títulos, {e.fontes.legenda} na legenda, {e.legenda.palavras_por_tela} palavras por tela{e.legenda.caixa_alta ? ", caixa alta" : ""}</dd></div>
             <div><dt className="inline text-fog">Bom para: </dt><dd className="inline">{e.uso}</dd></div>
             <div><dt className="inline text-fog">Referência: </dt><dd className="inline">{e.referencia}</dd></div>
           </dl>
-          <p className="text-[11px] text-fog mt-2">Prévia com as cores do kit {kitName ? `"${kitName}"` : "padrão"}.</p>
+          <p className="text-[0.6875rem] text-fog mt-2">Prévia com as cores do kit {kitName ? `"${kitName}"` : "padrão"}.</p>
         </aside>
       </div>
     </section>
@@ -598,7 +598,7 @@ function FontPick({ label, value, onChange }: { label: string; value: string; on
 }
 
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
-  return <div><p className="font-mono text-[10px] tracking-[.14em] text-fog uppercase mb-2">{title}</p>{children}</div>;
+  return <div><p className="font-mono text-[0.625rem] tracking-[.14em] text-fog uppercase mb-2">{title}</p>{children}</div>;
 }
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return <label className="block"><span className="text-xs text-fog">{label}</span><div className="mt-1">{children}</div></label>;

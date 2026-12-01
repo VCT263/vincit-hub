@@ -30,7 +30,7 @@ export default function Laboratorio() {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-6">
         {TABS.map((t, i) => (
           <button key={t.k} onClick={() => go(t.k)} className={`text-left rounded-xl border p-3 md:p-4 transition-colors ${tab === t.k ? "border-mint bg-mint/10" : "border-line bg-panel hover:border-slate"}`}>
-            <p className="font-mono text-[10px] text-fog">{String(i + 1).padStart(2, "0")}</p>
+            <p className="font-mono text-[0.625rem] text-fog">{String(i + 1).padStart(2, "0")}</p>
             <p className={`font-display font-bold mt-0.5 ${tab === t.k ? "text-mint" : ""}`}>{t.l}</p>
             <p className="text-xs text-fog mt-1 hidden sm:block">{t.d}</p>
           </button>

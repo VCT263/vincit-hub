@@ -99,7 +99,7 @@ export default function Estudio() {
     <div className="lg:-mx-4 xl:-mx-16">
       <div className="flex flex-wrap items-end justify-between gap-3 mb-5 rise">
         <div className="min-w-0">
-          <Link href="/design/paginas" className="font-mono text-[11px] text-mint tracking-widest uppercase hover:underline">Design · Páginas</Link>
+          <Link href="/design/paginas" className="font-mono text-[0.6875rem] text-mint tracking-widest uppercase hover:underline">Design · Páginas</Link>
           <h1 className="font-display text-2xl md:text-3xl font-extrabold tracking-tight mt-1 break-words">{p.title}</h1>
           <p className="text-sm text-fog mt-1">
             <span className={`chip mr-2 ${st.tone === "mint" ? "chip-mint" : ""}`} style={st.tone === "warn" ? { color: "#f2c46d", borderColor: "#f2c46d55" } : undefined}>{st.l}</span>
@@ -134,39 +134,39 @@ export default function Estudio() {
         </section>
       )}
 
-      <div className="grid gap-4 xl:grid-cols-[230px_minmax(0,1fr)_300px]">
+      <div className="grid gap-4 xl:grid-cols-[14.375rem_minmax(0,1fr)_300px]">
         {/* esquerda: telas, versões, briefing */}
         <aside className="card p-4 flex flex-col gap-5 order-2 xl:order-1 min-w-0">
           <div>
-            <p className="font-mono text-[11px] text-fog tracking-widest uppercase mb-2">Telas</p>
+            <p className="font-mono text-[0.6875rem] text-fog tracking-widest uppercase mb-2">Telas</p>
             {!v ? <p className="text-sm text-fog">Aparecem quando o Claude gravar a primeira versão.</p> : v.telas.map((t) => {
               const n = abertos.filter((c) => c.tela === t.slug).length;
               return (
                 <button key={t.slug} onClick={() => setSlug(t.slug)} className={`w-full flex justify-between items-center text-left px-3 py-2 rounded-lg text-sm ${tela?.slug === t.slug ? "bg-panel2 shadow-[inset_2px_0_0_var(--color-mint)]" : "hover:bg-panel2/60"}`}>
-                  <span className="truncate">{t.nome}</span>{n > 0 && <span className="font-mono text-[11px] text-mint">{n}</span>}
+                  <span className="truncate">{t.nome}</span>{n > 0 && <span className="font-mono text-[0.6875rem] text-mint">{n}</span>}
                 </button>
               );
             })}
           </div>
           {versoes.length > 0 && (
             <div>
-              <p className="font-mono text-[11px] text-fog tracking-widest uppercase mb-2">Versões</p>
+              <p className="font-mono text-[0.6875rem] text-fog tracking-widest uppercase mb-2">Versões</p>
               {[...versoes].reverse().map((x, i) => {
                 const idx = versoes.length - 1 - i, on = (vi < 0 ? versoes.length - 1 : vi) === idx;
                 return (
-                  <button key={x.n} onClick={() => setVi(idx === versoes.length - 1 ? -1 : idx)} className={`w-full text-left px-3 py-2 rounded-lg text-[13px] ${on ? "bg-panel2" : "text-fog hover:bg-panel2/60"}`}>
-                    <span className="flex justify-between gap-2"><b className="font-semibold">v{x.n}</b><span className="text-[11px]">{timeAgo(x.em)}</span></span>
-                    {x.nota && <span className="block text-[12px] text-fog line-clamp-2 mt-0.5">{x.nota}</span>}
+                  <button key={x.n} onClick={() => setVi(idx === versoes.length - 1 ? -1 : idx)} className={`w-full text-left px-3 py-2 rounded-lg text-[0.8125rem] ${on ? "bg-panel2" : "text-fog hover:bg-panel2/60"}`}>
+                    <span className="flex justify-between gap-2"><b className="font-semibold">v{x.n}</b><span className="text-[0.6875rem]">{timeAgo(x.em)}</span></span>
+                    {x.nota && <span className="block text-[0.75rem] text-fog line-clamp-2 mt-0.5">{x.nota}</span>}
                   </button>
                 );
               })}
             </div>
           )}
           <div>
-            <p className="font-mono text-[11px] text-fog tracking-widest uppercase mb-2">Briefing</p>
-            <dl className="text-[13px] space-y-2">
+            <p className="font-mono text-[0.6875rem] text-fog tracking-widest uppercase mb-2">Briefing</p>
+            <dl className="text-[0.8125rem] space-y-2">
               {([["Objetivo", b.objetivo], ["Para quem", b.publico], ["Oferta", b.oferta], ["Seções", b.secoes], ["Referências", b.referencias], ["Destino", DESTINOS.find((d) => d.k === b.destino)?.l], ["Observações", b.observacoes]] as [string, string | undefined][])
-                .filter(([, x]) => x).map(([k, x]) => <div key={k}><dt className="text-fog text-[11px]">{k}</dt><dd className="whitespace-pre-wrap break-words">{x}</dd></div>)}
+                .filter(([, x]) => x).map(([k, x]) => <div key={k}><dt className="text-fog text-[0.6875rem]">{k}</dt><dd className="whitespace-pre-wrap break-words">{x}</dd></div>)}
               {!b.objetivo && !b.secoes && <p className="text-fog">Sem briefing escrito: o Claude usa o perfil e a marca.</p>}
             </dl>
           </div>
@@ -194,7 +194,7 @@ export default function Estudio() {
         {/* direita: aprovação, comentários, entrega */}
         <aside className="card p-4 flex flex-col gap-5 order-3 min-w-0">
           <div>
-            <p className="font-mono text-[11px] text-fog tracking-widest uppercase mb-2">Aprovação</p>
+            <p className="font-mono text-[0.6875rem] text-fog tracking-widest uppercase mb-2">Aprovação</p>
             <div className={`rounded-xl border p-3 text-sm flex items-center gap-2 ${p.approved ? "border-mint" : "border-line"}`}>
               <span className={`w-2 h-2 rounded-full ${p.approved ? "bg-mint" : "bg-[#f2c46d]"}`} />
               {p.approved ? `Aprovada por ${p.approved.nome} · v${p.approved.v}` : v ? "Aguardando o cliente" : "Sem versão para aprovar"}
@@ -210,16 +210,16 @@ export default function Estudio() {
           )}
 
           <div>
-            <p className="font-mono text-[11px] text-fog tracking-widest uppercase mb-2">Comentários abertos · {abertos.length}</p>
+            <p className="font-mono text-[0.6875rem] text-fog tracking-widest uppercase mb-2">Comentários abertos · {abertos.length}</p>
             {!abertos.length ? <p className="text-sm text-fog">Nenhum. O cliente comenta pelo link, e você pelo botão Comentar.</p> : (
               <div className="flex flex-col gap-2">
                 {abertos.map((c) => (
-                  <div key={c.id} id={"c-" + c.id} className="rounded-xl bg-panel2 p-3 text-[13px]">
+                  <div key={c.id} id={"c-" + c.id} className="rounded-xl bg-panel2 p-3 text-[0.8125rem]">
                     <p className="whitespace-pre-wrap break-words">{c.texto}</p>
-                    <p className="text-[11px] text-fog mt-1.5 flex flex-wrap gap-x-2">
+                    <p className="text-[0.6875rem] text-fog mt-1.5 flex flex-wrap gap-x-2">
                       <span>{c.nome}</span><span>{v?.telas.find((t) => t.slug === c.tela)?.nome || c.tela} · {c.modo === "desk" ? "notebook" : "celular"} · v{c.v}</span>
                     </p>
-                    <div className="flex gap-3 mt-2 text-[12px]">
+                    <div className="flex gap-3 mt-2 text-[0.75rem]">
                       <button className="text-mint hover:underline" onClick={() => { setSlug(c.tela); setModo(c.modo || "phone"); setVi(-1); setTimeout(() => setRolar(c.y + Math.random() / 1000), 400); }}>Ver na tela</button>
                       <button className="text-fog hover:text-white" onClick={() => comentarios((cs) => cs.map((x) => (x.id === c.id ? { ...x, resolvido: true } : x)))}>Resolver</button>
                     </div>
@@ -243,14 +243,14 @@ export default function Estudio() {
 
           {v && (
             <div>
-              <p className="font-mono text-[11px] text-fog tracking-widest uppercase mb-2">Entregar</p>
+              <p className="font-mono text-[0.6875rem] text-fog tracking-widest uppercase mb-2">Entregar</p>
               <div className="flex flex-col gap-2">
                 {tela && <CopyButton text={comSeo(tela.html, (p.seo || {})[tela.slug])} label={`Copiar código de "${tela.nome}"`} />}
                 <button onClick={baixar} className="btn btn-ghost btn-sm justify-start"><I.download className="w-3.5 h-3.5" />Baixar site (.html com todas as telas)</button>
                 <CopyButton text={pedidoNuvemshop(p)} label="Pedido para montar na Nuvemshop" />
                 {p.status !== "entregue" && p.approved && <button onClick={() => mudarStatus("entregue")} className="btn btn-ghost btn-sm justify-start">Marcar como entregue</button>}
               </div>
-              <p className="text-[11px] text-fog mt-2 leading-relaxed">Na Nuvemshop, o Claude com o conector da loja monta as seções num rascunho do tema Ipanema e manda o link. Você publica no Admin.</p>
+              <p className="text-[0.6875rem] text-fog mt-2 leading-relaxed">Na Nuvemshop, o Claude com o conector da loja monta as seções num rascunho do tema Ipanema e manda o link. Você publica no Admin.</p>
             </div>
           )}
         </aside>

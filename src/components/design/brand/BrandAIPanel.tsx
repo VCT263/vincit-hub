@@ -60,10 +60,10 @@ export default function BrandAIPanel({ d, set }: { d: any; set: (patch: any) => 
           <option value="">Nenhum</option>
           {perfis.map((p) => <option key={p.id} value={p.id}>@{p.username}</option>)}
         </select>
-        {perfil && <span className="text-[11px] text-mint">A IA de @{perfil.username} já usa este direcionamento.</span>}
+        {perfil && <span className="text-[0.6875rem] text-mint">A IA de @{perfil.username} já usa este direcionamento.</span>}
       </label>
       <button onClick={() => setOpen(!open)} className="text-xs text-fog underline">{open ? "Esconder o texto" : "Ver o texto"} ({prompt.length.toLocaleString("pt-BR")} caracteres)</button>
-      {open && <pre className="text-[11px] leading-relaxed whitespace-pre-wrap bg-black/30 rounded-lg p-3 max-h-96 overflow-auto font-mono">{prompt}</pre>}
+      {open && <pre className="text-[0.6875rem] leading-relaxed whitespace-pre-wrap bg-black/30 rounded-lg p-3 max-h-96 overflow-auto font-mono">{prompt}</pre>}
       {msg && <p className="text-xs text-mint">{msg}</p>}
     </div>
   );

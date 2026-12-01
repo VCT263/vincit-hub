@@ -75,7 +75,7 @@ export default function Referencias() {
         <div><label className="label">Seguidores do perfil</label><input inputMode="numeric" className="input" value={f.followers} onChange={(e) => setF({ ...f, followers: e.target.value })} placeholder="85000" /></div>
         <div><label className="label">Views típicas do perfil (mediana)</label><input inputMode="numeric" className="input" value={f.median_views} onChange={(e) => setF({ ...f, median_views: e.target.value })} placeholder="opcional" /></div>
         <p className="md:col-span-3 -mt-2 text-xs text-fog">Com views + mediana (ou seguidores) calculamos o múltiplo de outlier: acima de 3x é sinal de formato que escala, não sorte.</p>
-        <div className="md:col-span-3"><label className="label">Conteúdo: legenda, texto dos slides ou transcrição da fala</label><textarea required className="input min-h-[140px]" value={f.content} onChange={(e) => setF({ ...f, content: e.target.value })} placeholder="Cole aqui o texto. Quanto mais completo (fala + texto na tela + legenda), melhor a análise." /></div>
+        <div className="md:col-span-3"><label className="label">Conteúdo: legenda, texto dos slides ou transcrição da fala</label><textarea required className="input min-h-[8.75rem]" value={f.content} onChange={(e) => setF({ ...f, content: e.target.value })} placeholder="Cole aqui o texto. Quanto mais completo (fala + texto na tela + legenda), melhor a análise." /></div>
         {ai.error && <p className="md:col-span-3 text-danger text-sm">{ai.error}</p>}
         <div className="md:col-span-3 flex justify-end"><button disabled={ai.busy} className="btn btn-mint"><I.spark className="w-4 h-4" />{ai.busy ? "Analisando…" : "Analisar e salvar"}</button></div>
       </form>

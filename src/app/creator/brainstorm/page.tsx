@@ -72,7 +72,7 @@ export default function Brainstorm() {
       <div className="mb-8 rise space-y-5">
         {CATEGORIES.map((cat) => (
           <div key={cat}>
-            <p className="font-mono text-[11px] text-fog tracking-widest uppercase mb-3">Modelos · {cat}</p>
+            <p className="font-mono text-[0.6875rem] text-fog tracking-widest uppercase mb-3">Modelos · {cat}</p>
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
               {cat === "Ideias" && (
                 <button onClick={() => { setTpl(""); setTitle(""); setNovo(true); }} className="card p-4 text-left hover:border-[var(--color-mint)] transition-colors group">
@@ -94,7 +94,7 @@ export default function Brainstorm() {
       </div>
 
       <div className="flex items-center justify-between gap-3 mb-3">
-        <p className="font-mono text-[11px] text-fog tracking-widest uppercase">Seus quadros{boards ? ` · ${boards.length}` : ""}</p>
+        <p className="font-mono text-[0.6875rem] text-fog tracking-widest uppercase">Seus quadros{boards ? ` · ${boards.length}` : ""}</p>
         {!!boards?.length && <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar quadro" className="input max-w-56 !py-1.5 text-sm" />}
       </div>
 
@@ -138,10 +138,10 @@ export default function Brainstorm() {
             <div className="space-y-3 max-h-[46vh] overflow-y-auto scroll-thin pr-1">
               {CATEGORIES.map((cat) => (
                 <div key={cat}>
-                  <p className="text-[11px] text-fog mb-1.5">{cat}</p>
+                  <p className="text-[0.6875rem] text-fog mb-1.5">{cat}</p>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                     {[...(cat === "Ideias" ? [{ key: "", name: "Em branco" }] : []), ...TEMPLATES.filter((t) => t.cat === cat)].map((t) => (
-                      <button type="button" key={t.key} onClick={() => { setTpl(t.key); if (!title.trim() || TEMPLATES.some((x) => x.name === title)) setTitle(t.key ? t.name : ""); }} className={`text-left rounded-[10px] border px-3 py-2 text-sm ${tpl === t.key ? "border-[var(--color-mint)] text-mint" : "border-line text-paper hover:border-fog"}`}>{t.name}</button>
+                      <button type="button" key={t.key} onClick={() => { setTpl(t.key); if (!title.trim() || TEMPLATES.some((x) => x.name === title)) setTitle(t.key ? t.name : ""); }} className={`text-left rounded-[0.625rem] border px-3 py-2 text-sm ${tpl === t.key ? "border-[var(--color-mint)] text-mint" : "border-line text-paper hover:border-fog"}`}>{t.name}</button>
                     ))}
                   </div>
                 </div>

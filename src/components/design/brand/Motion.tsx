@@ -366,7 +366,7 @@ export function VideoControls({ x, slides, name, compact, d }: { x: Ctx; slides:
     <>
       <div className={`inline-flex items-center gap-1 rounded-full border border-line p-0.5 ${compact ? "" : ""}`}>
         {(["curto", "completo"] as const).map((m) => (
-          <button key={m} onClick={() => setMode(m)} className={`px-2.5 py-1 rounded-full text-[11px] ${mode === m ? "bg-white/10 text-white" : "text-fog"}`}>{m === "curto" ? "Curto" : "Completo"} · {fmt(durs[m])}</button>
+          <button key={m} onClick={() => setMode(m)} className={`px-2.5 py-1 rounded-full text-[0.6875rem] ${mode === m ? "bg-white/10 text-white" : "text-fog"}`}>{m === "curto" ? "Curto" : "Completo"} · {fmt(durs[m])}</button>
         ))}
       </div>
       <button onClick={() => setShow(true)} className="btn btn-ghost btn-sm">▶ Ver em vídeo</button>

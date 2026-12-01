@@ -49,7 +49,7 @@ export default function ProjectPanel({ id, onChanged }: { id: string; onChanged?
   const paid = ins.filter((t) => t.paid);
   const rev = Number(p.revisions) || 0;
   const Cell = ({ label, children }: { label: string; children: React.ReactNode }) => (
-    <div className="min-w-0"><p className="text-xs text-fog mb-1">{label}</p><div className="text-[15px] truncate">{children}</div></div>
+    <div className="min-w-0"><p className="text-xs text-fog mb-1">{label}</p><div className="text-[0.9375rem] truncate">{children}</div></div>
   );
 
   return (
@@ -60,7 +60,7 @@ export default function ProjectPanel({ id, onChanged }: { id: string; onChanged?
         <Cell label="Captação">{p.shoot_date ? dtShort(p.shoot_date) : "—"}</Cell>
         <Cell label="Entrega"><span className={p.due_date && p.due_date < new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10) && p.stage !== "entregue" ? "text-danger" : ""}>{p.due_date ? dtShort(p.due_date) : "—"}</span></Cell>
         <Cell label="Etapa">
-          <select className="bg-transparent text-[13px] border border-[#e3c27a66] text-[#e3c27a] rounded-full px-2 py-0.5 outline-none" value={p.stage} onChange={(e) => setStage(e.target.value)}>
+          <select className="bg-transparent text-[0.8125rem] border border-[#e3c27a66] text-[#e3c27a] rounded-full px-2 py-0.5 outline-none" value={p.stage} onChange={(e) => setStage(e.target.value)}>
             {PROJECT_STAGES.map((x) => <option key={x.k} value={x.k} className="bg-panel text-paper">{x.l}</option>)}
           </select>
         </Cell>
@@ -74,10 +74,10 @@ export default function ProjectPanel({ id, onChanged }: { id: string; onChanged?
         <div className="min-w-0">
           <p className="text-xs text-fog mb-1">Aprovação do cliente</p>
           {p.review_status && REVIEW[p.review_status]
-            ? <p className="text-[15px]"><span className={p.review_status === "aprovado" ? "text-mint" : p.review_status === "alteracao" ? "text-danger" : ""}>{REVIEW[p.review_status]}</span>
+            ? <p className="text-[0.9375rem]"><span className={p.review_status === "aprovado" ? "text-mint" : p.review_status === "alteracao" ? "text-danger" : ""}>{REVIEW[p.review_status]}</span>
                 {p.review_status === "pendente" && <> · <CopyButton text={`${origin}/r/${p.review_token}`} label="copiar link" /></>}
                 {p.review_status !== "aprovado" && <> · <button onClick={approveManual} className="text-mint hover:underline">marcar aprovado</button></>}</p>
-            : <p className="text-[15px]">Opcional · <button onClick={sendReview} className="text-mint hover:underline">enviar link público</button> · <button onClick={approveManual} className="text-fog hover:text-paper">marcar aprovado</button></p>}
+            : <p className="text-[0.9375rem]">Opcional · <button onClick={sendReview} className="text-mint hover:underline">enviar link público</button> · <button onClick={approveManual} className="text-fog hover:text-paper">marcar aprovado</button></p>}
         </div>
         <div>
           <p className="text-xs text-fog mb-1.5">Revisões</p>
@@ -86,7 +86,7 @@ export default function ProjectPanel({ id, onChanged }: { id: string; onChanged?
         </div>
         <div className="min-w-0">
           <p className="text-xs text-fog mb-1">Equipamentos</p>
-          <p className="text-[15px] truncate">{bk.map((b) => b.ag_equipment?.name).filter(Boolean).join(", ") || "—"}</p>
+          <p className="text-[0.9375rem] truncate">{bk.map((b) => b.ag_equipment?.name).filter(Boolean).join(", ") || "—"}</p>
           <Link href={`/projetos/${id}`} className="text-xs text-fog hover:text-mint">Abrir projeto completo →</Link>
         </div>
       </div>

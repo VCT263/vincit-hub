@@ -155,7 +155,7 @@ export default function ContentDrawer({ item, statuses, accounts, clients, pilla
             return (
               <button key={x.id} type="button" onClick={() => set("status_id", x.id)} title={x.name} className="flex items-center gap-1 shrink-0">
                 {i > 0 && <span className="w-3 h-px" style={{ background: done || now ? x.color : "var(--color-line)" }} />}
-                <span className={`rounded-full text-[10px] font-semibold px-2 py-0.5 border ${now ? "" : "opacity-70"}`} style={now ? { background: x.color + "26", borderColor: x.color, color: x.color } : done ? { borderColor: x.color + "66", color: x.color } : { borderColor: "var(--color-line)", color: "var(--color-fog)" }}>{done ? "✓ " : ""}{x.name}</span>
+                <span className={`rounded-full text-[0.625rem] font-semibold px-2 py-0.5 border ${now ? "" : "opacity-70"}`} style={now ? { background: x.color + "26", borderColor: x.color, color: x.color } : done ? { borderColor: x.color + "66", color: x.color } : { borderColor: "var(--color-line)", color: "var(--color-fog)" }}>{done ? "✓ " : ""}{x.name}</span>
               </button>
             );
           })}
@@ -210,17 +210,17 @@ export default function ContentDrawer({ item, statuses, accounts, clients, pilla
         <Section title="Roteiro">
           <button onClick={() => setSheet(true)} className="group w-full text-left rounded-2xl border border-line hover:border-mint bg-panel2 p-3 flex gap-4 items-stretch transition-colors">
             {/* miniatura da folha */}
-            <div className="w-[74px] shrink-0 aspect-[210/297] rounded-[3px] bg-[#fafaf7] p-2 flex flex-col gap-1 shadow-lg group-hover:-rotate-2 transition-transform">
-              <span className="h-[3px] w-8 bg-[#141416] rounded" />
+            <div className="w-[4.625rem] shrink-0 aspect-[210/297] rounded-[0.1875rem] bg-[#fafaf7] p-2 flex flex-col gap-1 shadow-lg group-hover:-rotate-2 transition-transform">
+              <span className="h-[0.1875rem] w-8 bg-[#141416] rounded" />
               <span className="h-[2px] w-12 bg-[#c9c9c3] rounded" />
               <span className="h-px w-full bg-[#141416] my-1" />
               {[0, 1, 2, 3, 4].map((i) => <span key={i} className="flex gap-1"><span className="h-[2px] w-5 bg-[#c9c9c3] rounded" /><span className="h-[2px] flex-1 bg-[#dcdcd6] rounded" /></span>)}
-              <span className="mt-auto h-[3px] w-3 rounded bg-mint" />
+              <span className="mt-auto h-[0.1875rem] w-3 rounded bg-mint" />
             </div>
             <div className="min-w-0 flex-1 py-1">
               <p className="font-display font-extrabold text-lg leading-tight">Roteiro técnico</p>
               <p className="text-xs text-fog mt-1 leading-relaxed">{f.hook ? `“${f.hook}”` : f.body ? "Pauta, falas, tabela de direção técnica e set numa folha A4." : "Ainda sem roteiro. Abra a folha para escrever."}</p>
-              <p className="font-mono text-[10px] uppercase tracking-widest text-fog mt-2">{f.body ? `${parseScript(f.body).words.length} palavras · ~${estimate(parseScript(f.body).words.length)}` : "folha em branco"}</p>
+              <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog mt-2">{f.body ? `${parseScript(f.body).words.length} palavras · ~${estimate(parseScript(f.body).words.length)}` : "folha em branco"}</p>
               <span className="btn btn-mint btn-sm mt-3 pointer-events-none">Abrir folha</span>
             </div>
           </button>
@@ -234,10 +234,10 @@ export default function ContentDrawer({ item, statuses, accounts, clients, pilla
               <div><label className="label">Botão</label><select className="input" value={ad.botao || ""} onChange={(e) => setAd("botao", e.target.value)}><option value="">–</option>{AD_BOTOES.map((x) => <option key={x}>{x}</option>)}</select></div>
               <div className="col-span-2"><label className="label">Público</label><input className="input" value={ad.publico || ""} onChange={(e) => setAd("publico", e.target.value)} placeholder="Ex.: mulheres 30-55, Goiânia + 20 km" /></div>
               <div className="col-span-2"><label className="label">Oferta e motivo</label><input className="input" value={ad.oferta || ""} onChange={(e) => setAd("oferta", e.target.value)} placeholder="Ex.: frete grátis até 24/12 para a campanha de Natal" /></div>
-              <div className="col-span-2"><label className="label">Variações de gancho (uma por linha)</label><textarea className="input min-h-[70px]" value={ad.ganchos || ""} onChange={(e) => setAd("ganchos", e.target.value)} /></div>
-              <div className="col-span-2"><label className="label">Texto principal</label><textarea className="input min-h-[70px]" value={ad.texto || ""} onChange={(e) => setAd("texto", e.target.value)} placeholder="Até 125 caracteres antes do 'mais'" />{ad.texto && <p className={`text-[11px] mt-1 ${ad.texto.length > 125 ? "text-danger" : "text-fog"}`}>{ad.texto.length}/125</p>}</div>
-              <div className="col-span-2"><label className="label">Título</label><input className="input" value={ad.titulo || ""} onChange={(e) => setAd("titulo", e.target.value)} />{ad.titulo && <p className={`text-[11px] mt-1 ${ad.titulo.length > 40 ? "text-danger" : "text-fog"}`}>{ad.titulo.length}/40</p>}</div>
-              <div className="col-span-2 sm:col-span-1"><label className="label">Campanha paga</label><select className="input" value={ad.campanha_id || ""} onChange={(e) => ligarCampanha(e.target.value)}><option value="">–</option>{camps.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}</select>{!camps.length && f.account_id && <Link href={`/creator/anuncios?perfil=${f.account_id}`} className="text-[11px] text-fog hover:text-mint">Criar campanha na central →</Link>}</div>
+              <div className="col-span-2"><label className="label">Variações de gancho (uma por linha)</label><textarea className="input min-h-[4.375rem]" value={ad.ganchos || ""} onChange={(e) => setAd("ganchos", e.target.value)} /></div>
+              <div className="col-span-2"><label className="label">Texto principal</label><textarea className="input min-h-[4.375rem]" value={ad.texto || ""} onChange={(e) => setAd("texto", e.target.value)} placeholder="Até 125 caracteres antes do 'mais'" />{ad.texto && <p className={`text-[0.6875rem] mt-1 ${ad.texto.length > 125 ? "text-danger" : "text-fog"}`}>{ad.texto.length}/125</p>}</div>
+              <div className="col-span-2"><label className="label">Título</label><input className="input" value={ad.titulo || ""} onChange={(e) => setAd("titulo", e.target.value)} />{ad.titulo && <p className={`text-[0.6875rem] mt-1 ${ad.titulo.length > 40 ? "text-danger" : "text-fog"}`}>{ad.titulo.length}/40</p>}</div>
+              <div className="col-span-2 sm:col-span-1"><label className="label">Campanha paga</label><select className="input" value={ad.campanha_id || ""} onChange={(e) => ligarCampanha(e.target.value)}><option value="">–</option>{camps.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}</select>{!camps.length && f.account_id && <Link href={`/creator/anuncios?perfil=${f.account_id}`} className="text-[0.6875rem] text-fog hover:text-mint">Criar campanha na central →</Link>}</div>
               <div className="col-span-2 sm:col-span-1"><label className="label">Código</label><input className="input" value={ad.codigo || ""} onChange={(e) => setAd("codigo", e.target.value.toUpperCase())} placeholder="A01" /></div>
               <div className="col-span-2"><label className="label">Conceito</label><input className="input" value={ad.conceito || ""} onChange={(e) => setAd("conceito", e.target.value)} placeholder="A ideia em 1 frase" /></div>
               <div className="col-span-2"><label className="label">Hipótese do teste</label><input className="input" value={ad.hipotese || ""} onChange={(e) => setAd("hipotese", e.target.value)} placeholder="Ex.: mostrar a peça no corpo de cliente real vende mais que a peça no cabide" /></div>
@@ -249,17 +249,17 @@ export default function ContentDrawer({ item, statuses, accounts, clients, pilla
               <div className="col-span-2"><label className="label">Link de destino</label><input className="input" value={ad.url_destino || ""} onChange={(e) => setAd("url_destino", e.target.value)} onBlur={(e) => { const c = camps.find((x) => x.id === ad.campanha_id); if (e.target.value) setAd("url_destino", comUtm(e.target.value, c?.nome || "", ad.codigo)); }} placeholder={camps.find((x) => x.id === ad.campanha_id)?.destino_url || "https://… (o HUB põe as UTMs)"} /></div>
             </div>
             {(() => { const ck = checarAnuncio(f); return (
-              <div className="mt-3 rounded-lg bg-panel2 p-3"><p className="text-xs font-semibold mb-1.5">Antes de subir · {ck.ok}/{ck.total}</p><ul className="grid sm:grid-cols-2 gap-x-3 gap-y-1 text-[11px]">{ck.itens.map((i) => <li key={i.t} className={i.ok ? "text-mint" : "text-fog"}>{i.ok ? "✓" : "○"} {i.t}</li>)}</ul></div>
+              <div className="mt-3 rounded-lg bg-panel2 p-3"><p className="text-xs font-semibold mb-1.5">Antes de subir · {ck.ok}/{ck.total}</p><ul className="grid sm:grid-cols-2 gap-x-3 gap-y-1 text-[0.6875rem]">{ck.itens.map((i) => <li key={i.t} className={i.ok ? "text-mint" : "text-fog"}>{i.ok ? "✓" : "○"} {i.t}</li>)}</ul></div>
             ); })()}
             <details className="mt-3"><summary className="text-xs text-fog cursor-pointer">Regras de anúncio</summary><ul className="mt-2 space-y-1 text-xs list-disc pl-4">{AD_RULES.map((r) => <li key={r}>{r}</li>)}</ul></details>
           </Section>
         ) : (
           <Section title="Legenda e publicação">
             <label className="label">Legenda</label>
-            <textarea className="input min-h-[110px]" value={f.caption || ""} onChange={(e) => set("caption", e.target.value)} placeholder="Primeira linha até 125 caracteres, um pedido de ação no fim" />
-            {f.caption && <p className={`text-[11px] mt-1 ${(f.caption.split("\n")[0] || "").length > 125 ? "text-danger" : "text-fog"}`}>Primeira linha: {(f.caption.split("\n")[0] || "").length}/125</p>}
+            <textarea className="input min-h-[6.875rem]" value={f.caption || ""} onChange={(e) => set("caption", e.target.value)} placeholder="Primeira linha até 125 caracteres, um pedido de ação no fim" />
+            {f.caption && <p className={`text-[0.6875rem] mt-1 ${(f.caption.split("\n")[0] || "").length > 125 ? "text-danger" : "text-fog"}`}>Primeira linha: {(f.caption.split("\n")[0] || "").length}/125</p>}
             <div className="grid grid-cols-3 gap-3 mt-3">
-              <div className="col-span-2"><label className="label">Hashtags</label><input className="input" value={f.hashtags || ""} onChange={(e) => set("hashtags", e.target.value)} placeholder="#corrida #estrategia" />{(() => { const n = tagCount(f); return n ? <p className={`text-[11px] mt-1 ${n > 5 ? "text-danger" : "text-fog"}`}>{n}/5 hashtags (somando as da legenda)</p> : null; })()}</div>
+              <div className="col-span-2"><label className="label">Hashtags</label><input className="input" value={f.hashtags || ""} onChange={(e) => set("hashtags", e.target.value)} placeholder="#corrida #estrategia" />{(() => { const n = tagCount(f); return n ? <p className={`text-[0.6875rem] mt-1 ${n > 5 ? "text-danger" : "text-fog"}`}>{n}/5 hashtags (somando as da legenda)</p> : null; })()}</div>
               <div><label className="label">Horário</label><input type="time" className="input" value={(f.publish_time || "").slice(0, 5)} onChange={(e) => set("publish_time", e.target.value)} /></div>
             </div>
             <p className="text-xs text-fog mt-2">Data, horário, legenda e hashtags vão juntos para o agendamento quando o card for aprovado.</p>
@@ -268,9 +268,9 @@ export default function ContentDrawer({ item, statuses, accounts, clients, pilla
 
         <Section title="Direção para edição e Motion">
           <label className="label">Para o editor</label>
-          <textarea className="input min-h-[80px]" value={f.editor_brief || ""} onChange={(e) => set("editor_brief", e.target.value)} placeholder="Ritmo, cortes, legenda na tela, trilha, onde entra cada B-roll" />
+          <textarea className="input min-h-[5rem]" value={f.editor_brief || ""} onChange={(e) => set("editor_brief", e.target.value)} placeholder="Ritmo, cortes, legenda na tela, trilha, onde entra cada B-roll" />
           <label className="label mt-3">Para o Motion</label>
-          <textarea className="input min-h-[60px]" value={f.motion_brief || ""} onChange={(e) => set("motion_brief", e.target.value)} placeholder="O que animar, quanto tempo e em que momento do vídeo" />
+          <textarea className="input min-h-[3.75rem]" value={f.motion_brief || ""} onChange={(e) => set("motion_brief", e.target.value)} placeholder="O que animar, quanto tempo e em que momento do vídeo" />
           {item?.id && <div className="flex flex-wrap gap-2 mt-3">
             <Link href={`/audiovisual/editor?c=${item.id}`} className="btn btn-ghost btn-sm"><I.video className="w-4 h-4" />Abrir no Editor</Link>
             {f.motion_brief && <Link href={`/audiovisual/motion?c=${item.id}`} className="btn btn-ghost btn-sm">Pedir o Motion</Link>}
@@ -377,7 +377,7 @@ function NextStep({ stage, f, itemId, onSheet, onShare, copied, next, onAdvance,
   if (!m) return null;
   return (
     <div className="rounded-2xl border border-mint-dim bg-mint/[.05] p-4 mb-5">
-      <p className="font-mono text-[10px] uppercase tracking-widest text-mint">Próximo passo</p>
+      <p className="font-mono text-[0.625rem] uppercase tracking-widest text-mint">Próximo passo</p>
       <p className="font-display font-bold text-lg mt-1">{m.t}</p>
       <p className="text-xs text-fog mt-0.5">{m.d}</p>
       <div className="flex flex-wrap gap-2 mt-3">
@@ -389,7 +389,7 @@ function NextStep({ stage, f, itemId, onSheet, onShare, copied, next, onAdvance,
 }
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  return (<div className="border-t border-line pt-4 mt-4"><p className="font-mono text-[11px] text-mint tracking-widest uppercase mb-3">{title}</p>{children}</div>);
+  return (<div className="border-t border-line pt-4 mt-4"><p className="font-mono text-[0.6875rem] text-mint tracking-widest uppercase mb-3">{title}</p>{children}</div>);
 }
 
 /** hashtags do card: as do campo próprio mais as que ficaram na legenda */
@@ -417,12 +417,12 @@ function GanchoTeste({ f, set }: { f: any; set: (k: string, v: any) => void }) {
       <p className="text-xs text-fog mb-2">Mesma ideia, roteiro e chamada; só o gancho muda. Publique cada um como Trial Reel e cole o link: ganha o de mais envios por alcance. O Claude pode preencher pelo conector.</p>
       <div className="space-y-2">
         {lista.map((g, i) => (
-          <div key={i} className="grid grid-cols-[84px_1fr] gap-2 items-start">
+          <div key={i} className="grid grid-cols-[5.25rem_1fr] gap-2 items-start">
             <span className="text-xs font-semibold pt-2" title={GANCHOS.find((x) => x.k === g.tipo)?.dica}>{GANCHOS.find((x) => x.k === g.tipo)?.l || g.tipo}</span>
             <div className="space-y-1 min-w-0">
               <input className="input" value={g.texto || ""} onChange={(e) => upd(i, "texto", e.target.value)} placeholder={GANCHOS.find((x) => x.k === g.tipo)?.dica} />
               <input className="input !text-xs !py-1" value={g.post_url || ""} onChange={(e) => upd(i, "post_url", e.target.value)} placeholder="Link do Trial Reel (depois de publicar)" />
-              {g.texto && f.hook !== g.texto && <button type="button" className="text-[11px] text-fog hover:text-mint" onClick={() => set("hook", g.texto)}>Usar como gancho do post</button>}
+              {g.texto && f.hook !== g.texto && <button type="button" className="text-[0.6875rem] text-fog hover:text-mint" onClick={() => set("hook", g.texto)}>Usar como gancho do post</button>}
             </div>
           </div>
         ))}

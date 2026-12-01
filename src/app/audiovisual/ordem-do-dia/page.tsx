@@ -168,7 +168,7 @@ export default function OrdemDoDia() {
       <div className="card p-4 md:p-5">
         <div className="flex flex-col md:flex-row md:items-start gap-3 justify-between">
           <div className="min-w-0">
-            <p className="font-mono text-[11px] uppercase tracking-widest text-mint">{fmtDate(sh.date)}{sh.call_time ? ` · ${hhmm(sh.call_time)}${sh.wrap_time ? `–${hhmm(sh.wrap_time)}` : ""}` : ""}</p>
+            <p className="font-mono text-[0.6875rem] uppercase tracking-widest text-mint">{fmtDate(sh.date)}{sh.call_time ? ` · ${hhmm(sh.call_time)}${sh.wrap_time ? `–${hhmm(sh.wrap_time)}` : ""}` : ""}</p>
             <h3 className="font-display font-bold text-xl mt-1">{sh.title}</h3>
             <p className="text-xs text-fog mt-0.5">{[cname(sh.client_id), sh.location, sh.address].filter(Boolean).join(" · ") || "Local a definir"}</p>
           </div>
@@ -182,7 +182,7 @@ export default function OrdemDoDia() {
         </div>
         <div className="grid md:grid-cols-3 gap-4 mt-4">
           <div>
-            <p className="font-mono text-[10px] uppercase tracking-widest text-fog mb-2">Conteúdos e planos</p>
+            <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog mb-2">Conteúdos e planos</p>
             {!items.length && <p className="text-xs text-fog">Nenhum conteúdo.</p>}
             {items.map((i: any) => { const c = shotCount[i.id]; return (
               <Link key={i.id} href={`/audiovisual/decupagem?c=${i.id}`} className="flex items-center gap-2 py-1.5 text-sm hover:text-mint">
@@ -192,16 +192,16 @@ export default function OrdemDoDia() {
             ); })}
           </div>
           <div>
-            <p className="font-mono text-[10px] uppercase tracking-widest text-fog mb-2">Equipe e equipamento</p>
+            <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog mb-2">Equipe e equipamento</p>
             {(sh.team || []).map((m: Member, k: number) => <p key={k} className="text-sm py-0.5">{m.name}{m.role ? <span className="text-fog"> · {m.role}</span> : ""}{m.call ? <span className="text-fog font-mono text-xs"> · {m.call}</span> : ""}</p>)}
             {!(sh.team || []).length && <p className="text-xs text-fog">Sem equipe.</p>}
             <div className="flex flex-wrap gap-1 mt-2">{(sh.equipment_ids || []).map((id: string) => { const e = equip.find((x) => x.id === id); return e ? <span key={id} className="chip">{e.name}</span> : null; })}</div>
           </div>
           <div>
-            <p className="font-mono text-[10px] uppercase tracking-widest text-fog mb-2">Checklist de set · {done}/{ck.length}</p>
+            <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog mb-2">Checklist de set · {done}/{ck.length}</p>
             {ck.map((c: Check, k: number) => (
               <button key={k} onClick={() => toggleCheck(sh, k)} className="w-full flex items-start gap-2 py-1 text-left text-sm">
-                <span className={`mt-0.5 w-4 h-4 rounded border shrink-0 grid place-items-center text-[10px] ${c.done ? "bg-mint border-mint text-[var(--color-on-mint,#000)]" : "border-[#4a4d52]"}`}>{c.done && "✓"}</span>
+                <span className={`mt-0.5 w-4 h-4 rounded border shrink-0 grid place-items-center text-[0.625rem] ${c.done ? "bg-mint border-mint text-[var(--color-on-mint,#000)]" : "border-[#4a4d52]"}`}>{c.done && "✓"}</span>
                 <span className={c.done ? "text-fog line-through" : ""}>{c.t}</span>
               </button>
             ))}
@@ -269,12 +269,12 @@ export default function OrdemDoDia() {
                   <label key={i.id} className="flex items-center gap-3 px-3 py-2 text-sm cursor-pointer hover:bg-panel2">
                     <input type="checkbox" className="accent-[var(--color-mint)]" checked={form.content_ids.includes(i.id)} onChange={() => up({ content_ids: toggle(form.content_ids, i.id) })} />
                     <span className="flex-1 truncate">{i.title}</span>
-                    <span className="text-[11px] text-fog shrink-0">{[cname(i.client_id), shotCount[i.id] ? `${shotCount[i.id].n} planos` : i.body ? "roteiro" : ""].filter(Boolean).join(" · ")}</span>
+                    <span className="text-[0.6875rem] text-fog shrink-0">{[cname(i.client_id), shotCount[i.id] ? `${shotCount[i.id].n} planos` : i.body ? "roteiro" : ""].filter(Boolean).join(" · ")}</span>
                   </label>
                 ))}
                 {!pick.length && <p className="text-sm text-fog p-3">Nenhum conteúdo no Creator ainda.</p>}
               </div>
-              <p className="text-[11px] text-fog mt-1">Ao salvar, a data da diária vira a data de gravação desses conteúdos no Quadro de produção.</p>
+              <p className="text-[0.6875rem] text-fog mt-1">Ao salvar, a data da diária vira a data de gravação desses conteúdos no Quadro de produção.</p>
             </div>
 
             <div>
@@ -317,7 +317,7 @@ export default function OrdemDoDia() {
               </div>
             </div>
 
-            <div><label className="label">Observações para a equipe</label><textarea className="input min-h-[70px]" placeholder="Figurino, estacionamento, contato no local…" value={form.notes} onChange={(e) => up({ notes: e.target.value })} /></div>
+            <div><label className="label">Observações para a equipe</label><textarea className="input min-h-[4.375rem]" placeholder="Figurino, estacionamento, contato no local…" value={form.notes} onChange={(e) => up({ notes: e.target.value })} /></div>
             <div className="flex gap-2 justify-end">
               <button onClick={() => setForm(null)} className="btn btn-ghost">Cancelar</button>
               <button onClick={save} disabled={saving || !form.date} className="btn btn-mint">{saving ? "Salvando…" : "Salvar diária"}</button>
@@ -328,7 +328,7 @@ export default function OrdemDoDia() {
 
       <Modal open={tplOpen} title="Checklist padrão de set" onClose={() => setTplOpen(false)}>
         <p className="text-sm text-fog mb-3">Um item por linha. Toda nova diária começa com esta lista; dá para ajustar em cada uma.</p>
-        <textarea className="input min-h-[260px]" value={tplText} onChange={(e) => setTplText(e.target.value)} />
+        <textarea className="input min-h-[16.25rem]" value={tplText} onChange={(e) => setTplText(e.target.value)} />
         <div className="flex gap-2 justify-between mt-3">
           <button onClick={() => setTplText(DEFAULT_CHECKLIST.join("\n"))} className="btn btn-ghost btn-sm">Voltar ao padrão</button>
           <button onClick={saveTemplate} className="btn btn-mint btn-sm">Salvar</button>

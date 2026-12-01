@@ -11,7 +11,7 @@ export default function AreaSegura({ w, h }: { w: number; h: number }) {
   const px = (v: number, base: number) => `${(v / base) * 100}%`;
   const m = ZONA_REELS.margem * (w / 1080);
   const faixa = "absolute bg-red-500/20 border-red-400/60";
-  const rotulo = "absolute font-mono text-[9px] uppercase tracking-wider text-red-200/90 px-1";
+  const rotulo = "absolute font-mono text-[0.5625rem] uppercase tracking-wider text-red-200/90 px-1";
   return (
     <div className="absolute inset-0 pointer-events-none" aria-hidden>
       <div className="absolute border border-dashed border-cyan-300/70" style={{ left: px(m, w), right: px(m, w), top: px(m, w * (h / w)), bottom: px(m, w * (h / w)) }} />

@@ -73,7 +73,7 @@ export default function TopBar() {
             <Link key={href} href={href} data-tour={"hub-" + href} aria-label={label} title={label} aria-current={on ? "page" : undefined}
               className="flex-1 grid place-items-center">
               <span className={`relative grid place-items-center w-11 h-9 rounded-full transition-colors ${on ? "bg-white/[.08] text-mint after:absolute after:-bottom-1 after:w-1 after:h-1 after:rounded-full after:bg-mint" : "text-fog active:bg-panel2"}`}>
-                <Icon className="w-[22px] h-[22px]" />
+                <Icon className="w-[1.375rem] h-[1.375rem]" />
               </span>
             </Link>
           );
@@ -87,7 +87,7 @@ export default function TopBar() {
       <div className="h-16 flex items-center gap-3 md:gap-6 px-3 md:px-6">
         <Link href="/" className="flex items-center gap-2.5 shrink-0">
           <Logo className="h-5" />
-          <span className="hidden min-[400px]:inline font-mono text-[10px] text-fog border border-line rounded-full px-2 py-0.5 tracking-[.18em]">HUB</span>
+          <span className="hidden min-[25rem]:inline font-mono text-[0.625rem] text-fog border border-line rounded-full px-2 py-0.5 tracking-[.18em]">HUB</span>
         </Link>
         <div className="hidden md:block">{nav}</div>
         <form action="/auth/signout" method="post" className="ml-auto flex items-center gap-1 sm:gap-2 min-w-0">

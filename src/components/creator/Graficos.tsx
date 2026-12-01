@@ -173,7 +173,7 @@ function roundTop(x: number, y: number, w: number, h: number, r: number) {
 export function HBar({ value, max, color = MINT }: { value: number; max: number; color?: string }) {
   return (
     <div className="h-2 rounded-full bg-panel2 overflow-hidden">
-      <div className="h-full rounded-r-[4px]" style={{ width: `${max ? Math.max(1.5, (value / max) * 100) : 0}%`, background: color }} />
+      <div className="h-full rounded-r-[0.25rem]" style={{ width: `${max ? Math.max(1.5, (value / max) * 100) : 0}%`, background: color }} />
     </div>
   );
 }

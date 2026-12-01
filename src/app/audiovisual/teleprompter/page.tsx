@@ -81,7 +81,7 @@ export default function TeleprompterPage() {
         <button onClick={openRemote} className="btn btn-ghost"><I.phone className="w-4 h-4" />Controlar pelo celular</button>
       </PageHead>
 
-      <div className="grid lg:grid-cols-[320px_1fr] gap-4 items-start">
+      <div className="grid lg:grid-cols-[20rem_1fr] gap-4 items-start">
         {/* lista */}
         <section className={`card p-4 ${sel ? "hidden lg:block" : ""}`}>
           <div className="flex gap-1 bg-panel2 rounded-xl p-1 mb-3">
@@ -141,7 +141,7 @@ export default function TeleprompterPage() {
 
               {editing != null ? (
                 <div className="mt-4">
-                  <textarea className="input min-h-[320px] font-[inherit] leading-relaxed" value={editing} onChange={(e) => setEditing(e.target.value)} placeholder="Cole ou escreva o texto. Use [colchetes] para indicações que não são faladas." />
+                  <textarea className="input min-h-[20rem] font-[inherit] leading-relaxed" value={editing} onChange={(e) => setEditing(e.target.value)} placeholder="Cole ou escreva o texto. Use [colchetes] para indicações que não são faladas." />
                   <p className="text-xs text-fog mt-2">{sel === AVULSO ? "Fica salvo só neste aparelho." : "Salva no cartão do conteúdo, no Quadro de produção."} Use [colchetes] para indicações de cena e **Etiqueta:** no começo da linha para marcar blocos.</p>
                   <div className="flex gap-2 mt-3">
                     <button onClick={saveEdit} disabled={saving} className="btn btn-mint btn-sm">{saving ? "Salvando…" : "Salvar roteiro"}</button>
@@ -149,10 +149,10 @@ export default function TeleprompterPage() {
                   </div>
                 </div>
               ) : (
-                <div className="mt-4 rounded-xl bg-black border border-line p-5 max-h-[46vh] overflow-y-auto scroll-thin text-[17px] leading-relaxed font-semibold">
+                <div className="mt-4 rounded-xl bg-black border border-line p-5 max-h-[46vh] overflow-y-auto scroll-thin text-[1.0625rem] leading-relaxed font-semibold">
                   {parsed.blocks.map((b, i) => (
                     <p key={i} className="mb-3">
-                      {b.label && <span className="block font-mono text-[10px] uppercase tracking-widest text-mint mb-0.5">{b.label}</span>}
+                      {b.label && <span className="block font-mono text-[0.625rem] uppercase tracking-widest text-mint mb-0.5">{b.label}</span>}
                       {b.toks.map((t, k) => <span key={k} className={t.cue ? "text-fog text-sm font-normal" : ""}>{t.t} </span>)}
                     </p>
                   ))}
@@ -170,7 +170,7 @@ export default function TeleprompterPage() {
                   <label key={k} className="flex items-center justify-between gap-3 py-2 border-b border-line cursor-pointer">
                     <span>{l}</span>
                     <button type="button" role="switch" aria-checked={!!prefs[k]} onClick={() => setP({ [k]: !prefs[k] } as any)} className={`w-9 h-5 rounded-full relative shrink-0 transition-colors ${prefs[k] ? "bg-mint" : "bg-line"}`}>
-                      <span className={`absolute top-0.5 w-4 h-4 rounded-full bg-paper transition-all ${prefs[k] ? "left-[18px]" : "left-0.5"}`} />
+                      <span className={`absolute top-0.5 w-4 h-4 rounded-full bg-paper transition-all ${prefs[k] ? "left-[1.125rem]" : "left-0.5"}`} />
                     </button>
                   </label>
                 ))}

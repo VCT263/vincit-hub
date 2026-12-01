@@ -52,11 +52,11 @@ export default function DesignHome() {
       </div>
 
       <section className="card p-5 mb-6 rise">
-        <p className="font-mono text-[10px] uppercase tracking-widest text-fog mb-4">Como uma marca nasce aqui</p>
+        <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog mb-4">Como uma marca nasce aqui</p>
         <ol className="grid grid-cols-2 md:grid-cols-5 gap-4">
           {PHASES.map((f, i) => (
             <li key={f}>
-              <p className="font-mono text-[11px] text-mint">0{i + 1}</p>
+              <p className="font-mono text-[0.6875rem] text-mint">0{i + 1}</p>
               <p className="font-display font-bold mt-1">{f}</p>
               <ul className="text-xs text-fog mt-1.5 space-y-0.5">{STEPS.filter((s) => s.fase === f).map((s) => <li key={s.k}>{s.l}</li>)}</ul>
             </li>
@@ -67,7 +67,7 @@ export default function DesignHome() {
       <div className="grid lg:grid-cols-[1.4fr_1fr] gap-4">
         <section className="card p-5">
           <div className="flex items-center justify-between mb-3">
-            <p className="font-mono text-[10px] uppercase tracking-widest text-fog">Marcas em criação</p>
+            <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog">Marcas em criação</p>
             <Link href="/design/marcas" className="text-xs text-fog hover:text-paper">Todas →</Link>
           </div>
           {rows === null ? <div className="h-24 animate-pulse bg-panel2 rounded-xl" /> : !brands.length ? (
@@ -80,7 +80,7 @@ export default function DesignHome() {
         </section>
         <section className="card p-5">
           <div className="flex items-center justify-between mb-3">
-            <p className="font-mono text-[10px] uppercase tracking-widest text-fog">Peças recentes</p>
+            <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog">Peças recentes</p>
             <Link href="/design/pecas" className="text-xs text-fog hover:text-paper">Todas →</Link>
           </div>
           {rows !== null && !pieces.length && <p className="text-sm text-fog py-6 text-center">Nenhuma peça ainda.</p>}

@@ -11,9 +11,9 @@ function Chips({ value, onChange, ph }: { value: string[]; onChange: (v: string[
   const [t, setT] = useState("");
   const add = () => { const v = t.trim().replace(/,$/, ""); if (v && !value.includes(v)) onChange([...value, v]); setT(""); };
   return (
-    <div className="input !p-1.5 flex flex-wrap gap-1.5 min-h-[42px]">
+    <div className="input !p-1.5 flex flex-wrap gap-1.5 min-h-[2.625rem]">
       {value.map((x) => <span key={x} className="flex items-center gap-1 text-xs bg-panel2 border border-line rounded-full pl-2.5 pr-1 py-0.5">{x}<button type="button" onClick={() => onChange(value.filter((y) => y !== x))} className="text-fog hover:text-danger px-1">×</button></span>)}
-      <input className="flex-1 min-w-[140px] bg-transparent outline-none text-sm px-1.5" value={t} placeholder={value.length ? "" : ph} onChange={(e) => setT(e.target.value)}
+      <input className="flex-1 min-w-[8.75rem] bg-transparent outline-none text-sm px-1.5" value={t} placeholder={value.length ? "" : ph} onChange={(e) => setT(e.target.value)}
         onKeyDown={(e) => { if (e.key === "Enter" || e.key === ",") { e.preventDefault(); add(); } else if (e.key === "Backspace" && !t && value.length) onChange(value.slice(0, -1)); }} onBlur={add} />
     </div>
   );
@@ -23,12 +23,12 @@ function Field({ f, v, set }: { f: BField; v: any; set: (k: string, v: any) => v
   return (
     <div className={f.type === "textarea" || f.type === "chips" || f.type === "multi" ? "md:col-span-2" : ""}>
       <label className="label">{f.l}</label>
-      {f.type === "textarea" ? <textarea className="input min-h-[84px]" defaultValue={v || ""} placeholder={f.ph} onBlur={(e) => e.target.value !== (v || "") && set(f.k, e.target.value)} />
+      {f.type === "textarea" ? <textarea className="input min-h-[5.25rem]" defaultValue={v || ""} placeholder={f.ph} onBlur={(e) => e.target.value !== (v || "") && set(f.k, e.target.value)} />
         : f.type === "chips" ? <Chips value={v || []} onChange={(x) => set(f.k, x)} ph={f.ph} />
         : f.type === "multi" ? <div className="flex flex-wrap gap-1.5">{f.options!.map((o) => { const on = (v || []).includes(o); return <button type="button" key={o} onClick={() => set(f.k, on ? v.filter((x: string) => x !== o) : [...(v || []), o])} className={`btn btn-sm ${on ? "btn-mint" : "btn-ghost"}`}>{o}</button>; })}</div>
         : f.type === "select" ? <select className="input" value={v || ""} onChange={(e) => set(f.k, e.target.value)}><option value="">–</option>{f.options!.map((o) => <option key={o}>{o}</option>)}</select>
         : <input className="input" defaultValue={v || ""} placeholder={f.ph} onBlur={(e) => e.target.value !== (v || "") && set(f.k, e.target.value)} />}
-      {f.help && <p className="text-[11px] text-fog mt-1">{f.help}</p>}
+      {f.help && <p className="text-[0.6875rem] text-fog mt-1">{f.help}</p>}
     </div>
   );
 }
@@ -93,7 +93,7 @@ export default function BriefingPanel() {
 
       <div className="card p-4 mb-5 flex flex-wrap items-center gap-3">
         <select className="input !w-auto" value={accId} onChange={(e) => setAccId(e.target.value)}>{accounts.map((a) => <option key={a.id} value={a.id}>@{a.username}</option>)}</select>
-        <div className="flex-1 min-w-[180px]">
+        <div className="flex-1 min-w-[11.25rem]">
           <div className="flex justify-between text-xs mb-1.5"><span className="text-fog">Briefing preenchido</span><span className="font-mono text-mint">{pct}%</span></div>
           <div className="h-1.5 bg-panel2 rounded-full overflow-hidden"><div className="h-full bg-mint rounded-full transition-all" style={{ width: `${pct}%` }} /></div>
         </div>
@@ -106,20 +106,20 @@ export default function BriefingPanel() {
         <div className="card p-5 mb-5 border-mint-dim rise">
           <p className="font-display font-bold">Preencher a partir de um texto</p>
           <p className="text-xs text-fog mb-3">Cole a bio, texto do site, apresentação comercial, anotações de reunião… A IA preenche só os campos que estão vazios; revise depois.</p>
-          <textarea className="input min-h-[140px]" value={dump} onChange={(e) => setDump(e.target.value)} placeholder="Cole aqui qualquer material sobre o negócio e o público." />
+          <textarea className="input min-h-[8.75rem]" value={dump} onChange={(e) => setDump(e.target.value)} placeholder="Cole aqui qualquer material sobre o negócio e o público." />
           <div className="flex justify-end gap-2 mt-3">{ai.error && <p className="text-danger text-sm mr-auto">{ai.error}</p>}<button disabled={ai.busy || dump.length < 40} onClick={fillAI} className="btn btn-mint btn-sm">{ai.busy ? "Lendo…" : "Preencher campos vazios"}</button></div>
         </div>
       )}
 
       {acc && (
-        <div className="grid lg:grid-cols-[220px_1fr] gap-5" key={accId}>
+        <div className="grid lg:grid-cols-[13.75rem_1fr] gap-5" key={accId}>
           <nav className="card p-2 self-start lg:sticky lg:top-4 flex lg:flex-col gap-1 overflow-x-auto">
             {BRIEFING.map((s, i) => (
               <button key={s.k} onClick={() => setSec(s.k)} className={`text-left rounded-lg px-3 py-2.5 whitespace-nowrap ${sec === s.k ? "bg-mint/10 text-mint" : "hover:bg-panel2"}`}>
-                <div className="flex items-center justify-between gap-3"><span className="text-sm"><span className="font-mono text-[10px] text-fog mr-2">{String(i + 1).padStart(2, "0")}</span>{s.l}</span><span className={`text-[10px] font-mono ${secPct(s.k) === 100 ? "text-mint" : "text-fog"}`}>{secPct(s.k)}%</span></div>
+                <div className="flex items-center justify-between gap-3"><span className="text-sm"><span className="font-mono text-[0.625rem] text-fog mr-2">{String(i + 1).padStart(2, "0")}</span>{s.l}</span><span className={`text-[0.625rem] font-mono ${secPct(s.k) === 100 ? "text-mint" : "text-fog"}`}>{secPct(s.k)}%</span></div>
               </button>
             ))}
-            <button onClick={() => setSec("voz")} className={`text-left rounded-lg px-3 py-2.5 whitespace-nowrap text-sm ${sec === "voz" ? "bg-mint/10 text-mint" : "hover:bg-panel2"}`}><span className="font-mono text-[10px] text-fog mr-2">{String(BRIEFING.length + 1).padStart(2, "0")}</span>Voz da marca</button>
+            <button onClick={() => setSec("voz")} className={`text-left rounded-lg px-3 py-2.5 whitespace-nowrap text-sm ${sec === "voz" ? "bg-mint/10 text-mint" : "hover:bg-panel2"}`}><span className="font-mono text-[0.625rem] text-fog mr-2">{String(BRIEFING.length + 1).padStart(2, "0")}</span>Voz da marca</button>
           </nav>
 
           <section className="card p-5 md:p-6" key={sec}>
@@ -127,7 +127,7 @@ export default function BriefingPanel() {
               <>
                 <p className="font-display font-bold text-xl">Voz da marca</p>
                 <p className="text-sm text-fog mb-4">Como a marca escreve. A IA segue isso em legendas, roteiros e respostas. Dá para gerar a partir de textos seus na página Desempenho do perfil.</p>
-                <textarea key={bAcc} className="input min-h-[200px]" defaultValue={voice} placeholder="Ex.: tom próximo e confiante, frases curtas, fala 'a gente', sem emojis, nunca usa 'top' ou 'incrível'…" onBlur={(e) => { setVoice(e.target.value); persist(b, e.target.value); }} />
+                <textarea key={bAcc} className="input min-h-[12.5rem]" defaultValue={voice} placeholder="Ex.: tom próximo e confiante, frases curtas, fala 'a gente', sem emojis, nunca usa 'top' ou 'incrível'…" onBlur={(e) => { setVoice(e.target.value); persist(b, e.target.value); }} />
               </>
             ) : (
               <>

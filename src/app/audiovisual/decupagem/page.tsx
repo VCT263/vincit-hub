@@ -118,7 +118,7 @@ export default function Decupagem() {
     <>
       <PageHead kicker="01 · PRÉ-PRODUÇÃO" title="Decupagem" desc="Quebre o roteiro em planos para gravar. Comece pelo roteiro ou pela IA, ajuste e leve a lista para o set na ordem do dia." />
 
-      <div className="grid lg:grid-cols-[300px_1fr] gap-4 items-start">
+      <div className="grid lg:grid-cols-[18.75rem_1fr] gap-4 items-start">
         <section className={`card p-4 ${sel ? "hidden lg:block" : ""}`}>
           <div className="flex gap-1 bg-panel2 rounded-xl p-1 mb-3">
             {([["gravar", "Para gravar"], ["todos", "Todos"]] as const).map(([k, l]) => (
@@ -170,9 +170,9 @@ export default function Decupagem() {
                   <div key={s.id} className={`rounded-xl border p-3 ${s.done ? "border-mint-dim bg-mint/5" : "border-line"}`}>
                     <div className="flex items-start gap-3">
                       <button onClick={() => patch(s.id, { done: !s.done })} className={`mt-1 w-5 h-5 rounded-md border-2 shrink-0 grid place-items-center ${s.done ? "bg-mint border-mint text-[var(--color-on-mint,#000)]" : "border-[#4a4d52]"}`} aria-label="Gravado">{s.done && "✓"}</button>
-                      <span className="font-mono text-[11px] text-fog mt-1.5 w-5 shrink-0">{String(i + 1).padStart(2, "0")}</span>
+                      <span className="font-mono text-[0.6875rem] text-fog mt-1.5 w-5 shrink-0">{String(i + 1).padStart(2, "0")}</span>
                       <div className="flex-1 min-w-0 grid gap-2">
-                        {(s.part || s.line) && <p className="text-sm leading-snug"><span className="font-mono text-[10px] uppercase tracking-widest text-mint mr-2">{s.part}</span>{s.line && <span className="text-paper/90">“{s.line}”</span>}</p>}
+                        {(s.part || s.line) && <p className="text-sm leading-snug"><span className="font-mono text-[0.625rem] uppercase tracking-widest text-mint mr-2">{s.part}</span>{s.line && <span className="text-paper/90">“{s.line}”</span>}</p>}
                         <input className="input !py-1.5 font-semibold" defaultValue={s.description} onBlur={(e) => e.target.value !== s.description && patch(s.id, { description: e.target.value || "Plano" })} />
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                           <input className="input !py-1.5 text-sm" list="framings" placeholder="Enquadramento" defaultValue={s.framing || ""} onBlur={(e) => e.target.value !== (s.framing || "") && patch(s.id, { framing: e.target.value || null })} />

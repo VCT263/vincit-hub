@@ -66,14 +66,14 @@ export default function ColorStep({ d, set, go }: StepProps) {
             <div key={i} className="rounded-2xl overflow-hidden border border-line">
               <label className="block h-36 md:h-52 p-3 relative cursor-pointer" style={{ background: s.hex, color: on }}>
                 <input type="color" value={s.hex} onChange={(e) => up(i, { hex: e.target.value })} className="absolute inset-0 opacity-0 cursor-pointer" aria-label={`Cor ${s.role}`} />
-                <span className="font-mono text-[10px] uppercase tracking-widest opacity-80">{s.role}</span>
+                <span className="font-mono text-[0.625rem] uppercase tracking-widest opacity-80">{s.role}</span>
                 <span className="absolute bottom-3 left-3 font-display font-bold text-lg">{s.hex.toUpperCase()}</span>
               </label>
               <div className="bg-panel p-2.5 flex items-center gap-2">
                 <select value={s.role} onChange={(e) => up(i, { role: e.target.value })} className="bg-transparent text-xs text-fog outline-none flex-1 min-w-0">{ROLES.map((x) => <option key={x}>{x}</option>)}</select>
                 <button onClick={() => up(i, { locked: !s.locked })} className={s.locked ? "text-mint" : "text-fog hover:text-paper"} aria-label={s.locked ? "Destravar" : "Travar"} title={s.locked ? "Travada: não muda ao gerar" : "Travar esta cor"}><I.lock className="w-3.5 h-3.5" /></button>
               </div>
-              <p className="bg-panel px-2.5 pb-2 font-mono text-[10px] text-fog">RGB {r} {g} {b} · CMYK {cmyk(s.hex).join(" ")}</p>
+              <p className="bg-panel px-2.5 pb-2 font-mono text-[0.625rem] text-fog">RGB {r} {g} {b} · CMYK {cmyk(s.hex).join(" ")}</p>
             </div>
           );
         })}
@@ -81,7 +81,7 @@ export default function ColorStep({ d, set, go }: StepProps) {
 
       {(mood.length > 0 || concepts.length > 0 || mix.length > 0) && (
         <section className="card p-5 space-y-3">
-          <p className="font-mono text-[10px] uppercase tracking-widest text-fog">Começar de</p>
+          <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog">Começar de</p>
           {mood.length > 0 && (
             <div className="flex items-center gap-3 flex-wrap"><span className="text-xs text-fog w-32">Moodboard (clique)</span>
               <div className="flex gap-1">{mood.map((c) => <button key={c} onClick={() => regen(kind, c)} className="w-7 h-7 rounded-md border border-line hover:scale-110 transition-transform" style={{ background: c }} title={`Usar ${c} como primária`} />)}</div></div>
@@ -89,7 +89,7 @@ export default function ColorStep({ d, set, go }: StepProps) {
           {mix.map((m) => (
             <div key={m.a.k} className="flex items-center gap-3 flex-wrap"><span className="text-xs text-fog w-32 truncate">{m.a.l} · {m.pct}%</span>
               <div className="flex gap-1">{m.a.cores.map((c) => <button key={c} onClick={() => regen(kind, c)} className="w-7 h-7 rounded-md border border-line hover:scale-110 transition-transform" style={{ background: c }} title={`Usar ${c} como primária`} />)}</div>
-              <span className="text-[11px] text-fog">{m.a.visual}</span></div>
+              <span className="text-[0.6875rem] text-fog">{m.a.visual}</span></div>
           ))}
           {concepts.map((c: any, i: number) => (
             <div key={i} className="flex items-center gap-3 flex-wrap"><span className="text-xs text-fog w-32 truncate">{c.nome.startsWith("Território") ? c.nome : `Claude · ${c.nome}`}</span>
@@ -100,13 +100,13 @@ export default function ColorStep({ d, set, go }: StepProps) {
 
       <section className="card p-5 space-y-3">
         <div className="flex items-center gap-2 flex-wrap">
-          <p className="font-mono text-[10px] uppercase tracking-widest text-fog mr-auto">Proporção de uso</p>
+          <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog mr-auto">Proporção de uso</p>
           <button onClick={() => ligar(true)} className={`chip !px-3 !py-1.5 ${regra ? "chip-mint" : "hover:text-paper"}`} title="60% primária, 30% o claro e o escuro, 10% destaque">Regra 60-30-10</button>
           <button onClick={() => regra && ligar(false)} className={`chip !px-3 !py-1.5 ${!regra ? "chip-mint" : "hover:text-paper"}`} title="Usa o texto de proporção da Plataforma">Livre</button>
         </div>
         {fatias.length > 0 && (
           <div className="flex h-14 rounded-xl overflow-hidden border border-line">
-            {fatias.map((f) => <div key={f.role + f.hex} className="flex flex-col justify-end px-2 pb-1.5 min-w-0" style={{ width: `${f.pct}%`, background: f.hex, color: readableOn(f.hex) }}><span className="font-display font-bold text-sm leading-none">{f.pct}%</span>{f.pct >= 10 && <span className="text-[10px] truncate opacity-80">{f.nome}</span>}</div>)}
+            {fatias.map((f) => <div key={f.role + f.hex} className="flex flex-col justify-end px-2 pb-1.5 min-w-0" style={{ width: `${f.pct}%`, background: f.hex, color: readableOn(f.hex) }}><span className="font-display font-bold text-sm leading-none">{f.pct}%</span>{f.pct >= 10 && <span className="text-[0.625rem] truncate opacity-80">{f.nome}</span>}</div>)}
           </div>
         )}
         <p className="text-xs text-fog">{regra
@@ -116,7 +116,7 @@ export default function ColorStep({ d, set, go }: StepProps) {
 
       <section className="grid md:grid-cols-2 gap-4">
         <div className="card p-5">
-          <p className="font-mono text-[10px] uppercase tracking-widest text-fog mb-3">Contraste do texto</p>
+          <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog mb-3">Contraste do texto</p>
           <div className="space-y-2">
             {[["Escuro", "Claro"], ["Claro", "Primária"], ["Escuro", "Primária"], ["Claro", "Escuro"], ["Escuro", "Destaque"]].map(([fg, bg]) => {
               const r = contrast(C[fg] || "#000", C[bg] || "#fff");
@@ -132,9 +132,9 @@ export default function ColorStep({ d, set, go }: StepProps) {
           </div>
         </div>
         <div className="card p-5">
-          <p className="font-mono text-[10px] uppercase tracking-widest text-fog mb-3">Prévia em uso</p>
+          <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog mb-3">Prévia em uso</p>
           <div className="rounded-xl p-5" style={regra ? { background: C["Primária"], color: readableOn(C["Primária"] || "#000") === "#ffffff" ? C["Claro"] : C["Escuro"] } : { background: C["Claro"], color: C["Escuro"] }}>
-            <p className="font-mono text-[10px] tracking-widest" style={{ color: pp.acc }}>NOVIDADE</p>
+            <p className="font-mono text-[0.625rem] tracking-widest" style={{ color: pp.acc }}>NOVIDADE</p>
             <p className="font-display font-extrabold text-2xl mt-1">{d.brief?.nome || "Sua marca"}</p>
             <p className="text-sm opacity-80 mt-1">{d.brief?.slogan || "Uma frase curta sobre o que a marca entrega."}</p>
             <div className="flex gap-2 mt-4">
@@ -142,7 +142,7 @@ export default function ColorStep({ d, set, go }: StepProps) {
               <span className="px-3 py-1.5 rounded-lg text-sm font-semibold border" style={regra ? { borderColor: "currentColor" } : { background: C["Primária"], color: readableOn(C["Primária"] || "#000") }}>Ver mais</span>
             </div>
           </div>
-          <p className="text-[11px] text-fog mt-2">{regra ? "Primária no fundo, claro no texto, destaque só no botão de ação." : "Destaque só na ação; a regra 60-30-10 fica no bloco Proporção de uso."}</p>
+          <p className="text-[0.6875rem] text-fog mt-2">{regra ? "Primária no fundo, claro no texto, destaque só no botão de ação." : "Destaque só na ação; a regra 60-30-10 fica no bloco Proporção de uso."}</p>
         </div>
       </section>
     </div>

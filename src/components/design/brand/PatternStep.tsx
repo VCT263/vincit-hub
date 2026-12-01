@@ -22,7 +22,7 @@ export default function PatternStep({ d, set, go }: StepProps) {
         <div className="grid grid-cols-2 gap-3">
           <div className="rounded-xl overflow-hidden aspect-square border border-line"><SvgView svg={svg} className="w-full h-full" /></div>
           {big ? <div className="rounded-xl overflow-hidden aspect-square border border-line"><SvgView svg={big} className="w-full h-full" /></div> : <div className="rounded-xl border border-dashed border-line grid place-items-center text-xs text-fog p-4 text-center">Escolha um símbolo para gerar o supergráfico</div>}
-          <p className="text-[11px] text-fog">Padrão</p><p className="text-[11px] text-fog">Supergráfico (símbolo ampliado e recortado)</p>
+          <p className="text-[0.6875rem] text-fog">Padrão</p><p className="text-[0.6875rem] text-fog">Supergráfico (símbolo ampliado e recortado)</p>
         </div>
         <div className="space-y-3">
           <div className="flex flex-wrap gap-1.5">{presets.map(([l, v]) => <button key={l} onClick={() => P(v)} className="chip !px-2.5 !py-1 hover:text-paper">{l}</button>)}</div>

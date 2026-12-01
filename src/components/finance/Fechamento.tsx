@@ -28,10 +28,10 @@ export default function Fechamento({ fin, month, saldo, notas }: { fin: any; mon
   return (
     <div className="space-y-5">
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="card p-4"><p className="text-xs text-fog">Entrou no mês</p><p className="font-display text-[26px] md:text-3xl font-extrabold tracking-tight mt-1"><Dinheiro v={r.receita} semCentavos /></p><p className="valor text-[11px] text-fog mt-1">{r.clientes.length} cliente(s)</p></div>
-        <div className="card p-4"><p className="text-xs text-fog">Saiu no mês</p><p className="font-display text-[26px] md:text-3xl font-extrabold tracking-tight mt-1"><Dinheiro v={r.gasto} semCentavos /></p><p className="valor text-[11px] text-fog mt-1">pró-labore, impostos e operação</p></div>
-        <div className="card p-4"><p className="text-xs text-fog">Ficou na empresa</p><p className="font-display text-[26px] md:text-3xl font-extrabold tracking-tight mt-1"><Dinheiro v={r.saida.lucro} semCentavos /></p><p className="valor text-[11px] text-fog mt-1">{r.receita ? `${Math.round((r.saida.lucro / r.receita) * 100)}% do que entrou` : "–"}</p></div>
-        <div className="card p-4"><p className="text-xs text-fog flex items-center gap-1.5"><Ponto ok={mesesCaixa === null ? null : mesesCaixa >= 3} />Meses de caixa</p><p className="font-display text-[26px] md:text-3xl font-extrabold tracking-tight mt-1 valor tabular-nums">{mesesCaixa === null ? "–" : mesesCaixa.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}</p><p className="valor text-[11px] text-fog mt-1">saldo hoje {brlShort(saldo)}</p></div>
+        <div className="card p-4"><p className="text-xs text-fog">Entrou no mês</p><p className="font-display text-[1.625rem] md:text-3xl font-extrabold tracking-tight mt-1"><Dinheiro v={r.receita} semCentavos /></p><p className="valor text-[0.6875rem] text-fog mt-1">{r.clientes.length} cliente(s)</p></div>
+        <div className="card p-4"><p className="text-xs text-fog">Saiu no mês</p><p className="font-display text-[1.625rem] md:text-3xl font-extrabold tracking-tight mt-1"><Dinheiro v={r.gasto} semCentavos /></p><p className="valor text-[0.6875rem] text-fog mt-1">pró-labore, impostos e operação</p></div>
+        <div className="card p-4"><p className="text-xs text-fog">Ficou na empresa</p><p className="font-display text-[1.625rem] md:text-3xl font-extrabold tracking-tight mt-1"><Dinheiro v={r.saida.lucro} semCentavos /></p><p className="valor text-[0.6875rem] text-fog mt-1">{r.receita ? `${Math.round((r.saida.lucro / r.receita) * 100)}% do que entrou` : "–"}</p></div>
+        <div className="card p-4"><p className="text-xs text-fog flex items-center gap-1.5"><Ponto ok={mesesCaixa === null ? null : mesesCaixa >= 3} />Meses de caixa</p><p className="font-display text-[1.625rem] md:text-3xl font-extrabold tracking-tight mt-1 valor tabular-nums">{mesesCaixa === null ? "–" : mesesCaixa.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}</p><p className="valor text-[0.6875rem] text-fog mt-1">saldo hoje {brlShort(saldo)}</p></div>
       </div>
 
       <section className="card p-5">
@@ -45,9 +45,9 @@ export default function Fechamento({ fin, month, saldo, notas }: { fin: any; mon
             <div key={a.k} className="bg-panel2 rounded-xl p-4" style={{ borderTop: `3px solid ${a.c}` }}>
               <div className="flex items-center justify-between"><p className="text-sm font-semibold">{a.l}</p>
                 {editando ? <span className="flex items-center gap-1"><input type="number" min={0} max={100} className="input !py-0.5 !w-16 text-xs" value={aloc[a.k]} onChange={(e) => setAloc({ ...aloc, [a.k]: Number(e.target.value) || 0 })} />%</span> : <span className="chip">{aloc[a.k]}%</span>}</div>
-              <p className="text-[11px] text-fog mt-1 min-h-8">{a.d}</p>
-              <p className="text-[11px] text-fog mt-3">Separar</p><p className="tabular-nums">{brl(alvo)}</p>
-              <p className="text-[11px] text-fog mt-2">{a.k === "lucro" ? "Sobrou de fato" : "Foi de fato"}</p><p className={`tabular-nums ${bom ? "text-mint" : "text-danger"}`}>{brl(real)}</p>
+              <p className="text-[0.6875rem] text-fog mt-1 min-h-8">{a.d}</p>
+              <p className="text-[0.6875rem] text-fog mt-3">Separar</p><p className="tabular-nums">{brl(alvo)}</p>
+              <p className="text-[0.6875rem] text-fog mt-2">{a.k === "lucro" ? "Sobrou de fato" : "Foi de fato"}</p><p className={`tabular-nums ${bom ? "text-mint" : "text-danger"}`}>{brl(real)}</p>
             </div>
           ); })}
         </div>
@@ -84,7 +84,7 @@ export default function Fechamento({ fin, month, saldo, notas }: { fin: any; mon
             ["Nenhum cliente acima de 50% da receita", !r.clientes[0] || r.clientes[0].v / (r.receita || 1) < 0.5],
           ].map(([t, ok]) => <li key={t as string} className="flex items-center gap-2 bg-panel2 rounded-lg px-3 py-2"><span className={ok ? "text-mint" : "text-danger"}>{ok ? "✓" : "✗"}</span>{t}</li>)}
         </ul>
-        <p className="text-[11px] text-fog mt-3">O relatório do mês para cada cliente é feito no Claude pelo chat e gravado no HUB.</p>
+        <p className="text-[0.6875rem] text-fog mt-3">O relatório do mês para cada cliente é feito no Claude pelo chat e gravado no HUB.</p>
       </section>
     </div>
   );

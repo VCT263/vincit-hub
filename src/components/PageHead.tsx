@@ -14,9 +14,9 @@ export default function PageHead({ kicker, title, desc, acento, children }: { ki
   return (
     <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 rise">
       <div className="visor md:pr-10">
-        {kicker && <p className="font-mono text-[11px] text-mint tracking-[.2em] uppercase">{kicker}</p>}
-        <h1 className="font-display text-[38px] leading-[1.12] md:text-[51px] md:leading-[1.08] font-bold mt-2">{comAcento(title, acento)} <Ajuda tela className="relative -top-1 ml-1" /></h1>
-        {desc && <p className="text-fog mt-3 max-w-xl text-[15px] hidden md:block">{desc}</p>}
+        {kicker && <p className="font-mono text-[0.6875rem] text-mint tracking-[.2em] uppercase">{kicker}</p>}
+        <h1 className="font-display text-[2.375rem] leading-[1.12] md:text-[3.1875rem] md:leading-[1.08] font-bold mt-2">{comAcento(title, acento)} <Ajuda tela className="relative -top-1 ml-1" /></h1>
+        {desc && <p className="text-fog mt-3 max-w-xl text-[0.9375rem] hidden md:block">{desc}</p>}
       </div>
       {children && <div className="flex gap-2 flex-wrap">{children}</div>}
     </div>

@@ -7,8 +7,8 @@ import { Arquetipo, LetraEixos, Letras, Roda } from "./Visuais";
 
 /* Campos do briefing público, em tema claro editorial (papel + tinta), feitos para o dedo no celular. */
 
-const box = "w-full bg-white/70 border border-[#d9d4cb] rounded-xl px-4 py-3 text-[16px] text-[#151515] placeholder:text-[#a39d93] outline-none focus:border-[#151515] transition-colors";
-const pill = (on: boolean) => `px-3.5 py-2 rounded-full border text-[14px] transition-colors ${on ? "bg-[#151515] border-[#151515] text-[#f4f2ee]" : "border-[#d0cabf] text-[#3a3733] hover:border-[#151515]"}`;
+const box = "w-full bg-white/70 border border-[#d9d4cb] rounded-xl px-4 py-3 text-[1rem] text-[#151515] placeholder:text-[#a39d93] outline-none focus:border-[#151515] transition-colors";
+const pill = (on: boolean) => `px-3.5 py-2 rounded-full border text-[0.875rem] transition-colors ${on ? "bg-[#151515] border-[#151515] text-[#f4f2ee]" : "border-[#d0cabf] text-[#3a3733] hover:border-[#151515]"}`;
 
 function Tags({ value, onChange, ph, sugest, max }: { value: string[]; onChange: (v: string[]) => void; ph?: string; sugest?: string[]; max?: number }) {
   const [t, setT] = useState("");
@@ -23,12 +23,12 @@ function Tags({ value, onChange, ph, sugest, max }: { value: string[]; onChange:
       )}
       <div className={`${box} flex flex-wrap gap-2 items-center !py-2.5`}>
         {value.filter((v) => !sugest?.includes(v)).map((v) => (
-          <span key={v} className="inline-flex items-center gap-1.5 max-w-full bg-[#151515] text-[#f4f2ee] rounded-full pl-3 pr-2 py-1 text-[14px]"><span className="truncate">{v}</span><button type="button" onClick={() => onChange(value.filter((x) => x !== v))} aria-label={`Tirar ${v}`} className="opacity-70 hover:opacity-100 px-1">×</button></span>
+          <span key={v} className="inline-flex items-center gap-1.5 max-w-full bg-[#151515] text-[#f4f2ee] rounded-full pl-3 pr-2 py-1 text-[0.875rem]"><span className="truncate">{v}</span><button type="button" onClick={() => onChange(value.filter((x) => x !== v))} aria-label={`Tirar ${v}`} className="opacity-70 hover:opacity-100 px-1">×</button></span>
         ))}
         <input value={t} onChange={(e) => setT(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === ",") { e.preventDefault(); add(t); } }} onBlur={() => add(t)}
-          placeholder={full ? `Máximo de ${max}` : sugest?.length ? "Outra? Escreva e aperte Enter" : ph} disabled={full} className="flex-1 min-w-32 bg-transparent outline-none text-[16px] py-1" enterKeyHint="done" />
+          placeholder={full ? `Máximo de ${max}` : sugest?.length ? "Outra? Escreva e aperte Enter" : ph} disabled={full} className="flex-1 min-w-32 bg-transparent outline-none text-[1rem] py-1" enterKeyHint="done" />
       </div>
-      {!!max && <p className="text-[12px] text-[#8a847a]">{value.length} de {max}</p>}
+      {!!max && <p className="text-[0.75rem] text-[#8a847a]">{value.length} de {max}</p>}
     </div>
   );
 }
@@ -58,16 +58,16 @@ function Imagens({ value, onChange }: { value: RefImg[]; onChange: (v: RefImg[])
     const itens = value.filter((r) => r.tipo === t);
     const cor = g ? "#2f5d46" : "#9b2c1f";
     return (
-      <div className="rounded-3xl p-3 sm:p-4 min-h-[260px] relative" style={{ background: g ? "#ebe7df" : "#efe6e2", backgroundImage: "radial-gradient(rgba(0,0,0,.05) 1px, transparent 1px)", backgroundSize: "14px 14px" }}>
+      <div className="rounded-3xl p-3 sm:p-4 min-h-[16.25rem] relative" style={{ background: g ? "#ebe7df" : "#efe6e2", backgroundImage: "radial-gradient(rgba(0,0,0,.05) 1px, transparent 1px)", backgroundSize: "14px 14px" }}>
         <div className="flex items-start justify-between gap-2 mb-3 px-1">
           <div>
-            <p className="text-[26px] leading-none" style={{ fontFamily: '"Caveat", cursive', fontWeight: 700, color: cor }}>{g ? "Seguir" : "Evitar"}</p>
-            <p className="text-[12.5px] mt-1" style={{ color: "#6f685e" }}>{g ? "o que você gosta e quer na marca" : "o que não combina com a marca"}</p>
+            <p className="text-[1.625rem] leading-none" style={{ fontFamily: '"Caveat", cursive', fontWeight: 700, color: cor }}>{g ? "Seguir" : "Evitar"}</p>
+            <p className="text-[0.7812rem] mt-1" style={{ color: "#6f685e" }}>{g ? "o que você gosta e quer na marca" : "o que não combina com a marca"}</p>
           </div>
-          <button type="button" onClick={() => escolher(t)} disabled={cheio || !!busy} className="shrink-0 rounded-full border px-3.5 py-2 text-[13.5px] bg-white/80" style={{ borderColor: cor, color: cor }}>{busy === t ? "Colando…" : "+ Imagens"}</button>
+          <button type="button" onClick={() => escolher(t)} disabled={cheio || !!busy} className="shrink-0 rounded-full border px-3.5 py-2 text-[0.8438rem] bg-white/80" style={{ borderColor: cor, color: cor }}>{busy === t ? "Colando…" : "+ Imagens"}</button>
         </div>
         {!itens.length ? (
-          <button type="button" onClick={() => escolher(t)} disabled={cheio} className="w-full rounded-2xl border border-dashed py-10 text-center text-[13.5px]" style={{ borderColor: "#bdb6aa", color: "#8a847a" }}>
+          <button type="button" onClick={() => escolher(t)} disabled={cheio} className="w-full rounded-2xl border border-dashed py-10 text-center text-[0.8438rem]" style={{ borderColor: "#bdb6aa", color: "#8a847a" }}>
             {g ? "Cole aqui prints, fotos e marcas que você admira" : "Cole aqui o que você não quer de jeito nenhum"}
           </button>
         ) : (
@@ -79,14 +79,14 @@ function Imagens({ value, onChange }: { value: RefImg[]; onChange: (v: RefImg[])
                   <img loading="lazy" decoding="async" src={r.img} alt="" className={`block w-full ${g ? "" : "grayscale-[35%]"}`} />
                   {!g && <span aria-hidden className="pointer-events-none absolute inset-0" style={{ background: "linear-gradient(to top right, transparent calc(50% - 1.5px), rgba(155,44,31,.6) 50%, transparent calc(50% + 1.5px))" }} />}
                 </button>
-                {r.note && aberta !== r.id && <figcaption className="text-[17px] leading-tight mt-1.5 px-0.5" style={{ fontFamily: '"Caveat", cursive', color: cor }}>{r.note}</figcaption>}
+                {r.note && aberta !== r.id && <figcaption className="text-[1.0625rem] leading-tight mt-1.5 px-0.5" style={{ fontFamily: '"Caveat", cursive', color: cor }}>{r.note}</figcaption>}
                 {aberta === r.id && (
                   <div className="mt-2 space-y-2">
-                    <input autoFocus value={r.note || ""} onChange={(e) => up(r, { note: e.target.value })} placeholder={g ? "O que você gosta aqui?" : "O que incomoda aqui?"} className={`${box} !py-2 !px-2.5 !text-[14px]`} />
+                    <input autoFocus value={r.note || ""} onChange={(e) => up(r, { note: e.target.value })} placeholder={g ? "O que você gosta aqui?" : "O que incomoda aqui?"} className={`${box} !py-2 !px-2.5 !text-[0.875rem]`} />
                     <div className="flex gap-1.5">
-                      <button type="button" onClick={() => { up(r, { tipo: g ? "evitar" : "gosto" }); setAberta(null); }} className="flex-1 rounded-lg border border-[#d0cabf] py-1.5 text-[12.5px]">{g ? "→ Evitar" : "← Seguir"}</button>
-                      <button type="button" onClick={() => { onChange(value.filter((x) => x.id !== r.id)); setAberta(null); }} className="rounded-lg border border-[#d0cabf] px-3 py-1.5 text-[12.5px]" aria-label="Tirar imagem">Tirar</button>
-                      <button type="button" onClick={() => setAberta(null)} className="rounded-lg bg-[#151515] text-white px-3 py-1.5 text-[12.5px]">Ok</button>
+                      <button type="button" onClick={() => { up(r, { tipo: g ? "evitar" : "gosto" }); setAberta(null); }} className="flex-1 rounded-lg border border-[#d0cabf] py-1.5 text-[0.7812rem]">{g ? "→ Evitar" : "← Seguir"}</button>
+                      <button type="button" onClick={() => { onChange(value.filter((x) => x.id !== r.id)); setAberta(null); }} className="rounded-lg border border-[#d0cabf] px-3 py-1.5 text-[0.7812rem]" aria-label="Tirar imagem">Tirar</button>
+                      <button type="button" onClick={() => setAberta(null)} className="rounded-lg bg-[#151515] text-white px-3 py-1.5 text-[0.7812rem]">Ok</button>
                     </div>
                   </div>
                 )}
@@ -104,7 +104,7 @@ function Imagens({ value, onChange }: { value: RefImg[]; onChange: (v: RefImg[])
         {quadro("gosto")}
         {quadro("evitar")}
       </div>
-      <p className="text-[12.5px]" style={{ color: "#8a847a" }}>Toque numa imagem para escrever o porquê ou trocar de lado. {value.length} de 16 imagens.</p>
+      <p className="text-[0.7812rem]" style={{ color: "#8a847a" }}>Toque numa imagem para escrever o porquê ou trocar de lado. {value.length} de 16 imagens.</p>
     </div>
   );
 }
@@ -119,13 +119,13 @@ function Cores({ value, onChange, other }: { value: string[]; onChange: (v: stri
         {CORES.map((c) => { const on = value.includes(c.n); const dis = other?.includes(c.n); return (
           <button key={c.n} type="button" onClick={() => tog(c.n)} disabled={dis} className={`rounded-xl p-1.5 text-left border transition-all ${on ? "border-[#151515] ring-1 ring-[#151515]" : "border-transparent"} ${dis ? "opacity-25" : ""}`} aria-pressed={on}>
             <span className="block h-11 rounded-lg border border-black/10" style={{ background: c.h }} />
-            <span className="block text-[11.5px] mt-1 leading-tight text-[#3a3733]">{c.n}</span>
+            <span className="block text-[0.7188rem] mt-1 leading-tight text-[#3a3733]">{c.n}</span>
           </button>
         ); })}
       </div>
       <div className={`${box} flex flex-wrap gap-2 items-center !py-2.5`}>
-        {livres.map((v) => <span key={v} className="inline-flex items-center gap-1.5 max-w-full bg-[#151515] text-[#f4f2ee] rounded-full pl-3 pr-2 py-1 text-[14px]"><span className="truncate">{v}</span><button type="button" onClick={() => tog(v)} className="px-1 opacity-70">×</button></span>)}
-        <input value={t} onChange={(e) => setT(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); if (t.trim()) tog(t.trim()); setT(""); } }} onBlur={() => { if (t.trim()) tog(t.trim()); setT(""); }} placeholder="Outra cor ou tom? Escreva" className="flex-1 min-w-32 bg-transparent outline-none text-[16px] py-1" />
+        {livres.map((v) => <span key={v} className="inline-flex items-center gap-1.5 max-w-full bg-[#151515] text-[#f4f2ee] rounded-full pl-3 pr-2 py-1 text-[0.875rem]"><span className="truncate">{v}</span><button type="button" onClick={() => tog(v)} className="px-1 opacity-70">×</button></span>)}
+        <input value={t} onChange={(e) => setT(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); if (t.trim()) tog(t.trim()); setT(""); } }} onBlur={() => { if (t.trim()) tog(t.trim()); setT(""); }} placeholder="Outra cor ou tom? Escreva" className="flex-1 min-w-32 bg-transparent outline-none text-[1rem] py-1" />
       </div>
     </div>
   );
@@ -135,8 +135,8 @@ export default function Pergunta({ q, v, set, all }: { q: Q; v: any; set: (v: an
   const t = q.type || "text";
   return (
     <div>
-      <label className="block text-[19px] md:text-[21px] leading-snug text-[#151515] font-medium">{q.l}{q.req && <span className="text-[#9b2c1f]"> *</span>}</label>
-      {q.help && <p className="text-[14px] text-[#7a746a] mt-1.5 leading-relaxed">{q.help}</p>}
+      <label className="block text-[1.1875rem] md:text-[1.3125rem] leading-snug text-[#151515] font-medium">{q.l}{q.req && <span className="text-[#9b2c1f]"> *</span>}</label>
+      {q.help && <p className="text-[0.875rem] text-[#7a746a] mt-1.5 leading-relaxed">{q.help}</p>}
       <div className="mt-4">
         {t === "text" && <input value={v || ""} onChange={(e) => set(e.target.value)} placeholder={q.ph} className={box} />}
         {t === "textarea" && <textarea value={v || ""} onChange={(e) => set(e.target.value)} placeholder={q.ph} rows={4} className={`${box} resize-y leading-relaxed`} />}
@@ -151,7 +151,7 @@ export default function Pergunta({ q, v, set, all }: { q: Q; v: any; set: (v: an
           <div className="space-y-6">
             {Object.entries(EIXOS_CLIENTE).map(([k, [a, z]]) => { const n = v?.[k] ?? 50; return (
               <div key={k}>
-                <div className="flex justify-between gap-4 text-[14px] mb-2"><span className={n < 40 ? "text-[#151515] font-semibold" : "text-[#8a847a]"}>{a}</span><span className={`text-right ${n > 60 ? "text-[#151515] font-semibold" : "text-[#8a847a]"}`}>{z}</span></div>
+                <div className="flex justify-between gap-4 text-[0.875rem] mb-2"><span className={n < 40 ? "text-[#151515] font-semibold" : "text-[#8a847a]"}>{a}</span><span className={`text-right ${n > 60 ? "text-[#151515] font-semibold" : "text-[#8a847a]"}`}>{z}</span></div>
                 <input type="range" min={0} max={100} value={n} onChange={(e) => set({ ...(v || {}), [k]: +e.target.value })} className="w-full h-8 accent-[#151515]" aria-label={`${a} ou ${z}`} />
               </div>
             ); })}
@@ -163,11 +163,11 @@ export default function Pergunta({ q, v, set, all }: { q: Q; v: any; set: (v: an
               <button key={e.k} type="button" onClick={() => set(on ? v.filter((x: string) => x !== e.k) : [...(v || []), e.k])} aria-pressed={on}
                 className={`rounded-2xl overflow-hidden text-left border-2 transition-all ${on ? "border-[#151515]" : "border-transparent"}`}>
                 <span className="block h-24 relative px-3 pt-3" style={{ background: e.bg, color: e.fg }}>
-                  <span className="block text-[26px] leading-none" style={{ fontFamily: `"${e.font}"`, fontWeight: e.w, fontStyle: e.it ? "italic" : "normal", textTransform: e.up ? "uppercase" : "none", letterSpacing: e.up ? ".04em" : "-.01em" }}>Marca</span>
+                  <span className="block text-[1.625rem] leading-none" style={{ fontFamily: `"${e.font}"`, fontWeight: e.w, fontStyle: e.it ? "italic" : "normal", textTransform: e.up ? "uppercase" : "none", letterSpacing: e.up ? ".04em" : "-.01em" }}>Marca</span>
                   <span className="absolute left-3 bottom-3 w-7 h-1.5 rounded-full" style={{ background: e.ac }} />
-                  {on && <span className="absolute top-2 right-2 w-6 h-6 rounded-full bg-[#151515] text-white grid place-items-center text-[13px]">✓</span>}
+                  {on && <span className="absolute top-2 right-2 w-6 h-6 rounded-full bg-[#151515] text-white grid place-items-center text-[0.8125rem]">✓</span>}
                 </span>
-                <span className="block bg-white/70 px-3 py-2"><span className="block text-[14px] font-medium text-[#151515]">{e.l}</span><span className="block text-[12px] text-[#8a847a]">{e.d}</span></span>
+                <span className="block bg-white/70 px-3 py-2"><span className="block text-[0.875rem] font-medium text-[#151515]">{e.l}</span><span className="block text-[0.75rem] text-[#8a847a]">{e.d}</span></span>
               </button>
             ); })}
           </div>
@@ -177,7 +177,7 @@ export default function Pergunta({ q, v, set, all }: { q: Q; v: any; set: (v: an
             {TIPOS_LOGO.map((o) => { const on = (v || []).includes(o.k); return (
               <button key={o.k} type="button" onClick={() => set(on ? v.filter((x: string) => x !== o.k) : [...(v || []), o.k])} className={`${pill(on)} !rounded-xl text-left !py-3 !px-4 flex items-center gap-4`}>
                 <LogoIcon k={o.k} on={on} />
-                <span><span className="block font-medium">{o.l}</span><span className={`block text-[12.5px] ${on ? "text-[#d6d1c8]" : "text-[#8a847a]"}`}>{o.d}</span></span>
+                <span><span className="block font-medium">{o.l}</span><span className={`block text-[0.7812rem] ${on ? "text-[#d6d1c8]" : "text-[#8a847a]"}`}>{o.d}</span></span>
               </button>
             ); })}
           </div>

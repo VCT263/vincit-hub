@@ -45,7 +45,7 @@ export default function ContentReview() {
   return (
     <main className="relative z-10 min-h-screen">
       <div className="max-w-5xl mx-auto px-5 md:px-8 py-8 md:py-12">
-        <header className="flex items-center justify-between mb-10"><Logo className="h-6" /><span className="font-mono text-[11px] text-fog">APROVAÇÃO DE CONTEÚDO</span></header>
+        <header className="flex items-center justify-between mb-10"><Logo className="h-6" /><span className="font-mono text-[0.6875rem] text-fog">APROVAÇÃO DE CONTEÚDO</span></header>
         <p className="font-mono text-xs text-fog uppercase tracking-widest">{p.client || (p.username ? `@${p.username}` : "Conteúdo")}{p.format ? ` · ${p.format}` : ""}{p.planned_for ? ` · ${new Date(p.planned_for + "T12:00").toLocaleDateString("pt-BR", { day: "2-digit", month: "short" })}` : ""}</p>
         <h1 className="font-display text-3xl md:text-5xl font-extrabold tracking-tight mt-2">{p.title}</h1>
         <div className="grid lg:grid-cols-[1fr_340px] gap-6 mt-8">

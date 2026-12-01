@@ -67,8 +67,8 @@ export default function Previa({ tela, modo, comments, comentar, onTela, onCliqu
           </div>
         </div>
       ) : (
-        <div className="bg-black rounded-[44px] p-3 shadow-2xl" style={{ width: Math.min(414, w), boxShadow: "0 0 0 1px #333, 0 30px 80px -30px #000" }}>
-          <iframe ref={ref} title={`Prévia: ${tela.nome}`} sandbox="allow-scripts" srcDoc={doc} className="block w-full rounded-[32px] bg-white" style={{ height: altura, border: 0 }} />
+        <div className="bg-black rounded-[2.75rem] p-3 shadow-2xl" style={{ width: Math.min(414, w), boxShadow: "0 0 0 1px #333, 0 30px 80px -30px #000" }}>
+          <iframe ref={ref} title={`Prévia: ${tela.nome}`} sandbox="allow-scripts" srcDoc={doc} className="block w-full rounded-[2rem] bg-white" style={{ height: altura, border: 0 }} />
         </div>
       )}
     </div>

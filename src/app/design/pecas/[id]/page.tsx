@@ -140,23 +140,23 @@ export default function PieceEditor() {
   const fotosPainel = s && (
     <div className="space-y-3 border-y border-line py-3">
       <div className="flex items-center justify-between"><label className="label !mb-0">Fotos</label>
-        {s.layout === "grade" && <div className="flex gap-1">{[2, 3, 4].map((k) => <button key={k} onClick={() => up({ imgs: Array.from({ length: k }, (_, i) => lista[i] || "") })} className={`chip !px-2 !py-0.5 text-[11px] ${lista.length === k ? "chip-mint" : ""}`}>{k}</button>)}</div>}
+        {s.layout === "grade" && <div className="flex gap-1">{[2, 3, 4].map((k) => <button key={k} onClick={() => up({ imgs: Array.from({ length: k }, (_, i) => lista[i] || "") })} className={`chip !px-2 !py-0.5 text-[0.6875rem] ${lista.length === k ? "chip-mint" : ""}`}>{k}</button>)}</div>}
       </div>
       <div className="flex gap-2">{lista.map((u, i) => (
-        <button key={i} onClick={() => setSlot(i)} className={`w-14 aspect-[4/5] rounded-md overflow-hidden border-2 bg-panel2 grid place-items-center text-[10px] text-fog ${i === sl ? "border-mint" : "border-line"}`}>{u ? <img src={u} alt="" className="w-full h-full object-cover" /> : `Foto ${i + 1}`}</button>
+        <button key={i} onClick={() => setSlot(i)} className={`w-14 aspect-[4/5] rounded-md overflow-hidden border-2 bg-panel2 grid place-items-center text-[0.625rem] text-fog ${i === sl ? "border-mint" : "border-line"}`}>{u ? <img src={u} alt="" className="w-full h-full object-cover" /> : `Foto ${i + 1}`}</button>
       ))}</div>
       <div className="grid grid-cols-2 gap-2">
         <button onClick={() => fileRef.current?.click()} disabled={subindo} className="btn btn-ghost btn-sm">{subindo ? "Subindo…" : "Do aparelho"}</button>
         <button onClick={() => setGaleria(true)} className="btn btn-ghost btn-sm">Da marca{fotosMarca.length ? ` · ${fotosMarca.length}` : ""}</button>
       </div>
       {lista[sl] && <>
-        <p className="font-mono text-[10px] uppercase tracking-widest text-fog">Enquadrar a foto {sl + 1}</p>
+        <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog">Enquadrar a foto {sl + 1}</p>
         {([["x", "Horizontal", 0, 1, .01, .5], ["y", "Vertical", 0, 1, .01, .5], ["zoom", "Zoom", 1, 3, .05, 1]] as const).map(([k, l, a, b, st, def]) => (
           <label key={k} className="block text-xs text-fog">{l}<input type="range" min={a} max={b} step={st} value={(crop as any)[k] ?? def} onChange={(e) => setCrop({ [k]: Number(e.target.value) })} className="w-full accent-[var(--color-mint)]" /></label>
         ))}
       </>}
-      <p className="font-mono text-[10px] uppercase tracking-widest text-fog">Editar as fotos desta página</p>
-      <div className="flex flex-wrap gap-1.5">{ESTILOS_FOTO.map((e) => <button key={e.id} onClick={() => setFx({ estilo: e.id })} className={`chip !px-2 !py-0.5 text-[11px] ${(fx.estilo || "") === e.id ? "chip-mint" : ""}`}>{e.nome}</button>)}</div>
+      <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog">Editar as fotos desta página</p>
+      <div className="flex flex-wrap gap-1.5">{ESTILOS_FOTO.map((e) => <button key={e.id} onClick={() => setFx({ estilo: e.id })} className={`chip !px-2 !py-0.5 text-[0.6875rem] ${(fx.estilo || "") === e.id ? "chip-mint" : ""}`}>{e.nome}</button>)}</div>
       {fx.estilo && <label className="block text-xs text-fog">Força do estilo<input type="range" min={0} max={100} value={fx.intensidade ?? 100} onChange={(e) => setFx({ intensidade: Number(e.target.value) })} className="w-full accent-[var(--color-mint)]" /></label>}
       {AJ.map((a) => <label key={a.k} className="block text-xs text-fog">{a.l}<input type="range" min={-60} max={60} value={fx[a.k] || 0} onChange={(e) => setFx({ [a.k]: Number(e.target.value) })} className="w-full accent-[var(--color-mint)]" /></label>)}
       <label className="flex items-center gap-2 text-sm cursor-pointer"><input type="checkbox" className="accent-[var(--color-mint)]" checked={fx.manterCor ?? true} onChange={(e) => setFx({ manterCor: e.target.checked })} />Manter a cor da peça</label>
@@ -171,7 +171,7 @@ export default function PieceEditor() {
       <div className="flex flex-wrap items-center gap-2 mb-5">
         <Link href="/design/pecas" className="btn btn-ghost btn-sm"><I.back className="w-3.5 h-3.5" />Peças</Link>
         <input value={p.title} onChange={(e) => setRow({ title: e.target.value })} className="flex-1 min-w-40 bg-transparent font-display font-extrabold text-xl outline-none" />
-        <span className="text-[11px] font-mono text-fog">{saved}</span>
+        <span className="text-[0.6875rem] font-mono text-fog">{saved}</span>
       </div>
 
       <div className="card p-3 mb-4 flex flex-wrap gap-2 items-center">
@@ -188,25 +188,25 @@ export default function PieceEditor() {
         </div>
       </div>
 
-      <div className="grid lg:grid-cols-[120px_1fr_320px] gap-4 items-start">
+      <div className="grid lg:grid-cols-[7.5rem_1fr_320px] gap-4 items-start">
         <div className="flex lg:flex-col gap-2 overflow-x-auto scroll-thin lg:max-h-[75vh] lg:overflow-y-auto pb-1 order-2 lg:order-1">
           {slides.map((x, i) => (
             <button key={x.id} onClick={() => setCur(i)} className={`shrink-0 w-24 lg:w-full rounded-lg border-2 ${i === cur ? "border-mint" : "border-transparent hover:border-line"}`}>
               <Canvas slide={x} kit={kit} size={size} n={i + 1} total={slides.length} w={216} />
-              <p className="text-[10px] text-fog py-0.5">{i + 1}</p>
+              <p className="text-[0.625rem] text-fog py-0.5">{i + 1}</p>
             </button>
           ))}
           {p.kind === "carrossel" && <button onClick={() => addSlide()} className="shrink-0 w-24 lg:w-full aspect-[4/5] rounded-lg border border-dashed border-line text-fog hover:text-mint hover:border-mint grid place-items-center"><I.plus className="w-5 h-5" /></button>}
         </div>
 
         <div className="order-1 lg:order-2">
-          {s ? <div className="max-w-[520px] mx-auto"><Canvas slide={s} kit={kit} size={size} n={cur + 1} total={slides.length} w={1080} onReady={savePreview} /></div> : <p className="text-fog text-center py-20">Sem páginas.</p>}
-          {d.caption && <div className="card p-4 mt-4 max-w-[520px] mx-auto"><p className="font-mono text-[10px] uppercase tracking-widest text-fog mb-1">Legenda sugerida</p><textarea value={d.caption} onChange={(e) => setData({ caption: e.target.value })} rows={4} className="input text-sm" /></div>}
+          {s ? <div className="max-w-[32.5rem] mx-auto"><Canvas slide={s} kit={kit} size={size} n={cur + 1} total={slides.length} w={1080} onReady={savePreview} /></div> : <p className="text-fog text-center py-20">Sem páginas.</p>}
+          {d.caption && <div className="card p-4 mt-4 max-w-[32.5rem] mx-auto"><p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog mb-1">Legenda sugerida</p><textarea value={d.caption} onChange={(e) => setData({ caption: e.target.value })} rows={4} className="input text-sm" /></div>}
         </div>
 
         {s && (
           <div className="card p-4 space-y-3 order-3">
-            <div className="flex items-center justify-between"><p className="font-mono text-[10px] uppercase tracking-widest text-fog">Página {cur + 1}</p>
+            <div className="flex items-center justify-between"><p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog">Página {cur + 1}</p>
               {p.kind === "carrossel" && <div className="flex gap-1">
                 <button onClick={() => move(-1)} className="btn btn-ghost btn-sm !px-2" aria-label="Mover para trás">←</button>
                 <button onClick={() => move(1)} className="btn btn-ghost btn-sm !px-2" aria-label="Mover para frente">→</button>
@@ -225,12 +225,12 @@ export default function PieceEditor() {
             <input ref={fileRef} type="file" accept="image/*" hidden onChange={async (e) => { const f = e.target.files?.[0]; if (f) await subir(f); e.target.value = ""; }} />
             {!moda && s.bg === "imagem" && <button onClick={() => fileRef.current?.click()} className="btn btn-ghost btn-sm w-full">{s.img ? "Trocar foto" : "Escolher foto"}</button>}
             <div><label className="label">Chamada pequena</label><input value={s.kicker || ""} onChange={(e) => up({ kicker: e.target.value })} className="input" placeholder="Ex.: GUIA RÁPIDO" /></div>
-            <div><label className="label">Título</label><textarea value={s.title} onChange={(e) => up({ title: e.target.value })} rows={2} className="input" />{moda && <p className="text-[11px] text-fog mt-1">Ponha *uma palavra* entre asteriscos para ela sair na cor de destaque da marca.</p>}</div>
+            <div><label className="label">Título</label><textarea value={s.title} onChange={(e) => up({ title: e.target.value })} rows={2} className="input" />{moda && <p className="text-[0.6875rem] text-fog mt-1">Ponha *uma palavra* entre asteriscos para ela sair na cor de destaque da marca.</p>}</div>
             <div><label className="label">{s.layout === "lista" ? "Itens (um por linha)" : "Texto"}</label><textarea value={s.body || ""} onChange={(e) => up({ body: e.target.value })} rows={s.layout === "lista" ? 4 : 3} className="input" /></div>
             {s.layout === "ficha" && <div className="grid grid-cols-2 gap-2">
               <div><label className="label">Tamanhos</label><input value={s.info || ""} onChange={(e) => up({ info: e.target.value })} className="input" placeholder="Do 38 ao 46" /></div>
               <div><label className="label">Preço</label><input value={s.price || ""} onChange={(e) => up({ price: e.target.value })} className="input" placeholder="R$ 189,90" /></div>
-              <p className="col-span-2 text-[11px] text-fog">Preço e tamanhos iguais aos da loja (Nuvemshop). Deixe em branco para não aparecer.</p>
+              <p className="col-span-2 text-[0.6875rem] text-fog">Preço e tamanhos iguais aos da loja (Nuvemshop). Deixe em branco para não aparecer.</p>
             </div>}
             <button onClick={() => exportAll(cur)} className="btn btn-ghost btn-sm w-full"><I.download className="w-3.5 h-3.5" />Baixar só esta</button>
           </div>

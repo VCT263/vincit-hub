@@ -130,8 +130,8 @@ function Studio({ ctx }: { ctx: any }) {
       <div className="grid xl:grid-cols-[1fr_360px] gap-4 items-start">
         <section className="card p-0 overflow-hidden">
           <div className="flex items-center justify-between gap-2 px-5 py-4 border-b border-line">
-            <p className="font-mono text-[10px] uppercase tracking-widest text-fog">Dia a dia</p>
-            <div className="flex gap-3 text-[11px] text-fog">{Object.entries(PHASE_COLOR).map(([k, col]) => <span key={k} className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full" style={{ background: col }} />{k}</span>)}</div>
+            <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog">Dia a dia</p>
+            <div className="flex gap-3 text-[0.6875rem] text-fog">{Object.entries(PHASE_COLOR).map(([k, col]) => <span key={k} className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full" style={{ background: col }} />{k}</span>)}</div>
           </div>
           <div className="divide-y divide-line">
             {days.map((d) => {
@@ -141,11 +141,11 @@ function Studio({ ctx }: { ctx: any }) {
                 <div key={d} className={`flex gap-3 px-5 py-3 ${isToday ? "bg-panel2/60" : ""}`}>
                   <div className="w-14 shrink-0 flex gap-2">
                     <span className="w-1 rounded-full" style={{ background: PHASE_COLOR[ph] }} />
-                    <div><p className={`font-mono text-xs ${d === a.date ? "text-mint font-bold" : ""}`}>{fmtDay(d)}</p><p className="text-[10px] text-fog">{isToday ? "hoje" : WEEK[wd]}</p></div>
+                    <div><p className={`font-mono text-xs ${d === a.date ? "text-mint font-bold" : ""}`}>{fmtDay(d)}</p><p className="text-[0.625rem] text-fog">{isToday ? "hoje" : WEEK[wd]}</p></div>
                   </div>
                   <div className="flex-1 min-w-0 space-y-1.5">
-                    {d === start && <p className="text-[11px] text-fog">Começa o aquecimento</p>}
-                    {d === a.date && <p className="text-[11px] text-mint font-semibold">Dia da ação</p>}
+                    {d === start && <p className="text-[0.6875rem] text-fog">Começa o aquecimento</p>}
+                    {d === a.date && <p className="text-[0.6875rem] text-mint font-semibold">Dia da ação</p>}
                     {dp.map((x) => <PieceRow key={x.id} x={x} open={edit === x.id} onToggle={() => setEdit(edit === x.id ? null : x.id)} onChange={(v) => updPiece(x.id, v)} onDelete={() => { savePieces(pieces.filter((y) => y.id !== x.id)); setEdit(null); }} onSend={() => sendToBoard([x])} days={days} />)}
                     {dw.map((w: any, i: number) => <WaRow key={i} w={w} />)}
                     {dt.map((t) => (
@@ -154,7 +154,7 @@ function Studio({ ctx }: { ctx: any }) {
                         <span className={t.done ? "line-through text-fog" : ""}>{t.t}</span>
                       </label>
                     ))}
-                    <button onClick={() => addPiece(d)} className="text-[11px] text-fog hover:text-paper flex items-center gap-1"><I.plus className="w-3 h-3" />conteúdo</button>
+                    <button onClick={() => addPiece(d)} className="text-[0.6875rem] text-fog hover:text-paper flex items-center gap-1"><I.plus className="w-3 h-3" />conteúdo</button>
                   </div>
                 </div>
               );
@@ -166,7 +166,7 @@ function Studio({ ctx }: { ctx: any }) {
           <MixCard pieces={pieces.filter((x) => x.canal === "Instagram" || x.canal === "TikTok")} />
           <MotionsDaCampanha actionId={a.id} pasta={`${a.title} ${ctx.store?.name || ""}`.trim()} />
           <section className="card p-5">
-            <p className="font-mono text-[10px] uppercase tracking-widest text-mint mb-2">Conceito</p>
+            <p className="font-mono text-[0.625rem] uppercase tracking-widest text-mint mb-2">Conceito</p>
             {c.conceito ? <p className="font-display font-bold text-xl">{c.conceito}</p> : <p className="text-sm text-fog">Sem conceito ainda. Peça a campanha ao Claude no chat do projeto (sem custo) ou crie as peças à mão no dia a dia.</p>}
             {c.fases?.length > 0 && (
               <div className="mt-3 space-y-2">{c.fases.map((f: any, i: number) => (
@@ -177,7 +177,7 @@ function Studio({ ctx }: { ctx: any }) {
 
           {c.oferta && (
             <section className="card p-5 text-sm">
-              <p className="font-mono text-[10px] uppercase tracking-widest text-fog mb-2">Oferta</p>
+              <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog mb-2">Oferta</p>
               {c.oferta.mecanica && <p>{c.oferta.mecanica}</p>}
               {c.oferta.faixas?.length > 0 && <div className="mt-2 divide-y divide-line">{c.oferta.faixas.map((f: any, i: number) => <div key={i} className="py-1.5 flex justify-between gap-3"><span className="text-fog">acima de {brl(f.acima)}</span><span className="text-right">{f.brinde}</span></div>)}</div>}
             </section>
@@ -185,15 +185,15 @@ function Studio({ ctx }: { ctx: any }) {
 
           {(c.whatsapp?.length > 0) && (
             <section className="card p-5">
-              <p className="font-mono text-[10px] uppercase tracking-widest text-fog mb-2">WhatsApp ({c.whatsapp.length})</p>
+              <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog mb-2">WhatsApp ({c.whatsapp.length})</p>
               <div className="space-y-2">{(waLoose.length ? waLoose : c.whatsapp).map((w: any, i: number) => <WaRow key={i} w={w} />)}</div>
-              {waLoose.length > 0 && waLoose.length < c.whatsapp.length && <p className="text-[11px] text-fog mt-2">As mensagens com data aparecem no dia a dia.</p>}
+              {waLoose.length > 0 && waLoose.length < c.whatsapp.length && <p className="text-[0.6875rem] text-fog mt-2">As mensagens com data aparecem no dia a dia.</p>}
             </section>
           )}
 
           {c.equipe && (
             <section className="card p-5 text-sm">
-              <p className="font-mono text-[10px] uppercase tracking-widest text-fog mb-2">Briefing da equipe</p>
+              <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog mb-2">Briefing da equipe</p>
               {c.equipe.briefing && <p>{c.equipe.briefing}</p>}
               {c.equipe.objecoes?.length > 0 && <div className="mt-3 space-y-2">{c.equipe.objecoes.map((o: any, i: number) => <div key={i}><p className="font-semibold">“{o.objecao}”</p><p className="text-fog">{o.resposta}</p></div>)}</div>}
             </section>
@@ -201,7 +201,7 @@ function Studio({ ctx }: { ctx: any }) {
 
           {(c.vitrine || a.vm_window) && (
             <section className="card p-5 text-sm">
-              <p className="font-mono text-[10px] uppercase tracking-widest text-fog mb-2">Vitrine{a.vm_date ? ` · muda em ${fmtDay(a.vm_date)}` : ""}</p>
+              <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog mb-2">Vitrine{a.vm_date ? ` · muda em ${fmtDay(a.vm_date)}` : ""}</p>
               <p>{a.vm_window || c.vitrine}</p>
               {a.vm_need && <p className="text-fog mt-1">Precisa: {a.vm_need}</p>}
             </section>
@@ -209,7 +209,7 @@ function Studio({ ctx }: { ctx: any }) {
 
           {c.cuidados?.length > 0 && (
             <section className="card p-5 text-sm">
-              <p className="font-mono text-[10px] uppercase tracking-widest text-fog mb-2">Cuidados</p>
+              <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog mb-2">Cuidados</p>
               <ul className="list-disc pl-5 text-fog space-y-1">{c.cuidados.map((x: string, i: number) => <li key={i}>{x}</li>)}</ul>
             </section>
           )}
@@ -224,7 +224,7 @@ function Studio({ ctx }: { ctx: any }) {
 function Kpi({ k, v, h, bar }: { k: string; v: string; h: string; bar?: number }) {
   return (
     <div className="card p-5">
-      <p className="font-mono text-[10px] uppercase tracking-widest text-fog">{k}</p>
+      <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog">{k}</p>
       <p className="font-display text-xl md:text-2xl font-extrabold mt-2 tabular-nums">{v}</p>
       <p className="text-xs text-fog mt-1">{h}</p>
       {bar != null && <div className="h-1 rounded-full bg-line mt-2 overflow-hidden"><div className="h-full bg-mint" style={{ width: `${bar * 100}%` }} /></div>}
@@ -235,7 +235,7 @@ function Kpi({ k, v, h, bar }: { k: string; v: string; h: string; bar?: number }
 function WaRow({ w }: { w: any }) {
   return (
     <div className="rounded-lg bg-panel2 p-3 text-sm">
-      <div className="flex items-center justify-between gap-2"><p className="text-[11px] text-fog uppercase">WhatsApp · {w.para}{!isISO(w.quando) && w.quando ? ` · ${w.quando}` : ""}</p><CopyButton text={w.mensagem} /></div>
+      <div className="flex items-center justify-between gap-2"><p className="text-[0.6875rem] text-fog uppercase">WhatsApp · {w.para}{!isISO(w.quando) && w.quando ? ` · ${w.quando}` : ""}</p><CopyButton text={w.mensagem} /></div>
       <p className="mt-1 whitespace-pre-wrap">{w.mensagem}</p>
     </div>
   );
@@ -247,11 +247,11 @@ function PieceRow({ x, open, onToggle, onChange, onDelete, onSend, days }: { x: 
   return (
     <div className={`rounded-lg border ${open ? "border-mint" : "border-line"} bg-panel2/40`}>
       <button onClick={onToggle} className="w-full text-left px-3 py-2 flex items-center gap-2">
-        <span className="chip text-[10px] shrink-0">{x.canal} · {x.formato}</span>
-        {x.tipo && TIPOS_MODA[x.tipo] && <span className="text-[10px] shrink-0 flex items-center gap-1 text-fog"><span className="w-1.5 h-1.5 rounded-full" style={{ background: TIPOS_MODA[x.tipo].cor }} />{TIPOS_MODA[x.tipo].label}</span>}
-        {x.fora_do_padrao && <span className="text-[10px] shrink-0 text-mint">fora do padrão</span>}
+        <span className="chip text-[0.625rem] shrink-0">{x.canal} · {x.formato}</span>
+        {x.tipo && TIPOS_MODA[x.tipo] && <span className="text-[0.625rem] shrink-0 flex items-center gap-1 text-fog"><span className="w-1.5 h-1.5 rounded-full" style={{ background: TIPOS_MODA[x.tipo].cor }} />{TIPOS_MODA[x.tipo].label}</span>}
+        {x.fora_do_padrao && <span className="text-[0.625rem] shrink-0 text-mint">fora do padrão</span>}
         <span className="font-semibold text-sm truncate flex-1">{x.titulo}</span>
-        <span className={`text-[10px] shrink-0 ${x.status === "ideia" ? "text-fog" : "text-mint"}`}>{x.sent_at ? "no Quadro" : PSTATUS[x.status || "ideia"]}</span>
+        <span className={`text-[0.625rem] shrink-0 ${x.status === "ideia" ? "text-fog" : "text-mint"}`}>{x.sent_at ? "no Quadro" : PSTATUS[x.status || "ideia"]}</span>
       </button>
       {!open && x.gancho && <p className="px-3 pb-2 -mt-1 text-xs text-fog truncate">“{x.gancho}”</p>}
       {open && (
@@ -270,10 +270,10 @@ function PieceRow({ x, open, onToggle, onChange, onDelete, onSend, days }: { x: 
             </select>
             <label className="flex items-center gap-2 text-xs text-fog cursor-pointer"><input type="checkbox" className="accent-[var(--color-mint)]" checked={!!x.fora_do_padrao} onChange={(e) => onChange({ fora_do_padrao: e.target.checked })} />Fora do padrão</label>
           </div>
-          {x.tipo && TIPOS_MODA[x.tipo] && <p className="text-[11px] text-fog -mt-1">{TIPOS_MODA[x.tipo].dica}</p>}
+          {x.tipo && TIPOS_MODA[x.tipo] && <p className="text-[0.6875rem] text-fog -mt-1">{TIPOS_MODA[x.tipo].dica}</p>}
           <div><label className="label">Gancho (primeira frase)</label><input className="input" defaultValue={x.gancho || ""} onBlur={blur("gancho")} /></div>
-          <div><label className="label">Roteiro / cenas</label><textarea className="input !min-h-[90px]" defaultValue={x.roteiro || ""} onBlur={blur("roteiro")} /></div>
-          <div><label className="label">Legenda pronta</label><textarea className="input !min-h-[90px]" defaultValue={x.legenda || ""} onBlur={blur("legenda")} /></div>
+          <div><label className="label">Roteiro / cenas</label><textarea className="input !min-h-[5.625rem]" defaultValue={x.roteiro || ""} onBlur={blur("roteiro")} /></div>
+          <div><label className="label">Legenda pronta</label><textarea className="input !min-h-[5.625rem]" defaultValue={x.legenda || ""} onBlur={blur("legenda")} /></div>
           <div><label className="label">CTA</label><input className="input" defaultValue={x.cta || ""} onBlur={blur("cta")} /></div>
           <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
             <div className="flex flex-wrap gap-2">
@@ -294,7 +294,7 @@ function MixCard({ pieces }: { pieces: Piece[] }) {
   const m = mixDe(pieces);
   return (
     <section className="card p-5">
-      <p className="font-mono text-[10px] uppercase tracking-widest text-fog mb-3">Mix de conteúdo ({m.n})</p>
+      <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog mb-3">Mix de conteúdo ({m.n})</p>
       <div className="flex h-2 rounded-full overflow-hidden bg-line mb-3">
         {TIPO_KEYS.map((k) => m.conta[k] > 0 && <span key={k} style={{ width: `${(m.conta[k] / m.n) * 100}%`, background: TIPOS_MODA[k].cor }} />)}
       </div>
@@ -308,7 +308,7 @@ function MixCard({ pieces }: { pieces: Piece[] }) {
         ))}
         {m.semTipo > 0 && <div className="flex items-center gap-2 text-fog"><span className="w-2 h-2 rounded-full shrink-0 bg-line" /><span className="flex-1">Sem tipo</span><span className="font-mono text-xs tabular-nums">{m.semTipo}</span></div>}
       </div>
-      <p className="text-[11px] text-fog mt-3">
+      <p className="text-[0.6875rem] text-fog mt-3">
         {m.faltando.length ? `Falta ${m.faltando.map((k) => TIPOS_MODA[k].label.toLowerCase()).join(" e ")}. ` : ""}
         {m.fora ? `${m.fora} ${m.fora === 1 ? "peça fora" : "peças fora"} do padrão.` : "Marque uma peça por semana como fora do padrão (formato, cor ou edição diferente)."}
       </p>

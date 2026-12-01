@@ -58,11 +58,11 @@ export default function Criar() {
             <select className="input" value={f.refId} onChange={(e) => setF({ ...f, refId: e.target.value })}><option value="">Nenhuma</option>{refs.map((r) => <option key={r.id} value={r.id}>{r.title}</option>)}</select></div>
           <div><label className="label">Formato criativo (carta)</label>
             <select className="input" value={f.card} onChange={(e) => setF({ ...f, card: e.target.value })}><option value="">Deixar a IA escolher</option>{FORMATS.filter((x) => x.fmt.includes(FORMAT_MIDIA[f.format])).map((x) => <option key={x.id} value={x.id}>{x.n}. {x.name}</option>)}</select>
-            <p className="text-[11px] text-fog mt-1">Mostrando só cartas de {MIDIAS[FORMAT_MIDIA[f.format]].l.toLowerCase()}.</p></div>
+            <p className="text-[0.6875rem] text-fog mt-1">Mostrando só cartas de {MIDIAS[FORMAT_MIDIA[f.format]].l.toLowerCase()}.</p></div>
           <button disabled={ai.busy} className="btn btn-mint w-full"><I.pen className="w-4 h-4" />{ai.busy ? "Escrevendo…" : "Gerar conteúdo"}</button>
           {ai.error && <p className="text-danger text-sm">{ai.error}</p>}
         </form>
-        <section className="lg:col-span-3 card p-6 min-h-[420px]">
+        <section className="lg:col-span-3 card p-6 min-h-[26.25rem]">
           {!out ? (
             <div className="h-full grid place-items-center text-center text-fog text-sm"><div><I.pen className="w-8 h-8 mx-auto mb-3 text-line" />O resultado aparece aqui.</div></div>
           ) : (
@@ -72,7 +72,7 @@ export default function Criar() {
               <div className="space-y-3">
                 {blocks(out).map((b, i) => (
                   <div key={i} className="rounded-xl border border-line bg-panel2/50 p-4">
-                    {b.title && <div className="flex items-center justify-between gap-2 mb-2"><p className="font-mono text-[11px] uppercase tracking-widest text-mint">{b.title}</p><CopyButton text={b.body} label="Copiar" /></div>}
+                    {b.title && <div className="flex items-center justify-between gap-2 mb-2"><p className="font-mono text-[0.6875rem] uppercase tracking-widest text-mint">{b.title}</p><CopyButton text={b.body} label="Copiar" /></div>}
                     <Markdown text={b.body} />
                   </div>
                 ))}

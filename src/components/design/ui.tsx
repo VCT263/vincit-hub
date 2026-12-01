@@ -60,7 +60,7 @@ export function BrandCard({ b, href }: { b: { id: string; title: string; step: s
         <p className="font-semibold text-sm truncate">{d.brief?.nome || b.title}</p>
         <div className="flex items-center gap-2 mt-1.5">
           <div className="flex gap-0.5 flex-1">{STEPS.map((s, i) => <span key={s.k} className={`h-1 flex-1 rounded-full ${i <= idx ? "bg-mint" : "bg-line"}`} />)}</div>
-          <span className="text-[11px] text-fog">{STEPS[Math.max(0, idx)]?.l}</span>
+          <span className="text-[0.6875rem] text-fog">{STEPS[Math.max(0, idx)]?.l}</span>
         </div>
       </div>
     </Link>

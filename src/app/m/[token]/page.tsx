@@ -56,17 +56,17 @@ function Deck({ token, p }: { token: string; p: any }) {
   return (
     <main className="relative z-10 min-h-screen">
       <header className="max-w-6xl mx-auto px-4 md:px-8 pt-6 md:pt-10 print:hidden">
-        <div className="flex items-center justify-between"><Logo className="h-6" vincitOnly /><span className="font-mono text-[11px] text-fog tracking-widest uppercase">Identidade de marca</span></div>
+        <div className="flex items-center justify-between"><Logo className="h-6" vincitOnly /><span className="font-mono text-[0.6875rem] text-fog tracking-widest uppercase">Identidade de marca</span></div>
         <h1 className="font-display text-4xl md:text-6xl font-extrabold tracking-tight mt-10 leading-[1.02]">{nome}</h1>
-        <p className="text-fog mt-3 text-[15px] max-w-xl">Sua marca, do porquê às aplicações. Veja com calma. Na barra das páginas, escolha uma página, duas lado a lado ou todas em miniatura, e use + e − para o zoom. Toque numa página para abrir em tela cheia.</p>
+        <p className="text-fog mt-3 text-[0.9375rem] max-w-xl">Sua marca, do porquê às aplicações. Veja com calma. Na barra das páginas, escolha uma página, duas lado a lado ou todas em miniatura, e use + e − para o zoom. Toque numa página para abrir em tela cheia.</p>
         <div className="flex flex-wrap gap-2 mt-6">
           <button onClick={() => setShow(0)} className="btn btn-mint">▶ Apresentar em tela cheia</button>
           {!(lite && !pg) && <button onClick={printAll} className="btn btn-ghost">Baixar PDF</button>}
           {!lite && <div className="w-full flex flex-wrap items-center gap-2"><VideoControls x={x} slides={slides} name={nome} d={d} /></div>}
           <a href="#retorno" className="btn btn-ghost">{aprovado ? "Aprovada" : "Aprovar ou pedir ajuste"}</a>
         </div>
-        {pg && velhas && <p className="text-[11px] text-danger mt-3">Esta versão em imagem é anterior à última atualização da marca. Abra no computador para ver a versão mais recente.</p>}
-        <p className="text-[11px] text-fog mt-3">{total} páginas · no PDF, escolha “Salvar como PDF” e ative “Gráficos de fundo”.</p>
+        {pg && velhas && <p className="text-[0.6875rem] text-danger mt-3">Esta versão em imagem é anterior à última atualização da marca. Abra no computador para ver a versão mais recente.</p>}
+        <p className="text-[0.6875rem] text-fog mt-3">{total} páginas · no PDF, escolha “Salvar como PDF” e ative “Gráficos de fundo”.</p>
       </header>
 
       <div className="mt-8 mb-12"><Reader x={x} slides={slides} imgs={pg} onPresent={setShow} active={show === null} /></div>

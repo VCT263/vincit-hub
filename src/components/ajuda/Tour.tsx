@@ -100,9 +100,9 @@ export default function Tour() {
       ) : <div className="absolute inset-0 bg-black/70" />}
 
       <div style={estilo}
-        className={`absolute bg-panel border border-line shadow-2xl p-5 ${celular ? "inset-x-0 bottom-0 rounded-t-2xl pb-7" : rect ? "rounded-2xl" : "rounded-2xl left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[420px] max-w-[calc(100vw-32px)]"}`}>
+        className={`absolute bg-panel border border-line shadow-2xl p-5 ${celular ? "inset-x-0 bottom-0 rounded-t-2xl pb-7" : rect ? "rounded-2xl" : "rounded-2xl left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[26.25rem] max-w-[calc(100vw-2rem)]"}`}>
         <div className="flex items-center justify-between gap-3">
-          <p className="font-mono text-[11px] text-mint tracking-widest">{i + 1} / {lista.length}</p>
+          <p className="font-mono text-[0.6875rem] text-mint tracking-widest">{i + 1} / {lista.length}</p>
           <button type="button" onClick={() => fechar()} className="text-xs text-fog hover:text-paper">Pular tour</button>
         </div>
         <p className="font-display font-extrabold text-xl mt-2">{passo.titulo}</p>
@@ -111,7 +111,7 @@ export default function Tour() {
           <div className="flex flex-wrap items-center gap-1.5 mt-3">
             {FLUXO.map((f, k) => (
               <span key={f} className="flex items-center gap-1.5">
-                <span className="chip text-[11px] px-2 py-1">{f}</span>
+                <span className="chip text-[0.6875rem] px-2 py-1">{f}</span>
                 {k < FLUXO.length - 1 && <span className="text-fog text-xs">›</span>}
               </span>
             ))}
