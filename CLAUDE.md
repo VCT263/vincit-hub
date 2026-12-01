@@ -20,3 +20,4 @@ O HUB é a plataforma de gestão do grupo e tem DADO REAL de cliente. Supabase h
 - Português do Brasil, direto. Nada inventado: número, nome, case e depoimento só reais.
 - Passo técnico para o Vinícius: um por vez, dizendo onde rodar (Terminal, Claude Code ou chat), o comando pronto e o risco.
 - Revisão de 1 em 1 hora (regra do grupo, 01/12/2026): em sessão de trabalho, a cada 1 hora mande um resumo curto do que está ocioso, do que precisa ser respondido e do que está pendente (PR aberto, Checagem vermelha, publicação esperando ok). Só o que precisa do Vinícius; se nada mudou, não mande.
+- Documento em PDF (regra do grupo, 01/12/2026): todo documento entregue, seja qual for, sai em PDF visual e caprichado (com a marca certa: Palas, VINCIT ou cliente), anexado na entrega.
