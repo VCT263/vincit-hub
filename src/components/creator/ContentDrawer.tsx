@@ -9,6 +9,7 @@ import ScriptSheet from "@/components/creator/ScriptSheet";
 import { apagarComLixeira } from "@/lib/lixeira";
 import { AD_BOTOES, AD_OBJETIVOS, AD_RULES, ANGULOS, FORMATOS_AD, IMAGEM_CLIENTE, checarAnuncio, comUtm, proximoCodigo } from "@/lib/anuncio";
 import { FUNCOES, GANCHOS, funcaoLabel, limparGanchos } from "@/lib/funcaoPost";
+import TermoBusca from "./TermoBusca";
 
 type Props = { item: any; statuses: any[]; accounts: any[]; clients: any[]; pillars: string[]; assignees: string[]; onClose: () => void; onSaved: () => void };
 
@@ -54,7 +55,7 @@ export default function ContentDrawer({ item, statuses, accounts, clients, pilla
     s().from("content_events").select("*").eq("idea_id", item.id).order("created_at", { ascending: false }).limit(30).then(({ data }) => setEvents(data || []));
   }, [item?.id]);
 
-  const fields = ["title", "body", "format", "planned_for", "account_id", "client_id", "assignee", "pillar", "hook", "record_date", "final_url", "caption", "post_url", "status_id", "publish_time", "hashtags", "editor_brief", "motion_brief", "is_ad", "ad_brief", "funcao", "ganchos_teste"];
+  const fields = ["title", "body", "format", "planned_for", "account_id", "client_id", "assignee", "pillar", "hook", "record_date", "final_url", "caption", "post_url", "status_id", "publish_time", "hashtags", "editor_brief", "motion_brief", "is_ad", "ad_brief", "funcao", "ganchos_teste", "termo_busca"];
   async function save(extra: any = {}, close = true) {
     const next = { ...f, ...extra };
     if (next.status_id !== item.status_id) {
@@ -199,6 +200,7 @@ export default function ContentDrawer({ item, statuses, accounts, clients, pilla
             {f.funcao && <p className="text-xs text-fog mt-1.5">{FUNCOES.find((x) => x.k === f.funcao)?.dica} Mede por {FUNCOES.find((x) => x.k === f.funcao)?.metrica}.</p>}
           </div>
           <GanchoTeste f={f} set={set} />
+          <TermoBusca f={f} set={set} />
           <label className="flex items-center gap-2 text-sm mt-3 cursor-pointer w-fit">
             <input type="checkbox" checked={!!f.is_ad} onChange={(e) => set("is_ad", e.target.checked)} className="accent-[var(--mint,#18F2B2)]" />
             É anúncio (usa as regras de anúncio, não as de conteúdo)

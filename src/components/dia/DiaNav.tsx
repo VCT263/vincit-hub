@@ -40,7 +40,7 @@ export default function DiaNav() {
   const onTasks = path === "/tarefas";
   const cur = { space: q.get("space"), projeto: q.get("projeto"), inbox: q.get("inbox"), view: q.get("view") };
   const isActive = (h: string) => (h === "/" ? path === "/" : path === h || path.startsWith(h + "/")) && !(h === "/tarefas" && (cur.space || cur.projeto || cur.inbox || cur.view === "projetos"));
-  const sub = (active: boolean) => `flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-sm transition-colors ${active ? "bg-mint/10 text-mint" : "text-fog hover:text-paper hover:bg-panel2"}`;
+  const sub = (active: boolean) => `flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-sm transition-colors ${active ? "relative text-white bg-white/[.05] [&>svg]:text-mint before:absolute before:left-0 before:top-2 before:bottom-2 before:w-0.5 before:rounded-full before:bg-mint" : "text-fog hover:text-paper hover:bg-panel2"}`;
   const count = (n: number) => (n ? <span className="ml-auto text-[11px] font-mono text-fog">{n}</span> : null);
 
   return (
@@ -52,7 +52,7 @@ export default function DiaNav() {
         </div>
         <nav className="flex flex-col gap-0.5">
           {items.map(({ href, label, Icon }) => (
-            <Link key={href} href={href} className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors ${isActive(href) ? "bg-mint/10 text-mint" : "text-fog hover:text-paper hover:bg-panel2"}`}>
+            <Link key={href} href={href} className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors ${isActive(href) ? "relative text-white bg-white/[.05] [&>svg]:text-mint before:absolute before:left-0 before:top-2 before:bottom-2 before:w-0.5 before:rounded-full before:bg-mint" : "text-fog hover:text-paper hover:bg-panel2"}`}>
               <Icon className="w-[18px] h-[18px]" /> {label}
               {href === "/tarefas" && count(open.filter((t) => !t.inbox).length)}
             </Link>
@@ -81,7 +81,7 @@ export default function DiaNav() {
       </aside>
       <nav className="lg:hidden flex gap-2 overflow-x-auto scroll-thin px-4 py-3 border-b border-line">
         {items.map(({ href, label }) => (
-          <Link key={href} href={href} className={`chip shrink-0 text-xs px-3 py-1.5 ${isActive(href) || (href === "/tarefas" && onTasks) ? "chip-mint" : "hover:text-paper"}`}>{label}</Link>
+          <Link key={href} href={href} className={`chip shrink-0 text-xs px-3 py-1.5 ${isActive(href) || (href === "/tarefas" && onTasks) ? "!border-transparent !text-white bg-white/[.08] shadow-[inset_0_-2px_0_var(--color-mint)]" : "hover:text-paper"}`}>{label}</Link>
         ))}
       </nav>
     </>
