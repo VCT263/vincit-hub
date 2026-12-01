@@ -9,7 +9,7 @@ import PageHead from "@/components/PageHead";
 import { I } from "@/components/icons";
 import { apagarComLixeira } from "@/lib/lixeira";
 
-const LV: Record<string, string> = { alto: "#6eefb6", medio: "#f5c84c", baixo: "#8a8f94" };
+const LV: Record<string, string> = { alto: "#18f2b2", medio: "#e3c27a", baixo: "#a7a7a7" };
 
 export default function Estrategia() {
   const { accounts } = useAccounts();

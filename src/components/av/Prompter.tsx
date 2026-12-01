@@ -277,7 +277,7 @@ export default function Prompter({ title, text, contentId, prefs, setPrefs, onCl
           <div className="flex items-center justify-center gap-2">
             <button onClick={() => jump(-3)} className="w-11 h-11 rounded-full border border-line grid place-items-center text-sm" aria-label="Voltar">↺</button>
             <button onClick={() => speed(-0.5)} className="w-11 h-11 rounded-full border border-line grid place-items-center text-lg" aria-label="Mais lento" disabled={prefs.voice}>−</button>
-            <button onClick={play} className="w-16 h-16 rounded-full bg-mint text-[var(--color-on-mint,#06140e)] grid place-items-center" aria-label={playing ? "Pausar" : "Começar"}>
+            <button onClick={play} className="w-16 h-16 rounded-full bg-mint text-[var(--color-on-mint,#000)] grid place-items-center" aria-label={playing ? "Pausar" : "Começar"}>
               {playing ? <I.pause className="w-6 h-6" /> : <I.play className="w-6 h-6 ml-0.5" />}
             </button>
             <button onClick={() => speed(0.5)} className="w-11 h-11 rounded-full border border-line grid place-items-center text-lg" aria-label="Mais rápido" disabled={prefs.voice}>+</button>

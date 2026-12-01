@@ -2,13 +2,13 @@
  * Script do widget para o app Scriptable (iPhone; no Mac aparece pelos widgets do iPhone no macOS Sonoma ou mais novo).
  * A tela Minha conta gera o script já com a chave pessoal do usuário.
  */
-export function widgetScript(url: string, accent = "#6eefb6") {
+export function widgetScript(url: string, accent = "#18f2b2") {
   return `// VINCIT HUB · Seu dia (widget para o app Scriptable)
 // Tamanhos: pequeno, médio, grande e tela bloqueada. Toque no widget para abrir o HUB.
 // A chave abaixo é pessoal: não compartilhe. Para trocar, gere uma nova em Minha conta.
 const RESUMO = ${JSON.stringify(url)};
 
-const C = { ink: new Color("#0c0c0d"), panel: new Color("#151517"), paper: new Color("#f1f1f1"), fog: new Color("#8a8f94"), red: new Color("#ff6b6b"), mint: new Color(${JSON.stringify(accent)}) };
+const C = { ink: new Color("#000000"), panel: new Color("#0a0a0a"), paper: new Color("#efefef"), fog: new Color("#a7a7a7"), red: new Color("#ff6b6b"), mint: new Color(${JSON.stringify(accent)}) };
 const mono = (s) => Font.semiboldMonospacedSystemFont(s);
 const bold = (s) => Font.heavySystemFont(s);
 const reg = (s) => Font.systemFont(s);

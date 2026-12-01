@@ -17,7 +17,7 @@ import { apagarComLixeira } from "@/lib/lixeira";
 
 const TABS = [["geral", "Visão geral"], ["fechamento", "Fechamento do mês"], ["lancamentos", "Lançamentos"], ["notas", "Notas fiscais"], ["contas", "Contas & cartões"], ["categorias", "Categorias & orçamento"], ["cobrancas", "Cobranças"]] as const;
 type Tab = (typeof TABS)[number][0];
-const PALETTE = ["#6eefb6", "#7aa7ff", "#f5c84c", "#ff6b6b", "#c084fc", "#fb923c", "#22d3ee", "#a3e635", "#f472b6", "#8a8f94"];
+const PALETTE = ["#18f2b2", "#8fb0c4", "#e3c27a", "#ff6b6b", "#d9a88f", "#fb923c", "#22d3ee", "#a3e635", "#f472b6", "#a7a7a7"];
 const monthLabel = (m: string) => new Date(m + "-15T12:00").toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
 const fmtDay = (d: string) => new Date(d + "T12:00").toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "short" });
 
@@ -61,7 +61,7 @@ export default function Financeiro() {
   const series = months6.map((m) => ({ m, in: sum(real.filter((x) => x.kind === "entrada" && x.due_date?.startsWith(m))), out: sum(real.filter((x) => x.kind === "saida" && x.due_date?.startsWith(m))) }));
   const sMax = Math.max(1, ...series.flatMap((s) => [s.in, s.out]));
   const byCat = (kind: string) => { const o: Record<string, number> = {}; inMonth.filter((x) => x.kind === kind).forEach((x) => { o[x.category || "Sem categoria"] = (o[x.category || "Sem categoria"] || 0) + Number(x.amount); }); return Object.entries(o).sort((a, b) => b[1] - a[1]); };
-  const catColor = (name: string) => fin.categories.find((c) => c.name === name)?.color || "#8a8f94";
+  const catColor = (name: string) => fin.categories.find((c) => c.name === name)?.color || "#a7a7a7";
   const budgets = fin.categories.filter((c) => c.kind === "saida" && Number(c.budget) > 0).map((c) => ({ ...c, spent: sum(inMonth.filter((x) => x.kind === "saida" && x.category === c.name)) }));
 
   const list = useMemo(() => inMonth.concat(fin.tx.filter((t) => t.transfer_id && t.due_date?.startsWith(month)))
@@ -152,7 +152,7 @@ export default function Financeiro() {
             <section className="card p-5">
               <div className="flex justify-between items-center mb-3"><p className="font-display font-bold">Orçamento do mês</p><button onClick={() => go("categorias")} className="text-xs text-fog hover:text-mint">Definir</button></div>
               {!budgets.length ? <p className="text-sm text-fog">Defina limites por categoria para receber alertas quando estiver perto de estourar.</p> : <ul className="space-y-3">{budgets.map((b) => { const p = (b.spent / Number(b.budget)) * 100; return (
-                <li key={b.id}><div className="flex justify-between text-sm mb-1"><span>{b.name}</span><span className={`tabular-nums text-xs ${p > 100 ? "text-danger" : p > 80 ? "text-[#f5c84c]" : "text-fog"}`}>{brlShort(b.spent)} / {brlShort(Number(b.budget))}</span></div><div className="h-1.5 bg-panel2 rounded-full overflow-hidden"><div className="h-full rounded-full" style={{ width: `${Math.min(100, p)}%`, background: p > 100 ? "#ff6b6b" : p > 80 ? "#f5c84c" : "#6eefb6" }} /></div></li>
+                <li key={b.id}><div className="flex justify-between text-sm mb-1"><span>{b.name}</span><span className={`tabular-nums text-xs ${p > 100 ? "text-danger" : p > 80 ? "text-[#e3c27a]" : "text-fog"}`}>{brlShort(b.spent)} / {brlShort(Number(b.budget))}</span></div><div className="h-1.5 bg-panel2 rounded-full overflow-hidden"><div className="h-full rounded-full" style={{ width: `${Math.min(100, p)}%`, background: p > 100 ? "#ff6b6b" : p > 80 ? "#e3c27a" : "#18f2b2" }} /></div></li>
               ); })}</ul>}
             </section>
           </div>
@@ -175,7 +175,7 @@ export default function Financeiro() {
                 <p className={`px-4 py-2 text-[11px] uppercase tracking-wide bg-panel2/60 ${d < td ? "text-fog" : d === td ? "text-mint" : "text-fog"}`}>{fmtDay(d)}</p>
                 <ul className="divide-y divide-line/60">{list.filter((x) => x.due_date === d).map((x) => { const late = !x.paid && x.due_date < td; const acc = fin.accounts.find((a) => a.id === x.account_id); return (
                   <li key={x.id} className="flex items-center gap-3 px-4 py-2.5 hover:bg-panel2/40">
-                    <span className="w-8 h-8 rounded-full grid place-items-center text-xs shrink-0" style={{ background: (x.transfer_id ? "#8a8f94" : catColor(x.category)) + "22", color: x.transfer_id ? "#8a8f94" : catColor(x.category) }}>{x.transfer_id ? "⇄" : (x.category || "?")[0]}</span>
+                    <span className="w-8 h-8 rounded-full grid place-items-center text-xs shrink-0" style={{ background: (x.transfer_id ? "#a7a7a7" : catColor(x.category)) + "22", color: x.transfer_id ? "#a7a7a7" : catColor(x.category) }}>{x.transfer_id ? "⇄" : (x.category || "?")[0]}</span>
                     <button onClick={() => setForm({ ...x })} className="flex-1 min-w-0 text-left"><p className="text-sm truncate">{x.description}</p><p className="text-[11px] text-fog truncate">{[x.category, acc?.name, x.ag_clients?.name].filter(Boolean).join(" · ")}{x.recurrence_group && !x.installment ? " · fixa" : ""}</p></button>
                     {(() => { const ch = x.charge_id ? fin.charges.find((c: any) => c.id === x.charge_id) : null; return (ch?.payment_link || x.receipt_url) ? <span className="text-[11px] text-fog shrink-0 flex gap-2">{ch?.payment_link && <a href={ch.payment_link} target="_blank" rel="noreferrer" title="Abrir a cobrança no Asaas" className="hover:text-mint underline-offset-2 hover:underline">cobrança</a>}{x.receipt_url && <a href={x.receipt_url} target="_blank" rel="noreferrer" title="Ver comprovante" className="hover:text-mint underline-offset-2 hover:underline">comprovante</a>}</span> : null; })()}
                     <span className={`tabular-nums text-sm ${x.transfer_id ? "text-fog" : x.kind === "saida" ? "text-danger" : "text-mint"}`}>{x.transfer_id ? "" : x.kind === "saida" ? "−" : "+"}{brl(Number(x.amount))}</span>

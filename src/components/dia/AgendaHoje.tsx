@@ -8,7 +8,7 @@ export default function AgendaHoje({ items, today }: { items: AgendaItem[]; toda
   const [g, setG] = useState<AgendaItem[]>([]);
   useEffect(() => {
     fetch(`/api/google/events?from=${today}&to=${today}`).then((r) => r.json())
-      .then((j) => setG((j.events || []).map((e: any) => ({ t: e.time || "", title: e.title, sub: "Google Agenda", c: "#7aa7ff", href: e.link }))))
+      .then((j) => setG((j.events || []).map((e: any) => ({ t: e.time || "", title: e.title, sub: "Google Agenda", c: "#8fb0c4", href: e.link }))))
       .catch(() => {});
   }, [today]);
   const all = [...items, ...g].sort((a, b) => (a.t || "99").localeCompare(b.t || "99"));

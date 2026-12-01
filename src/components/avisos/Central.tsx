@@ -207,7 +207,7 @@ export default function Central({ modo, limite, aoNavegar }: { modo: Modo; limit
         <nav className="flex gap-1 bg-panel border border-line rounded-xl p-1 shrink-0">
           {([["abertos", "Não lidos", abertos.length], ["adiados", "Adiados", nAdiados], ["lidos", "Lidos", null]] as const).map(([k, l, n]) => (
             <button key={k} onClick={() => { setAba(k); setCat("todas"); }}
-              className={`px-3 py-1.5 rounded-[9px] text-sm font-semibold transition-colors ${aba === k ? "bg-mint text-[var(--color-on-mint,#06140e)]" : "text-fog hover:text-paper hover:bg-panel2"}`}>
+              className={`px-3 py-1.5 rounded-[9px] text-sm font-semibold transition-colors ${aba === k ? "bg-mint text-[var(--color-on-mint,#000)]" : "text-fog hover:text-paper hover:bg-panel2"}`}>
               {l}{n ? <span className="ml-1.5 font-mono text-[11px] opacity-80">{n}</span> : null}
             </button>
           ))}
@@ -266,7 +266,7 @@ function Item({ n, aba, acoes, grande, aoNavegar }: { n: Nota; aba: Aba; acoes: 
           {m.titulo}
         </Link>
         <p className="mt-0.5 text-[11px] text-fog flex flex-wrap items-center gap-x-1.5">
-          <span className={m.tom === "danger" ? "text-danger" : m.tom === "warn" ? "text-[#f5c84c]" : ""}>{m.label}</span>
+          <span className={m.tom === "danger" ? "text-danger" : m.tom === "warn" ? "text-[#e3c27a]" : ""}>{m.label}</span>
           <span>·</span><span>{ha(n.created_at)}</span>
           {aba === "adiados" && n.snoozed_until && <><span>·</span><span>volta {new Date(n.snoozed_until).toLocaleString("pt-BR", { weekday: "short", hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" })}</span></>}
         </p>
@@ -286,7 +286,7 @@ function Item({ n, aba, acoes, grande, aoNavegar }: { n: Nota; aba: Aba; acoes: 
                 {tarefa && <button disabled={ocupado} onClick={rodar(() => acoes.concluir(n))} className={`${btn} text-mint hover:bg-mint/10`}><A.check className="w-3.5 h-3.5" />Concluir</button>}
                 {tarefa && n.kind !== "lembrete" && <button disabled={ocupado} onClick={rodar(() => acoes.amanha(n))} className={ghost}>{grande ? "Passar para amanhã" : "Amanhã"}</button>}
                 {cobranca && (confirma
-                  ? <button disabled={ocupado} onClick={rodar(() => acoes.recebido(n))} className={`${btn} bg-mint text-[var(--color-on-mint,#06140e)]`}>Confirmar recebido</button>
+                  ? <button disabled={ocupado} onClick={rodar(() => acoes.recebido(n))} className={`${btn} bg-mint text-[var(--color-on-mint,#000)]`}>Confirmar recebido</button>
                   : <button onClick={() => { setConfirma(true); setTimeout(() => setConfirma(false), 4000); }} className={`${btn} text-mint hover:bg-mint/10`}><A.money className="w-3.5 h-3.5" />Marcar recebido</button>)}
                 {aba === "adiados"
                   ? <button disabled={ocupado} onClick={rodar(() => acoes.adiar(n.id, null))} className={ghost}>Trazer de volta</button>

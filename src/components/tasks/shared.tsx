@@ -1,9 +1,9 @@
-export const PALETTE = ["#6eefb6", "#7aa7ff", "#f5c84c", "#ff6b6b", "#c084fc", "#fb923c", "#22d3ee", "#a3e635", "#f472b6", "#8a8f94", "#3d525a"];
+export const PALETTE = ["#18f2b2", "#8fb0c4", "#e3c27a", "#ff6b6b", "#d9a88f", "#fb923c", "#22d3ee", "#a3e635", "#f472b6", "#a7a7a7", "#3d525a"];
 export const PRIORITIES = [
   { k: "urgente", l: "Urgente", c: "#ff6b6b" },
-  { k: "alta", l: "Alta", c: "#f5c84c" },
-  { k: "media", l: "Normal", c: "#7aa7ff" },
-  { k: "baixa", l: "Baixa", c: "#8a8f94" },
+  { k: "alta", l: "Alta", c: "#e3c27a" },
+  { k: "media", l: "Normal", c: "#8fb0c4" },
+  { k: "baixa", l: "Baixa", c: "#a7a7a7" },
 ];
 export const STATUS_TYPES = [
   { k: "aberto", l: "Aberta" },
@@ -11,10 +11,10 @@ export const STATUS_TYPES = [
   { k: "concluido", l: "Concluída" },
 ];
 export const TEMPLATES: { k: string; l: string; statuses: [string, string, string][] }[] = [
-  { k: "simples", l: "Simples", statuses: [["A fazer", "#8a8f94", "aberto"], ["Em andamento", "#f5c84c", "andamento"], ["Concluído", "#6eefb6", "concluido"]] },
-  { k: "producao", l: "Produção audiovisual", statuses: [["Briefing", "#8a8f94", "aberto"], ["Roteiro", "#c084fc", "andamento"], ["Captação", "#ff6b6b", "andamento"], ["Edição", "#7aa7ff", "andamento"], ["Revisão", "#f5c84c", "andamento"], ["Entregue", "#6eefb6", "concluido"]] },
-  { k: "conteudo", l: "Conteúdo / social", statuses: [["Ideia", "#8a8f94", "aberto"], ["Roteiro", "#c084fc", "andamento"], ["Gravação", "#ff6b6b", "andamento"], ["Edição", "#7aa7ff", "andamento"], ["Agendado", "#f5c84c", "andamento"], ["Publicado", "#6eefb6", "concluido"]] },
-  { k: "comercial", l: "Comercial", statuses: [["Lead", "#8a8f94", "aberto"], ["Contato", "#7aa7ff", "andamento"], ["Proposta", "#f5c84c", "andamento"], ["Fechado", "#6eefb6", "concluido"]] },
+  { k: "simples", l: "Simples", statuses: [["A fazer", "#a7a7a7", "aberto"], ["Em andamento", "#e3c27a", "andamento"], ["Concluído", "#18f2b2", "concluido"]] },
+  { k: "producao", l: "Produção audiovisual", statuses: [["Briefing", "#a7a7a7", "aberto"], ["Roteiro", "#d9a88f", "andamento"], ["Captação", "#ff6b6b", "andamento"], ["Edição", "#8fb0c4", "andamento"], ["Revisão", "#e3c27a", "andamento"], ["Entregue", "#18f2b2", "concluido"]] },
+  { k: "conteudo", l: "Conteúdo / social", statuses: [["Ideia", "#a7a7a7", "aberto"], ["Roteiro", "#d9a88f", "andamento"], ["Gravação", "#ff6b6b", "andamento"], ["Edição", "#8fb0c4", "andamento"], ["Agendado", "#e3c27a", "andamento"], ["Publicado", "#18f2b2", "concluido"]] },
+  { k: "comercial", l: "Comercial", statuses: [["Lead", "#a7a7a7", "aberto"], ["Contato", "#8fb0c4", "andamento"], ["Proposta", "#e3c27a", "andamento"], ["Fechado", "#18f2b2", "concluido"]] },
 ];
 
 export function Flag({ p, className = "w-3.5 h-3.5" }: { p?: string; className?: string }) {

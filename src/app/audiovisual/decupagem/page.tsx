@@ -169,7 +169,7 @@ export default function Decupagem() {
                 {shots?.map((s, i) => (
                   <div key={s.id} className={`rounded-xl border p-3 ${s.done ? "border-mint-dim bg-mint/5" : "border-line"}`}>
                     <div className="flex items-start gap-3">
-                      <button onClick={() => patch(s.id, { done: !s.done })} className={`mt-1 w-5 h-5 rounded-md border-2 shrink-0 grid place-items-center ${s.done ? "bg-mint border-mint text-[var(--color-on-mint,#06140e)]" : "border-[#4a4d52]"}`} aria-label="Gravado">{s.done && "✓"}</button>
+                      <button onClick={() => patch(s.id, { done: !s.done })} className={`mt-1 w-5 h-5 rounded-md border-2 shrink-0 grid place-items-center ${s.done ? "bg-mint border-mint text-[var(--color-on-mint,#000)]" : "border-[#4a4d52]"}`} aria-label="Gravado">{s.done && "✓"}</button>
                       <span className="font-mono text-[11px] text-fog mt-1.5 w-5 shrink-0">{String(i + 1).padStart(2, "0")}</span>
                       <div className="flex-1 min-w-0 grid gap-2">
                         {(s.part || s.line) && <p className="text-sm leading-snug"><span className="font-mono text-[10px] uppercase tracking-widest text-mint mr-2">{s.part}</span>{s.line && <span className="text-paper/90">“{s.line}”</span>}</p>}

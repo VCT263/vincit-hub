@@ -3,10 +3,10 @@
 export type TipoModa = "fundadora" | "estilo" | "educativo" | "editorial";
 
 export const TIPOS_MODA: Record<TipoModa, { label: string; dica: string; cor: string; alvo: number }> = {
-  fundadora: { label: "Fundadora", dica: "História da marca e a inspiração de cada peça. Pelo menos 1 por semana.", cor: "#f5c84c", alvo: 0.25 },
-  estilo: { label: "Estilo de vida", dica: "Arrume-se comigo, look do dia, a peça nos lugares onde a cliente vive.", cor: "#c084fc", alvo: 0.35 },
-  educativo: { label: "Educativo", dica: "Tecido, forro, caimento, tabela de tamanhos, a peça em corpos diferentes, jeitos de usar.", cor: "#6eefb6", alvo: 0.35 },
-  editorial: { label: "Editorial", dica: "Campanha aspiracional que posiciona a marca como premium. Só com verba.", cor: "#7aa7ff", alvo: 0.05 },
+  fundadora: { label: "Fundadora", dica: "História da marca e a inspiração de cada peça. Pelo menos 1 por semana.", cor: "#e3c27a", alvo: 0.25 },
+  estilo: { label: "Estilo de vida", dica: "Arrume-se comigo, look do dia, a peça nos lugares onde a cliente vive.", cor: "#d9a88f", alvo: 0.35 },
+  educativo: { label: "Educativo", dica: "Tecido, forro, caimento, tabela de tamanhos, a peça em corpos diferentes, jeitos de usar.", cor: "#18f2b2", alvo: 0.35 },
+  editorial: { label: "Editorial", dica: "Campanha aspiracional que posiciona a marca como premium. Só com verba.", cor: "#8fb0c4", alvo: 0.05 },
 };
 export const TIPO_KEYS = Object.keys(TIPOS_MODA) as TipoModa[];
 

@@ -173,7 +173,7 @@ export function RoutinesPanel({ spaces, statuses, tasks, today, onChanged, wide 
 
   async function ensureSpace() {
     if (space) return space.id as string;
-    const { data, error } = await s().from("ag_spaces").insert({ name: ROUTINE_SPACE, color: "#c084fc", position: Date.now() / 1e10, kind: "rotina" }).select().single();
+    const { data, error } = await s().from("ag_spaces").insert({ name: ROUTINE_SPACE, color: "#d9a88f", position: Date.now() / 1e10, kind: "rotina" }).select().single();
     if (error || !data) { alert(error?.message || "Não foi possível criar o espaço Rotina."); return null; }
     const tpl = TEMPLATES.find((x) => x.k === "simples")!;
     await s().from("ag_space_statuses").insert(tpl.statuses.map(([n, c, ty], i) => ({ space_id: data.id, name: n, color: c, type: ty, position: i })));
@@ -302,7 +302,7 @@ function RoutineEditor({ initial, isNew, busy, spaces, rotinaId, carga, onClose,
   const [team, setTeam] = useState<string[]>([]);
   useEffect(() => { createClient().from("ag_team").select("name").order("name").then(({ data }) => setTeam((data || []).map((x: any) => x.name))); }, []);
   const set = (p: Partial<RoutineForm>) => setF((x) => ({ ...x, ...p }));
-  const chip = (on: boolean) => `px-3 py-1.5 rounded-full text-sm border ${on ? "bg-mint text-[var(--color-on-mint,#06140e)] border-mint font-semibold" : "border-line text-fog hover:border-slate"}`;
+  const chip = (on: boolean) => `px-3 py-1.5 rounded-full text-sm border ${on ? "bg-mint text-[var(--color-on-mint,#000)] border-mint font-semibold" : "border-line text-fog hover:border-slate"}`;
   const addItem = () => { if (item.trim()) { set({ checklist: [...f.checklist, item.trim()] }); setItem(""); } };
   const otherSpaces = spaces.filter((x) => x.id !== rotinaId && x.kind !== "projetos");
   const invalid = !f.title.trim() || (f.freq === "days" && !f.days.length);

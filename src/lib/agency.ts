@@ -29,10 +29,10 @@ export const DEAL_STAGES = [
 export const PROJECT_TYPES = ["Vídeo institucional", "Evento", "Reels / social", "Comercial / publicidade", "Videoclipe", "Aula / curso", "Documentário", "Fotografia", "Outro"];
 export const EVENT_KINDS = [
   { k: "captacao", l: "Captação", c: "#ff6b6b" },
-  { k: "reuniao", l: "Reunião", c: "#f5c84c" },
-  { k: "entrega", l: "Entrega", c: "#6eefb6" },
-  { k: "pagamento", l: "Pagamento", c: "#7aa7ff" },
-  { k: "outro", l: "Outro", c: "#8a8f94" },
+  { k: "reuniao", l: "Reunião", c: "#e3c27a" },
+  { k: "entrega", l: "Entrega", c: "#18f2b2" },
+  { k: "pagamento", l: "Pagamento", c: "#8fb0c4" },
+  { k: "outro", l: "Outro", c: "#a7a7a7" },
 ];
 export const PROPOSAL_STATUS: Record<string, string> = { rascunho: "Rascunho", enviada: "Enviada", visualizada: "Visualizada", aceita: "Aceita", recusada: "Recusada" };
 export const DEFAULT_ONBOARDING = ["Contrato assinado", "Briefing preenchido", "Acesso a materiais e marca", "Grupo de comunicação criado", "Cronograma alinhado", "Pagamento de entrada recebido"];

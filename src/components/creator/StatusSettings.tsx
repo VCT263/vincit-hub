@@ -10,7 +10,7 @@ type Props = { open: boolean; onClose: () => void; statuses: any[]; items: any[]
 
 /** renomear, reordenar, colorir, criar e remover os status do conteúdo */
 export default function StatusSettings({ open, onClose, statuses, items, onChanged }: Props) {
-  const [nw, setNw] = useState({ name: "", color: "#7aa7ff" });
+  const [nw, setNw] = useState({ name: "", color: "#8fb0c4" });
   const s = () => createClient();
   const st = [...statuses].sort((a, b) => a.position - b.position);
 

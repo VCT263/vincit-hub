@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Inter, JetBrains_Mono } from "next/font/google";
+import { Bodoni_Moda, Poppins, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { createClient } from "@/lib/supabase/server";
 import { brandCss } from "@/lib/brand";
@@ -11,8 +11,9 @@ import Tour from "@/components/ajuda/Tour";
 import Compacto from "@/components/Compacto";
 import { scriptCompacto } from "@/lib/compacto";
 
-const bricolage = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-bricolage", weight: ["400", "600", "700", "800"] });
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+// VINCIT Brand System v1: Bodoni Moda 700 nos títulos (sem o eixo opsz), Poppins no texto, JetBrains Mono no kicker
+const bodoni = Bodoni_Moda({ subsets: ["latin"], variable: "--font-bodoni", weight: ["400", "700"], style: ["normal"] });
+const poppins = Poppins({ subsets: ["latin"], variable: "--font-poppins", weight: ["400", "500", "600", "700"] });
 const jet = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jet" });
 
 export const metadata: Metadata = {
@@ -22,7 +23,7 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: "VINCIT", statusBarStyle: "black-translucent" },
 };
 
-export const viewport: Viewport = { themeColor: "#0c0c0d" };
+export const viewport: Viewport = { themeColor: "#000000" };
 
 async function myBrand(): Promise<Brand> {
   try {
@@ -38,7 +39,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const brand = await myBrand();
   const css = brandCss(brand.color);
   return (
-    <html lang="pt-BR" suppressHydrationWarning className={`${bricolage.variable} ${inter.variable} ${jet.variable}`}>
+    <html lang="pt-BR" suppressHydrationWarning className={`${bodoni.variable} ${poppins.variable} ${jet.variable}`}>
       <body className="grain min-h-screen">
         <script dangerouslySetInnerHTML={{ __html: scriptCompacto }} />
         {css && <style id="brand-theme" dangerouslySetInnerHTML={{ __html: css }} />}

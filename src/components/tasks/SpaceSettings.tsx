@@ -14,9 +14,9 @@ export default function SpaceSettings({ open, onClose, space, statuses, lists, t
   const [color, setColor] = useState(space?.color || PALETTE[0]);
   const [tpl, setTpl] = useState("simples");
   const [tab, setTab] = useState<"etapas" | "listas" | "tags">("etapas");
-  const [newStatus, setNewStatus] = useState({ name: "", color: "#7aa7ff", type: "andamento" });
+  const [newStatus, setNewStatus] = useState({ name: "", color: "#8fb0c4", type: "andamento" });
   const [newList, setNewList] = useState("");
-  const [newTag, setNewTag] = useState({ name: "", color: "#c084fc" });
+  const [newTag, setNewTag] = useState({ name: "", color: "#d9a88f" });
   const [busy, setBusy] = useState(false);
   const s = () => createClient();
   const st = statuses.filter((x) => x.space_id === space?.id).sort((a, b) => a.position - b.position);

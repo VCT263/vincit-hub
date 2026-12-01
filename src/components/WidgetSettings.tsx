@@ -30,9 +30,9 @@ export default function WidgetSettings() {
 
   async function copiar() {
     if (!url) return;
-    const accent = getComputedStyle(document.documentElement).getPropertyValue("--color-mint").trim() || "#6eefb6";
+    const accent = getComputedStyle(document.documentElement).getPropertyValue("--color-mint").trim() || "#18f2b2";
     try {
-      await navigator.clipboard.writeText(widgetScript(url, /^#[0-9a-f]{6}$/i.test(accent) ? accent : "#6eefb6"));
+      await navigator.clipboard.writeText(widgetScript(url, /^#[0-9a-f]{6}$/i.test(accent) ? accent : "#18f2b2"));
       setMsg({ t: "Script copiado. Agora cole no Scriptable (passo 2).", ok: true });
     } catch { setMsg({ t: "Não consegui copiar. Toque e segure no botão ou tente em outro navegador." }); }
   }

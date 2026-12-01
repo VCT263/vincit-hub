@@ -59,7 +59,7 @@ export default function Metrics() {
         ))}
       </div>
 
-      {noPrice > 0 && <p className="card p-3 text-sm border-[#f5c84c]/40 text-[#f5c84c]">{noPrice} plano(s) estão com preço R$ 0. Defina os preços na aba Planos para a receita e o ticket médio ficarem corretos.</p>}
+      {noPrice > 0 && <p className="card p-3 text-sm border-[#e3c27a]/40 text-[#e3c27a]">{noPrice} plano(s) estão com preço R$ 0. Defina os preços na aba Planos para a receita e o ticket médio ficarem corretos.</p>}
 
       <div className="grid lg:grid-cols-2 gap-5">
         <section className="card p-5">

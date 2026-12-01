@@ -73,7 +73,7 @@ export default function WeekView({ tasks, statusById, spaces, today, showDone, o
                   <div key={t.id} draggable onDragStart={() => setDrag(t.id)} onDragEnd={() => setDrag(null)} onClick={() => onOpen(t)}
                     className={`bg-panel2 border border-line rounded-lg p-2 cursor-grab hover:border-slate ${drag === t.id ? "opacity-40" : ""}`}>
                     <div className="flex items-start gap-2">
-                      <button onClick={(e) => { e.stopPropagation(); onToggle(t); }} title={t.done ? "Reabrir" : "Concluir"} className="mt-0.5 w-3.5 h-3.5 rounded-full border-2 shrink-0 grid place-items-center text-[8px] text-ink" style={{ borderColor: st?.color || "#8a8f94", background: t.done ? st?.color || "#8a8f94" : "transparent" }}>{t.done && "✓"}</button>
+                      <button onClick={(e) => { e.stopPropagation(); onToggle(t); }} title={t.done ? "Reabrir" : "Concluir"} className="mt-0.5 w-3.5 h-3.5 rounded-full border-2 shrink-0 grid place-items-center text-[8px] text-ink" style={{ borderColor: st?.color || "#a7a7a7", background: t.done ? st?.color || "#a7a7a7" : "transparent" }}>{t.done && "✓"}</button>
                       <p className={`text-[13px] leading-snug flex-1 ${t.done ? "line-through text-fog" : ""}`}>{t.title}</p>
                     </div>
                     <div className="flex items-center gap-1.5 mt-1.5 text-[10px] text-fog">

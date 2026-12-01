@@ -152,7 +152,7 @@ export default function Producao() {
                             it.funcao && <span key="fn">{funcaoLabel(it.funcao)}</span>,
                             (it.ganchos_teste || []).length > 0 && <span key="g">{it.ganchos_teste.length} ganchos</span>,
                             it.planned_for && <span key="d" className={lt ? "text-danger" : ""}>{lt ? "atrasado · " : ""}{shortDate(it.planned_for)}</span>,
-                            it.approval === "pendente" && <span key="a" className="text-[#f5c84c]">com o cliente</span>,
+                            it.approval === "pendente" && <span key="a" className="text-[#e3c27a]">com o cliente</span>,
                             it.approval === "ajuste" && <span key="j" className="text-danger">ajuste</span>,
                             it.revisions > 0 && <span key="r" className={it.revisions > MAX_REVISIONS ? "text-danger" : ""}>rev. {it.revisions}/{MAX_REVISIONS}</span>,
                             it.publish_error && <span key="e" className="text-danger">falha ao publicar</span>,

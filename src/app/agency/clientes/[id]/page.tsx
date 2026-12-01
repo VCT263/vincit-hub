@@ -99,7 +99,7 @@ export default function Cliente() {
 
   return (
     <>
-      <PageHead kicker={`GESTOR · CLIENTE${modelo ? " · " + modelo.curto.toUpperCase() : ""}`} title={marca} desc={[c.company && c.name !== c.company ? c.name : null, c.segment, k?.valor_mensal ? `R$ ${Number(k.valor_mensal).toLocaleString("pt-BR")}/mês` : "sem contrato"].filter(Boolean).join(" · ")}>
+      <PageHead kicker={`GESTOR · CLIENTE${modelo ? " · " + modelo.curto.toUpperCase() : ""}`} title={marca} acento={false} desc={[c.company && c.name !== c.company ? c.name : null, c.segment, k?.valor_mensal ? `R$ ${Number(k.valor_mensal).toLocaleString("pt-BR")}/mês` : "sem contrato"].filter(Boolean).join(" · ")}>
         <Link href="/agency/clientes" className="btn btn-ghost btn-sm"><I.back className="w-3.5 h-3.5" />Clientes</Link>
       </PageHead>
 

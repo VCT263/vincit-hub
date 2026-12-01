@@ -42,26 +42,26 @@ export const PAINEL_HTML = `<!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Painel VINCIT</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@400;700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
 <style>
-/* identidade do HUB (globals.css): ink, panel, line, fog, paper e mint; Bricolage, Inter e JetBrains Mono.
+/* identidade do HUB = VINCIT Brand System v1 (globals.css): preto, papel, menta e verde-noite; Bodoni Moda, Poppins e JetBrains Mono.
    Escuro = o HUB como é. Claro = papel com tinta, e o mint vira verde-escuro onde é texto (contraste). */
-:root{--bg:#f6f6f4;--card:#fff;--card2:#f1f1ef;--tx:#0c0c0d;--mu:#5f6469;--ln:#e2e2df;--ac:#6eefb6;--on-ac:#06140e;--act:#17784f;--acs:color-mix(in srgb,#17784f 9%,transparent);--acb:color-mix(in srgb,#17784f 35%,transparent);--logo:#0c0c0d;--wa:#a35f00;--track:#e8e8e5}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0c0c0d;--card:#151517;--card2:#1c1c1f;--tx:#f1f1f1;--mu:#8a8f94;--ln:#2a2a2e;--ac:#6eefb6;--on-ac:#06140e;--act:#6eefb6;--acs:color-mix(in srgb,#6eefb6 7%,transparent);--acb:#2c6b52;--logo:#6eefb6;--wa:#f5c84c;--track:#2a2a2e}}
-:root[data-theme=dark]{--bg:#0c0c0d;--card:#151517;--card2:#1c1c1f;--tx:#f1f1f1;--mu:#8a8f94;--ln:#2a2a2e;--ac:#6eefb6;--on-ac:#06140e;--act:#6eefb6;--acs:color-mix(in srgb,#6eefb6 7%,transparent);--acb:#2c6b52;--logo:#6eefb6;--wa:#f5c84c;--track:#2a2a2e}
-*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+:root{--bg:#f6f6f4;--card:#fff;--card2:#f1f1ef;--tx:#000000;--mu:#5f6469;--ln:#e2e2df;--ac:#18f2b2;--on-ac:#000000;--act:#17784f;--acs:color-mix(in srgb,#17784f 9%,transparent);--acb:color-mix(in srgb,#17784f 35%,transparent);--logo:#000000;--wa:#a35f00;--track:#e8e8e5}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#000000;--card:#0a0a0a;--card2:#141414;--tx:#efefef;--mu:#a7a7a7;--ln:#232323;--ac:#18f2b2;--on-ac:#000000;--act:#18f2b2;--acs:color-mix(in srgb,#18f2b2 7%,transparent);--acb:#094231;--logo:#18f2b2;--wa:#f5c84c;--track:#232323}}
+:root[data-theme=dark]{--bg:#000000;--card:#0a0a0a;--card2:#141414;--tx:#efefef;--mu:#a7a7a7;--ln:#232323;--ac:#18f2b2;--on-ac:#000000;--act:#18f2b2;--acs:color-mix(in srgb,#18f2b2 7%,transparent);--acb:#094231;--logo:#18f2b2;--wa:#f5c84c;--track:#232323}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 Poppins,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
 b{font-weight:600}
 .w{padding:18px 18px 18px;max-width:760px}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px}
 .marca{display:flex;align-items:center;gap:8px;color:var(--logo)}.logo{height:18px;width:auto;display:block}
 .marca span{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:10px;letter-spacing:.2em;color:var(--mu);border-left:1px solid var(--ln);padding-left:8px;line-height:1}
-h1{font-family:"Bricolage Grotesque",Inter,system-ui,sans-serif;font-weight:800;font-size:20px;letter-spacing:-.01em;margin:10px 0 0;line-height:1.15}
+h1{font-family:"Bodoni Moda",Didot,Georgia,serif;font-weight:700;font-optical-sizing:none;font-size:22px;letter-spacing:-.015em;margin:10px 0 0;line-height:1.15}
 .sub{color:var(--mu);font-size:12px}
 h2{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:10.5px;text-transform:uppercase;letter-spacing:.18em;color:var(--act);margin:20px 0 8px;font-weight:500}
-.card{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:4px 14px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:18px;padding:4px 14px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--ln);flex-wrap:wrap}
 .row:first-child{border-top:0}.row>div:first-child{min-width:0;flex:1 1 220px}
-.nome{font-family:"Bricolage Grotesque",Inter,system-ui,sans-serif;font-weight:700;font-size:15px}
+.nome{font-family:Poppins,system-ui,sans-serif;font-weight:600;font-size:15px}
 .bar{height:4px;background:var(--track);border-radius:9px;width:80px;overflow:hidden;flex:none}.bar i{display:block;height:100%;background:var(--act)}
 .tag{display:inline-flex;align-items:center;gap:5px;font-size:11px;border:1px solid var(--ln);border-radius:999px;padding:2px 8px;color:var(--mu);white-space:nowrap;line-height:1.4}
 .tag.ok{color:var(--act);border-color:var(--acb);background:var(--acs)}

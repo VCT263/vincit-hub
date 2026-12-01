@@ -50,7 +50,7 @@ export default function Controle() {
 
       <div className="flex items-center justify-center gap-4 mt-6">
         <button onClick={() => send("back")} className="w-16 h-16 rounded-full border border-line grid place-items-center text-xl active:bg-panel2" aria-label="Voltar">↺</button>
-        <button onClick={() => send("toggle")} disabled={!live} className="w-24 h-24 rounded-full bg-mint text-[var(--color-on-mint,#06140e)] grid place-items-center active:scale-95 transition-transform disabled:opacity-40" aria-label="Pausar ou continuar">
+        <button onClick={() => send("toggle")} disabled={!live} className="w-24 h-24 rounded-full bg-mint text-[var(--color-on-mint,#000)] grid place-items-center active:scale-95 transition-transform disabled:opacity-40" aria-label="Pausar ou continuar">
           {live && st.playing ? <I.pause className="w-9 h-9" /> : <I.play className="w-9 h-9 ml-1" />}
         </button>
         <button onClick={() => send("fwd")} className="w-16 h-16 rounded-full border border-line grid place-items-center text-xl active:bg-panel2" aria-label="Avançar">↻</button>

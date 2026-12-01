@@ -69,7 +69,7 @@ export function opcoesAdiar() {
 
 export const TOM_CLS: Record<Tom, string> = {
   danger: "bg-danger/12 text-danger",
-  warn: "bg-[#f5c84c]/12 text-[#f5c84c]",
+  warn: "bg-[#e3c27a]/12 text-[#e3c27a]",
   mint: "bg-mint/12 text-mint",
   muted: "bg-panel2 text-fog",
 };

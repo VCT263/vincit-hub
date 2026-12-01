@@ -8,7 +8,7 @@ import CopyButton from "@/components/CopyButton";
 import { I } from "@/components/icons";
 import { todayBR } from "./useFinance";
 
-const ST: Record<string, { l: string; c: string }> = { pendente: { l: "Em aberto", c: "#f5c84c" }, vencida: { l: "Vencida", c: "#ff6b6b" }, informado: { l: "Pagamento informado", c: "#7aa7ff" }, pago: { l: "Paga", c: "#6eefb6" }, cancelado: { l: "Cancelada", c: "#8a8f94" } };
+const ST: Record<string, { l: string; c: string }> = { pendente: { l: "Em aberto", c: "#e3c27a" }, vencida: { l: "Vencida", c: "#ff6b6b" }, informado: { l: "Pagamento informado", c: "#8fb0c4" }, pago: { l: "Paga", c: "#18f2b2" }, cancelado: { l: "Cancelada", c: "#a7a7a7" } };
 const addMonths = (d: string, n: number) => { const x = new Date(d + "T12:00:00"); x.setMonth(x.getMonth() + n); return x.toISOString().slice(0, 10); };
 const fmtD = (d: string) => new Date(d + "T12:00:00").toLocaleDateString("pt-BR");
 

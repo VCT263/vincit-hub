@@ -63,7 +63,7 @@ export default function DiaNav() {
             Inbox {count(open.filter((t) => t.inbox).length)}
           </Link>
           <Link href="/tarefas?view=projetos" className={sub(onTasks && cur.view === "projetos" && !cur.projeto)}>
-            <span className="w-2 h-2 rounded-full bg-[#7aa7ff]" /> Projetos {count(d.projects.length)}
+            <span className="w-2 h-2 rounded-full bg-[#8fb0c4]" /> Projetos {count(d.projects.length)}
           </Link>
           {d.projects.map((p) => (
             <Link key={p.id} href={`/tarefas?projeto=${p.id}`} className={`${sub((onTasks && cur.projeto === p.id) || path === `/projetos/${p.id}`)} pl-8`}>

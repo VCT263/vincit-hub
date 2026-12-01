@@ -14,7 +14,7 @@ const KINDS: Record<string, { l: string; d: string; accept: string; multi?: bool
   story: { l: "Story", d: "Imagem ou vídeo vertical", accept: "image/jpeg,image/png,video/mp4,video/quicktime" },
 };
 const STATUS: Record<string, { l: string; c: string }> = {
-  rascunho: { l: "Rascunho", c: "#8a8f94" }, agendado: { l: "Agendado", c: "#7aa7ff" }, publicando: { l: "Publicando", c: "#f5c84c" }, publicado: { l: "Publicado", c: "#6eefb6" }, erro: { l: "Erro", c: "#ff6b6b" },
+  rascunho: { l: "Rascunho", c: "#a7a7a7" }, agendado: { l: "Agendado", c: "#8fb0c4" }, publicando: { l: "Publicando", c: "#e3c27a" }, publicado: { l: "Publicado", c: "#18f2b2" }, erro: { l: "Erro", c: "#ff6b6b" },
 };
 const WD = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 const pad = (n: number) => String(n).padStart(2, "0");

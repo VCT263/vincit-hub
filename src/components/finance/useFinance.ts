@@ -3,9 +3,9 @@ import { useCallback, useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
 export const DEFAULT_CATS: [string, "entrada" | "saida", string][] = [
-  ["Projetos", "entrada", "#6eefb6"], ["Mensalidades / contratos", "entrada", "#22d3ee"], ["Aluguel de equipamento", "entrada", "#a3e635"], ["Outras receitas", "entrada", "#8a8f94"],
-  ["Equipe / freelancers", "saida", "#ff6b6b"], ["Equipamento", "saida", "#fb923c"], ["Aluguel / estrutura", "saida", "#f5c84c"], ["Software e assinaturas", "saida", "#7aa7ff"],
-  ["Marketing", "saida", "#c084fc"], ["Transporte", "saida", "#f472b6"], ["Impostos", "saida", "#3d525a"], ["Pró-labore", "saida", "#22d3ee"], ["Custos de projeto", "saida", "#a3e635"], ["Outras despesas", "saida", "#8a8f94"],
+  ["Projetos", "entrada", "#18f2b2"], ["Mensalidades / contratos", "entrada", "#22d3ee"], ["Aluguel de equipamento", "entrada", "#a3e635"], ["Outras receitas", "entrada", "#a7a7a7"],
+  ["Equipe / freelancers", "saida", "#ff6b6b"], ["Equipamento", "saida", "#fb923c"], ["Aluguel / estrutura", "saida", "#e3c27a"], ["Software e assinaturas", "saida", "#8fb0c4"],
+  ["Marketing", "saida", "#d9a88f"], ["Transporte", "saida", "#f472b6"], ["Impostos", "saida", "#3d525a"], ["Pró-labore", "saida", "#22d3ee"], ["Custos de projeto", "saida", "#a3e635"], ["Outras despesas", "saida", "#a7a7a7"],
 ];
 export const ACCOUNT_KINDS: Record<string, string> = { corrente: "Conta corrente", poupanca: "Poupança", carteira: "Carteira / caixa", investimento: "Investimento", cartao: "Cartão de crédito" };
 
@@ -37,7 +37,7 @@ export function useFinance() {
       // padrão + categorias que já existiam nos lançamentos antigos (evita lançamento "órfão")
       const { data: used } = await s.from("ag_transactions").select("category,kind").not("category", "is", null);
       const rows = DEFAULT_CATS.map(([name, kind, color]) => ({ name, kind, color }));
-      for (const u of used || []) if (u.category !== "Transferência" && !rows.some((r) => r.name === u.category && r.kind === u.kind)) rows.push({ name: u.category, kind: u.kind, color: "#8a8f94" });
+      for (const u of used || []) if (u.category !== "Transferência" && !rows.some((r) => r.name === u.category && r.kind === u.kind)) rows.push({ name: u.category, kind: u.kind, color: "#a7a7a7" });
       await s.from("fin_categories").insert(rows);
       cat = await s.from("fin_categories").select("*").order("name");
     }

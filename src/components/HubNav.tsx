@@ -42,7 +42,7 @@ export default function HubNav({ title, desc, root, items }: { title: string; de
               <div key={href}>
                 {header && <p className="text-[10px] uppercase tracking-widest text-fog/70 px-3 pt-4 pb-1 font-mono">{header}</p>}
                 <Link href={href}
-                  className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors ${isActive(href, also) ? "bg-mint/10 text-mint" : "text-fog hover:text-paper hover:bg-panel2"}`}>
+                  className={`relative flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors ${isActive(href, also) ? "text-white bg-white/[.05] [&>svg]:text-mint before:absolute before:left-0 before:top-2 before:bottom-2 before:w-0.5 before:rounded-full before:bg-mint" : "text-fog hover:text-paper hover:bg-panel2"}`}>
                   <Icon className="w-[18px] h-[18px]" /> {label}
                 </Link>
               </div>
@@ -53,7 +53,7 @@ export default function HubNav({ title, desc, root, items }: { title: string; de
       </aside>
       <nav className="print:hidden lg:hidden flex gap-2 overflow-x-auto scroll-thin px-4 py-3 border-b border-line">
         {visible.map(({ href, label, also }) => (
-          <Link key={href} href={href} className={`chip shrink-0 text-xs px-3 py-1.5 ${isActive(href, also) ? "chip-mint" : "hover:text-paper"}`}>{label}</Link>
+          <Link key={href} href={href} className={`chip shrink-0 text-xs px-3 py-1.5 ${isActive(href, also) ? "!border-transparent !text-white bg-white/[.08] shadow-[inset_0_-2px_0_var(--color-mint)]" : "hover:text-paper"}`}>{label}</Link>
         ))}
       </nav>
     </>

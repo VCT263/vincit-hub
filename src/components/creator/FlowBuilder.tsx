@@ -14,10 +14,10 @@ const TRIGGERS: Record<string, { l: string; d: string }> = {
   story_reply: { l: "Resposta a story", d: "Alguém responde seus stories (com ou sem palavra)" },
 };
 const NODE_META: Record<FlowNode["type"], { l: string; c: string; d: string }> = {
-  message: { l: "Mensagem", c: "#6eefb6", d: "Texto, link e botões de resposta" },
-  question: { l: "Pergunta", c: "#7aa7ff", d: "Pergunta e guarda a resposta (e-mail, telefone…)" },
-  delay: { l: "Esperar", c: "#f5c84c", d: "Pausa antes da próxima etapa" },
-  tag: { l: "Etiqueta", c: "#c084fc", d: "Marca o contato (ex.: lead-quente)" },
+  message: { l: "Mensagem", c: "#18f2b2", d: "Texto, link e botões de resposta" },
+  question: { l: "Pergunta", c: "#8fb0c4", d: "Pergunta e guarda a resposta (e-mail, telefone…)" },
+  delay: { l: "Esperar", c: "#e3c27a", d: "Pausa antes da próxima etapa" },
+  tag: { l: "Etiqueta", c: "#d9a88f", d: "Marca o contato (ex.: lead-quente)" },
 };
 const TEMPLATES: { l: string; d: string; make: () => Partial<any> }[] = [
   { l: "Isca digital", d: "Comentou a palavra → recebe o material + pede e-mail", make: () => {
@@ -231,7 +231,7 @@ export default function FlowBuilder() {
 
   return (
     <div className="space-y-6">
-      {!connected.length && <div className="card p-4 text-sm border-[#f5c84c]/40"><b className="text-[#f5c84c]">Conecte um perfil pela Meta</b> em Perfis para os fluxos funcionarem de verdade. Você já pode montar e testar na pré-visualização.</div>}
+      {!connected.length && <div className="card p-4 text-sm border-[#e3c27a]/40"><b className="text-[#e3c27a]">Conecte um perfil pela Meta</b> em Perfis para os fluxos funcionarem de verdade. Você já pode montar e testar na pré-visualização.</div>}
       <div className="grid md:grid-cols-4 gap-3">
         <button onClick={() => startNew()} className="card p-4 text-left border-dashed hover:border-mint"><I.plus className="w-5 h-5 text-mint" /><p className="font-semibold mt-2">Fluxo em branco</p><p className="text-xs text-fog mt-1">Monte etapa por etapa</p></button>
         {TEMPLATES.map((t) => <button key={t.l} onClick={() => startNew(t)} className="card p-4 text-left hover:border-slate"><I.bolt className="w-5 h-5 text-mint" /><p className="font-semibold mt-2">{t.l}</p><p className="text-xs text-fog mt-1">{t.d}</p></button>)}

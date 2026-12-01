@@ -7,7 +7,7 @@ export const WD3 = ["DOM", "SEG", "TER", "QUA", "QUI", "SEX", "SÁB"];
 export const wd = (d: string) => WD3[new Date(d + "T12:00:00Z").getUTCDay()];
 
 const TAGS: Record<string, [string, string]> = {
-  projeto: ["Projeto", "#7aa7ff"], conteudo: ["Conteúdo", "#c084fc"], rotina: ["Rotina", "#f5c84c"], gestor: ["Gestor", "#7aa7ff"],
+  projeto: ["Projeto", "#8fb0c4"], conteudo: ["Conteúdo", "#d9a88f"], rotina: ["Rotina", "#e3c27a"], gestor: ["Gestor", "#8fb0c4"],
 };
 /** de onde a tarefa veio: projeto, conteúdo, rotina ou o nome do espaço */
 export function originOf(t: any, space?: any): [string, string] {
@@ -15,7 +15,7 @@ export function originOf(t: any, space?: any): [string, string] {
   if (t.content_id) return TAGS.conteudo;
   if (space && (space.kind === "rotina" || space.name === "Rotina")) return TAGS.rotina;
   if (space && (space.kind === "conteudo" || space.name === "Conteúdo")) return TAGS.conteudo;
-  return [String(space?.name || "Tarefa"), space?.color || "#8a8f94"];
+  return [String(space?.name || "Tarefa"), space?.color || "#a7a7a7"];
 }
 export const tagOf = (k: keyof typeof TAGS) => TAGS[k];
 

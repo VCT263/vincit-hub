@@ -18,7 +18,7 @@ function useW() {
 }
 
 const MINT = "var(--color-mint)";
-export const LILAS = "#c084fc";
+export const LILAS = "#d9a88f";
 const GRID = "var(--color-line)";
 
 export const num = (n: number | null | undefined, casas = 0) =>

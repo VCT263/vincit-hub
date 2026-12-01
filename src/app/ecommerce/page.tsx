@@ -61,7 +61,7 @@ function Overview({ ctx }: { ctx: any }) {
 
   return (
     <>
-      <PageHead kicker="E-COMMERCE" title="Visão geral" desc={`Plano de 90 dias da loja: metas, ações e campanhas. Vendas, caixa e estoque continuam no sistema da loja. Trimestre ${quarter} de ${year}.`}>
+      <PageHead kicker="VISÃO GERAL" title="E-commerce" desc={`Plano de 90 dias da loja: metas, ações e campanhas. Vendas, caixa e estoque continuam no sistema da loja. Trimestre ${quarter} de ${year}.`}>
         <StorePicker ctx={ctx} />
         <Link href="/ecommerce/plano" className="btn btn-ghost"><I.target className="w-4 h-4" />Plano do trimestre</Link>
         <Link href="/ecommerce/acoes" className="btn btn-mint"><I.calendar className="w-4 h-4" />Ações e campanhas</Link>

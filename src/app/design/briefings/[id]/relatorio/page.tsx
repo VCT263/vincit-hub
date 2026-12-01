@@ -216,7 +216,7 @@ export default function RelatorioBriefing() {
   );
 
   return createPortal(
-    <div className="relatorio-root fixed inset-0 z-[60] overflow-y-auto bg-[#f4f2ee] text-[#151515]" style={{ fontFamily: "var(--font-inter), system-ui, sans-serif" }}>{pagina}</div>,
+    <div className="relatorio-root fixed inset-0 z-[60] overflow-y-auto bg-[#f4f2ee] text-[#151515]" style={{ fontFamily: "var(--font-poppins), system-ui, sans-serif" }}>{pagina}</div>,
     document.body,
   );
 }

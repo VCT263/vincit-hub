@@ -69,7 +69,7 @@ export default async function AgencyHome() {
 
   return (
     <>
-      <PageHead kicker="GESTOR" title="Visão geral" desc={`Saúde do negócio nos últimos 12 meses e o caixa de ${monthName}.`} />
+      <PageHead kicker="VISÃO GERAL" title="Gestor" desc={`Saúde do negócio nos últimos 12 meses e o caixa de ${monthName}.`} />
       <SaudeNegocio s={sn} saldo={saldo} />
 
       <section className="card p-6 md:p-7 mb-5 relative overflow-hidden rise">
@@ -113,7 +113,7 @@ export default async function AgencyHome() {
 
       <div className="grid lg:grid-cols-5 gap-5 mb-5">
         <section className="lg:col-span-3 card p-5">
-          <div className="flex items-center justify-between mb-5"><h2 className="font-display font-bold text-lg">Faturamento recebido</h2><Link href="/agency/financeiro" className="text-xs text-fog hover:text-mint">Financeiro</Link></div>
+          <div className="flex items-center justify-between mb-5"><h2 className="secao-titulo"><span className="font-mono text-[11px] text-mint tracking-[.2em] mr-2.5 align-[3px]">01</span>Faturamento recebido</h2><Link href="/agency/financeiro" className="text-xs text-fog hover:text-mint">Financeiro</Link></div>
           <div className="flex items-end gap-3 h-44">
             {byMonth.map(({ m, v }) => (
               <div key={m} className="flex-1 flex flex-col items-center gap-2 h-full justify-end">
@@ -125,7 +125,7 @@ export default async function AgencyHome() {
           </div>
         </section>
         <section className="lg:col-span-2 card p-5">
-          <h2 className="font-display font-bold text-lg mb-4">Melhores clientes</h2>
+          <h2 className="secao-titulo mb-4"><span className="font-mono text-[11px] text-mint tracking-[.2em] mr-2.5 align-[3px]">02</span>Melhores clientes</h2>
           {!top.length ? <p className="text-fog text-sm">Os clientes aparecem aqui conforme os recebimentos forem marcados como pagos.</p> : (
             <ul className="space-y-3">
               {top.map((t, i) => (
@@ -139,7 +139,7 @@ export default async function AgencyHome() {
 
       <div className="grid lg:grid-cols-3 gap-5">
         <section className="card p-5 lg:col-span-2">
-          <div className="flex items-center justify-between mb-4"><h2 className="font-display font-bold text-lg">Projetos em andamento</h2><Link href="/tarefas?view=projetos" className="text-xs text-fog hover:text-mint">Ver quadro</Link></div>
+          <div className="flex items-center justify-between mb-4"><h2 className="secao-titulo"><span className="font-mono text-[11px] text-mint tracking-[.2em] mr-2.5 align-[3px]">03</span>Projetos em andamento</h2><Link href="/tarefas?view=projetos" className="text-xs text-fog hover:text-mint">Ver quadro</Link></div>
           {!ativos.length ? <p className="text-fog text-sm py-6 text-center">Nenhum projeto ativo. <Link href="/tarefas?view=projetos" className="text-mint underline">Criar projeto</Link></p> : (
             <ul className="divide-y divide-line">
               {ativos.slice(0, 7).map((p: any) => {
@@ -157,7 +157,7 @@ export default async function AgencyHome() {
           )}
         </section>
         <section className="card p-5">
-          <div className="flex items-center justify-between mb-4"><h2 className="font-display font-bold text-lg">Próximos 14 dias</h2><Link href="/agenda" className="text-xs text-fog hover:text-mint">Agenda</Link></div>
+          <div className="flex items-center justify-between mb-4"><h2 className="secao-titulo"><span className="font-mono text-[11px] text-mint tracking-[.2em] mr-2.5 align-[3px]">04</span>Próximos 14 dias</h2><Link href="/agenda" className="text-xs text-fog hover:text-mint">Agenda</Link></div>
           {!events?.length ? <p className="text-fog text-sm">Nada agendado.</p> : (
             <ul className="space-y-2">
               {events.map((e) => { const k = EVENT_KINDS.find((x) => x.k === e.kind); return (

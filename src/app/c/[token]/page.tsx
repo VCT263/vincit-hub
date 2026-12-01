@@ -26,7 +26,7 @@ export default async function Cobranca({ params }: { params: Promise<{ token: st
       <div className="max-w-md mx-auto">
         <div className="flex items-center justify-between mb-6">
           {c.brand?.logo ? <Logo className="h-8" brand={c.brand} /> : <p className="font-display font-bold text-lg">{c.company?.name || "Cobrança"}</p>}
-          <span className={`text-[11px] font-semibold px-2.5 py-1 rounded-full ${paid ? "bg-mint/15 text-mint" : cancelled ? "bg-panel2 text-fog" : v.daysLate > 0 ? "bg-danger/15 text-danger" : "bg-[#f5c84c]/15 text-[#f5c84c]"}`}>{paid ? "Pago" : cancelled ? "Cancelada" : c.status === "informado" ? "Pagamento informado" : v.daysLate > 0 ? `Vencida há ${v.daysLate} dia(s)` : "Em aberto"}</span>
+          <span className={`text-[11px] font-semibold px-2.5 py-1 rounded-full ${paid ? "bg-mint/15 text-mint" : cancelled ? "bg-panel2 text-fog" : v.daysLate > 0 ? "bg-danger/15 text-danger" : "bg-[#e3c27a]/15 text-[#e3c27a]"}`}>{paid ? "Pago" : cancelled ? "Cancelada" : c.status === "informado" ? "Pagamento informado" : v.daysLate > 0 ? `Vencida há ${v.daysLate} dia(s)` : "Em aberto"}</span>
         </div>
         <div className="card p-6">
           {c.customer_name && <p className="text-sm text-fog">Olá, {c.customer_name}</p>}
