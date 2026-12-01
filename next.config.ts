@@ -13,6 +13,10 @@ const nextConfig: NextConfig = {
       { source: "/audiovisual/skills/:path*", destination: "/audiovisual/ferramentas/:path*", permanent: false },
     ];
   },
+  async headers() {
+    // links de prévia e relatórios de cliente não entram no Google (o site de verdade mora no destino)
+    return ["/w/:path*", "/m/:path*", "/relatorio/:path*"].map((source) => ({ source, headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] }));
+  },
   async rewrites() {
     // descoberta OAuth do conector do Claude (MCP)
     return [

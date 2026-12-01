@@ -8,7 +8,7 @@ export type Versao = { n: number; nota?: string; em: string; por?: string; telas
 export type Comentario = { id: string; v: number; tela: string; x: number; y: number; modo: "phone" | "desk"; texto: string; nome: string; de: "cliente" | "equipe" | "claude"; em: string; resolvido?: boolean };
 export type Pagina = {
   id: string; title: string; tipo: Tipo; account_id: string | null; brand_id: string | null; briefing: Briefing;
-  status: Status; pedido: string | null; versions: Versao[]; comments: Comentario[]; approved: any; share_token: string;
+  status: Status; pedido: string | null; versions: Versao[]; seo?: Record<string, { titulo?: string; descricao?: string; endereco?: string; imagem?: string; indexar?: boolean }>; comments: Comentario[]; approved: any; share_token: string;
   archived_at: string | null; created_at: string; updated_at: string;
 };
 export type Tipo = "landing" | "site" | "loja" | "pagina";
@@ -51,7 +51,7 @@ export function pedidoParaClaude(p: Pick<Pagina, "id" | "title" | "status">, aju
 
 /** pedido para montar no editor da Nuvemshop (Claude com o conector da Nuvemshop) */
 export function pedidoNuvemshop(p: Pick<Pagina, "id" | "title">) {
-  return `Monte a página "${p.title}" (VINCIT HUB, id ${p.id}, versão aprovada) num rascunho do tema Ipanema da Nuvemshop. Use paginas_pendentes com esse id para ler as telas, reproduza com as seções e blocos do novo editor (banners, vitrines de produtos com os produtos reais da loja, texto, newsletter) e me mande o link de prévia do rascunho. Não publique: eu publico no Admin.`;
+  return `Monte a página "${p.title}" (VINCIT HUB, id ${p.id}, versão aprovada) num rascunho do tema Ipanema da Nuvemshop. Use paginas_pendentes com esse id para ler as telas, reproduza com as seções e blocos do novo editor (banners, vitrines de produtos com os produtos reais da loja, texto, newsletter) e me mande o link de prévia do rascunho. Preencha também o SEO de cada página na Nuvemshop (título, descrição e endereço) com o que está no campo seo das telas. Não publique: eu publico no Admin.`;
 }
 
 /**
@@ -126,6 +126,7 @@ export const SKILL_PAGINAS = {
   entrega: [
     "Nuvemshop (tema Ipanema): depois de aprovada, o Claude com o conector da Nuvemshop reproduz as seções num rascunho e manda o link; a pessoa publica no Admin.",
     "Nuvemshop página de conteúdo: só HTML simples (sem script, sem <style>, CSS no atributo style; iframes só YouTube, Maps, Forms).",
-    "Site estático: o HUB baixa um .html com todas as telas.",
+    "Site estático: o HUB baixa um .html com todas as telas, já com título e descrição de cada uma.",
+    "SEO: grave em cada tela o campo seo {titulo, descricao, endereco} seguindo as regras de skill_seo e os termos_de_busca do perfil. Um H1 por tela, texto alternativo em toda foto.",
   ],
 };

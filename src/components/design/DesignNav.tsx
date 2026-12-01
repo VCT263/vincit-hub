@@ -9,6 +9,7 @@ const items = [
   { href: "/design/marcas", label: "Criação de marca", Icon: I.shapes },
   { href: "/design/pecas", label: "Carrosséis e peças", Icon: I.cards, group: "02 · Peças" },
   { href: "/design/paginas", label: "Páginas e sites", Icon: I.board, group: "03 · Páginas" },
+  { href: "/design/seo", label: "Busca e SEO", Icon: I.search },
   { href: "/design/mockups", label: "Mockups fotográficos", Icon: I.camera, group: "04 · Biblioteca" },
 ];
 
