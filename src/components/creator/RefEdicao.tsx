@@ -88,7 +88,7 @@ export function FichaEdicao({ e, titulo, msg, children }: { e: Edicao; titulo: s
       </div>
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
         {([["Duração", num(e.duracao_s)], ["Cortes por minuto", num(e.cortes_por_min, "")], ["Plano médio", num(e.plano_medio_s)], ["Primeiro corte", num(e.primeiro_corte_s)]] as const).map(([a, b]) => (
-          <div key={a} className="rounded-lg bg-panel2 p-2.5"><p className="text-[11px] text-fog">{a}</p><p className="font-mono">{b}</p></div>
+          <div key={a} className="rounded-lg bg-panel2 p-2.5"><p className="text-[0.6875rem] text-fog">{a}</p><p className="font-mono">{b}</p></div>
         ))}
       </div>
       {e.planos.length > 0 && (
@@ -121,7 +121,7 @@ export function FichaEdicao({ e, titulo, msg, children }: { e: Edicao; titulo: s
         </div>
         <div className="flex flex-wrap gap-2 mt-3">{children}</div>
       </div>
-      {e.como_foi_medido && <p className="text-[11px] text-fog">Como foi medido: {e.como_foi_medido}</p>}
+      {e.como_foi_medido && <p className="text-[0.6875rem] text-fog">Como foi medido: {e.como_foi_medido}</p>}
       {msg && <p className="text-sm text-mint">{msg}</p>}
     </div>
   );
@@ -213,8 +213,8 @@ export function RefEdicaoArea({ refs, onChange, onOpen }: { refs: any[]; onChang
           <p className="font-display font-bold">Engenharia reversa</p>
           <p className="text-sm text-fog mt-1">Cole um ou vários links de reels, um por linha. O Claude desmonta cada edição (cortes, ritmo, câmera, legenda, letterings, motion, cor e som). Num Estilo de referência, o que se repete entre os vídeos vira regra, e o estilo fica mais preciso a cada link novo.</p>
         </div>
-        <textarea className="input min-h-[96px] font-mono text-xs" value={txt} onChange={(e) => setTxt(e.target.value)} placeholder={"https://www.instagram.com/reel/…\nhttps://www.instagram.com/reel/…"} />
-        <div className="grid sm:grid-cols-[220px_minmax(0,1fr)] gap-2">
+        <textarea className="input min-h-[6rem] font-mono text-xs" value={txt} onChange={(e) => setTxt(e.target.value)} placeholder={"https://www.instagram.com/reel/…\nhttps://www.instagram.com/reel/…"} />
+        <div className="grid sm:grid-cols-[13.75rem_minmax(0,1fr)] gap-2">
           <select className="input" value={destino} onChange={(e) => setDestino(e.target.value)}>
             <option value="novo">+ Novo estilo</option>
             {estilos.map((x) => <option key={x.id} value={x.id}>Estilo: {x.name}</option>)}

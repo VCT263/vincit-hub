@@ -44,14 +44,14 @@ export default function Tendencias() {
 
       {res && (
         <>
-          <div className="card p-5 mb-5 border-mint-dim bg-mint/[.03] rise"><p className="text-xs text-mint font-mono uppercase tracking-widest mb-2">Cenário</p><p className="text-[15px] leading-relaxed">{res.resumo}</p></div>
+          <div className="card p-5 mb-5 border-mint-dim bg-mint/[.03] rise"><p className="text-xs text-mint font-mono uppercase tracking-widest mb-2">Cenário</p><p className="text-[0.9375rem] leading-relaxed">{res.resumo}</p></div>
           <div className="grid md:grid-cols-2 gap-4">
             {(res.tendencias || []).map((t: any, i: number) => (
               <article key={i} className="card p-5 flex flex-col rise" style={{ animationDelay: `${i * 0.04}s` }}>
                 <div className="flex items-center gap-2 mb-3"><span className="chip">{t.formato}</span><span className={`chip ${urg[t.urgencia] || ""}`}>urgência {t.urgencia}</span></div>
                 <h3 className="font-display font-bold text-lg leading-snug">{t.titulo}</h3>
                 <p className="text-sm text-fog mt-2">{t.por_que}</p>
-                <div className="bg-panel2 rounded-lg p-3 mt-4"><p className="text-[11px] text-fog mb-1">Gancho</p><p className="text-sm font-medium">“{t.gancho}”</p></div>
+                <div className="bg-panel2 rounded-lg p-3 mt-4"><p className="text-[0.6875rem] text-fog mb-1">Gancho</p><p className="text-sm font-medium">“{t.gancho}”</p></div>
                 <p className="text-sm mt-3 flex-1">{t.ideia}</p>
                 <button onClick={() => save(t, i)} disabled={saved.has(i)} className="btn btn-ghost btn-sm mt-4 self-start">{saved.has(i) ? "Salvo na pauta ✓" : "Salvar na pauta"}</button>
               </article>

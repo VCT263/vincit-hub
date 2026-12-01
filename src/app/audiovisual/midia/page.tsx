@@ -169,7 +169,7 @@ export default function MidiaPage() {
 
       {ready && !st!.escrita && (
         <section className="card p-4 mb-4 flex flex-wrap items-center gap-3">
-          <p className="text-sm flex-1 min-w-[240px]">O HUB agora monta as pastas, salva os exports das fotos, do Editor e do Motion no lugar certo e organiza a pasta <b>Entrada</b>. Para isso, reconecte o Google e marque o acesso ao Drive.</p>
+          <p className="text-sm flex-1 min-w-[15rem]">O HUB agora monta as pastas, salva os exports das fotos, do Editor e do Motion no lugar certo e organiza a pasta <b>Entrada</b>. Para isso, reconecte o Google e marque o acesso ao Drive.</p>
           <button onClick={connect} className="btn btn-mint btn-sm">Liberar organização do Drive</button>
         </section>
       )}
@@ -211,7 +211,7 @@ export default function MidiaPage() {
               <button key={g.g} onClick={() => setSide(g.g)} title={g.d}
                 className={`text-left rounded-xl border px-4 py-3 transition-colors ${side === g.g ? "border-mint bg-mint/10" : "border-line bg-panel hover:border-slate"}`}>
                 <p className="font-display font-bold">{g.l}</p>
-                <p className="text-[11px] text-fog mt-0.5 leading-snug">{(counts["g:" + g.g] || 0)} arquivos · {g.g === "meu" ? "o que você gravou" : "recursos para editar"}</p>
+                <p className="text-[0.6875rem] text-fog mt-0.5 leading-snug">{(counts["g:" + g.g] || 0)} arquivos · {g.g === "meu" ? "o que você gravou" : "recursos para editar"}</p>
               </button>
             ))}
           </div>
@@ -221,8 +221,8 @@ export default function MidiaPage() {
               return (
                 <button key={a.k} onClick={() => setKind(a.k)} title={a.d}
                   className={`text-left rounded-xl border px-3 py-2.5 transition-colors ${kind === a.k ? "border-mint bg-mint/10" : "border-line bg-panel hover:border-slate"} ${!n && a.k !== "tudo" ? "opacity-60" : ""}`}>
-                  <p className="text-[13px] font-semibold leading-tight">{a.l}</p>
-                  <p className="font-mono text-[11px] text-fog mt-1">{n} {n === 1 ? "arquivo" : "arquivos"}</p>
+                  <p className="text-[0.8125rem] font-semibold leading-tight">{a.l}</p>
+                  <p className="font-mono text-[0.6875rem] text-fog mt-1">{n} {n === 1 ? "arquivo" : "arquivos"}</p>
                 </button>
               );
             })}
@@ -270,14 +270,14 @@ export default function MidiaPage() {
             <button onClick={reorganize} disabled={reorg || !items?.length} className="btn btn-ghost btn-sm md:ml-auto" title="Põe cada arquivo na área indicada pelo nome da pasta. Também desfaz trocas feitas à mão.">{reorg ? "Organizando…" : "Reorganizar pelas pastas"}</button>
           </div>
           <div className="flex flex-wrap items-center gap-1.5 mt-3">
-            {tags.length > 0 && <span className="font-mono text-[10px] uppercase tracking-widest text-fog mr-1">Etiquetas</span>}
+            {tags.length > 0 && <span className="font-mono text-[0.625rem] uppercase tracking-widest text-fog mr-1">Etiquetas</span>}
             {tags.map((t) => <button key={t} onClick={() => setQ(q === t ? "" : t)} className={`chip ${q === t ? "chip-mint" : "hover:text-paper"}`}>{t}</button>)}
             <select className="input !w-auto !py-1 !text-xs ml-auto" value={client} onChange={(e) => setClient(e.target.value)}>
               <option value="">Cliente: todos</option><option value="geral">Uso geral</option>
               {clients.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
           </div>
-          <p className="text-[11px] text-fog mt-2">Última leitura do Drive {ago(st!.cfg.last_sync_at)}{st!.cfg.last_error ? ` · ${st!.cfg.last_error}` : ""}</p>
+          <p className="text-[0.6875rem] text-fog mt-2">Última leitura do Drive {ago(st!.cfg.last_sync_at)}{st!.cfg.last_error ? ` · ${st!.cfg.last_error}` : ""}</p>
 
           {items && !list.length && <p className="text-sm text-fog py-12 text-center">{!items.length ? "A pasta está vazia. Coloque arquivos nela pelo Drive e toque em Sincronizar." : kind !== "tudo" && !counts[kind] && !q && !client ? "Nada aqui ainda. Coloque os arquivos na pasta indicada acima e toque em Sincronizar." : "Nada com esses filtros."}</p>}
           <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3 mt-4">
@@ -293,10 +293,10 @@ export default function MidiaPage() {
                   ) : (
                     <span className="font-mono text-xs text-fog uppercase">.{(it.name.split(".").pop() || "").slice(0, 6)}</span>
                   )}
-                  {(it.duration_ms || VIDEO(it.mime)) && <span className="absolute right-1.5 bottom-1.5 font-mono text-[10px] bg-black/70 rounded px-1.5 py-0.5">{dur(it.duration_ms) || "vídeo"}</span>}
+                  {(it.duration_ms || VIDEO(it.mime)) && <span className="absolute right-1.5 bottom-1.5 font-mono text-[0.625rem] bg-black/70 rounded px-1.5 py-0.5">{dur(it.duration_ms) || "vídeo"}</span>}
                   {it.favorite && <span className="absolute left-1.5 top-1.5 text-mint text-sm">★</span>}
                 </div>
-                <p className="text-[13px] font-semibold mt-2 leading-snug line-clamp-2 break-words">{it.name}</p>
+                <p className="text-[0.8125rem] font-semibold mt-2 leading-snug line-clamp-2 break-words">{it.name}</p>
                 <div className="flex flex-wrap gap-1 mt-1.5">
                   <span className={`chip ${KCOLOR[it.kind] || ""}`}>{kl(it.kind)}</span>
                   {it.client_id && <span className="chip">{clients.find((c) => c.id === it.client_id)?.name}</span>}
@@ -333,7 +333,7 @@ function Detail({ it, clients, save, playing, toggle }: { it: any; clients: any[
   return (
     <div className="grid md:grid-cols-[1.1fr_1fr] gap-5">
       <div>
-        <div className="rounded-xl bg-black border border-line overflow-hidden grid place-items-center min-h-[200px]">
+        <div className="rounded-xl bg-black border border-line overflow-hidden grid place-items-center min-h-[12.5rem]">
           {AUDIO(it.mime) ? (
             <div className="p-6 w-full flex flex-col items-center gap-3">
               <audio controls autoPlay={false} onPlay={() => playing && toggle()} preload="none" src={`/api/av/drive/file/${it.drive_id}`} className="w-full" />
@@ -341,9 +341,9 @@ function Detail({ it, clients, save, playing, toggle }: { it: any; clients: any[
           ) : VIDEO(it.mime) ? (
             <iframe src={`https://drive.google.com/file/d/${it.drive_id}/preview`} className="w-full aspect-video" allow="autoplay" />
           ) : IMAGE(it.mime) ? (
-            <img loading="lazy" decoding="async" src={`/api/av/drive/file/${it.drive_id}`} alt="" className="max-h-[360px] object-contain" />
+            <img loading="lazy" decoding="async" src={`/api/av/drive/file/${it.drive_id}`} alt="" className="max-h-[22.5rem] object-contain" />
           ) : it.has_thumb ? (
-            <img loading="lazy" decoding="async" src={`/api/av/drive/thumb/${it.drive_id}?s=800`} alt="" className="max-h-[360px] object-contain" />
+            <img loading="lazy" decoding="async" src={`/api/av/drive/thumb/${it.drive_id}?s=800`} alt="" className="max-h-[22.5rem] object-contain" />
           ) : <span className="font-mono text-fog">.{it.name.split(".").pop()}</span>}
         </div>
         <p className="text-xs text-fog mt-2 break-all">{[it.folder || "pasta principal", kb(it.size), it.width && it.height ? `${it.width}×${it.height}` : "", dur(it.duration_ms)].filter(Boolean).join(" · ")}</p>
@@ -374,7 +374,7 @@ function Detail({ it, clients, save, playing, toggle }: { it: any; clients: any[
           <div><label className="label">Origem / licença</label><input className="input" placeholder="Artlist, Envato, próprio…" value={src} onChange={(e) => setSrc(e.target.value)} onBlur={() => src !== (it.license_source || "") && save({ license_source: src || null })} /></div>
           <div><label className="label">Licença válida até</label><input type="date" className="input" value={it.license_until || ""} onChange={(e) => save({ license_until: e.target.value || null })} /></div>
         </div>
-        <div><label className="label">Notas</label><textarea className="input min-h-[70px]" value={notes} onChange={(e) => setNotes(e.target.value)} onBlur={() => notes !== (it.notes || "") && save({ notes: notes || null })} placeholder="Onde usar, crédito obrigatório…" /></div>
+        <div><label className="label">Notas</label><textarea className="input min-h-[4.375rem]" value={notes} onChange={(e) => setNotes(e.target.value)} onBlur={() => notes !== (it.notes || "") && save({ notes: notes || null })} placeholder="Onde usar, crédito obrigatório…" /></div>
       </div>
     </div>
   );

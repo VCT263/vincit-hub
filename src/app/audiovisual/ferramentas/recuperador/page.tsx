@@ -177,7 +177,7 @@ export default function Recuperador() {
       <div className="grid lg:grid-cols-[1.35fr_1fr] gap-4">
         <section className="card p-5 space-y-5">
           <div>
-            <p className="font-mono text-[10px] uppercase tracking-widest text-fog mb-2">1 · Arquivos corrompidos</p>
+            <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog mb-2">1 · Arquivos corrompidos</p>
             <label className={`flex items-center gap-3 p-4 rounded-xl border border-dashed cursor-pointer transition-colors ${files.length ? "border-mint-dim" : "border-slate hover:border-mint"}`}>
               <I.folder className="w-5 h-5 text-fog shrink-0" />
               <div className="min-w-0 flex-1">
@@ -193,7 +193,7 @@ export default function Recuperador() {
 
           {kind === "video" && (
             <div>
-              <p className="font-mono text-[10px] uppercase tracking-widest text-fog mb-2">2 · Clipe de referência</p>
+              <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog mb-2">2 · Clipe de referência</p>
               <label className={`flex items-center gap-3 p-4 rounded-xl border border-dashed cursor-pointer transition-colors ${eng ? "border-mint-dim" : "border-slate hover:border-mint"}`}>
                 <I.video className="w-5 h-5 text-fog shrink-0" />
                 <div className="min-w-0 flex-1">
@@ -231,7 +231,7 @@ export default function Recuperador() {
 
           {kind === "wav" && (
             <div>
-              <p className="font-mono text-[10px] uppercase tracking-widest text-fog mb-2">2 · Se o cabeçalho sumiu (opcional)</p>
+              <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog mb-2">2 · Se o cabeçalho sumiu (opcional)</p>
               <label className="flex items-center gap-3 p-3 rounded-xl border border-dashed border-slate hover:border-mint cursor-pointer">
                 <I.mic className="w-5 h-5 text-fog shrink-0" />
                 <p className="text-sm flex-1 truncate">{refFile ? refFile.name : "WAV bom do mesmo gravador"}</p>
@@ -247,7 +247,7 @@ export default function Recuperador() {
           )}
 
           <div className="pt-1">
-            <p className="font-mono text-[10px] uppercase tracking-widest text-fog mb-2">{kind === "video" ? "3" : "2"} · Recuperar</p>
+            <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog mb-2">{kind === "video" ? "3" : "2"} · Recuperar</p>
             {!busy ? (
               <button className="btn btn-mint w-full sm:w-auto" disabled={!ready} onClick={run}><I.refresh className="w-4 h-4" />{multi ? "Escolher a pasta e recuperar todos" : "Escolher onde salvar e recuperar"}</button>
             ) : (
@@ -279,7 +279,7 @@ export default function Recuperador() {
               {r.url && kind === "video" && (
                 <div className="mt-3">
                   <video src={r.url} controls preload="metadata" className="w-full rounded-lg bg-black max-h-80" />
-                  <p className="text-[11px] text-fog mt-1">Prévia. Se não tocar aqui (H.265 e som PCM nem sempre tocam no navegador), abra no QuickTime, VLC ou Premiere.</p>
+                  <p className="text-[0.6875rem] text-fog mt-1">Prévia. Se não tocar aqui (H.265 e som PCM nem sempre tocam no navegador), abra no QuickTime, VLC ou Premiere.</p>
                 </div>
               )}
               {r.url && kind === "wav" && <audio src={r.url} controls className="w-full mt-3" />}
@@ -290,7 +290,7 @@ export default function Recuperador() {
 
         <aside className="space-y-4">
           <section className="card p-5">
-            <p className="font-mono text-[10px] uppercase tracking-widest text-fog mb-3">Antes de começar</p>
+            <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog mb-3">Antes de começar</p>
             <ol className="space-y-3 text-sm text-[#d6d7d8]">
               {[
                 "Copie o cartão inteiro para o computador ou um SSD. Trabalhe sempre na cópia.",
@@ -301,7 +301,7 @@ export default function Recuperador() {
             </ol>
           </section>
           <section className="card p-5 text-sm">
-            <p className="font-mono text-[10px] uppercase tracking-widest text-fog mb-3">O que funciona</p>
+            <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog mb-3">O que funciona</p>
             <div className="space-y-3">
               <div className="flex justify-between gap-3"><span><b>Sony .RSV / MP4 sem índice</b><br /><span className="text-fog text-xs">a6500, a7, FX3, FX30, ZV · XAVC S (H.264) e XAVC HS (H.265)</span></span><span className="chip chip-mint h-fit">pronto</span></div>
               <div className="flex justify-between gap-3"><span><b>Outras câmeras em H.264 ou H.265</b><br /><span className="text-fog text-xs">Canon, Panasonic, Fujifilm, DJI, GoPro, iPhone · MP4 e MOV</span></span><span className="chip chip-mint h-fit">pronto</span></div>

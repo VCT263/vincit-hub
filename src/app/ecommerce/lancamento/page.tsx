@@ -104,22 +104,22 @@ function Launch({ ctx }: { ctx: any }) {
       </PageHead>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
-        <div className="card p-5"><p className="font-mono text-[10px] uppercase tracking-widest text-fog">Estreia</p><p className="font-display text-2xl md:text-3xl font-extrabold mt-2 tabular-nums">{toLaunch == null ? "–" : toLaunch > 0 ? `${toLaunch} dias` : toLaunch === 0 ? "Hoje" : "No ar"}</p><p className="text-xs text-fog mt-1">{ld ? fmtDay(ld) + "/" + ld.slice(0, 4) : "defina o dia D acima"}</p></div>
-        <div className="card p-5"><p className="font-mono text-[10px] uppercase tracking-widest text-fog">Pronto</p><p className="font-display text-2xl md:text-3xl font-extrabold mt-2 tabular-nums">{items.length ? Math.round((done / items.length) * 100) : 0}%</p><p className="text-xs text-fog mt-1">{done} de {items.length} itens</p><div className="h-1 rounded-full bg-line mt-2 overflow-hidden"><div className="h-full bg-mint" style={{ width: `${items.length ? (done / items.length) * 100 : 0}%` }} /></div></div>
-        <div className="card p-5"><p className="font-mono text-[10px] uppercase tracking-widest text-fog">Atrasados</p><p className={`font-display text-2xl md:text-3xl font-extrabold mt-2 tabular-nums ${late.length ? "text-danger" : ""}`}>{ld ? late.length : "–"}</p><p className="text-xs text-fog mt-1 truncate">{late[0] ? late[0].t : "nenhum item fora do prazo"}</p></div>
-        <div className="card p-5"><p className="font-mono text-[10px] uppercase tracking-widest text-fog">Visitas por mês</p><p className="font-display text-2xl md:text-3xl font-extrabold mt-2 tabular-nums">{visits ? visits.toLocaleString("pt-BR") : "–"}</p><p className="text-xs text-fog mt-1">{visits ? `${Math.ceil(visits / 30).toLocaleString("pt-BR")} por dia para ${orders} pedidos` : "preencha o funil abaixo"}</p></div>
+        <div className="card p-5"><p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog">Estreia</p><p className="font-display text-2xl md:text-3xl font-extrabold mt-2 tabular-nums">{toLaunch == null ? "–" : toLaunch > 0 ? `${toLaunch} dias` : toLaunch === 0 ? "Hoje" : "No ar"}</p><p className="text-xs text-fog mt-1">{ld ? fmtDay(ld) + "/" + ld.slice(0, 4) : "defina o dia D acima"}</p></div>
+        <div className="card p-5"><p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog">Pronto</p><p className="font-display text-2xl md:text-3xl font-extrabold mt-2 tabular-nums">{items.length ? Math.round((done / items.length) * 100) : 0}%</p><p className="text-xs text-fog mt-1">{done} de {items.length} itens</p><div className="h-1 rounded-full bg-line mt-2 overflow-hidden"><div className="h-full bg-mint" style={{ width: `${items.length ? (done / items.length) * 100 : 0}%` }} /></div></div>
+        <div className="card p-5"><p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog">Atrasados</p><p className={`font-display text-2xl md:text-3xl font-extrabold mt-2 tabular-nums ${late.length ? "text-danger" : ""}`}>{ld ? late.length : "–"}</p><p className="text-xs text-fog mt-1 truncate">{late[0] ? late[0].t : "nenhum item fora do prazo"}</p></div>
+        <div className="card p-5"><p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog">Visitas por mês</p><p className="font-display text-2xl md:text-3xl font-extrabold mt-2 tabular-nums">{visits ? visits.toLocaleString("pt-BR") : "–"}</p><p className="text-xs text-fog mt-1">{visits ? `${Math.ceil(visits / 30).toLocaleString("pt-BR")} por dia para ${orders} pedidos` : "preencha o funil abaixo"}</p></div>
       </div>
 
       <div className="grid xl:grid-cols-[1fr_380px] gap-4 items-start">
         <section className="card p-5">
-          <p className="font-mono text-[10px] uppercase tracking-widest text-fog mb-3">Checklist da estreia</p>
+          <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog mb-3">Checklist da estreia</p>
           <div className="grid md:grid-cols-2 gap-4">
             {CATS.map((cat) => {
               const xs = items.filter((x) => x.cat === cat).sort((a, b) => a.d - b.d);
               const dn = xs.filter((x) => x.done).length;
               return (
                 <div key={cat} className="rounded-xl border border-line p-3">
-                  <div className="flex items-center justify-between mb-2"><p className="text-xs font-bold uppercase tracking-wide">{cat}</p><span className="text-[11px] text-fog tabular-nums">{dn}/{xs.length}</span></div>
+                  <div className="flex items-center justify-between mb-2"><p className="text-xs font-bold uppercase tracking-wide">{cat}</p><span className="text-[0.6875rem] text-fog tabular-nums">{dn}/{xs.length}</span></div>
                   <div className="space-y-1.5">
                     {xs.map((x) => {
                       const due = ld ? addDays(ld, x.d) : null, isLate = !!due && !x.done && due < today;
@@ -127,7 +127,7 @@ function Launch({ ctx }: { ctx: any }) {
                         <div key={x.id} className="group flex items-start gap-2 text-sm">
                           <input type="checkbox" className="mt-1 accent-[var(--color-mint)]" checked={!!x.done} onChange={() => setItems(items.map((y) => (y.id === x.id ? { ...y, done: !y.done } : y)))} />
                           <span className={`flex-1 ${x.done ? "line-through text-fog" : ""}`}>{x.t}</span>
-                          <span className={`font-mono text-[10px] shrink-0 mt-0.5 ${isLate ? "text-danger" : "text-fog"}`} title={dlabel(x.d)}>{due ? fmtDay(due) : dlabel(x.d)}</span>
+                          <span className={`font-mono text-[0.625rem] shrink-0 mt-0.5 ${isLate ? "text-danger" : "text-fog"}`} title={dlabel(x.d)}>{due ? fmtDay(due) : dlabel(x.d)}</span>
                           <button onClick={() => setItems(items.filter((y) => y.id !== x.id))} className="opacity-0 group-hover:opacity-100 text-fog hover:text-danger" aria-label="Remover"><I.trash className="w-3.5 h-3.5" /></button>
                         </div>
                       );
@@ -144,7 +144,7 @@ function Launch({ ctx }: { ctx: any }) {
 
         <aside className="space-y-4">
           <section className="card p-5">
-            <p className="font-mono text-[10px] uppercase tracking-widest text-mint mb-3">Funil da meta online</p>
+            <p className="font-mono text-[0.625rem] uppercase tracking-widest text-mint mb-3">Funil da meta online</p>
             <div className="grid grid-cols-3 gap-2">
               <div><label className="label">Meta/mês R$</label><input inputMode="decimal" className="input !px-2" defaultValue={f.goal ?? ""} onBlur={(e) => save({ funnel: { ...f, goal: num(e.target.value) } })} /></div>
               <div><label className="label">Ticket R$</label><input inputMode="decimal" className="input !px-2" defaultValue={f.ticket ?? ""} placeholder={ctx.store?.profile?.ticket ? String(ctx.store.profile.ticket) : ""} onBlur={(e) => save({ funnel: { ...f, ticket: num(e.target.value) } })} /></div>
@@ -157,40 +157,40 @@ function Launch({ ctx }: { ctx: any }) {
                 </div>
               ))}
             </div>
-            <p className="text-[11px] text-fog mt-3">Referência aproximada de mercado: lojas de moda online convertem perto de 1% das visitas. Os números reais aparecem no painel da Nuvemshop.</p>
+            <p className="text-[0.6875rem] text-fog mt-3">Referência aproximada de mercado: lojas de moda online convertem perto de 1% das visitas. Os números reais aparecem no painel da Nuvemshop.</p>
           </section>
 
           <section className="card p-5">
-            <p className="font-mono text-[10px] uppercase tracking-widest text-fog mb-3">Primeiros meses (do painel da Nuvemshop)</p>
+            <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog mb-3">Primeiros meses (do painel da Nuvemshop)</p>
             <div className="flex items-end gap-2 h-24 mb-3">
               {monthsList.map((m) => {
                 const r = Number(M[m]?.receita) || 0;
                 return (
                   <div key={m} className="flex-1 flex flex-col items-center gap-1 h-full justify-end">
                     <div className="w-full rounded-t bg-mint/80" style={{ height: `${(r / maxRev) * 100}%`, minHeight: r ? 4 : 0 }} title={brl(r)} />
-                    <span className="text-[10px] text-fog">{MONTHS[Number(m.slice(5, 7)) - 1].slice(0, 3)}</span>
+                    <span className="text-[0.625rem] text-fog">{MONTHS[Number(m.slice(5, 7)) - 1].slice(0, 3)}</span>
                   </div>
                 );
               })}
             </div>
-            {f.goal ? <p className="text-[11px] text-fog mb-2">Barra cheia = {brl(maxRev)}; meta mensal {brl(f.goal)}.</p> : null}
+            {f.goal ? <p className="text-[0.6875rem] text-fog mb-2">Barra cheia = {brl(maxRev)}; meta mensal {brl(f.goal)}.</p> : null}
             <div className="space-y-2">
               {monthsList.map((m) => {
                 const x = M[m] || {}, conv = x.visitas && x.pedidos ? (x.pedidos / x.visitas) * 100 : null, tk = x.pedidos && x.receita ? x.receita / x.pedidos : null;
                 return (
-                  <div key={m} className="grid grid-cols-[44px_1fr_1fr_1fr] gap-1.5 items-center">
+                  <div key={m} className="grid grid-cols-[2.75rem_1fr_1fr_1fr] gap-1.5 items-center">
                     <span className="text-xs text-fog">{MONTHS[Number(m.slice(5, 7)) - 1].slice(0, 3)}</span>
                     <input inputMode="numeric" className="input !px-2 !py-1 text-xs" placeholder="visitas" defaultValue={x.visitas ?? ""} onBlur={(e) => setMonth(m, "visitas", num(e.target.value))} />
                     <input inputMode="numeric" className="input !px-2 !py-1 text-xs" placeholder="pedidos" defaultValue={x.pedidos ?? ""} onBlur={(e) => setMonth(m, "pedidos", num(e.target.value))} />
                     <input inputMode="decimal" className="input !px-2 !py-1 text-xs" placeholder="R$" defaultValue={x.receita ?? ""} onBlur={(e) => setMonth(m, "receita", num(e.target.value))} />
-                    {(conv != null || tk != null) && <p className="col-start-2 col-span-3 text-[10px] text-fog -mt-1">{conv != null ? `conversão ${conv.toFixed(2).replace(".", ",")}%` : ""}{conv != null && tk != null ? " · " : ""}{tk != null ? `ticket ${brl(tk)}` : ""}</p>}
+                    {(conv != null || tk != null) && <p className="col-start-2 col-span-3 text-[0.625rem] text-fog -mt-1">{conv != null ? `conversão ${conv.toFixed(2).replace(".", ",")}%` : ""}{conv != null && tk != null ? " · " : ""}{tk != null ? `ticket ${brl(tk)}` : ""}</p>}
                   </div>
                 );
               })}
             </div>
           </section>
           {msg && <p className="text-sm text-danger">{msg}</p>}
-          <p className="text-[11px] text-fog">A campanha da inauguração entra no <Link href="/ecommerce/acoes" className="text-mint">calendário de ações</Link> com aquecimento de 7 dias.</p>
+          <p className="text-[0.6875rem] text-fog">A campanha da inauguração entra no <Link href="/ecommerce/acoes" className="text-mint">calendário de ações</Link> com aquecimento de 7 dias.</p>
         </aside>
       </div>
     </>

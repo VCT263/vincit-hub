@@ -23,7 +23,7 @@ export default function StoreGate({ children }: { children: (ctx: Ctx & { store:
   if (ctx.error) return <p className="card p-5 text-sm text-danger">{ctx.error}</p>;
   if (!ctx.store) return (
     <form onSubmit={create} className="card p-6 max-w-lg">
-      <p className="font-mono text-[10px] uppercase tracking-widest text-mint">Primeiro passo</p>
+      <p className="font-mono text-[0.625rem] uppercase tracking-widest text-mint">Primeiro passo</p>
       <h2 className="font-display font-bold text-xl mt-1">Cadastre a loja</h2>
       <p className="text-sm text-fog mt-2">O plano, as metas e as ações ficam ligados à loja. Depois você adiciona quem mais da loja pode ver e editar.</p>
       <label className="label mt-4">Nome da loja</label>

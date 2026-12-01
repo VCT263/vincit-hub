@@ -35,7 +35,7 @@ function Page({ x, s, src, n, total, margin, onOpen, current, label }: { x: Ctx;
             <Frame x={x} s={s} n={n} total={total}>{s.body(x)}</Frame>
           </div>)}
       </div>
-      {label && <p className={`text-center font-mono text-[11px] mt-1.5 ${current ? "text-mint" : "text-fog"}`}>{n}</p>}
+      {label && <p className={`text-center font-mono text-[0.6875rem] mt-1.5 ${current ? "text-mint" : "text-fog"}`}>{n}</p>}
     </div>
   );
 }
@@ -50,7 +50,7 @@ const I = {
 function Btn({ on, title, onClick, disabled, children, wide }: { on?: boolean; title: string; onClick: () => void; disabled?: boolean; children: ReactNode; wide?: boolean }) {
   return (
     <button type="button" title={title} aria-label={title} aria-pressed={on} onClick={onClick} disabled={disabled}
-      className={`h-9 ${wide ? "px-2.5" : "w-[29px] sm:w-9"} grid place-items-center rounded-lg text-sm font-semibold transition disabled:opacity-35 ${on ? "bg-mint text-[#06140e]" : "text-paper hover:bg-white/10 active:bg-white/15"}`}>
+      className={`h-9 ${wide ? "px-2.5" : "w-[1.8125rem] sm:w-9"} grid place-items-center rounded-lg text-sm font-semibold transition disabled:opacity-35 ${on ? "bg-mint text-[#06140e]" : "text-paper hover:bg-white/10 active:bg-white/15"}`}>
       {children}
     </button>
   );
@@ -183,7 +183,7 @@ export function Reader({ x, slides, onPresent, active = true, imgs }: { x: Ctx; 
     <section ref={sec} className="reader print:hidden pb-28">
       {/* barra fixa embaixo, ao alcance do polegar no celular */}
       {/* solta das bordas: os cantos arredondados do celular não cortam os botões */}
-      <div ref={bar} className={`fixed z-30 left-1/2 w-[calc(100%-20px)] sm:w-[calc(100%-32px)] max-w-3xl rounded-2xl bg-ink/90 backdrop-blur border border-line shadow-2xl transition-[transform,opacity] duration-200 ${shown ? "opacity-100" : "opacity-0 pointer-events-none"}`}
+      <div ref={bar} className={`fixed z-30 left-1/2 w-[calc(100%-1.25rem)] sm:w-[calc(100%-2rem)] max-w-3xl rounded-2xl bg-ink/90 backdrop-blur border border-line shadow-2xl transition-[transform,opacity] duration-200 ${shown ? "opacity-100" : "opacity-0 pointer-events-none"}`}
         style={{ bottom: "calc(env(safe-area-inset-bottom) + 14px)", transform: `translateX(-50%) translateY(${shown ? "0" : "calc(100% + 30px)"})` }}>
         <div className="px-1 sm:px-3 py-1 sm:py-1.5 flex flex-wrap items-center justify-between gap-x-1 sm:gap-x-2 gap-y-1">
           <div className="flex items-center sm:gap-0.5 rounded-xl bg-panel p-0.5" role="group" aria-label="Como ver as páginas">
@@ -193,18 +193,18 @@ export function Reader({ x, slides, onPresent, active = true, imgs }: { x: Ctx; 
           </div>
           <div className="flex items-center sm:gap-0.5 rounded-xl bg-panel p-0.5" role="group" aria-label="Zoom">
             <Btn title={mode === "grade" ? "Miniaturas menores" : "Diminuir zoom"} onClick={zoomOut} disabled={mode === "grade" ? nCols >= 8 : z === 0}>−</Btn>
-            <button type="button" onClick={fit} title="Ajustar à tela" className="h-9 min-w-[38px] sm:min-w-[64px] px-0.5 sm:px-1 rounded-lg font-mono text-[11px] sm:text-[12px] text-fog hover:text-paper hover:bg-white/10">{zoomLabel}</button>
+            <button type="button" onClick={fit} title="Ajustar à tela" className="h-9 min-w-[2.375rem] sm:min-w-[4rem] px-0.5 sm:px-1 rounded-lg font-mono text-[0.6875rem] sm:text-[0.75rem] text-fog hover:text-paper hover:bg-white/10">{zoomLabel}</button>
             <Btn title={mode === "grade" ? "Miniaturas maiores" : "Aumentar zoom"} onClick={zoomIn} disabled={mode === "grade" ? nCols <= 1 : z === ZOOMS.length - 1}>+</Btn>
           </div>
           <div className="flex items-center sm:gap-0.5 rounded-xl bg-panel p-0.5" role="group" aria-label="Páginas">
             <Btn title="Página anterior" onClick={prev} disabled={cur <= 0}>‹</Btn>
-            <span className="flex items-center font-mono text-[12px] text-fog px-0.5">
+            <span className="flex items-center font-mono text-[0.75rem] text-fog px-0.5">
               <input inputMode="numeric" aria-label="Ir para a página" value={typed ?? String(cur + 1)}
                 onFocus={(e) => { setTyped(String(cur + 1)); requestAnimationFrame(() => e.target.select()); }}
                 onChange={(e) => setTyped(e.target.value.replace(/\D/g, "").slice(0, 3))}
                 onKeyDown={(e) => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); if (e.key === "Escape") { setTyped(null); (e.target as HTMLInputElement).blur(); } }}
                 onBlur={jump}
-                enterKeyHint="go" className="w-8 sm:w-9 h-8 text-center rounded-md bg-panel2 text-paper text-[16px] sm:text-[13px] outline-none focus:ring-1 focus:ring-mint" />
+                enterKeyHint="go" className="w-8 sm:w-9 h-8 text-center rounded-md bg-panel2 text-paper text-[1rem] sm:text-[0.8125rem] outline-none focus:ring-1 focus:ring-mint" />
               <span className="pl-0.5 sm:pl-1 pr-0.5">/{total}</span>
             </span>
             <Btn title="Próxima página" onClick={next} disabled={cur >= total - 1}>›</Btn>

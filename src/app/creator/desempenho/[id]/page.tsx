@@ -176,7 +176,7 @@ export default function Perfil() {
         <div className="flex items-center gap-4 min-w-0">
           {acc.profile_picture_url ? <img loading="lazy" decoding="async" src={acc.profile_picture_url} alt="" className="w-16 h-16 rounded-full object-cover ring-2 ring-mint/40" /> : <div className="w-16 h-16 rounded-full bg-panel2 grid place-items-center font-display text-2xl font-bold text-mint">{acc.username[0]?.toUpperCase()}</div>}
           <div className="min-w-0">
-            <p className="font-mono text-[11px] text-mint tracking-widest uppercase">Creator · Perfis & marca</p>
+            <p className="font-mono text-[0.6875rem] text-mint tracking-widest uppercase">Creator · Perfis & marca</p>
             <h1 className="font-display text-3xl font-extrabold tracking-tight truncate">@{acc.username}</h1>
             <p className="text-fog text-sm">{fmt(acc.followers_count)} seguidores{acc.media_count ? ` · ${fmt(acc.media_count)} posts` : ""}{acc.last_synced_at && ` · sincronizado ${new Date(acc.last_synced_at).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}`}</p>
           </div>
@@ -211,8 +211,8 @@ export default function Perfil() {
           <div className="flex items-center justify-between mb-2"><h2 className="font-display font-bold">Voz da marca</h2><button className="text-xs text-fog hover:text-mint" onClick={() => (voiceEdit ? saveVoice() : setVoiceEdit(true))}>{voiceEdit ? "Salvar" : acc.brand_voice ? "Editar" : "Definir"}</button></div>
           {voiceEdit ? (
             <div className="space-y-3">
-              <div><label className="label">Como a marca escreve (a IA segue isso em tudo)</label><textarea className="input min-h-[130px]" value={acc.brand_voice || ""} onChange={(e) => setAcc({ ...acc, brand_voice: e.target.value })} placeholder="Ex.: tom próximo e confiante, frases curtas, fala 'a gente', sem emojis, nunca usa 'top' ou 'incrível'…" /></div>
-              <div><label className="label">Ou gere a partir de 3 textos seus</label><textarea className="input min-h-[110px]" value={samples} onChange={(e) => setSamples(e.target.value)} placeholder="Cole 3 legendas ou roteiros que tenham a cara da marca." />
+              <div><label className="label">Como a marca escreve (a IA segue isso em tudo)</label><textarea className="input min-h-[8.125rem]" value={acc.brand_voice || ""} onChange={(e) => setAcc({ ...acc, brand_voice: e.target.value })} placeholder="Ex.: tom próximo e confiante, frases curtas, fala 'a gente', sem emojis, nunca usa 'top' ou 'incrível'…" /></div>
+              <div><label className="label">Ou gere a partir de 3 textos seus</label><textarea className="input min-h-[6.875rem]" value={samples} onChange={(e) => setSamples(e.target.value)} placeholder="Cole 3 legendas ou roteiros que tenham a cara da marca." />
                 <button type="button" disabled={ai.busy || samples.length < 80} onClick={genVoice} className="btn btn-ghost btn-sm mt-2"><I.spark className="w-3.5 h-3.5" />{ai.busy ? "Lendo…" : "Extrair voz da marca"}</button></div>
             </div>
           ) : <p className="text-sm whitespace-pre-wrap line-clamp-6">{acc.brand_voice || <span className="text-fog">Ainda não definida. Com ela, legendas, roteiros e respostas saem com o jeito da marca.</span>}</p>}
@@ -229,11 +229,11 @@ export default function Perfil() {
       <section className="mb-8">
         <div className="flex items-end justify-between gap-3 mb-3 flex-wrap">
           <div>
-            <p className="font-mono text-[11px] text-mint tracking-widest uppercase">01 · Resultados</p>
+            <p className="font-mono text-[0.6875rem] text-mint tracking-widest uppercase">01 · Resultados</p>
             <h2 className="font-display text-xl font-bold">Como a conta foi nos últimos {days} dias</h2>
           </div>
-          <div className="flex rounded-[10px] border border-line p-0.5 text-xs">
-            {[7, 14, 30].map((d) => <button key={d} onClick={() => setDays(d)} className={`px-3 py-1.5 rounded-[8px] ${days === d ? "bg-mint text-[#06140e] font-semibold" : "text-fog hover:text-paper"}`}>{d} dias</button>)}
+          <div className="flex rounded-[0.625rem] border border-line p-0.5 text-xs">
+            {[7, 14, 30].map((d) => <button key={d} onClick={() => setDays(d)} className={`px-3 py-1.5 rounded-[0.5rem] ${days === d ? "bg-mint text-[#06140e] font-semibold" : "text-fog hover:text-paper"}`}>{d} dias</button>)}
           </div>
         </div>
 
@@ -254,7 +254,7 @@ export default function Perfil() {
                     <p className="text-xs text-fog truncate">{m.label}</p>
                     <div className="flex items-baseline gap-2 mt-1">
                       <p className="font-display text-2xl font-bold">{insLoading && !ins ? <span className="inline-block w-12 h-6 rounded bg-panel2 animate-pulse" /> : num(v)}</p>
-                      {d != null && <span className={`text-[11px] font-semibold ${d >= 0 ? "text-mint" : "text-danger"}`}>{d >= 0 ? "↑" : "↓"} {Math.abs(d * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%</span>}
+                      {d != null && <span className={`text-[0.6875rem] font-semibold ${d >= 0 ? "text-mint" : "text-danger"}`}>{d >= 0 ? "↑" : "↓"} {Math.abs(d * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%</span>}
                     </div>
                     <div className="mt-2"><Spark values={serie(m.k).map((x: any) => x.v)} active={on} /></div>
                   </button>
@@ -269,7 +269,7 @@ export default function Perfil() {
                 </div>
                 {insLoading && <I.refresh className="w-4 h-4 text-fog animate-spin" />}
               </div>
-              {ins ? <AreaChart key={metric + days} data={serie(metric)} label={sel.label} /> : <div className="h-[220px] rounded-[10px] bg-panel2/50 animate-pulse" />}
+              {ins ? <AreaChart key={metric + days} data={serie(metric)} label={sel.label} /> : <div className="h-[13.75rem] rounded-[0.625rem] bg-panel2/50 animate-pulse" />}
             </div>
             {ins?.follow && <Descoberta f={ins.follow} />}
             {hist.length > 0 && <MesAMes rows={hist} />}
@@ -279,7 +279,7 @@ export default function Perfil() {
 
       {/* 2. O que o Instagram pesa */}
       <section className="mb-8">
-        <p className="font-mono text-[11px] text-mint tracking-widest uppercase">02 · O que o algoritmo pesa</p>
+        <p className="font-mono text-[0.6875rem] text-mint tracking-widest uppercase">02 · O que o algoritmo pesa</p>
         <h2 className="font-display text-xl font-bold">Envios, tempo assistido e curtidas por alcance</h2>
         <p className="text-sm text-fog mb-3 max-w-2xl">Os sinais que o Instagram declarou que mais pesam. Envios (compartilhar e mandar por mensagem) levam o post a quem não segue; curtidas por alcance mostram se quem já segue gostou; salvamentos mostram valor de consulta. Média dos últimos {posts.length} posts sincronizados.</p>
 
@@ -308,9 +308,9 @@ export default function Perfil() {
       <section className="grid lg:grid-cols-3 gap-3 mb-8">
         <div className="card p-4 md:p-5">
           <div className="flex items-center justify-between gap-2 mb-1">
-            <p className="font-mono text-[11px] text-mint tracking-widest uppercase">03 · Ranking</p>
-            <div className="flex rounded-[10px] border border-line p-0.5 text-[11px]">
-              {(["formato", "pilar"] as const).map((k) => <button key={k} onClick={() => setRankBy(k)} className={`px-2.5 py-1 rounded-[8px] ${rankBy === k ? "bg-mint text-[#06140e] font-semibold" : "text-fog hover:text-paper"}`}>{k === "formato" ? "Formato" : "Pilar"}</button>)}
+            <p className="font-mono text-[0.6875rem] text-mint tracking-widest uppercase">03 · Ranking</p>
+            <div className="flex rounded-[0.625rem] border border-line p-0.5 text-[0.6875rem]">
+              {(["formato", "pilar"] as const).map((k) => <button key={k} onClick={() => setRankBy(k)} className={`px-2.5 py-1 rounded-[0.5rem] ${rankBy === k ? "bg-mint text-[#06140e] font-semibold" : "text-fog hover:text-paper"}`}>{k === "formato" ? "Formato" : "Pilar"}</button>)}
             </div>
           </div>
           <p className="text-xs text-fog mb-4">{useRate ? `Compartilhamentos + salvamentos por alcance, média por ${rankBy}` : `Engajamento médio por ${rankBy}`}</p>
@@ -327,7 +327,7 @@ export default function Perfil() {
                     <li key={r.k}>
                       <div className="flex items-baseline gap-3 mb-1.5">
                         <span className={`font-display text-lg font-extrabold w-6 ${i === 0 ? "text-mint" : "text-fog"}`}>{i + 1}</span>
-                        <span className="font-semibold flex-1 min-w-0">{nome(r.k)}<span className="block text-fog text-[11px] font-normal">{r.n} {r.n === 1 ? "post" : "posts"}{r.reach != null ? ` · alcance médio ${num(Math.round(r.reach))}` : ""}{r.watch != null ? ` · assistido ${seg(r.watch)}` : ""}</span></span>
+                        <span className="font-semibold flex-1 min-w-0">{nome(r.k)}<span className="block text-fog text-[0.6875rem] font-normal">{r.n} {r.n === 1 ? "post" : "posts"}{r.reach != null ? ` · alcance médio ${num(Math.round(r.reach))}` : ""}{r.watch != null ? ` · assistido ${seg(r.watch)}` : ""}</span></span>
                         <span className="font-semibold text-sm" style={{ fontVariantNumeric: "tabular-nums" }}>{useRate ? pct(r.val, 2) : num(Math.round(r.val))}</span>
                       </div>
                       <div className="pl-9"><HBar value={r.val} max={list[0].val} color={i === 0 ? "var(--color-mint)" : "var(--color-slate)"} /></div>
@@ -335,7 +335,7 @@ export default function Perfil() {
                   ))}
                 </ol>
                 {list.length > 1 && <p className="text-xs text-fog mt-5 pt-4 border-t border-line">Faça mais <b className="text-paper">{nome(list[0].k)}</b>: é o {rankBy} que mais gera compartilhamento e salvamento por pessoa alcançada.</p>}
-                {rankBy === "pilar" && <p className="text-[11px] text-fog mt-3">{list.reduce((t, r) => t + r.n, 0)} de {posts.length} posts têm pilar (vêm do Quadro de produção).</p>}
+                {rankBy === "pilar" && <p className="text-[0.6875rem] text-fog mt-3">{list.reduce((t, r) => t + r.n, 0)} de {posts.length} posts têm pilar (vêm do Quadro de produção).</p>}
               </>
             );
           })()}
@@ -343,25 +343,25 @@ export default function Perfil() {
 
         <div className="card p-4 md:p-5 lg:col-span-2">
           <div className="flex items-start justify-between gap-3 mb-4">
-            <div><p className="font-mono text-[11px] text-mint tracking-widest uppercase">04 · Melhores posts</p><p className="text-xs text-fog">Os que mais foram compartilhados e salvos por alcance. Repita o que eles têm em comum.</p></div>
+            <div><p className="font-mono text-[0.6875rem] text-mint tracking-widest uppercase">04 · Melhores posts</p><p className="text-xs text-fog">Os que mais foram compartilhados e salvos por alcance. Repita o que eles têm em comum.</p></div>
           </div>
           {!top.length ? <p className="text-fog text-sm">Sem posts com alcance.</p> : (
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
               {top.map((p, i) => {
                 const t = taxas(p); const xm = xMed(p);
                 return (
-                  <a key={p.id} href={p.permalink} target="_blank" className="group rounded-[12px] overflow-hidden bg-panel2 border border-line hover:border-mint transition-colors">
+                  <a key={p.id} href={p.permalink} target="_blank" className="group rounded-[0.75rem] overflow-hidden bg-panel2 border border-line hover:border-mint transition-colors">
                     <div className="relative aspect-[4/5] bg-ink">
                       {p.thumbnail_url ? <img loading="lazy" decoding="async" src={p.thumbnail_url} alt="" className="absolute inset-0 w-full h-full object-cover group-hover:scale-[1.03] transition-transform" /> : <p className="absolute inset-x-3 top-10 text-xs text-fog line-clamp-5">{p.caption || "(sem legenda)"}</p>}
                       <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent" />
                       <span className="absolute top-2 left-2 font-display font-extrabold text-sm bg-black/60 text-paper rounded-md px-1.5">#{i + 1}</span>
-                      {xm != null && <span className={`absolute top-2 right-2 text-[10px] font-semibold rounded-full px-1.5 py-0.5 ${xm >= 2 ? "bg-mint text-[#06140e]" : "bg-black/60 text-paper"}`}>{xm.toFixed(1)}x mediana</span>}
+                      {xm != null && <span className={`absolute top-2 right-2 text-[0.625rem] font-semibold rounded-full px-1.5 py-0.5 ${xm >= 2 ? "bg-mint text-[#06140e]" : "bg-black/60 text-paper"}`}>{xm.toFixed(1)}x mediana</span>}
                       <div className="absolute bottom-0 inset-x-0 p-2.5">
                         <p className="font-display text-xl font-bold text-paper leading-none">{pct(t.sinal, 1)}</p>
-                        <p className="text-[10px] text-paper/70 mt-0.5">compart. + salvos por alcance</p>
+                        <p className="text-[0.625rem] text-paper/70 mt-0.5">compart. + salvos por alcance</p>
                       </div>
                     </div>
-                    <div className="px-2.5 py-2 text-[11px] text-fog flex flex-wrap justify-between gap-x-2"><span className="whitespace-nowrap">{formato(p.media_type)} · {new Date(p.posted_at).toLocaleDateString("pt-BR", { day: "2-digit", month: "short" }).replace(".", "")}</span><span className="whitespace-nowrap">{p.avg_watch_ms != null ? `${seg(p.avg_watch_ms)} · ` : ""}{num(p.reach)} alc.</span></div>
+                    <div className="px-2.5 py-2 text-[0.6875rem] text-fog flex flex-wrap justify-between gap-x-2"><span className="whitespace-nowrap">{formato(p.media_type)} · {new Date(p.posted_at).toLocaleDateString("pt-BR", { day: "2-digit", month: "short" }).replace(".", "")}</span><span className="whitespace-nowrap">{p.avg_watch_ms != null ? `${seg(p.avg_watch_ms)} · ` : ""}{num(p.reach)} alc.</span></div>
                   </a>
                 );
               })}
@@ -378,24 +378,24 @@ export default function Perfil() {
       {/* 6. Todos os posts */}
       <section className="card p-4 md:p-5 mb-8">
         <div className="flex items-center justify-between mb-4 gap-3 flex-wrap">
-          <div><p className="font-mono text-[11px] text-mint tracking-widest uppercase">07 · Todos os posts</p><p className="text-xs text-fog">Números de cada post, para conferir e comparar.</p></div>
+          <div><p className="font-mono text-[0.6875rem] text-mint tracking-widest uppercase">07 · Todos os posts</p><p className="text-xs text-fog">Números de cada post, para conferir e comparar.</p></div>
           <div className="flex gap-1 flex-wrap">
             {(["recent", "sinal"] as const).map((s) => <button key={s} onClick={() => { setSort(s); setShowTable(true); }} className={`btn btn-sm ${sort === s && showTable ? "btn-mint" : "btn-ghost"}`}>{s === "recent" ? "Recentes" : "Mais compartilhados e salvos"}</button>)}
             {showTable && <button onClick={() => setShowTable(false)} className="btn btn-sm btn-ghost">Fechar</button>}
           </div>
         </div>
         {!posts.length ? <p className="text-fog text-sm py-6 text-center">{acc.connected ? "Clique em Sincronizar para puxar os posts." : "Perfis manuais não têm posts automáticos. Conecte via Meta para métricas reais."}</p> : !showTable ? (
-          <button onClick={() => setShowTable(true)} className="w-full text-sm text-fog hover:text-mint py-3 border border-dashed border-line rounded-[10px]">Ver os {posts.length} posts em tabela</button>
+          <button onClick={() => setShowTable(true)} className="w-full text-sm text-fog hover:text-mint py-3 border border-dashed border-line rounded-[0.625rem]">Ver os {posts.length} posts em tabela</button>
         ) : (
           <div className="overflow-x-auto scroll-thin">
-            <table className="w-full text-sm min-w-[940px]">
+            <table className="w-full text-sm min-w-[58.75rem]">
               <thead><tr className="text-left text-fog text-xs border-b border-line">{["Post", "Formato", "Data", "x mediana", "Compart./alc.", "Salvos/alc.", "Tempo méd.", "Alcance", "Views", "Compart.", "Salvos", "Curtidas", "Coment."].map((h) => <th key={h} className="py-2 pr-3 font-normal whitespace-nowrap">{h}</th>)}</tr></thead>
               <tbody style={{ fontVariantNumeric: "tabular-nums" }}>
                 {sorted.map((p) => {
                   const t = taxas(p); const xm = xMed(p);
                   return (
                     <tr key={p.id} className="border-b border-line/60 hover:bg-panel2/50">
-                      <td className="py-2.5 pr-3"><a href={p.permalink} target="_blank" className="flex items-center gap-2.5 max-w-[260px]">{p.thumbnail_url ? <img loading="lazy" decoding="async" src={p.thumbnail_url} alt="" className="w-9 h-9 rounded object-cover" /> : <div className="w-9 h-9 rounded bg-panel2" />}<span className="truncate">{p.caption || "(sem legenda)"}</span></a></td>
+                      <td className="py-2.5 pr-3"><a href={p.permalink} target="_blank" className="flex items-center gap-2.5 max-w-[16.25rem]">{p.thumbnail_url ? <img loading="lazy" decoding="async" src={p.thumbnail_url} alt="" className="w-9 h-9 rounded object-cover" /> : <div className="w-9 h-9 rounded bg-panel2" />}<span className="truncate">{p.caption || "(sem legenda)"}</span></a></td>
                       <td className="pr-3 text-fog text-xs">{formato(p.media_type)}</td>
                       <td className="pr-3 text-fog text-xs whitespace-nowrap">{p.posted_at && new Date(p.posted_at).toLocaleDateString("pt-BR")}</td>
                       <td className="pr-3 text-xs">{xm != null ? <span className={`rounded-full px-1.5 py-0.5 ${xm >= 2 ? "bg-mint/15 text-mint font-semibold" : xm < 0.5 ? "text-fog" : ""}`}>{xm.toFixed(1)}x</span> : "–"}</td>
@@ -462,7 +462,7 @@ function MesAMes({ rows }: { rows: any[] }) {
           return (
             <div key={k}>
               <p className="text-xs text-fog">{l}</p>
-              <p className="flex flex-wrap items-baseline gap-x-1.5"><span className="font-display text-xl font-bold">{num(total)}</span><span className="text-[11px] text-fog whitespace-nowrap">{faltaAlgum ? "nos meses com dado" : "em 4 meses"}</span></p>
+              <p className="flex flex-wrap items-baseline gap-x-1.5"><span className="font-display text-xl font-bold">{num(total)}</span><span className="text-[0.6875rem] text-fog whitespace-nowrap">{faltaAlgum ? "nos meses com dado" : "em 4 meses"}</span></p>
               <div className="flex items-end gap-1.5 h-24 mt-2">
                 {meses.map((x) => {
                   const nk = x.n[k] || 0;
@@ -471,15 +471,15 @@ function MesAMes({ rows }: { rows: any[] }) {
                     <div key={x.mes} className="flex-1 flex flex-col items-center justify-end h-full" title={`${nome(x.mes)}: ${nk ? num(x[k]) : "sem dados"} (${nk} dias guardados)`}>
                       {nk ? (
                         <>
-                          <span className="text-[10px] text-paper mb-0.5" style={{ fontVariantNumeric: "tabular-nums" }}>{num(x[k])}</span>
-                          <div className="w-full max-w-[28px] rounded-t-[4px] bg-mint" style={{ height: `${Math.max(2, (x[k] / max) * 80)}%`, opacity: parcial ? 0.45 : 1 }} />
+                          <span className="text-[0.625rem] text-paper mb-0.5" style={{ fontVariantNumeric: "tabular-nums" }}>{num(x[k])}</span>
+                          <div className="w-full max-w-[1.75rem] rounded-t-[0.25rem] bg-mint" style={{ height: `${Math.max(2, (x[k] / max) * 80)}%`, opacity: parcial ? 0.45 : 1 }} />
                         </>
-                      ) : <div className="w-full max-w-[28px] h-px border-t border-dashed border-line" />}
+                      ) : <div className="w-full max-w-[1.75rem] h-px border-t border-dashed border-line" />}
                     </div>
                   );
                 })}
               </div>
-              <div className="flex gap-1.5 mt-1 border-t border-line pt-1">{meses.map((x) => <span key={x.mes} className={`flex-1 text-center text-[10px] ${x.mes === atual ? "text-paper" : "text-fog"}`}>{nome(x.mes)}</span>)}</div>
+              <div className="flex gap-1.5 mt-1 border-t border-line pt-1">{meses.map((x) => <span key={x.mes} className={`flex-1 text-center text-[0.625rem] ${x.mes === atual ? "text-paper" : "text-fog"}`}>{nome(x.mes)}</span>)}</div>
             </div>
           );
         })}
@@ -516,11 +516,11 @@ function Descoberta({ f }: { f: Record<string, { seguidores: number; nao: number
         {rows.map(([k, l]) => {
           const t = f[k].seguidores + f[k].nao; const a = f[k].nao / t, b = f[k].seguidores / t;
           return (
-            <div key={k} className="grid grid-cols-[84px_1fr] sm:grid-cols-[92px_1fr] items-center gap-2 sm:gap-3">
+            <div key={k} className="grid grid-cols-[5.25rem_1fr] sm:grid-cols-[5.75rem_1fr] items-center gap-2 sm:gap-3">
               <span className="text-xs text-fog">{l}</span>
               <div className="flex gap-[2px] h-7" role="img" aria-label={`${l}: ${pct(a, 1)} não seguidores, ${pct(b, 1)} seguidores`}>
-                {a > 0 && <div className="h-full min-w-0 overflow-hidden whitespace-nowrap rounded-[4px] flex items-center px-2 text-[11px] font-semibold text-[#06140e] bg-mint" title={`${pct(a, 1)} · ${num(f[k].nao)}`} style={{ width: `${a * 100}%` }}>{a > 0.4 ? `${pct(a, 0)} · ${num(f[k].nao)}` : a > 0.12 ? pct(a, 0) : ""}</div>}
-                {b > 0 && <div className="h-full min-w-0 overflow-hidden whitespace-nowrap rounded-[4px] flex items-center px-2 text-[11px] font-semibold text-[#06140e]" title={`${pct(b, 1)} · ${num(f[k].seguidores)}`} style={{ width: `${b * 100}%`, background: LILAS }}>{b > 0.4 ? `${pct(b, 0)} · ${num(f[k].seguidores)}` : b > 0.12 ? pct(b, 0) : ""}</div>}
+                {a > 0 && <div className="h-full min-w-0 overflow-hidden whitespace-nowrap rounded-[0.25rem] flex items-center px-2 text-[0.6875rem] font-semibold text-[#06140e] bg-mint" title={`${pct(a, 1)} · ${num(f[k].nao)}`} style={{ width: `${a * 100}%` }}>{a > 0.4 ? `${pct(a, 0)} · ${num(f[k].nao)}` : a > 0.12 ? pct(a, 0) : ""}</div>}
+                {b > 0 && <div className="h-full min-w-0 overflow-hidden whitespace-nowrap rounded-[0.25rem] flex items-center px-2 text-[0.6875rem] font-semibold text-[#06140e]" title={`${pct(b, 1)} · ${num(f[k].seguidores)}`} style={{ width: `${b * 100}%`, background: LILAS }}>{b > 0.4 ? `${pct(b, 0)} · ${num(f[k].seguidores)}` : b > 0.12 ? pct(b, 0) : ""}</div>}
               </div>
             </div>
           );
@@ -546,12 +546,12 @@ function QuandoPostar({ grid }: { grid: number[][] }) {
   const cur = sel ? { d: sel[0], h: sel[1], v: grid[sel[0]][sel[1]] } : null;
   return (
     <section className="mb-8">
-      <p className="font-mono text-[11px] text-mint tracking-widest uppercase">05 · Quando postar</p>
+      <p className="font-mono text-[0.6875rem] text-mint tracking-widest uppercase">05 · Quando postar</p>
       <h2 className="font-display text-xl font-bold">Quando seus seguidores estão online</h2>
       <p className="text-sm text-fog mb-3">Média das últimas semanas, em horário de Brasília. Poste um pouco antes do pico.</p>
       <div className="grid lg:grid-cols-4 gap-3">
         <div className="grid sm:grid-cols-2 lg:grid-cols-1 gap-3 content-start">
-          <div className="card p-4"><p className="text-xs text-fog">Melhor hora no geral</p><p className="font-display text-3xl font-bold mt-1">{bestHour}h</p><p className="text-[11px] text-fog mt-0.5">~{num(Math.round(hourAvg[bestHour]))} seguidores online</p></div>
+          <div className="card p-4"><p className="text-xs text-fog">Melhor hora no geral</p><p className="font-display text-3xl font-bold mt-1">{bestHour}h</p><p className="text-[0.6875rem] text-fog mt-0.5">~{num(Math.round(hourAvg[bestHour]))} seguidores online</p></div>
           <div className="card p-4"><p className="text-xs text-fog mb-2">Picos da semana</p><ol className="space-y-1.5 text-sm">{best.map((b, i) => <li key={i} className="flex justify-between gap-2"><span><span className="text-fog mr-1.5">{i + 1}.</span>{DIAS_LONGO[b.d]}, {b.h}h</span><span className="text-fog">{num(b.v)}</span></li>)}</ol></div>
         </div>
         <div className="card p-3 sm:p-4 md:p-5 lg:col-span-3">
@@ -559,17 +559,17 @@ function QuandoPostar({ grid }: { grid: number[][] }) {
             <div className="grid gap-[2px]" style={{ gridTemplateColumns: "28px repeat(24, minmax(0, 1fr))" }}>
               {grid.map((row, d) => (
                 <div key={d} className="contents">
-                  <span className="text-[11px] text-fog self-center">{DIAS[d]}</span>
+                  <span className="text-[0.6875rem] text-fog self-center">{DIAS[d]}</span>
                   {row.map((v, h) => (
                     <button key={h} type="button" onPointerEnter={() => setSel([d, h])} onClick={() => setSel([d, h])}
                       aria-label={`${DIAS_LONGO[d]} ${h}h: ${v} seguidores online`}
-                      className={`h-5 sm:h-6 rounded-[2px] sm:rounded-[3px] ${cur && cur.d === d && cur.h === h ? "ring-1 ring-paper" : ""}`}
+                      className={`h-5 sm:h-6 rounded-[2px] sm:rounded-[0.1875rem] ${cur && cur.d === d && cur.h === h ? "ring-1 ring-paper" : ""}`}
                       style={{ background: `color-mix(in srgb, var(--color-mint) ${Math.round(6 + Math.pow((v - min) / (max - min || 1), 1.6) * 94)}%, var(--color-panel2))` }} />
                   ))}
                 </div>
               ))}
               <span />
-              {Array.from({ length: 24 }, (_, h) => <span key={h} className="text-[10px] text-fog text-center whitespace-nowrap">{h % 3 === 0 ? <span className={h % 6 ? "hidden sm:inline" : ""}>{h}h</span> : null}</span>)}
+              {Array.from({ length: 24 }, (_, h) => <span key={h} className="text-[0.625rem] text-fog text-center whitespace-nowrap">{h % 3 === 0 ? <span className={h % 6 ? "hidden sm:inline" : ""}>{h}h</span> : null}</span>)}
             </div>
             <div className="flex items-center justify-between gap-3 mt-3 text-xs text-fog flex-wrap">
               <span>{cur ? <><b className="text-paper">{DIAS_LONGO[cur.d]}, {cur.h}h</b> · {num(cur.v)} seguidores online</> : "Passe o dedo ou o mouse nos quadrados."}</span>
@@ -587,7 +587,7 @@ function Big({ label, short, value, hint, dot, className = "" }: { label: string
     <div className={`card p-4 min-w-0 ${className}`}>
       <p className="text-xs text-fog flex items-center gap-1.5">{dot && <span className="w-2 h-2 rounded-sm shrink-0" style={{ background: dot }} />}{short ? <><span className="sm:hidden">{short}</span><span className="hidden sm:inline">{label}</span></> : <span className="truncate">{label}</span>}</p>
       <p className="font-display text-3xl font-bold mt-1">{value}</p>
-      <p className="text-[11px] text-fog mt-0.5">{hint}</p>
+      <p className="text-[0.6875rem] text-fog mt-0.5">{hint}</p>
     </div>
   );
 }
@@ -595,9 +595,9 @@ function Big({ label, short, value, hint, dot, className = "" }: { label: string
 function Cell({ v, max, color }: { v: number | null; max: number; color: string }) {
   if (v == null) return <span className="text-fog">–</span>;
   return (
-    <div className="flex items-center gap-2 min-w-[92px]">
+    <div className="flex items-center gap-2 min-w-[5.75rem]">
       <span className="w-11">{pct(v)}</span>
-      <span className="flex-1 h-1.5 rounded-full bg-panel2 overflow-hidden"><span className="block h-full rounded-r-[4px]" style={{ width: `${Math.min(100, (v / max) * 100)}%`, background: color }} /></span>
+      <span className="flex-1 h-1.5 rounded-full bg-panel2 overflow-hidden"><span className="block h-full rounded-r-[0.25rem]" style={{ width: `${Math.min(100, (v / max) * 100)}%`, background: color }} /></span>
     </div>
   );
 }
@@ -618,17 +618,17 @@ function Publico({ a }: { a: { gender: { k: string[]; v: number }[] | null; age:
   const segs = [{ k: "F", l: "Mulheres", c: "var(--color-mint)" }, { k: "M", l: "Homens", c: LILAS }].map((s) => ({ ...s, v: gv(s.k) })).filter((s) => s.v > 0);
   return (
     <section className="mb-8">
-      <p className="font-mono text-[11px] text-mint tracking-widest uppercase">06 · Público</p>
+      <p className="font-mono text-[0.6875rem] text-mint tracking-widest uppercase">06 · Público</p>
       <h2 className="font-display text-xl font-bold mb-3">Quem segue o perfil</h2>
       <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-3">
         {g.length > 0 && (
           <div className="card p-4 md:p-5">
             <p className="font-display font-bold mb-4">Gênero</p>
-            <div className="flex gap-[2px] h-7 rounded-[4px] overflow-hidden" role="img" aria-label={segs.map((s) => `${s.l} ${(s.v * 100).toFixed(1)}%`).join(", ")}>
-              {segs.map((s) => <div key={s.k} className="h-full rounded-[4px] flex items-center px-2 text-[11px] font-semibold text-[#06140e]" style={{ width: `${s.v * 100}%`, background: s.c }}>{s.v > 0.15 ? `${(s.v * 100).toFixed(0)}%` : ""}</div>)}
+            <div className="flex gap-[2px] h-7 rounded-[0.25rem] overflow-hidden" role="img" aria-label={segs.map((s) => `${s.l} ${(s.v * 100).toFixed(1)}%`).join(", ")}>
+              {segs.map((s) => <div key={s.k} className="h-full rounded-[0.25rem] flex items-center px-2 text-[0.6875rem] font-semibold text-[#06140e]" style={{ width: `${s.v * 100}%`, background: s.c }}>{s.v > 0.15 ? `${(s.v * 100).toFixed(0)}%` : ""}</div>)}
             </div>
             <div className="grid grid-cols-2 gap-3 mt-5">{segs.map((s) => <div key={s.k}><p className="text-xs text-fog flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm" style={{ background: s.c }} />{s.l}</p><p className="font-display text-2xl sm:text-3xl font-bold mt-1">{pct(s.v, 1)}</p></div>)}</div>
-            <p className="text-[11px] text-fog mt-4">Entre quem informou o gênero.</p>
+            <p className="text-[0.6875rem] text-fog mt-4">Entre quem informou o gênero.</p>
           </div>
         )}
         {ages.length > 0 && (
@@ -637,12 +637,12 @@ function Publico({ a }: { a: { gender: { k: string[]; v: number }[] | null; age:
             <div className="flex items-end gap-2 h-32">
               {ages.map((x) => (
                 <div key={x.k[0]} className="flex-1 flex flex-col items-center justify-end h-full gap-1" title={`${x.k[0]}: ${((x.v / at) * 100).toFixed(1)}%`}>
-                  <span className="text-[10px] text-fog">{Math.round((x.v / at) * 100)}%</span>
-                  <div className="w-full max-w-[24px] rounded-t-[4px]" style={{ height: `${(x.v / amax) * 100}%`, background: x.v === amax ? "var(--color-mint)" : "var(--color-slate)" }} />
+                  <span className="text-[0.625rem] text-fog">{Math.round((x.v / at) * 100)}%</span>
+                  <div className="w-full max-w-[1.5rem] rounded-t-[0.25rem]" style={{ height: `${(x.v / amax) * 100}%`, background: x.v === amax ? "var(--color-mint)" : "var(--color-slate)" }} />
                 </div>
               ))}
             </div>
-            <div className="flex gap-2 mt-1.5">{ages.map((x) => <span key={x.k[0]} className="flex-1 text-center text-[10px] text-fog">{x.k[0]}</span>)}</div>
+            <div className="flex gap-2 mt-1.5">{ages.map((x) => <span key={x.k[0]} className="flex-1 text-center text-[0.625rem] text-fog">{x.k[0]}</span>)}</div>
           </div>
         )}
         {city.length > 0 && (

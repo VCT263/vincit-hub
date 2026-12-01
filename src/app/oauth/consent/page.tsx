@@ -55,7 +55,7 @@ export default async function Consent({ searchParams }: { searchParams: Promise<
           </>
         ) : (
           <>
-            <p className="font-mono text-[11px] text-mint tracking-widest uppercase mt-8">Vincular ao Claude</p>
+            <p className="font-mono text-[0.6875rem] text-mint tracking-widest uppercase mt-8">Vincular ao Claude</p>
             <h1 className="font-display text-2xl font-bold mt-2 leading-tight">O Claude quer acessar sua conta do VINCIT HUB</h1>
             <p className="text-fog text-sm mt-3">Conta: <span className="text-paper">{user!.email}</span></p>
             <ul className="mt-5 space-y-2.5 text-sm">

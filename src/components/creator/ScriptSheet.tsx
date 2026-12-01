@@ -102,10 +102,10 @@ function timecodes(rows: any[]) {
 }
 
 /* colunas da decupagem: no celular, fala, direção e B-roll empilhados; no computador e no PDF, lado a lado */
-const GRID = "grid-cols-[52px_minmax(0,1.15fr)_minmax(0,1fr)_minmax(0,.85fr)_28px]";
-const GRID_M = "grid-cols-[44px_minmax(0,1fr)_30px]";
-const GRID_MD = "md:grid-cols-[52px_minmax(0,1.15fr)_minmax(0,1fr)_minmax(0,.85fr)_28px]";
-const GRID_PRINT = "print:grid-cols-[52px_minmax(0,1.15fr)_minmax(0,1fr)_minmax(0,.85fr)_28px]";
+const GRID = "grid-cols-[3.25rem_minmax(0,1.15fr)_minmax(0,1fr)_minmax(0,.85fr)_28px]";
+const GRID_M = "grid-cols-[2.75rem_minmax(0,1fr)_30px]";
+const GRID_MD = "md:grid-cols-[3.25rem_minmax(0,1.15fr)_minmax(0,1fr)_minmax(0,.85fr)_28px]";
+const GRID_PRINT = "print:grid-cols-[3.25rem_minmax(0,1.15fr)_minmax(0,1fr)_minmax(0,.85fr)_28px]";
 
 const fmtDate = (d?: string | null) => (d ? new Date(d + "T12:00:00").toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "short" }).replace(/\./g, "") : null);
 
@@ -274,9 +274,9 @@ export default function ScriptSheet({ item, accountName, clientName, statusName,
     <div className="roteiro-root fixed inset-0 z-[70] bg-black/80 backdrop-blur-sm overflow-y-auto scroll-thin" onClick={(e) => { e.stopPropagation(); onClose(); }}>
       {/* barra de ações (não sai na impressão) */}
       <div className="roteiro-noprint sticky top-0 z-10 bg-ink/95 backdrop-blur border-b border-line" onClick={(e) => e.stopPropagation()}>
-        <div className="max-w-[1100px] mx-auto px-3 md:px-6 py-2.5 flex items-center gap-2">
+        <div className="max-w-[68.75rem] mx-auto px-3 md:px-6 py-2.5 flex items-center gap-2">
           <div className="min-w-0 flex-1">
-            <p className="font-mono text-[10px] tracking-[.2em] uppercase text-mint">Roteiro técnico</p>
+            <p className="font-mono text-[0.625rem] tracking-[.2em] uppercase text-mint">Roteiro técnico</p>
             <p className="text-sm font-semibold truncate">{item.title}</p>
           </div>
           <div className="flex gap-1.5 overflow-x-auto scroll-thin shrink min-w-0">
@@ -291,31 +291,31 @@ export default function ScriptSheet({ item, accountName, clientName, statusName,
 
       <div className="px-2 sm:px-4 md:px-6 py-5 md:py-10">
         {msg && <p className="roteiro-noprint max-w-[210mm] mx-auto mb-3 text-sm text-mint" onClick={(e) => e.stopPropagation()}>{msg}</p>}
-        <article className="roteiro-paper relative overflow-hidden mx-auto w-full max-w-[210mm] min-h-[297mm] bg-[#fafaf7] text-[#141416] rounded-[6px] shadow-[0_30px_80px_rgba(0,0,0,.55)] px-5 pt-9 pb-7 sm:px-8 md:px-[15mm] md:pt-[17mm] md:pb-[15mm]" onClick={(e) => e.stopPropagation()}>
+        <article className="roteiro-paper relative overflow-hidden mx-auto w-full max-w-[210mm] min-h-[297mm] bg-[#fafaf7] text-[#141416] rounded-[0.375rem] shadow-[0_30px_80px_rgba(0,0,0,.55)] px-5 pt-9 pb-7 sm:px-8 md:px-[15mm] md:pt-[17mm] md:pb-[15mm]" onClick={(e) => e.stopPropagation()}>
           {/* faixa da marca */}
-          <div className="absolute inset-x-0 top-0 h-[7px] sheet-ink print:hidden" style={{ background: `linear-gradient(90deg, ${brand.accent} 0 72%, ${brand.dark} 72% 100%)` }} />
+          <div className="absolute inset-x-0 top-0 h-[0.4375rem] sheet-ink print:hidden" style={{ background: `linear-gradient(90deg, ${brand.accent} 0 72%, ${brand.dark} 72% 100%)` }} />
 
           {/* cabeçalho */}
           <header className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-2.5 min-w-0">
-              {brand.logo ? <img loading="lazy" decoding="async" src={brand.logo} alt="" className="h-8 max-w-[140px] object-contain" /> : (
-                <span className="w-8 h-8 rounded-[7px] grid place-items-center text-[15px] font-black sheet-ink shrink-0" style={{ ...chip, ...bf }}>{(brand.name || "V").slice(0, 1).toUpperCase()}</span>
+              {brand.logo ? <img loading="lazy" decoding="async" src={brand.logo} alt="" className="h-8 max-w-[8.75rem] object-contain" /> : (
+                <span className="w-8 h-8 rounded-[0.4375rem] grid place-items-center text-[0.9375rem] font-black sheet-ink shrink-0" style={{ ...chip, ...bf }}>{(brand.name || "V").slice(0, 1).toUpperCase()}</span>
               )}
-              <span className="text-[15px] font-extrabold tracking-tight truncate" style={bf}>{brand.name}</span>
+              <span className="text-[0.9375rem] font-extrabold tracking-tight truncate" style={bf}>{brand.name}</span>
             </div>
             <div className="text-right shrink-0">
-              <p className="font-mono text-[9.5px] uppercase tracking-[.2em] text-[#141416] font-bold">Roteiro técnico de gravação</p>
-              <p className="font-mono text-[9.5px] uppercase tracking-[.16em] text-[#8a8f94] mt-0.5">RT-{id.slice(0, 4).toUpperCase()} · {new Date().toLocaleDateString("pt-BR")}</p>
+              <p className="font-mono text-[0.5938rem] uppercase tracking-[.2em] text-[#141416] font-bold">Roteiro técnico de gravação</p>
+              <p className="font-mono text-[0.5938rem] uppercase tracking-[.16em] text-[#8a8f94] mt-0.5">RT-{id.slice(0, 4).toUpperCase()} · {new Date().toLocaleDateString("pt-BR")}</p>
             </div>
           </header>
 
           <div className="mt-7 mb-5">
-            <p className="font-mono text-[10px] uppercase tracking-[.2em] text-[#6b6f74]">{[item.format, accountName ? `@${accountName}` : null, statusName].filter(Boolean).join(" · ")}</p>
-            <h1 className="text-[30px] sm:text-[40px] font-extrabold leading-[1] tracking-tight mt-2 break-words" style={bf}>{item.title || "Sem título"}</h1>
+            <p className="font-mono text-[0.625rem] uppercase tracking-[.2em] text-[#6b6f74]">{[item.format, accountName ? `@${accountName}` : null, statusName].filter(Boolean).join(" · ")}</p>
+            <h1 className="text-[1.875rem] sm:text-[2.5rem] font-extrabold leading-[1] tracking-tight mt-2 break-words" style={bf}>{item.title || "Sem título"}</h1>
           </div>
 
           {/* ficha técnica (como uma claquete) */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 print:grid-cols-4 border-[1.5px] border-[#141416] rounded-[6px] overflow-hidden">
+          <div className="grid grid-cols-2 sm:grid-cols-4 print:grid-cols-4 border-[1.5px] border-[#141416] rounded-[0.375rem] overflow-hidden">
             {([
               ["Marca", brand.name],
               ["Formato", v(item.format)],
@@ -327,8 +327,8 @@ export default function ScriptSheet({ item, accountName, clientName, statusName,
               ["Planos", shots ? `${shots.length}${gravados ? ` · ${gravados} ok` : ""}` : "…"],
             ] as const).map(([l, val], i) => (
               <div key={l} className={`px-3 py-2.5 border-[#141416]/15 ${i % 2 ? "" : "border-r"} sm:border-r print:border-r ${i % 4 === 3 ? "sm:border-r-0 print:border-r-0" : ""} ${i < 6 ? "border-b" : ""} ${i >= 4 ? "sm:border-b-0 print:border-b-0" : ""}`}>
-                <p className="font-mono text-[8.5px] uppercase tracking-[.18em] text-[#8a8f94]">{l}</p>
-                <p className="text-[13px] font-semibold mt-1 truncate">{val}</p>
+                <p className="font-mono text-[0.5312rem] uppercase tracking-[.18em] text-[#8a8f94]">{l}</p>
+                <p className="text-[0.8125rem] font-semibold mt-1 truncate">{val}</p>
               </div>
             ))}
           </div>
@@ -338,7 +338,7 @@ export default function ScriptSheet({ item, accountName, clientName, statusName,
             <div className="grid md:grid-cols-[1.25fr_1fr] print:grid-cols-[1.25fr_1fr] gap-5">
               <div className="pl-4" style={{ boxShadow: `inset 3px 0 0 ${light ? brand.dark : brand.accent}` }}>
                 <p className="sheet-label">Gancho · 0 a 3 segundos</p>
-                <Field value={hook} onCommit={saveHook} placeholder="Escreva o gancho" className="text-[22px] sm:text-[26px] font-extrabold leading-[1.1] tracking-tight" style={bf} />
+                <Field value={hook} onCommit={saveHook} placeholder="Escreva o gancho" className="text-[1.375rem] sm:text-[1.625rem] font-extrabold leading-[1.1] tracking-tight" style={bf} />
                 {extras.ganchos.length > 1 && (
                   <div className="roteiro-noprint flex flex-wrap gap-1.5 mt-2.5">
                     {extras.ganchos.slice(0, 4).map((g) => (
@@ -346,20 +346,20 @@ export default function ScriptSheet({ item, accountName, clientName, statusName,
                     ))}
                   </div>
                 )}
-                {extras.ideia && <p className="text-[13.5px] leading-relaxed text-[#4a4d52] mt-4">{extras.ideia}</p>}
+                {extras.ideia && <p className="text-[0.8438rem] leading-relaxed text-[#4a4d52] mt-4">{extras.ideia}</p>}
               </div>
               <div className="grid gap-3 content-start">
-                <div><p className="sheet-label">Objetivo</p><Field value={brief.objetivo || ""} onCommit={(x) => saveBrief("objetivo", x)} placeholder="O que a pessoa precisa sentir, entender ou fazer" className="text-[13.5px]" /></div>
-                <div><p className="sheet-label">Tom e sensação</p><Field value={brief.tom || ""} onCommit={(x) => saveBrief("tom", x)} placeholder="Ex.: papo próximo, sem cara de anúncio" className="text-[13.5px]" /></div>
-                <div><p className="sheet-label">Referência visual</p><Field value={brief.referencia || ""} onCommit={(x) => saveBrief("referencia", x)} placeholder="Um vídeo, um perfil ou uma estética" className="text-[13.5px]" /></div>
+                <div><p className="sheet-label">Objetivo</p><Field value={brief.objetivo || ""} onCommit={(x) => saveBrief("objetivo", x)} placeholder="O que a pessoa precisa sentir, entender ou fazer" className="text-[0.8438rem]" /></div>
+                <div><p className="sheet-label">Tom e sensação</p><Field value={brief.tom || ""} onCommit={(x) => saveBrief("tom", x)} placeholder="Ex.: papo próximo, sem cara de anúncio" className="text-[0.8438rem]" /></div>
+                <div><p className="sheet-label">Referência visual</p><Field value={brief.referencia || ""} onCommit={(x) => saveBrief("referencia", x)} placeholder="Um vídeo, um perfil ou uma estética" className="text-[0.8438rem]" /></div>
               </div>
             </div>
           </Sec>
 
           {/* 02 decupagem técnica: fala × direção × B-roll */}
           <Sec n={2} title="Decupagem técnica" aside="fala, direção e B-roll, plano a plano" chip={chip} bf={bf} className="print:break-before-page print:mt-0">
-            <div className="rounded-[6px] border-[1.5px] border-[#141416] overflow-hidden sheet-ink">
-              <div className={`hidden md:grid print:grid ${GRID} font-mono text-[9px] uppercase tracking-[.16em]`} style={{ background: brand.dark, color: "#fafaf7" }}>
+            <div className="rounded-[0.375rem] border-[1.5px] border-[#141416] overflow-hidden sheet-ink">
+              <div className={`hidden md:grid print:grid ${GRID} font-mono text-[0.5625rem] uppercase tracking-[.16em]`} style={{ background: brand.dark, color: "#fafaf7" }}>
                 <span className="px-2 py-2">Plano</span>
                 <span className="px-3 py-2 border-l border-white/15">Fala · o que dizer</span>
                 <span className="px-3 py-2 border-l border-white/15">Direção · como gravar</span>
@@ -377,22 +377,22 @@ export default function ScriptSheet({ item, accountName, clientName, statusName,
                   <div key={x.id} className="roteiro-row">
                     {firstOf[i] && (
                       <div className="flex items-center gap-2.5 px-3 py-1.5 border-t border-[#141416] first:border-t-0" style={{ background: col.bg }}>
-                        <span className="text-[13px] font-extrabold tracking-tight" style={{ ...bf, color: col.ink }}>Cena {nums[i].split(".")[0].padStart(2, "0")}</span>
+                        <span className="text-[0.8125rem] font-extrabold tracking-tight" style={{ ...bf, color: col.ink }}>Cena {nums[i].split(".")[0].padStart(2, "0")}</span>
                         <span className="w-1 h-1 rounded-full" style={{ background: col.ink }} />
-                        <span className="font-mono text-[9.5px] font-bold uppercase tracking-[.18em]" style={{ color: col.ink }}>{et || "Sem etapa"}</span>
+                        <span className="font-mono text-[0.5938rem] font-bold uppercase tracking-[.18em]" style={{ color: col.ink }}>{et || "Sem etapa"}</span>
                       </div>
                     )}
                     <div className={`grid ${GRID_M} ${GRID_MD} ${GRID_PRINT} border-t border-[#d4d4ce] ${x.done ? "bg-[color-mix(in_srgb,var(--color-mint)_10%,#fafaf7)] print:bg-transparent" : ""}`} style={{ boxShadow: `inset 3px 0 0 ${col.c}` }}>
                       <div className="pl-2.5 pr-1 py-3 row-span-3 md:row-span-1 print:row-span-1">
-                        <p className="text-[17px] font-extrabold leading-none tracking-tight" style={bf}>{nums[i]}</p>
-                        <p className="font-mono text-[8.5px] text-[#6b6f74] mt-1.5 leading-tight tabular-nums">{tempo ? tempo : tcs[i]}</p>
+                        <p className="text-[1.0625rem] font-extrabold leading-none tracking-tight" style={bf}>{nums[i]}</p>
+                        <p className="font-mono text-[0.5312rem] text-[#6b6f74] mt-1.5 leading-tight tabular-nums">{tempo ? tempo : tcs[i]}</p>
                       </div>
                       {/* fala: só o que se diz (o teleprompter lê esta coluna) */}
                       <div className={`${cell} col-start-2 row-start-1 pt-3`}>
                         <p className="sheet-tag md:hidden print:hidden">Fala</p>
-                        <Field value={x.line || ""} onCommit={(t) => patchShot(x.id, { line: t || null })} placeholder="Sem fala · só imagem" className="text-[15px] font-medium leading-relaxed" />
+                        <Field value={x.line || ""} onCommit={(t) => patchShot(x.id, { line: t || null })} placeholder="Sem fala · só imagem" className="text-[0.9375rem] font-medium leading-relaxed" />
                         <div className="roteiro-noprint flex items-center gap-1 mt-2 text-[#9a9c9f]">
-                          <select value={et} onChange={(e) => patchShot(x.id, { part: tempo ? `${e.target.value} · ${tempo}` : e.target.value })} className="bg-transparent font-mono text-[9px] uppercase tracking-[.12em] text-[#6b6f74] outline-none cursor-pointer">
+                          <select value={et} onChange={(e) => patchShot(x.id, { part: tempo ? `${e.target.value} · ${tempo}` : e.target.value })} className="bg-transparent font-mono text-[0.5625rem] uppercase tracking-[.12em] text-[#6b6f74] outline-none cursor-pointer">
                             {[...new Set([...PARTS, et].filter(Boolean))].map((o) => <option key={o} value={o}>{o}</option>)}
                           </select>
                           <span className="flex-1" />
@@ -402,30 +402,30 @@ export default function ScriptSheet({ item, accountName, clientName, statusName,
                         </div>
                       </div>
                       {/* direção: plano, câmera e estilo da cena, junto da fala */}
-                      <div className={`${cell} col-start-2 row-start-2 pt-2.5 md:bg-transparent text-[13px] leading-snug`}>
+                      <div className={`${cell} col-start-2 row-start-2 pt-2.5 md:bg-transparent text-[0.8125rem] leading-snug`}>
                         <p className="sheet-tag md:hidden print:hidden">Direção</p>
                         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                          <span className="flex items-center gap-1.5 min-w-0"><Pill s={sp?.s} /><Field value={x.framing || ""} onCommit={(t) => patchShot(x.id, { framing: t || null })} placeholder="Plano" list="rt-framings" className="text-[12px] text-[#4a4d52] !w-[112px]" /></span>
-                          <span className="flex items-center gap-1.5 min-w-0"><Pill s={sm?.s} /><Field value={x.movement || ""} onCommit={(t) => patchShot(x.id, { movement: t || null })} placeholder="Câmera" list="rt-moves" className="text-[12px] text-[#4a4d52] !w-[112px]" /></span>
+                          <span className="flex items-center gap-1.5 min-w-0"><Pill s={sp?.s} /><Field value={x.framing || ""} onCommit={(t) => patchShot(x.id, { framing: t || null })} placeholder="Plano" list="rt-framings" className="text-[0.75rem] text-[#4a4d52] !w-[7rem]" /></span>
+                          <span className="flex items-center gap-1.5 min-w-0"><Pill s={sm?.s} /><Field value={x.movement || ""} onCommit={(t) => patchShot(x.id, { movement: t || null })} placeholder="Câmera" list="rt-moves" className="text-[0.75rem] text-[#4a4d52] !w-[7rem]" /></span>
                         </div>
                         <Field value={x.description || ""} onCommit={(t) => patchShot(x.id, { description: t || "Plano" })} placeholder="Estilo da cena: ação, lugar, tom" className="mt-1.5 text-[#33363a]" />
                       </div>
                       {/* B-roll: imagem de apoio gravada à parte */}
-                      <div className={`${cell} col-start-2 row-start-3 pt-2.5 pb-3 text-[13px] leading-snug`}>
+                      <div className={`${cell} col-start-2 row-start-3 pt-2.5 pb-3 text-[0.8125rem] leading-snug`}>
                         <p className="sheet-tag md:hidden print:hidden">B-roll</p>
                         {x.broll || broll === x.id ? (
-                          <div className="rounded-[4px] border border-dashed border-[#d9b45a] bg-[#fdf6e3] px-2 py-1.5 print:bg-transparent">
-                            <Field value={x.broll || ""} onCommit={(t) => { setBroll(null); patchShot(x.id, { broll: t || null }); }} placeholder="O que gravar de apoio, sem fala" className="text-[12.5px] text-[#5c4300]" />
+                          <div className="rounded-[0.25rem] border border-dashed border-[#d9b45a] bg-[#fdf6e3] px-2 py-1.5 print:bg-transparent">
+                            <Field value={x.broll || ""} onCommit={(t) => { setBroll(null); patchShot(x.id, { broll: t || null }); }} placeholder="O que gravar de apoio, sem fala" className="text-[0.7812rem] text-[#5c4300]" />
                           </div>
                         ) : (
                           <>
-                            <button onClick={() => setBroll(x.id)} className="roteiro-noprint text-[11px] text-[#9a9c9f] hover:text-[#141416]">+ B-roll</button>
+                            <button onClick={() => setBroll(x.id)} className="roteiro-noprint text-[0.6875rem] text-[#9a9c9f] hover:text-[#141416]">+ B-roll</button>
                             <span className="hidden print:inline text-[#b3b4b0]">—</span>
                           </>
                         )}
                       </div>
                       <div className="py-3 md:border-l print:border-l border-[#e3e3dd] flex justify-center col-start-3 row-start-1 md:col-start-auto md:row-start-auto print:col-start-auto print:row-start-auto">
-                        <button onClick={() => patchShot(x.id, { done: !x.done })} className={`w-[17px] h-[17px] rounded-[4px] border-[1.5px] grid place-items-center text-[10px] font-bold ${x.done ? "bg-[#141416] border-[#141416] text-[var(--color-mint)] print:bg-transparent print:text-[#141416]" : "border-[#9a9c9f]"}`} aria-label="Gravado" title="Gravado">{x.done ? "✓" : ""}</button>
+                        <button onClick={() => patchShot(x.id, { done: !x.done })} className={`w-[1.0625rem] h-[1.0625rem] rounded-[0.25rem] border-[1.5px] grid place-items-center text-[0.625rem] font-bold ${x.done ? "bg-[#141416] border-[#141416] text-[var(--color-mint)] print:bg-transparent print:text-[#141416]" : "border-[#9a9c9f]"}`} aria-label="Gravado" title="Gravado">{x.done ? "✓" : ""}</button>
                       </div>
                     </div>
                   </div>
@@ -433,7 +433,7 @@ export default function ScriptSheet({ item, accountName, clientName, statusName,
               })}
             </div>
             {(usedPl.length > 0 || usedMv.length > 0) && (
-              <p className="mt-2.5 text-[10.5px] leading-relaxed text-[#6b6f74]">
+              <p className="mt-2.5 text-[0.6562rem] leading-relaxed text-[#6b6f74]">
                 {[...usedPl, ...usedMv].map((u, j) => <span key={u.s} className="whitespace-nowrap">{j > 0 && <span className="mx-1.5 text-[#c9c9c3]">·</span>}<b className="font-mono font-bold text-[#141416]">{u.s}</b> {u.d}</span>)}
               </p>
             )}
@@ -441,7 +441,7 @@ export default function ScriptSheet({ item, accountName, clientName, statusName,
               <div className="roteiro-noprint flex flex-wrap gap-2 mt-3">
                 <button onClick={addShot} className="sheet-btn">+ Adicionar plano</button>
                 {body.trim() && <button onClick={rebuild} className="sheet-btn">{armed ? "Confirmar: remontar tabela" : "Remontar a partir do roteiro"}</button>}
-                <details className="w-full mt-1 rounded-[10px] border border-[#e3e3dd] bg-[#f3f3ee]">
+                <details className="w-full mt-1 rounded-[0.625rem] border border-[#e3e3dd] bg-[#f3f3ee]">
                   <summary className="cursor-pointer px-4 py-2.5 text-xs font-semibold text-[#4a4d52]">Texto completo do roteiro</summary>
                   {editText == null ? (
                     <>
@@ -450,7 +450,7 @@ export default function ScriptSheet({ item, accountName, clientName, statusName,
                     </>
                   ) : (
                     <div className="p-3">
-                      <textarea className="w-full min-h-[280px] bg-white border border-[#dcdcd6] rounded-[8px] p-3 font-mono text-xs leading-relaxed text-[#141416] outline-none focus:border-[#141416]" value={editText} onChange={(e) => setEditText(e.target.value)} />
+                      <textarea className="w-full min-h-[17.5rem] bg-white border border-[#dcdcd6] rounded-[0.5rem] p-3 font-mono text-xs leading-relaxed text-[#141416] outline-none focus:border-[#141416]" value={editText} onChange={(e) => setEditText(e.target.value)} />
                       <div className="flex gap-2 mt-2"><button onClick={saveText} className="sheet-btn sheet-btn-dark">Salvar roteiro</button><button onClick={() => setEditText(null)} className="sheet-btn">Cancelar</button></div>
                     </div>
                   )}
@@ -462,16 +462,16 @@ export default function ScriptSheet({ item, accountName, clientName, statusName,
           {/* 03 B-roll: lista para gravar à parte, de uma vez */}
           {brolls.length > 0 && (
             <Sec n={3} title="B-roll" aside="gravar à parte, sem fala" chip={chip} bf={bf}>
-              <p className="text-[12.5px] text-[#6b6f74] -mt-1 mb-3">Imagens de apoio que cobrem a fala na edição. Grave em sequência, depois das falas ou quando a luz estiver boa.</p>
-              <ol className="border-[1.5px] border-[#141416] rounded-[6px] overflow-hidden sheet-ink">
+              <p className="text-[0.7812rem] text-[#6b6f74] -mt-1 mb-3">Imagens de apoio que cobrem a fala na edição. Grave em sequência, depois das falas ou quando a luz estiver boa.</p>
+              <ol className="border-[1.5px] border-[#141416] rounded-[0.375rem] overflow-hidden sheet-ink">
                 {brolls.map(({ x, n }, j) => {
                   const ok = !!brollOk[x.id];
                   return (
-                    <li key={x.id} className={`grid grid-cols-[48px_minmax(0,1fr)_30px] items-start ${j ? "border-t border-[#e3e3dd]" : ""} ${ok ? "bg-[#fdf6e3] print:bg-transparent" : ""}`}>
-                      <span className="pl-3 py-2.5 text-[14px] font-extrabold tracking-tight" style={bf}>{n}</span>
-                      <span className={`py-2.5 pr-2 text-[13.5px] leading-snug ${ok ? "line-through text-[#8a8f94] print:no-underline print:text-[#141416]" : ""}`}>{x.broll}</span>
+                    <li key={x.id} className={`grid grid-cols-[3rem_minmax(0,1fr)_30px] items-start ${j ? "border-t border-[#e3e3dd]" : ""} ${ok ? "bg-[#fdf6e3] print:bg-transparent" : ""}`}>
+                      <span className="pl-3 py-2.5 text-[0.875rem] font-extrabold tracking-tight" style={bf}>{n}</span>
+                      <span className={`py-2.5 pr-2 text-[0.8438rem] leading-snug ${ok ? "line-through text-[#8a8f94] print:no-underline print:text-[#141416]" : ""}`}>{x.broll}</span>
                       <span className="py-2.5 flex justify-center">
-                        <button onClick={() => toggleBroll(x.id)} className={`w-[17px] h-[17px] rounded-[4px] border-[1.5px] grid place-items-center text-[10px] font-bold ${ok ? "bg-[#141416] border-[#141416] text-[#f0b429] print:bg-transparent print:text-[#141416]" : "border-[#9a9c9f]"}`} aria-label="B-roll gravado" title="Gravado">{ok ? "✓" : ""}</button>
+                        <button onClick={() => toggleBroll(x.id)} className={`w-[1.0625rem] h-[1.0625rem] rounded-[0.25rem] border-[1.5px] grid place-items-center text-[0.625rem] font-bold ${ok ? "bg-[#141416] border-[#141416] text-[#f0b429] print:bg-transparent print:text-[#141416]" : "border-[#9a9c9f]"}`} aria-label="B-roll gravado" title="Gravado">{ok ? "✓" : ""}</button>
                       </span>
                     </li>
                   );
@@ -482,7 +482,7 @@ export default function ScriptSheet({ item, accountName, clientName, statusName,
 
           {/* set: ordem do dia */}
           <Sec n={brolls.length ? 4 : 3} title="Set" aside="ordem do dia" chip={chip} bf={bf}>
-            <div className="grid grid-cols-2 sm:grid-cols-4 print:grid-cols-4 border-[1.5px] border-[#141416] rounded-[6px] overflow-hidden">
+            <div className="grid grid-cols-2 sm:grid-cols-4 print:grid-cols-4 border-[1.5px] border-[#141416] rounded-[0.375rem] overflow-hidden">
               {([
                 ["Data", shoot ? fmtDate(shoot.date) : fmtDate(item.record_date) || "a definir"],
                 ["Chamada", shoot?.call_time ? String(shoot.call_time).slice(0, 5) : "—"],
@@ -490,8 +490,8 @@ export default function ScriptSheet({ item, accountName, clientName, statusName,
                 ["Equipe", Array.isArray(shoot?.team) && shoot.team.length ? shoot.team.map((t: any) => t.name).filter(Boolean).join(", ") || `${shoot.team.length} pessoas` : "—"],
               ] as const).map(([l, val], i) => (
                 <div key={l} className={`px-3 py-2.5 border-[#141416]/15 ${i % 2 ? "" : "border-r"} sm:border-r print:border-r ${i === 3 ? "sm:border-r-0 print:border-r-0" : ""} ${i < 2 ? "border-b sm:border-b-0 print:border-b-0" : ""}`}>
-                  <p className="font-mono text-[8.5px] uppercase tracking-[.18em] text-[#8a8f94]">{l}</p>
-                  <p className="text-[13px] font-semibold mt-1 truncate">{val}</p>
+                  <p className="font-mono text-[0.5312rem] uppercase tracking-[.18em] text-[#8a8f94]">{l}</p>
+                  <p className="text-[0.8125rem] font-semibold mt-1 truncate">{val}</p>
                 </div>
               ))}
             </div>
@@ -504,7 +504,7 @@ export default function ScriptSheet({ item, accountName, clientName, statusName,
               {BRIEF.map(([key, l, ph], i) => (
                 <div key={key} className={`py-3 border-b border-[#d4d4ce] ${i % 2 === 0 ? "sm:pr-4 sm:border-r print:pr-4 print:border-r" : "sm:pl-4 print:pl-4"}`}>
                   <p className="sheet-label">{l}</p>
-                  <Field value={brief[key] || ""} onCommit={(x) => saveBrief(key, x)} placeholder={ph} className="text-[13.5px]" />
+                  <Field value={brief[key] || ""} onCommit={(x) => saveBrief(key, x)} placeholder={ph} className="text-[0.8438rem]" />
                 </div>
               ))}
             </div>
@@ -512,8 +512,8 @@ export default function ScriptSheet({ item, accountName, clientName, statusName,
             {dicas.length > 0 && (
               <div className="mt-5">
                 <p className="sheet-label">Notas de direção</p>
-                <ol className="mt-1.5 space-y-1.5 text-[13px] leading-relaxed">
-                  {dicas.map((d, j) => <li key={j} className="grid grid-cols-[22px_1fr] gap-1"><span className="font-mono text-[10px] text-[#8a8f94] pt-[3px]">{String(j + 1).padStart(2, "0")}</span><span>{d.replace(/\*\*/g, "")}</span></li>)}
+                <ol className="mt-1.5 space-y-1.5 text-[0.8125rem] leading-relaxed">
+                  {dicas.map((d, j) => <li key={j} className="grid grid-cols-[1.375rem_1fr] gap-1"><span className="font-mono text-[0.625rem] text-[#8a8f94] pt-[0.1875rem]">{String(j + 1).padStart(2, "0")}</span><span>{d.replace(/\*\*/g, "")}</span></li>)}
                 </ol>
               </div>
             )}
@@ -522,11 +522,11 @@ export default function ScriptSheet({ item, accountName, clientName, statusName,
           {/* aprovação */}
           <div className="grid grid-cols-2 gap-8 mt-14 break-inside-avoid">
             {["Direção", `Aprovação · ${clientName || brand.name}`].map((l) => (
-              <div key={l}><div className="h-8 border-b border-[#141416]" /><p className="font-mono text-[9px] uppercase tracking-[.16em] text-[#6b6f74] mt-1.5">{l}</p></div>
+              <div key={l}><div className="h-8 border-b border-[#141416]" /><p className="font-mono text-[0.5625rem] uppercase tracking-[.16em] text-[#6b6f74] mt-1.5">{l}</p></div>
             ))}
           </div>
 
-          <footer className="mt-8 pt-3 border-t border-[#dcdcd6] flex justify-between gap-4 font-mono text-[9px] uppercase tracking-[.16em] text-[#8a8f94]">
+          <footer className="mt-8 pt-3 border-t border-[#dcdcd6] flex justify-between gap-4 font-mono text-[0.5625rem] uppercase tracking-[.16em] text-[#8a8f94]">
             <span className="truncate">{brand.name} · roteiro técnico · {item.title}</span>
             <span className="shrink-0">VINCIT HUB</span>
           </footer>
@@ -544,10 +544,10 @@ function Sec({ n, title, aside, chip, bf, className = "", children }: { n: numbe
   return (
     <section id={`rt-${n}`} className={`mt-11 scroll-mt-20 ${className}`}>
       <div className="flex items-center gap-3 mb-4">
-        <span className="text-[12px] font-extrabold px-1.5 py-0.5 rounded-[4px] sheet-ink leading-none" style={{ ...chip, ...bf }}>0{n}</span>
-        <h2 className="text-[21px] sm:text-[24px] font-extrabold tracking-tight leading-none" style={bf}>{title}</h2>
+        <span className="text-[0.75rem] font-extrabold px-1.5 py-0.5 rounded-[0.25rem] sheet-ink leading-none" style={{ ...chip, ...bf }}>0{n}</span>
+        <h2 className="text-[1.3125rem] sm:text-[1.5rem] font-extrabold tracking-tight leading-none" style={bf}>{title}</h2>
         <span className="flex-1 h-px bg-[#141416] translate-y-1" />
-        {aside && <span className="hidden sm:block font-mono text-[9px] uppercase tracking-[.16em] text-[#8a8f94]">{aside}</span>}
+        {aside && <span className="hidden sm:block font-mono text-[0.5625rem] uppercase tracking-[.16em] text-[#8a8f94]">{aside}</span>}
       </div>
       {children}
     </section>
@@ -556,7 +556,7 @@ function Sec({ n, title, aside, chip, bf, className = "", children }: { n: numbe
 
 /** sigla de plano ou movimento, como na linguagem de set */
 function Pill({ s }: { s?: string }) {
-  return <span className={`font-mono text-[9px] font-bold tracking-[.06em] px-1.5 py-[2px] rounded-[3px] shrink-0 sheet-ink ${s ? "bg-[#141416] text-[#fafaf7]" : "border border-dashed border-[#c9c9c3] text-[#b3b4b0]"}`}>{s || "—"}</span>;
+  return <span className={`font-mono text-[0.5625rem] font-bold tracking-[.06em] px-1.5 py-[2px] rounded-[0.1875rem] shrink-0 sheet-ink ${s ? "bg-[#141416] text-[#fafaf7]" : "border border-dashed border-[#c9c9c3] text-[#b3b4b0]"}`}>{s || "—"}</span>;
 }
 
 /** campo da folha: parece texto impresso, vira campo ao tocar; salva ao sair */

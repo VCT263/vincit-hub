@@ -92,7 +92,7 @@ export default function ActionDrawer({ action, store, onClose, onChange, onDelet
         </div>
 
         <div className="rounded-xl border border-line p-4">
-          <p className="font-mono text-[10px] uppercase tracking-widest text-mint mb-3">A frase da ação</p>
+          <p className="font-mono text-[0.625rem] uppercase tracking-widest text-mint mb-3">A frase da ação</p>
           <div className="grid md:grid-cols-2 gap-3 text-sm">
             {([["do_what", "Vou fazer", "Ex.: um evento de pré-venda do alto verão"], ["because", "porque", "Ex.: preciso girar a coleção antes de janeiro"], ["offering", "oferecendo", "Ex.: brinde acima de R$ 500"], ["audience", "para", "Ex.: as 50 melhores clientes"], ["aiming", "mirando", "Ex.: R$ 30 mil em 3 dias"]] as [keyof EcAction, string, string][]).map(([k, l, ph]) => (
               <div key={k} className={k === "aiming" ? "md:col-span-2" : ""}><label className="label">{l}</label><input className="input" defaultValue={(a[k] as string) || ""} placeholder={ph} onBlur={(e) => field(k, e.target.value)} /></div>
@@ -124,8 +124,8 @@ export default function ActionDrawer({ action, store, onClose, onChange, onDelet
         </div>
 
         <div className="rounded-xl border border-line p-4">
-          <p className="font-mono text-[10px] uppercase tracking-widest text-fog mb-3">Vitrine e atendimento</p>
-          <div className="grid md:grid-cols-[140px_1fr] gap-3">
+          <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog mb-3">Vitrine e atendimento</p>
+          <div className="grid md:grid-cols-[8.75rem_1fr] gap-3">
             <div><label className="label">Vitrine muda em</label><input type="date" className="input" defaultValue={a.vm_date || ""} onBlur={(e) => field("vm_date", e.target.value, "date")} /></div>
             <div><label className="label">O que vai nela</label><input className="input" defaultValue={a.vm_window || ""} onBlur={(e) => field("vm_window", e.target.value)} /></div>
             <div className="md:col-span-2 grid md:grid-cols-2 gap-3">
@@ -137,7 +137,7 @@ export default function ActionDrawer({ action, store, onClose, onChange, onDelet
 
         <div className="rounded-xl border border-line p-4">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <p className="font-mono text-[10px] uppercase tracking-widest text-mint">Campanha e conteúdo</p>
+            <p className="font-mono text-[0.625rem] uppercase tracking-widest text-mint">Campanha e conteúdo</p>
             <div className="flex flex-wrap gap-2">
               {c?.pauta?.length > 0 && <button onClick={sendToBoard} disabled={busy} className="btn btn-mint btn-sm"><I.board className="w-4 h-4" />{c.sent_at ? "Enviar de novo ao Quadro" : "Enviar pauta ao Quadro"}</button>}
             </div>
@@ -148,7 +148,7 @@ export default function ActionDrawer({ action, store, onClose, onChange, onDelet
               {c.conceito && <div><p className="font-display font-bold text-lg">{c.conceito}</p>{c.mensagem && <p className="text-fog mt-1">{c.mensagem}</p>}</div>}
               {c.fases?.length > 0 && (
                 <div className="grid md:grid-cols-3 gap-2">{c.fases.map((f: any, i: number) => (
-                  <div key={i} className="rounded-lg bg-panel2 p-3"><p className="text-xs font-bold uppercase">{f.fase}</p><p className="text-[11px] text-fog">{f.periodo}</p><p className="mt-1">{f.objetivo}</p></div>
+                  <div key={i} className="rounded-lg bg-panel2 p-3"><p className="text-xs font-bold uppercase">{f.fase}</p><p className="text-[0.6875rem] text-fog">{f.periodo}</p><p className="mt-1">{f.objetivo}</p></div>
                 ))}</div>
               )}
               {c.pauta?.length > 0 && (
@@ -156,7 +156,7 @@ export default function ActionDrawer({ action, store, onClose, onChange, onDelet
                   <p className="text-xs text-fog mb-1.5">Pauta ({c.pauta.length}){c.sent_at ? ` · enviada ao Quadro em ${new Date(c.sent_at).toLocaleDateString("pt-BR")}` : ""}</p>
                   <div className="divide-y divide-line">{c.pauta.map((p: any, i: number) => (
                     <div key={i} className="py-2 flex gap-3">
-                      <span className="font-mono text-[11px] text-fog w-12 shrink-0">{fmtDay(p.data)}</span>
+                      <span className="font-mono text-[0.6875rem] text-fog w-12 shrink-0">{fmtDay(p.data)}</span>
                       <div className="min-w-0"><p className="font-semibold">{p.titulo}</p><p className="text-xs text-fog">{[p.fase, p.canal, p.formato].filter(Boolean).join(" · ")}</p>{p.gancho && <p className="text-xs mt-0.5">“{p.gancho}”</p>}</div>
                     </div>
                   ))}</div>
@@ -164,7 +164,7 @@ export default function ActionDrawer({ action, store, onClose, onChange, onDelet
               )}
               {c.whatsapp?.length > 0 && (
                 <div><p className="text-xs text-fog mb-1.5">WhatsApp</p>{c.whatsapp.map((w: any, i: number) => (
-                  <div key={i} className="rounded-lg bg-panel2 p-3 mb-2"><p className="text-[11px] text-fog uppercase">{w.para} · {w.quando}</p><p className="mt-1 whitespace-pre-wrap">{w.mensagem}</p></div>
+                  <div key={i} className="rounded-lg bg-panel2 p-3 mb-2"><p className="text-[0.6875rem] text-fog uppercase">{w.para} · {w.quando}</p><p className="mt-1 whitespace-pre-wrap">{w.mensagem}</p></div>
                 ))}</div>
               )}
               {c.vitrine && <p><span className="text-fog">Vitrine:</span> {c.vitrine}</p>}
@@ -173,9 +173,9 @@ export default function ActionDrawer({ action, store, onClose, onChange, onDelet
           )}
         </div>
 
-        <div className="grid md:grid-cols-[180px_1fr] gap-3">
-          <div><label className="label">Resultado (R$)</label><input inputMode="decimal" className="input" defaultValue={a.result ?? ""} onBlur={(e) => field("result", e.target.value, "money")} />{a.result && a.goal ? <p className="text-[11px] text-fog mt-1">{Math.round((Number(a.result) / Number(a.goal)) * 100)}% da meta de {brl(a.goal)}</p> : null}</div>
-          <div><label className="label">O que repetir e o que mudar</label><textarea className="input !min-h-[70px]" defaultValue={a.notes || ""} onBlur={(e) => field("notes", e.target.value)} /></div>
+        <div className="grid md:grid-cols-[11.25rem_1fr] gap-3">
+          <div><label className="label">Resultado (R$)</label><input inputMode="decimal" className="input" defaultValue={a.result ?? ""} onBlur={(e) => field("result", e.target.value, "money")} />{a.result && a.goal ? <p className="text-[0.6875rem] text-fog mt-1">{Math.round((Number(a.result) / Number(a.goal)) * 100)}% da meta de {brl(a.goal)}</p> : null}</div>
+          <div><label className="label">O que repetir e o que mudar</label><textarea className="input !min-h-[4.375rem]" defaultValue={a.notes || ""} onBlur={(e) => field("notes", e.target.value)} /></div>
         </div>
 
         {msg && <p className="text-sm text-mint">{msg}</p>}

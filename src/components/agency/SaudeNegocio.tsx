@@ -11,23 +11,23 @@ export default function SaudeNegocio({ s, saldo }: { s: ReturnType<typeof saude>
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div className="card p-4">
           <p className="text-xs text-fog">Receita em 12 meses</p>
-          <p className="font-display text-[26px] md:text-3xl font-extrabold tracking-tight mt-1"><Dinheiro v={r.receita} semCentavos /></p>
-          <p className="valor text-[11px] text-fog mt-1">média de {brlShort(s.media)} por mês{s.mrr ? ` · contratos ${brlShort(s.mrr)}/mês` : ""}</p>
+          <p className="font-display text-[1.625rem] md:text-3xl font-extrabold tracking-tight mt-1"><Dinheiro v={r.receita} semCentavos /></p>
+          <p className="valor text-[0.6875rem] text-fog mt-1">média de {brlShort(s.media)} por mês{s.mrr ? ` · contratos ${brlShort(s.mrr)}/mês` : ""}</p>
         </div>
         <div className="card p-4">
           <p className="text-xs text-fog flex items-center gap-1.5"><Ponto ok={s.maior ? s.maior.pct < 50 : null} />Maior cliente</p>
-          <p className="font-display text-[26px] md:text-3xl font-extrabold tracking-tight mt-1">{s.maior ? <Pct v={s.maior.pct} /> : "–"}</p>
-          <p className="valor text-[11px] text-fog mt-1 truncate">{s.maior ? `da receita vem de ${s.maior.nome}` : "sem recebimentos"}</p>
+          <p className="font-display text-[1.625rem] md:text-3xl font-extrabold tracking-tight mt-1">{s.maior ? <Pct v={s.maior.pct} /> : "–"}</p>
+          <p className="valor text-[0.6875rem] text-fog mt-1 truncate">{s.maior ? `da receita vem de ${s.maior.nome}` : "sem recebimentos"}</p>
         </div>
         <div className="card p-4">
           <p className="text-xs text-fog flex items-center gap-1.5"><Ponto ok={r.receita ? pct(r.saida.lucro) >= aloc.lucro : null} />Ficou na empresa</p>
-          <p className="font-display text-[26px] md:text-3xl font-extrabold tracking-tight mt-1"><Pct v={pct(r.saida.lucro)} /></p>
-          <p className="valor text-[11px] text-fog mt-1">alvo {aloc.lucro}% · {brlShort(r.saida.lucro)} em 12 meses</p>
+          <p className="font-display text-[1.625rem] md:text-3xl font-extrabold tracking-tight mt-1"><Pct v={pct(r.saida.lucro)} /></p>
+          <p className="valor text-[0.6875rem] text-fog mt-1">alvo {aloc.lucro}% · {brlShort(r.saida.lucro)} em 12 meses</p>
         </div>
         <div className="card p-4">
           <p className="text-xs text-fog flex items-center gap-1.5"><Ponto ok={s.mesesCaixa === null ? null : s.mesesCaixa >= 3} />Meses de caixa</p>
-          <p className="font-display text-[26px] md:text-3xl font-extrabold tracking-tight mt-1 valor tabular-nums">{s.mesesCaixa === null ? "–" : s.mesesCaixa.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}</p>
-          <p className="valor text-[11px] text-fog mt-1">saldo {brlShort(saldo)} ÷ custo de {brlShort(s.custoMes)}/mês · alvo 3</p>
+          <p className="font-display text-[1.625rem] md:text-3xl font-extrabold tracking-tight mt-1 valor tabular-nums">{s.mesesCaixa === null ? "–" : s.mesesCaixa.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}</p>
+          <p className="valor text-[0.6875rem] text-fog mt-1">saldo {brlShort(saldo)} ÷ custo de {brlShort(s.custoMes)}/mês · alvo 3</p>
         </div>
       </div>
 
@@ -40,8 +40,8 @@ export default function SaudeNegocio({ s, saldo }: { s: ReturnType<typeof saude>
               <span className="w-2 h-2 rounded-full shrink-0" style={{ background: a.c }} />
               <span className="flex-1 truncate">{a.l}</span>
               <span className={`tabular-nums text-xs ${ruim ? "text-danger" : "text-paper"}`}>{Math.round(real)}%</span>
-              <span className="tabular-nums text-[11px] text-fog w-14 text-right">alvo {alvo}%</span>
-              <span className="tabular-nums text-[11px] text-fog w-16 text-right hidden sm:block">{brlShort(r.saida[a.k])}</span>
+              <span className="tabular-nums text-[0.6875rem] text-fog w-14 text-right">alvo {alvo}%</span>
+              <span className="tabular-nums text-[0.6875rem] text-fog w-16 text-right hidden sm:block">{brlShort(r.saida[a.k])}</span>
             </li>
           ); })}</ul>
         </div>

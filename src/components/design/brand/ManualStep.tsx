@@ -84,14 +84,14 @@ export default function ManualStep({ d, id, set }: StepProps) {
               <button onClick={printAll} className="btn btn-ghost btn-sm"><I.download className="w-3.5 h-3.5" />Salvar PDF</button>
             </div>
             <div className="grid grid-cols-[4.5rem_1fr] items-center gap-x-2 gap-y-2">
-              <span className="text-[11px] text-fog">Formato</span>
+              <span className="text-[0.6875rem] text-fog">Formato</span>
               <div className="flex flex-wrap gap-1.5">{(Object.keys(FORMATS) as Format[]).map((k) => <button key={k} onClick={() => { setFormat(k); set({ deck_format: k }); }} className={`chip !px-3 !py-1 ${format === k ? "chip-mint" : ""}`} title={FORMATS[k].l}>{k}</button>)}</div>
-              <span className="text-[11px] text-fog">Estilo</span>
+              <span className="text-[0.6875rem] text-fog">Estilo</span>
               <div className="flex flex-wrap gap-1.5">{(Object.keys(STYLES) as DeckStyle[]).map((k) => <button key={k} onClick={() => set({ deck_style: k })} className={`chip !px-3 !py-1 ${styleFor(d) === k ? "chip-mint" : ""}`} title={STYLES[k].d}>{STYLES[k].l}</button>)}</div>
             </div>
             <PaginasStatus id={id} d={dd} set={set} x={x} slides={slides} format={format} mockups={mockups} />
-            <p className="text-[11px] text-fog leading-relaxed">{slides.length} slides · {STYLES[styleFor(d)].l}{d.deck_style ? "" : " (pelo nicho)"}: {STYLES[styleFor(d)].d}</p>
-            <details className="text-[11px] text-fog">
+            <p className="text-[0.6875rem] text-fog leading-relaxed">{slides.length} slides · {STYLES[styleFor(d)].l}{d.deck_style ? "" : " (pelo nicho)"}: {STYLES[styleFor(d)].d}</p>
+            <details className="text-[0.6875rem] text-fog">
               <summary className="cursor-pointer select-none hover:text-paper">Como salvar o PDF</summary>
               <p className="mt-1 leading-relaxed">Na janela de impressão, escolha &quot;Salvar como PDF&quot; e ative &quot;Gráficos de fundo&quot;; o tamanho da página já vem certo. Para apresentar a partir de um slide, toque nele na lista abaixo.</p>
             </details>
@@ -100,7 +100,7 @@ export default function ManualStep({ d, id, set }: StepProps) {
           <section className="space-y-3 md:border-l md:border-line md:pl-5 border-t border-line pt-4 md:border-t-0 md:pt-0">
             <Eyebrow>Vídeo da marca</Eyebrow>
             <div className="flex flex-wrap items-center gap-2"><VideoControls x={x} slides={slides} name={name} d={d} /></div>
-            <p className="text-[11px] text-fog leading-relaxed">A mesma apresentação em movimento, com a vinheta de abertura. Curto para redes, completo para o cliente.</p>
+            <p className="text-[0.6875rem] text-fog leading-relaxed">A mesma apresentação em movimento, com a vinheta de abertura. Curto para redes, completo para o cliente.</p>
           </section>
 
           <section className="space-y-3 border-t border-line pt-4">
@@ -140,7 +140,7 @@ export default function ManualStep({ d, id, set }: StepProps) {
         <div className="grid sm:grid-cols-2 gap-x-6 gap-y-1.5">{ENTREGAVEIS.map((e) => (
           <label key={e} className="flex items-center gap-2 text-sm cursor-pointer"><input type="checkbox" checked={!!ent.itens?.[e]} onChange={(ev) => setEnt({ itens: { ...(ent.itens || {}), [e]: ev.target.checked } })} />{e}</label>
         ))}</div>
-        <p className="text-[11px] text-fog mt-2">{Object.values(ent.itens || {}).filter(Boolean).length} de {ENTREGAVEIS.length} entregues. Apresente, colete o ok do cliente e só então envie os arquivos.</p>
+        <p className="text-[0.6875rem] text-fog mt-2">{Object.values(ent.itens || {}).filter(Boolean).length} de {ENTREGAVEIS.length} entregues. Apresente, colete o ok do cliente e só então envie os arquivos.</p>
       </div>
 
       {pg && velhas && <p className="card p-3 text-xs text-danger print:hidden">Manual desatualizado: estas páginas são de antes da última mudança nos dados. Abra a Apresentação no computador para regenerar.</p>}
@@ -154,5 +154,5 @@ export default function ManualStep({ d, id, set }: StepProps) {
 }
 
 function Eyebrow({ children }: { children: React.ReactNode }) {
-  return <p className="text-[10px] font-semibold uppercase tracking-[.18em] text-fog">{children}</p>;
+  return <p className="text-[0.625rem] font-semibold uppercase tracking-[.18em] text-fog">{children}</p>;
 }

@@ -31,9 +31,9 @@ export default function PublicProposal() {
   const valid = new Date(created.getTime() + (p.validity_days || 15) * 864e5);
   const expired = !["aceita"].includes(p.status) && valid < new Date();
   const Sec = ({ n, t, children }: any) => (
-    <section className="py-10 border-t border-line grid md:grid-cols-[180px_1fr] gap-4 md:gap-10">
+    <section className="py-10 border-t border-line grid md:grid-cols-[11.25rem_1fr] gap-4 md:gap-10">
       <p className="font-mono text-xs text-mint tracking-widest uppercase pt-1">{n} // {t}</p>
-      <div className="text-[15px] leading-relaxed text-[#d6d7d8] whitespace-pre-wrap">{children}</div>
+      <div className="text-[0.9375rem] leading-relaxed text-[#d6d7d8] whitespace-pre-wrap">{children}</div>
     </section>
   );
   let n = 0; const num = () => String(++n).padStart(2, "0");
@@ -41,7 +41,7 @@ export default function PublicProposal() {
   return (
     <main className="relative z-10 min-h-screen">
       <div className="max-w-4xl mx-auto px-5 md:px-8 py-10 md:py-16">
-        <header className="flex items-center justify-between mb-16"><Logo className="h-7" /><span className="font-mono text-[11px] text-fog">PROPOSTA COMERCIAL</span></header>
+        <header className="flex items-center justify-between mb-16"><Logo className="h-7" /><span className="font-mono text-[0.6875rem] text-fog">PROPOSTA COMERCIAL</span></header>
         <p className="font-mono text-xs text-fog uppercase tracking-widest">Para {p.client_company || p.client || "você"}</p>
         <h1 className="font-display text-4xl md:text-6xl font-extrabold tracking-tight mt-3 leading-[1.02]">{p.title}</h1>
         <p className="text-fog mt-4 text-sm">Emitida em {created.toLocaleDateString("pt-BR")} · válida até {valid.toLocaleDateString("pt-BR")}</p>

@@ -37,7 +37,7 @@ export default function PriceTable() {
           <div className="flex items-center justify-between mb-1"><h2 className="font-display font-bold text-lg">Insumos</h2>{!prices.rows.length && <button onClick={seed} className="btn btn-ghost btn-sm"><I.spark className="w-3.5 h-3.5" />Carregar tabela sugerida</button>}</div>
           <p className="text-xs text-fog mb-4">Peças que compõem os serviços: equipe, equipamentos, pós-produção, deslocamento… Preço = quanto você cobra por unidade; custo = quanto você paga (cachê, aluguel). Monte os pacotes na aba Serviços.</p>
           <div className="overflow-x-auto scroll-thin">
-            <table className="w-full text-sm min-w-[520px]">
+            <table className="w-full text-sm min-w-[32.5rem]">
               <thead><tr className="text-left text-fog text-xs">{["Item", "Categoria", "Unidade", "Preço", "Custo", ""].map((h) => <th key={h} className="pb-2 pr-2 font-normal">{h}</th>)}</tr></thead>
               <tbody>
                 {prices.rows.map((x) => (
@@ -59,7 +59,7 @@ export default function PriceTable() {
             <input type="number" className="input" placeholder="Custo" value={nw.cost} onChange={(e) => setNw({ ...nw, cost: e.target.value })} />
             <button className="btn btn-mint"><I.plus className="w-4 h-4" /></button>
           </form>
-          {!!prices.rows.length && <p className="text-[11px] text-fog mt-3">Valores sugeridos são apenas ponto de partida; ajuste à sua realidade. Média da tabela: {brl(prices.rows.reduce((a, x) => a + Number(x.price), 0) / prices.rows.length)}</p>}
+          {!!prices.rows.length && <p className="text-[0.6875rem] text-fog mt-3">Valores sugeridos são apenas ponto de partida; ajuste à sua realidade. Média da tabela: {brl(prices.rows.reduce((a, x) => a + Number(x.price), 0) / prices.rows.length)}</p>}
         </section>
       </div>
     </>

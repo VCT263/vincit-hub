@@ -71,7 +71,7 @@ export default function PushSettings() {
   return (
     <section id="notificacoes" className="card p-5 space-y-3">
       <div className="flex items-start gap-3">
-        <span className="w-9 h-9 rounded-[10px] bg-panel2 grid place-items-center shrink-0 text-mint"><I.bolt className="w-5 h-5" /></span>
+        <span className="w-9 h-9 rounded-[0.625rem] bg-panel2 grid place-items-center shrink-0 text-mint"><I.bolt className="w-5 h-5" /></span>
         <div>
           <p className="font-display font-bold flex items-center gap-2">App e notificações <Ajuda id="push" /></p>
           <p className="text-xs text-fog">Instale o HUB como app e receba no celular e no Mac os lembretes de tarefa, o que vence hoje, os atrasos e os avisos da semana.</p>

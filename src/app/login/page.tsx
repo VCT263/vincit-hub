@@ -102,7 +102,7 @@ export default function Login() {
     setMsg(err ? { t: err } : { t: "Se houver uma conta com esse e-mail, enviamos o link para redefinir a senha. Use o e-mail mais recente: cada pedido invalida os anteriores.", ok: true });
   }
 
-  const Hint = ({ ok, text }: { ok: boolean; text: string }) => <p className={`text-[11px] mt-1 ${ok ? "text-mint" : "text-danger"}`}>{ok ? "✓ " : ""}{text}</p>;
+  const Hint = ({ ok, text }: { ok: boolean; text: string }) => <p className={`text-[0.6875rem] mt-1 ${ok ? "text-mint" : "text-danger"}`}>{ok ? "✓ " : ""}{text}</p>;
 
   return (
     <main className="relative z-10 min-h-screen grid lg:grid-cols-2">
@@ -148,7 +148,7 @@ export default function Login() {
                     <button type="button" key={k} onClick={() => setPapel(k)} className={`btn btn-sm ${papel === k ? "btn-mint" : "btn-ghost"}`}>{l}</button>
                   ))}
                 </div>
-                <p className="text-[11px] text-fog mt-1.5">{papel === "cliente" ? "Empresa atendida: aprova conteúdo e acompanha o resultado." : papel === "editor" ? "Grava ou edita os conteúdos de um perfil." : "Presta o serviço e cuida dos perfis dos clientes."}</p>
+                <p className="text-[0.6875rem] text-fog mt-1.5">{papel === "cliente" ? "Empresa atendida: aprova conteúdo e acompanha o resultado." : papel === "editor" ? "Grava ou edita os conteúdos de um perfil." : "Presta o serviço e cuida dos perfis dos clientes."}</p>
               </div>
               <div>
                 <label className="label">Empresa ou marca</label>
@@ -162,7 +162,7 @@ export default function Login() {
 
           <label className="label">Senha</label>
           <PasswordInput value={password} onChange={setPassword} placeholder={mode === "in" ? "Sua senha" : "Crie uma senha"} autoComplete={mode === "in" ? "current-password" : "new-password"} min={mode === "in" ? 1 : SENHA_MIN} />
-          {mode === "up" && password && <div className="flex flex-wrap gap-x-3 mt-1.5">{RULES.map(([l, f]) => <span key={l} className={`text-[11px] ${f(password) ? "text-mint" : "text-fog"}`}>{f(password) ? "✓" : "·"} {l}</span>)}</div>}
+          {mode === "up" && password && <div className="flex flex-wrap gap-x-3 mt-1.5">{RULES.map(([l, f]) => <span key={l} className={`text-[0.6875rem] ${f(password) ? "text-mint" : "text-fog"}`}>{f(password) ? "✓" : "·"} {l}</span>)}</div>}
 
           {mode === "up" && (
             <div className="mt-4">

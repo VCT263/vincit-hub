@@ -28,7 +28,7 @@ export default function MetasPerfil({ acc, posts, conta, dias }: { acc: any; pos
     <section className="mb-8">
       <div className="flex items-end justify-between gap-3 mb-3 flex-wrap">
         <div className="min-w-0">
-          <p className="font-mono text-[11px] text-mint tracking-widest uppercase">Metas do perfil</p>
+          <p className="font-mono text-[0.6875rem] text-mint tracking-widest uppercase">Metas do perfil</p>
           <h2 className="font-display text-xl font-bold">O que este perfil precisa bater</h2>
           <p className="text-xs text-fog mt-0.5">{modelo ? REGRAS_MODELO[modelo].nome : "Sem modelo de negócio"} · média dos posts dos últimos {dias} dias</p>
         </div>
@@ -42,7 +42,7 @@ export default function MetasPerfil({ acc, posts, conta, dias }: { acc: any; pos
               <p className="font-display text-3xl font-bold">{m.atual}</p>
               {m.alvo_num != null && <span className={`text-xs font-semibold ${m.bateu ? "text-mint" : m.bateu === false ? "text-danger" : "text-fog"}`}>alvo {m.alvo}{m.bateu ? " · bateu" : m.bateu === false ? " · abaixo" : ""}</span>}
             </div>
-            <p className="text-[11px] text-fog mt-1">{m.alvo_num == null ? <>Sem alvo. <Link href={link} className="underline">Definir no briefing</Link></> : m.origem === "briefing" ? "Alvo do briefing" : "Meta padrão do modelo"}</p>
+            <p className="text-[0.6875rem] text-fog mt-1">{m.alvo_num == null ? <>Sem alvo. <Link href={link} className="underline">Definir no briefing</Link></> : m.origem === "briefing" ? "Alvo do briefing" : "Meta padrão do modelo"}</p>
           </div>
         ))}
       </div>

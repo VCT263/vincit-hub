@@ -102,7 +102,7 @@ export default function BriefingDetalhe() {
 
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 rise">
         <div className="min-w-0">
-          <p className="font-mono text-[11px] text-mint tracking-widest uppercase">Briefing de marca{b.client_name ? ` · ${b.client_name}` : ""}</p>
+          <p className="font-mono text-[0.6875rem] text-mint tracking-widest uppercase">Briefing de marca{b.client_name ? ` · ${b.client_name}` : ""}</p>
           <h1 className="font-display text-3xl md:text-4xl font-extrabold tracking-tight mt-1 truncate">{a.marca_nome || b.title}</h1>
           <p className="text-fog mt-1.5 text-sm">{has ? `Respondido por ${b.respondent || "cliente"} em ${new Date(b.answered_at!).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })} · ${filledCount(a)} de ${totalCount} perguntas` : "Ainda sem resposta. Mande o link para o cliente."}</p>
         </div>
@@ -162,11 +162,11 @@ export default function BriefingDetalhe() {
           <div className="space-y-5">
             {/* leitura rápida: o que não pode ser mal interpretado */}
             <section className="card p-5 rise">
-              <p className="font-mono text-[10px] uppercase tracking-widest text-fog mb-4">Leitura rápida</p>
+              <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog mb-4">Leitura rápida</p>
               {a.nao_quer && (
                 <div className="border-l-2 border-danger pl-4 mb-5">
-                  <p className="text-[11px] uppercase tracking-widest text-danger font-semibold">Não quer de jeito nenhum</p>
-                  <p className="text-[15px] mt-1 whitespace-pre-wrap">{a.nao_quer}</p>
+                  <p className="text-[0.6875rem] uppercase tracking-widest text-danger font-semibold">Não quer de jeito nenhum</p>
+                  <p className="text-[0.9375rem] mt-1 whitespace-pre-wrap">{a.nao_quer}</p>
                 </div>
               )}
               <div className="grid sm:grid-cols-2 gap-5">
@@ -195,7 +195,7 @@ export default function BriefingDetalhe() {
                 <div className="mt-5">
                   <p className="label">Tipos de letra que marcou</p>
                   <div className="flex gap-2 overflow-x-auto scroll-thin pb-1">{(a.letras as string[]).map((k) => { const c = LETRAS.find((x) => x.k === k); if (!c) return null; return (
-                    <div key={k} className="shrink-0 w-40 rounded-xl border border-line bg-paper text-ink p-2.5"><p className="text-xl truncate" style={{ fontFamily: `"${c.ex}"`, fontWeight: c.w || 400 }}>{a.marca_nome || "Marca"}</p><p className="text-[11px] mt-1 opacity-70">{c.l}</p></div>
+                    <div key={k} className="shrink-0 w-40 rounded-xl border border-line bg-paper text-ink p-2.5"><p className="text-xl truncate" style={{ fontFamily: `"${c.ex}"`, fontWeight: c.w || 400 }}>{a.marca_nome || "Marca"}</p><p className="text-[0.6875rem] mt-1 opacity-70">{c.l}</p></div>
                   ); })}</div>
                 </div>
               )}
@@ -206,7 +206,7 @@ export default function BriefingDetalhe() {
                     {a.estilos.map((k: string) => { const e = ESTILOS.find((x) => x.k === k); if (!e) return null; return (
                       <div key={k} className="shrink-0 w-32 rounded-xl overflow-hidden border border-line">
                         <div className="h-14 px-2.5 pt-2" style={{ background: e.bg, color: e.fg }}><span style={{ fontFamily: `"${e.font}"`, fontWeight: e.w, fontStyle: e.it ? "italic" : "normal", textTransform: e.up ? "uppercase" : "none", fontSize: 20 }}>Marca</span></div>
-                        <p className="text-[11px] px-2.5 py-1.5">{e.l}</p>
+                        <p className="text-[0.6875rem] px-2.5 py-1.5">{e.l}</p>
                       </div>
                     ); })}
                   </div>
@@ -216,7 +216,7 @@ export default function BriefingDetalhe() {
 
             {!!refs.length && (
               <section className="card p-5">
-                <p className="font-mono text-[10px] uppercase tracking-widest text-fog mb-4">Referências do cliente · {refs.filter((r) => r.tipo === "gosto").length} gosta · {refs.filter((r) => r.tipo === "evitar").length} não gosta</p>
+                <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog mb-4">Referências do cliente · {refs.filter((r) => r.tipo === "gosto").length} gosta · {refs.filter((r) => r.tipo === "evitar").length} não gosta</p>
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
                   {refs.map((r) => (
                     <figure key={r.id} className={`rounded-xl overflow-hidden border ${r.tipo === "evitar" ? "border-danger/60" : "border-line"}`}>
@@ -233,9 +233,9 @@ export default function BriefingDetalhe() {
               if (!rows.length) return null;
               return (
                 <section key={e.k} className="card p-5">
-                  <p className="font-mono text-[10px] uppercase tracking-widest text-fog mb-4">0{i + 1} · {e.t}</p>
+                  <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog mb-4">0{i + 1} · {e.t}</p>
                   <dl className="space-y-4">{rows.map(({ q, t: txt }) => (
-                    <div key={q.k}><dt className="text-xs text-fog">{q.l}</dt><dd className="text-[15px] mt-1 whitespace-pre-wrap">{q.type === "chips" && q.k === "links" ? (a.links || []).map((u: string) => <a key={u} href={u} target="_blank" rel="noreferrer" className="block text-mint underline truncate">{u}</a>) : txt}</dd></div>
+                    <div key={q.k}><dt className="text-xs text-fog">{q.l}</dt><dd className="text-[0.9375rem] mt-1 whitespace-pre-wrap">{q.type === "chips" && q.k === "links" ? (a.links || []).map((u: string) => <a key={u} href={u} target="_blank" rel="noreferrer" className="block text-mint underline truncate">{u}</a>) : txt}</dd></div>
                   ))}</dl>
                 </section>
               );
@@ -249,7 +249,7 @@ export default function BriefingDetalhe() {
               <textarea value={b.notes || ""} onChange={(e) => save({ notes: e.target.value }, 700)} rows={8} className="input" placeholder="Ex.: confirmar como o nome entra no logo. Ela fala muito de esporte: explorar comunidade." />
             </div>
             {b.status === "respondido" && !b.brand_id && !versao && <button onClick={projeto} disabled={busy} className="btn btn-mint w-full"><I.shapes className="w-4 h-4" />{busy ? "Criando…" : "Criar projeto de marca"}</button>}
-            <p className="text-[11px] text-fog">O projeto já nasce com nome, o que faz, público, concorrentes, palavras, tipo de logo, cores, o que evitar, personalidade e as referências. Você segue pela Estratégia.</p>
+            <p className="text-[0.6875rem] text-fog">O projeto já nasce com nome, o que faz, público, concorrentes, palavras, tipo de logo, cores, o que evitar, personalidade e as referências. Você segue pela Estratégia.</p>
             <div className="pt-3 border-t border-line flex flex-wrap gap-2">
               {b.status !== "aberto" && <button onClick={() => { save({ status: "aberto" }); flash("O cliente já pode revisar e reenviar pelo mesmo link"); }} className="btn btn-ghost btn-sm" title="O cliente abre o link com as respostas atuais e pode ajustar">Pedir ajuste ao cliente</button>}
               <button onClick={refazer} className="btn btn-ghost btn-sm" title="Guarda as respostas no histórico e o cliente responde do zero">Refazer do zero</button>

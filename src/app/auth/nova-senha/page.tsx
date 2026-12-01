@@ -75,7 +75,7 @@ export default function NovaSenha() {
             </div>
             <input className="input" type={show ? "text" : "password"} value={pw2} onChange={(e) => setPw2(e.target.value)} placeholder="Repita a nova senha" autoComplete="new-password" required />
             <div className="flex flex-wrap gap-x-3 gap-y-1">
-              {SENHA_REGRAS.map(([t, f]) => <span key={t} className={`text-[11px] ${f(pw) ? "text-mint" : "text-fog"}`}>{f(pw) ? "✓ " : ""}{t}</span>)}
+              {SENHA_REGRAS.map(([t, f]) => <span key={t} className={`text-[0.6875rem] ${f(pw) ? "text-mint" : "text-fog"}`}>{f(pw) ? "✓ " : ""}{t}</span>)}
             </div>
             <button className="btn btn-mint w-full" disabled={busy}>{busy ? "Salvando…" : "Salvar e entrar"}</button>
             {msg && <p className={`text-sm ${msg.ok ? "text-mint" : "text-danger"}`}>{msg.t}</p>}

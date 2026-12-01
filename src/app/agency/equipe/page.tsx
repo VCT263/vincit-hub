@@ -48,10 +48,10 @@ export default function Equipe() {
               </div>
               <div className="grid grid-cols-4 gap-1.5 mt-5 text-center">
                 {[["Feitas 30d", doneMonth], ["Abertas", openT], ["Atrasadas", late], ["Projetos", active]].map(([k, v]) => (
-                  <div key={k as string} className="bg-panel2 rounded-lg py-2"><p className={`font-mono text-sm ${k === "Atrasadas" && Number(v) > 0 ? "text-danger" : ""}`}>{v}</p><p className="text-[10px] text-fog">{k}</p></div>
+                  <div key={k as string} className="bg-panel2 rounded-lg py-2"><p className={`font-mono text-sm ${k === "Atrasadas" && Number(v) > 0 ? "text-danger" : ""}`}>{v}</p><p className="text-[0.625rem] text-fog">{k}</p></div>
                 ))}
               </div>
-              {onTime != null && <p className="text-[11px] text-fog mt-3">No prazo: <span className="text-paper">{onTime}%</span> das tarefas concluídas</p>}
+              {onTime != null && <p className="text-[0.6875rem] text-fog mt-3">No prazo: <span className="text-paper">{onTime}%</span> das tarefas concluídas</p>}
             </button>
           );
         })}

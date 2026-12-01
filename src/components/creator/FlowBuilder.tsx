@@ -74,14 +74,14 @@ function Preview({ flow }: { flow: any }) {
   }, [nodes]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { run(undefined, flow.trigger_type === "comment" ? [{ me: true, t: `(comentou) ${flow.keywords?.[0] || ""}` }] : [{ me: true, t: flow.keywords?.[0] || "oi" }]); }, [flow, run]);
   return (
-    <div className="bg-ink rounded-2xl border border-line p-3 h-[460px] flex flex-col">
-      <p className="text-[11px] text-fog text-center mb-2">Pré-visualização</p>
+    <div className="bg-ink rounded-2xl border border-line p-3 h-[28.75rem] flex flex-col">
+      <p className="text-[0.6875rem] text-fog text-center mb-2">Pré-visualização</p>
       <div className="flex-1 overflow-y-auto scroll-thin space-y-2 pr-1">
         {chat.map((m, i) => (
           <div key={i} className={`flex ${m.me ? "justify-end" : ""}`}>
-            <div className={`max-w-[85%] text-[13px] rounded-2xl px-3 py-2 whitespace-pre-wrap ${m.me ? "bg-[#3797f0] text-white" : m.t.startsWith("🏷️") || m.t.startsWith("⏱️") || m.t.startsWith("—") ? "text-fog text-[11px] bg-transparent" : "bg-panel2"}`}>
+            <div className={`max-w-[85%] text-[0.8125rem] rounded-2xl px-3 py-2 whitespace-pre-wrap ${m.me ? "bg-[#3797f0] text-white" : m.t.startsWith("🏷️") || m.t.startsWith("⏱️") || m.t.startsWith("—") ? "text-fog text-[0.6875rem] bg-transparent" : "bg-panel2"}`}>
               {m.t}
-              {m.btns && <div className="flex flex-wrap gap-1 mt-2">{m.btns.map((b, k) => <button key={k} onClick={() => run(b.next === "__fim__" ? "__x__" : b.next, [...chat.slice(0, i + 1).map((x) => ({ ...x, btns: undefined })), { me: true, t: b.label }])} className="text-[12px] border border-[#3797f0] text-[#3797f0] rounded-full px-2.5 py-0.5">{b.label}</button>)}</div>}
+              {m.btns && <div className="flex flex-wrap gap-1 mt-2">{m.btns.map((b, k) => <button key={k} onClick={() => run(b.next === "__fim__" ? "__x__" : b.next, [...chat.slice(0, i + 1).map((x) => ({ ...x, btns: undefined })), { me: true, t: b.label }])} className="text-[0.75rem] border border-[#3797f0] text-[#3797f0] rounded-full px-2.5 py-0.5">{b.label}</button>)}</div>}
             </div>
           </div>
         ))}
@@ -168,8 +168,8 @@ export default function FlowBuilder() {
         <div>
           {/* gatilho */}
           <div className="card p-4 border-mint-dim">
-            <p className="text-[10px] uppercase tracking-widest text-mint mb-2">Quando</p>
-            <div className="grid sm:grid-cols-3 gap-2 mb-3">{Object.entries(TRIGGERS).map(([k, t]) => <button key={k} onClick={() => setEd({ ...ed, trigger_type: k })} className={`text-left rounded-xl border p-3 ${ed.trigger_type === k ? "border-mint bg-mint/10" : "border-line hover:border-slate"}`}><p className="text-sm font-semibold">{t.l}</p><p className="text-[11px] text-fog mt-0.5">{t.d}</p></button>)}</div>
+            <p className="text-[0.625rem] uppercase tracking-widest text-mint mb-2">Quando</p>
+            <div className="grid sm:grid-cols-3 gap-2 mb-3">{Object.entries(TRIGGERS).map(([k, t]) => <button key={k} onClick={() => setEd({ ...ed, trigger_type: k })} className={`text-left rounded-xl border p-3 ${ed.trigger_type === k ? "border-mint bg-mint/10" : "border-line hover:border-slate"}`}><p className="text-sm font-semibold">{t.l}</p><p className="text-[0.6875rem] text-fog mt-0.5">{t.d}</p></button>)}</div>
             <div className="grid md:grid-cols-2 gap-3">
               <div><label className="label">Palavras-chave {ed.trigger_type === "story_reply" && "(opcional)"}</label><input className="input" value={ed.keywords.join(", ")} onChange={(e) => setEd({ ...ed, keywords: e.target.value.split(",").map((x) => x.trim()).filter(Boolean) })} placeholder="QUERO, LINK, EU" /></div>
               {ed.trigger_type === "comment" && <div><label className="label">Em qual post</label><select className="input" value={ed.media_id || ""} onChange={(e) => setEd({ ...ed, media_id: e.target.value })}><option value="">Qualquer post</option>{posts.map((p) => <option key={p.ig_media_id} value={p.ig_media_id}>{(p.caption || "(sem legenda)").slice(0, 60)}</option>)}</select></div>}
@@ -187,21 +187,21 @@ export default function FlowBuilder() {
                 <div className="flex justify-center"><div className="w-px h-6 bg-line" /></div>
                 <div className="card p-4" style={{ borderLeft: `3px solid ${m.c}` }}>
                   <div className="flex items-center gap-2 mb-3">
-                    <span className="font-mono text-[11px] text-fog">{String(i + 1).padStart(2, "0")}</span>
-                    <span className="text-[11px] font-bold uppercase tracking-wide" style={{ color: m.c }}>{m.l}</span>
+                    <span className="font-mono text-[0.6875rem] text-fog">{String(i + 1).padStart(2, "0")}</span>
+                    <span className="text-[0.6875rem] font-bold uppercase tracking-wide" style={{ color: m.c }}>{m.l}</span>
                     <div className="ml-auto flex items-center gap-1 text-fog">
                       {(n.type === "message" || n.type === "question") && <button onClick={() => aiText(n)} disabled={ai.busy} className="text-xs hover:text-mint px-1" title="Escrever com IA">✨</button>}
                       <button onClick={() => move(i, -1)} className="hover:text-paper px-1">▲</button><button onClick={() => move(i, 1)} className="hover:text-paper px-1">▼</button>
                       <button onClick={() => delNode(n.id)} className="hover:text-danger px-1"><I.trash className="w-3.5 h-3.5" /></button>
                     </div>
                   </div>
-                  {(n.type === "message" || n.type === "question") && <textarea className="input min-h-[70px]" value={n.text} onChange={(e) => setNode(n.id, { text: e.target.value })} placeholder={n.type === "question" ? "Qual seu melhor e-mail?" : "Texto da mensagem. Use {nome} para o @ da pessoa."} maxLength={1000} />}
+                  {(n.type === "message" || n.type === "question") && <textarea className="input min-h-[4.375rem]" value={n.text} onChange={(e) => setNode(n.id, { text: e.target.value })} placeholder={n.type === "question" ? "Qual seu melhor e-mail?" : "Texto da mensagem. Use {nome} para o @ da pessoa."} maxLength={1000} />}
                   {n.type === "message" && (
                     <div className="mt-3 space-y-2">
                       <div className="grid grid-cols-[1fr_2fr] gap-2"><input className="input !py-1.5 text-sm" value={n.link?.label || ""} onChange={(e) => setNode(n.id, { link: { ...(n.link || {}), label: e.target.value } })} placeholder="Texto do link (opcional)" /><input className="input !py-1.5 text-sm" value={n.link?.url || ""} onChange={(e) => setNode(n.id, { link: { ...(n.link || {}), url: e.target.value } })} placeholder="https://…" /></div>
                       {(n.buttons || []).map((b: any, k: number) => (
                         <div key={k} className="flex gap-2 items-center">
-                          <span className="text-[10px] text-fog w-12">Botão {k + 1}</span>
+                          <span className="text-[0.625rem] text-fog w-12">Botão {k + 1}</span>
                           <input className="input !py-1.5 text-sm" maxLength={20} value={b.label} onChange={(e) => setNode(n.id, { buttons: n.buttons.map((x: any, j: number) => (j === k ? { ...x, label: e.target.value } : x)) })} placeholder="Até 20 caracteres" />
                           <select className="input !py-1.5 text-sm" value={b.next || ""} onChange={(e) => setNode(n.id, { buttons: n.buttons.map((x: any, j: number) => (j === k ? { ...x, next: e.target.value || undefined } : x)) })}><option value="">→ próxima etapa</option>{nodeOpts.filter((o: any) => o.id !== n.id).map((o: any) => <option key={o.id} value={o.id}>→ {o.l}</option>)}<option value="__fim__">→ encerrar</option></select>
                           <button onClick={() => setNode(n.id, { buttons: n.buttons.filter((_: any, j: number) => j !== k) })} className="text-fog hover:text-danger px-1">×</button>
@@ -215,14 +215,14 @@ export default function FlowBuilder() {
                   {n.type === "tag" && <input className="input !py-1.5" value={n.tag} onChange={(e) => setNode(n.id, { tag: e.target.value })} placeholder="ex.: lead-quente" />}
                   {n.type !== "message" || !(n.buttons || []).length ? (
                     <div className="mt-3 flex items-center gap-2 text-xs text-fog"><span>Depois:</span><select className="input !py-1 !w-auto text-xs" value={n.next || ""} onChange={(e) => setNode(n.id, { next: e.target.value || undefined })}><option value="">próxima etapa</option>{nodeOpts.filter((o: any) => o.id !== n.id).map((o: any) => <option key={o.id} value={o.id}>{o.l}</option>)}<option value="__fim__">encerrar</option></select></div>
-                  ) : <p className="mt-2 text-[11px] text-fog">O fluxo espera a pessoa tocar num botão.</p>}
+                  ) : <p className="mt-2 text-[0.6875rem] text-fog">O fluxo espera a pessoa tocar num botão.</p>}
                 </div>
               </div>
             );
           })}
           <div className="flex justify-center"><div className="w-px h-6 bg-line" /></div>
           <div className="card p-3 flex flex-wrap gap-2 justify-center">{(Object.keys(NODE_META) as FlowNode["type"][]).map((t) => <button key={t} onClick={() => addNode(t)} className="btn btn-ghost btn-sm" title={NODE_META[t].d}><span className="w-2 h-2 rounded-full" style={{ background: NODE_META[t].c }} />+ {NODE_META[t].l}</button>)}</div>
-          {ed.trigger_type === "comment" && <p className="text-[11px] text-fog mt-3">Regra do Instagram: pelo comentário só dá para mandar 1 mensagem até a pessoa responder. Por isso a primeira mensagem sai com um botão — quando ela toca, a conversa abre e o resto do fluxo continua.</p>}
+          {ed.trigger_type === "comment" && <p className="text-[0.6875rem] text-fog mt-3">Regra do Instagram: pelo comentário só dá para mandar 1 mensagem até a pessoa responder. Por isso a primeira mensagem sai com um botão — quando ela toca, a conversa abre e o resto do fluxo continua.</p>}
         </div>
         <div className="lg:sticky lg:top-4 self-start"><Preview flow={ed} /></div>
       </div>
@@ -237,7 +237,7 @@ export default function FlowBuilder() {
         {TEMPLATES.map((t) => <button key={t.l} onClick={() => startNew(t)} className="card p-4 text-left hover:border-slate"><I.bolt className="w-5 h-5 text-mint" /><p className="font-semibold mt-2">{t.l}</p><p className="text-xs text-fog mt-1">{t.d}</p></button>)}
       </div>
       <div className="card overflow-x-auto">
-        <table className="w-full text-sm min-w-[640px]">
+        <table className="w-full text-sm min-w-[40rem]">
           <thead><tr className="text-left text-fog text-xs border-b border-line">{["Fluxo", "Gatilho", "Etapas", "Disparos", "Status", ""].map((h) => <th key={h} className="p-3 font-normal">{h}</th>)}</tr></thead>
           <tbody>
             {flows.map((f) => (

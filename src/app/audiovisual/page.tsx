@@ -41,7 +41,7 @@ export default async function Overview() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
         {kpis.map(([k, v, h], i) => (
           <div key={k} className="card p-5 rise" style={{ animationDelay: `${i * 0.04}s` }}>
-            <p className="font-mono text-[10px] uppercase tracking-widest text-fog">{k}</p>
+            <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog">{k}</p>
             <p className="font-display text-3xl font-extrabold mt-2 tabular-nums">{v}</p>
             <p className="text-xs text-fog mt-1 truncate">{h}</p>
           </div>
@@ -51,14 +51,14 @@ export default async function Overview() {
       <div className="grid lg:grid-cols-[1.2fr_1fr] gap-4">
         <section className="card p-5">
           <div className="flex items-center justify-between mb-3">
-            <p className="font-mono text-[10px] uppercase tracking-widest text-fog">Próximas gravações</p>
+            <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog">Próximas gravações</p>
             <Link href="/audiovisual/ordem-do-dia" className="text-xs text-fog hover:text-paper">Ordem do dia →</Link>
           </div>
           {rec.length === 0 && <p className="text-sm text-fog py-6 text-center">Nenhuma gravação marcada. Defina a data de gravação no cartão do conteúdo.</p>}
           <div className="divide-y divide-line">
             {rec.map((i) => (
               <div key={i.id} className="flex items-center gap-3 py-3">
-                <span className="font-mono text-[11px] text-fog w-20 shrink-0 uppercase">{fmtDay(i.record_date)}</span>
+                <span className="font-mono text-[0.6875rem] text-fog w-20 shrink-0 uppercase">{fmtDay(i.record_date)}</span>
                 <div className="flex-1 min-w-0">
                   <p className="font-semibold text-sm truncate">{i.title}</p>
                   <p className="text-xs text-fog truncate">{[cl.get(i.client_id), i.format, i.st?.name].filter(Boolean).join(" · ")}</p>
@@ -73,7 +73,7 @@ export default async function Overview() {
 
         <section className="card p-5">
           <div className="flex items-center justify-between mb-3">
-            <p className="font-mono text-[10px] uppercase tracking-widest text-fog">Ilha de edição</p>
+            <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog">Ilha de edição</p>
           </div>
           {edit.length === 0 && <p className="text-sm text-fog py-6 text-center">Nada em edição agora.</p>}
           <div className="divide-y divide-line">

@@ -75,7 +75,7 @@ export default function BrandWorkspace() {
       <div className="flex items-center gap-3 mb-5 print:hidden">
         <Link href="/design/marcas" className="btn btn-ghost btn-sm"><I.back className="w-3.5 h-3.5" />Marcas</Link>
         <p className="font-display font-extrabold text-xl truncate flex-1">{d.brief?.nome || p.title}</p>
-        <span className={`text-[11px] font-mono ${saved === "erro" ? "text-danger" : "text-fog"}`}>{saved === "ok" ? "salvo" : saved === "salvando" ? "salvando…" : "não salvou, tente de novo"}</span>
+        <span className={`text-[0.6875rem] font-mono ${saved === "erro" ? "text-danger" : "text-fog"}`}>{saved === "ok" ? "salvo" : saved === "salvando" ? "salvando…" : "não salvou, tente de novo"}</span>
       </div>
 
       <ClienteBriefing briefingId={p.briefing_id || d.cliente?.briefing_id} />
@@ -83,14 +83,14 @@ export default function BrandWorkspace() {
       <nav className="flex gap-4 overflow-x-auto scroll-thin pb-2 mb-6 print:hidden" aria-label="Etapas da marca">
         {PHASES.map((f) => (
           <div key={f} className="shrink-0">
-            <p className="font-mono text-[9px] uppercase tracking-widest text-fog mb-1.5 pl-1">{f}</p>
+            <p className="font-mono text-[0.5625rem] uppercase tracking-widest text-fog mb-1.5 pl-1">{f}</p>
             <div className="flex gap-1.5">
               {STEPS.map((s, i) => s.fase !== f ? null : (() => {
                 const far = STEPS.findIndex((x) => x.k === stepOf(p.step));
                 const done = i < far || (i === far && i !== idx);
                 return (
                   <button key={s.k} onClick={() => go(s.k)} className={`shrink-0 flex items-center gap-2 px-3 py-2 rounded-xl border text-sm transition-colors ${s.k === step ? "border-mint bg-mint/10 text-mint" : "border-line text-fog hover:text-paper"}`}>
-                    <span className={`w-5 h-5 rounded-full grid place-items-center text-[10px] font-mono ${s.k === step ? "bg-mint text-[var(--color-on-mint,#000)]" : done ? "bg-mint/20 text-mint" : "bg-panel2"}`}>{done && s.k !== step ? "✓" : i + 1}</span>
+                    <span className={`w-5 h-5 rounded-full grid place-items-center text-[0.625rem] font-mono ${s.k === step ? "bg-mint text-[var(--color-on-mint,#000)]" : done ? "bg-mint/20 text-mint" : "bg-panel2"}`}>{done && s.k !== step ? "✓" : i + 1}</span>
                     {s.l}
                   </button>
                 );
@@ -101,7 +101,7 @@ export default function BrandWorkspace() {
       </nav>
 
       <div className="mb-6 rise print:hidden">
-        <p className="font-mono text-[11px] text-mint tracking-widest uppercase">{info.fase} · etapa {idx + 1} de {STEPS.length}</p>
+        <p className="font-mono text-[0.6875rem] text-mint tracking-widest uppercase">{info.fase} · etapa {idx + 1} de {STEPS.length}</p>
         <h1 className="font-display text-3xl font-extrabold tracking-tight mt-1">{info.l}</h1>
         <p className="text-fog mt-1 max-w-2xl">{info.d}</p>
         <p className="text-xs text-fog/80 mt-3 max-w-2xl border-l-2 border-mint/40 pl-3">{info.dica}</p>

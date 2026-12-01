@@ -98,14 +98,14 @@ export default function Producao() {
 
       {!statuses.length ? <p className="text-fog">Carregando…</p> : view === "lista" ? (
         <div className="card overflow-x-auto scroll-thin">
-          <table className="w-full text-sm min-w-[760px]">
-            <thead><tr className="text-left text-[11px] text-fog uppercase border-b border-line">{["Conteúdo", "Status", "Formato", "Pilar", "Publicação", "Responsável", "Rev."].map((h) => <th key={h} className="px-3 py-2 font-normal">{h}</th>)}</tr></thead>
+          <table className="w-full text-sm min-w-[47.5rem]">
+            <thead><tr className="text-left text-[0.6875rem] text-fog uppercase border-b border-line">{["Conteúdo", "Status", "Formato", "Pilar", "Publicação", "Responsável", "Rev."].map((h) => <th key={h} className="px-3 py-2 font-normal">{h}</th>)}</tr></thead>
             <tbody>
               {[...shown].sort((a, b) => (statuses.find((x) => x.id === a.status_id)?.position ?? 0) - (statuses.find((x) => x.id === b.status_id)?.position ?? 0) || String(a.planned_for || "9").localeCompare(String(b.planned_for || "9"))).map((it) => {
                 const st = statuses.find((x) => x.id === it.status_id); const acc = accounts.find((a) => a.id === it.account_id); const lt = isLate(it, statuses);
                 return (
                   <tr key={it.id} onClick={() => setSel(it)} className="border-b border-line/60 last:border-0 hover:bg-panel2 cursor-pointer">
-                    <td className="px-3 py-2"><p className="leading-snug">{it.title}</p><p className="text-[11px] text-fog">{acc ? `@${acc.username}` : "Sem perfil"}</p></td>
+                    <td className="px-3 py-2"><p className="leading-snug">{it.title}</p><p className="text-[0.6875rem] text-fog">{acc ? `@${acc.username}` : "Sem perfil"}</p></td>
                     <td className="px-3 py-2 whitespace-nowrap"><span className="inline-flex items-center gap-1.5"><span className="w-2 h-2 rounded-full" style={{ background: st?.color }} />{st?.name}</span></td>
                     <td className="px-3 py-2 text-fog">{it.format || "–"}</td>
                     <td className="px-3 py-2 text-fog">{it.pillar || "–"}</td>
@@ -120,15 +120,15 @@ export default function Producao() {
           </table>
         </div>
       ) : (
-        <div className="grid grid-flow-col auto-cols-[minmax(240px,1fr)] gap-3 overflow-x-auto scroll-thin pb-4">
+        <div className="grid grid-flow-col auto-cols-[minmax(15rem,1fr)] gap-3 overflow-x-auto scroll-thin pb-4">
           {statuses.map((c) => {
             const col = shown.filter((i) => i.status_id === c.id);
             return (
-              <div key={c.id} onDragOver={(e) => e.preventDefault()} onDrop={() => { if (drag) move(drag, c.id); setDrag(null); }} className="bg-panel/60 border border-line rounded-2xl p-2.5 min-h-[360px]">
+              <div key={c.id} onDragOver={(e) => e.preventDefault()} onDrop={() => { if (drag) move(drag, c.id); setDrag(null); }} className="bg-panel/60 border border-line rounded-2xl p-2.5 min-h-[22.5rem]">
                 <div className="flex items-center gap-2 px-1 mb-3">
                   <span className="w-2 h-2 rounded-full" style={{ background: c.color }} />
                   <p className="font-display font-bold text-sm truncate">{c.name}</p>
-                  {c.optional && <span className="text-[10px] text-fog">opcional</span>}
+                  {c.optional && <span className="text-[0.625rem] text-fog">opcional</span>}
                   <span className="font-mono text-xs text-fog ml-auto">{col.length}</span>
                 </div>
                 <div className="space-y-2">
@@ -141,9 +141,9 @@ export default function Producao() {
                     return (
                       <div key={it.id} draggable onDragStart={() => setDrag(it.id)} onDragEnd={() => setDrag(null)} onClick={() => setSel(it)}
                         className={`bg-panel2 border rounded-xl p-3 cursor-grab hover:border-mint-dim active:cursor-grabbing ${lt ? "border-danger/50" : "border-line"}`}>
-                        {c.stage === "ideia" && origin(it) && <p className="text-[10px] text-fog mb-1">{origin(it)}</p>}
+                        {c.stage === "ideia" && origin(it) && <p className="text-[0.625rem] text-fog mb-1">{origin(it)}</p>}
                         <p className="text-sm leading-snug">{it.title}</p>
-                        <p className="text-[11px] text-fog mt-1 truncate">{acc ? `@${acc.username}` : "Sem perfil"}{cl ? ` · ${cl.company || cl.name}` : ""}</p>
+                        <p className="text-[0.6875rem] text-fog mt-1 truncate">{acc ? `@${acc.username}` : "Sem perfil"}{cl ? ` · ${cl.company || cl.name}` : ""}</p>
                         {/* metadados numa linha de texto, sem pílulas; a cor só onde há algo a resolver */}
                         <p className="text-xs text-fog mt-2 leading-snug">
                           {([
@@ -160,8 +160,8 @@ export default function Producao() {
                           ].filter(Boolean) as React.ReactNode[]).map((x, k) => <span key={k}>{k > 0 && " · "}{x}</span>)}
                         </p>
                         <div className="flex items-center justify-between gap-2 mt-2">
-                          {next && !f.archived ? <button onClick={(e) => { e.stopPropagation(); move(it.id, next.id); }} className="text-[11px] text-fog hover:text-mint truncate">→ {next.name}</button> : <span />}
-                          {it.assignee && <span title={it.assignee} className="w-6 h-6 shrink-0 rounded-full bg-ink border border-line grid place-items-center text-[10px] font-semibold text-fog">{it.assignee.split(/\s+/).map((w: string) => w[0]).slice(0, 2).join("").toUpperCase()}</span>}
+                          {next && !f.archived ? <button onClick={(e) => { e.stopPropagation(); move(it.id, next.id); }} className="text-[0.6875rem] text-fog hover:text-mint truncate">→ {next.name}</button> : <span />}
+                          {it.assignee && <span title={it.assignee} className="w-6 h-6 shrink-0 rounded-full bg-ink border border-line grid place-items-center text-[0.625rem] font-semibold text-fog">{it.assignee.split(/\s+/).map((w: string) => w[0]).slice(0, 2).join("").toUpperCase()}</span>}
                         </div>
                       </div>
                     );

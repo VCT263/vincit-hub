@@ -11,7 +11,7 @@ export default function Lixeira({ itens, onRecuperar, nome = "Itens", inicial = 
   if (!itens.length) return null;
   return (
     <section className="mt-10">
-      <button onClick={() => setAberta((v) => !v)} className="font-mono text-[11px] text-fog tracking-widest uppercase hover:text-white flex items-center gap-2">
+      <button onClick={() => setAberta((v) => !v)} className="font-mono text-[0.6875rem] text-fog tracking-widest uppercase hover:text-white flex items-center gap-2">
         <I.trash className="w-3.5 h-3.5" />Lixeira · {itens.length} {aberta ? "▴" : "▾"}
       </button>
       {aberta && (
@@ -22,7 +22,7 @@ export default function Lixeira({ itens, onRecuperar, nome = "Itens", inicial = 
               {x.antes}
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-semibold truncate">{x.titulo}</p>
-                <p className="text-[11px] text-fog">{x.sub ? `${x.sub} · ` : ""}{prazoTexto(x.at)}</p>
+                <p className="text-[0.6875rem] text-fog">{x.sub ? `${x.sub} · ` : ""}{prazoTexto(x.at)}</p>
               </div>
               <button onClick={() => onRecuperar(x.id)} className="btn btn-ghost !py-1.5 text-sm"><I.refresh className="w-4 h-4" />Recuperar</button>
             </div>

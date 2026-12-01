@@ -16,7 +16,7 @@ function Lista({ items, onChange, add, ph }: { items: string[]; onChange: (v: st
     <div className="space-y-2">
       {items.map((t, i) => (
         <div key={i} className="flex gap-2 items-center">
-          <span className="font-mono text-[10px] text-fog w-5 shrink-0">{String(i + 1).padStart(2, "0")}</span>
+          <span className="font-mono text-[0.625rem] text-fog w-5 shrink-0">{String(i + 1).padStart(2, "0")}</span>
           <input value={t} onChange={(e) => onChange(items.map((x, j) => (j === i ? e.target.value : x)))} placeholder={ph} className="input !py-2 text-sm flex-1 min-w-0" />
           <button type="button" onClick={() => onChange(items.filter((_, j) => j !== i))} className="text-fog hover:text-danger p-1" aria-label="Tirar"><I.trash className="w-3.5 h-3.5" /></button>
         </div>
@@ -28,7 +28,7 @@ function Lista({ items, onChange, add, ph }: { items: string[]; onChange: (v: st
 
 const Sec = ({ n, t, d, children }: { n: string; t: string; d: string; children: React.ReactNode }) => (
   <section className="card p-5 rise">
-    <p className="font-mono text-[10px] uppercase tracking-widest text-fog">{n} · {t}</p>
+    <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog">{n} · {t}</p>
     <p className="text-xs text-fog mt-1 mb-4 max-w-2xl">{d}</p>
     {children}
   </section>
@@ -84,7 +84,7 @@ export default function RulesStep({ d, set, go }: StepProps) {
               <div className="grid md:grid-cols-2 gap-4">
                 <div>
                   <p className="label">O que os números ensinaram</p>
-                  {aprend.length ? aprend.slice(0, 8).map((a: any, i: number) => <p key={i} className="py-1 border-b border-line/60"><span className={`chip !text-[10px] !px-2 !py-0.5 mr-2 ${a.status === "firme" ? "chip-mint" : "!text-amber-300"}`}>{a.status === "firme" ? "firme" : "hipótese"}</span>{a.regra}{a.prova && <span className="block text-[11px] text-fog mt-0.5">prova: {a.prova}</span>}</p>) : <p className="text-fog text-xs">Nenhum ainda.</p>}
+                  {aprend.length ? aprend.slice(0, 8).map((a: any, i: number) => <p key={i} className="py-1 border-b border-line/60"><span className={`chip !text-[0.625rem] !px-2 !py-0.5 mr-2 ${a.status === "firme" ? "chip-mint" : "!text-amber-300"}`}>{a.status === "firme" ? "firme" : "hipótese"}</span>{a.regra}{a.prova && <span className="block text-[0.6875rem] text-fog mt-0.5">prova: {a.prova}</span>}</p>) : <p className="text-fog text-xs">Nenhum ainda.</p>}
                 </div>
                 <div>
                   <p className="label">Ângulos que o público já respondeu</p>
@@ -107,7 +107,7 @@ export default function RulesStep({ d, set, go }: StepProps) {
 
       <aside className="space-y-5 lg:sticky lg:top-24">
         <section className="card p-5 rise">
-          <p className="font-mono text-[10px] uppercase tracking-widest text-fog">Checklist antes de publicar</p>
+          <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog">Checklist antes de publicar</p>
           <p className="text-xs text-fog mt-1 mb-3">Sai sozinho do manual e do perfil. Vai junto de todo pedido de IA de {nome} e aparece ao agendar o post.</p>
           <ul className="space-y-2">{check.map((c, i) => <li key={i} className="text-sm flex gap-2"><span className="text-mint shrink-0">☐</span><span>{c}</span></li>)}</ul>
           <button type="button" onClick={() => { navigator.clipboard?.writeText(check.map((c) => `☐ ${c}`).join("\n")).then(() => { setCopiou(true); setTimeout(() => setCopiou(false), 1500); }, () => {}); }} className="btn btn-ghost btn-sm mt-4"><I.copy className="w-3.5 h-3.5" />{copiou ? "Copiado" : "Copiar checklist"}</button>
@@ -117,7 +117,7 @@ export default function RulesStep({ d, set, go }: StepProps) {
           const ruins = pares.filter((p) => p.uso === "Nunca");
           return (
             <section className="card p-5 rise">
-              <p className="font-mono text-[10px] uppercase tracking-widest text-fog">Contraste</p>
+              <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog">Contraste</p>
               {ruins.length ? (
                 <>
                   <p className="text-xs text-fog mt-1 mb-3">Combinações da paleta que não dão leitura. Evite ou ajuste em <button type="button" onClick={() => go("cores")} className="text-mint">Cores</button>.</p>
@@ -137,7 +137,7 @@ export default function RulesStep({ d, set, go }: StepProps) {
         })()}
 
         <section className="card p-5 rise text-sm space-y-2">
-          <p className="font-mono text-[10px] uppercase tracking-widest text-fog">Onde mais mora</p>
+          <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog">Onde mais mora</p>
           <p className="text-fog text-xs">Fotografia (luz, faça e evite) fica na página de fotografia do manual; o técnico de vídeo (cortes, legenda, LUFS, som) fica no Kit de estilo, que já recebe a grafia do perfil.</p>
           <Link href={d.kit_id ? `/audiovisual/kit?kit=${d.kit_id}` : "/audiovisual/kit"} className="chip inline-flex">Kit de estilo</Link>
         </section>

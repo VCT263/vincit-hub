@@ -22,7 +22,7 @@ function mistura(txt?: string) {
 function Secao({ titulo, children, className = "" }: { titulo: string; children: React.ReactNode; className?: string }) {
   return (
     <section className={`card p-4 md:p-5 min-w-0 ${className}`}>
-      <p className="font-mono text-[11px] text-fog tracking-widest uppercase mb-3">{titulo}</p>
+      <p className="font-mono text-[0.6875rem] text-fog tracking-widest uppercase mb-3">{titulo}</p>
       {children}
     </section>
   );
@@ -60,15 +60,15 @@ export default function ResumoMarca({ d, nome }: { d: any; nome: string }) {
 
   return (
     <div className="mb-6">
-      <p className="font-mono text-[11px] text-mint tracking-widest uppercase mb-2">Como a {nome} se comunica</p>
+      <p className="font-mono text-[0.6875rem] text-mint tracking-widest uppercase mb-2">Como a {nome} se comunica</p>
 
       {/* cartão nas cores da marca: a frase que resume tudo */}
       {frase && (
         <div className="rounded-2xl p-5 md:p-7 mb-2" style={{ background: claro, color: escuro }}>
-          <p className="text-[22px] md:text-[30px] leading-[1.15] font-bold" style={{ fontFamily: fTitulo ? `"${fTitulo}", serif` : undefined }}>{frase}</p>
+          <p className="text-[1.375rem] md:text-[1.875rem] leading-[1.15] font-bold" style={{ fontFamily: fTitulo ? `"${fTitulo}", serif` : undefined }}>{frase}</p>
           {b.slogan && b.slogan !== frase && <p className="mt-2 text-sm italic opacity-80">{b.slogan}</p>}
           {arr(b.palavras).length > 0 && (
-            <p className="mt-4 text-[13px] font-semibold flex flex-wrap gap-x-3 gap-y-1">
+            <p className="mt-4 text-[0.8125rem] font-semibold flex flex-wrap gap-x-3 gap-y-1">
               {arr(b.palavras).map((p) => <span key={p} className="inline-flex items-center gap-1.5"><span className="w-1.5 h-1.5 rotate-45" style={{ background: destaque }} />{p}</span>)}
             </p>
           )}

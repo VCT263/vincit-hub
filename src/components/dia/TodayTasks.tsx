@@ -41,9 +41,9 @@ export default function TodayTasks({ tasks, spaces, statuses, today }: { tasks: 
           return (
             <li key={t.id} className="flex items-center gap-2 sm:gap-3 py-2 sm:py-2.5">
               <input type="checkbox" checked={!!t.done} onChange={() => toggle(t)} className="accent-[var(--color-mint)] w-4 h-4 shrink-0" aria-label="Concluir" />
-              <Link href={t.project_id ? `/tarefas?projeto=${t.project_id}` : `/tarefas?space=${t.space_id}`} className={`flex-1 min-w-0 truncate text-sm sm:text-[15px] hover:text-mint ${t.done ? "line-through text-fog" : ""}`}>{t.title}</Link>
-              {late && <span title="atrasada" className="font-mono text-[11px] text-danger whitespace-nowrap tabular-nums">{t.due_date === yest ? "ontem" : `${t.due_date.slice(8)}/${t.due_date.slice(5, 7)}`}</span>}
-              {t.due_time && !late && <span className="font-mono text-[11px] text-mint tabular-nums">{String(t.due_time).slice(0, 5).replace(":00", "h")}</span>}
+              <Link href={t.project_id ? `/tarefas?projeto=${t.project_id}` : `/tarefas?space=${t.space_id}`} className={`flex-1 min-w-0 truncate text-sm sm:text-[0.9375rem] hover:text-mint ${t.done ? "line-through text-fog" : ""}`}>{t.title}</Link>
+              {late && <span title="atrasada" className="font-mono text-[0.6875rem] text-danger whitespace-nowrap tabular-nums">{t.due_date === yest ? "ontem" : `${t.due_date.slice(8)}/${t.due_date.slice(5, 7)}`}</span>}
+              {t.due_time && !late && <span className="font-mono text-[0.6875rem] text-mint tabular-nums">{String(t.due_time).slice(0, 5).replace(":00", "h")}</span>}
               {t.recurrence && <span title={recurLabel(t.recurrence)} className="hidden sm:flex text-fog"><Recur /></span>}
               <OriginTag tag={originOf(t, sp)} />
             </li>

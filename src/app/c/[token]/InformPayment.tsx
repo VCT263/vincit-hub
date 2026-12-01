@@ -15,7 +15,7 @@ export default function InformPayment({ token }: { token: string }) {
   return open ? (
     <form onSubmit={send} className="card p-5 space-y-3">
       <p className="font-semibold">Já fez o pagamento?</p>
-      <textarea className="input min-h-[80px]" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Opcional: banco, horário, nome de quem pagou…" />
+      <textarea className="input min-h-[5rem]" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Opcional: banco, horário, nome de quem pagou…" />
       <button className="btn btn-mint w-full">Informar pagamento</button>
     </form>
   ) : <button onClick={() => setOpen(true)} className="btn btn-ghost w-full">Já paguei</button>;

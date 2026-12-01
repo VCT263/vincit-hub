@@ -44,7 +44,7 @@ export default function StrategyStep({ d, set }: StepProps) {
   return (
     <div className="space-y-5">
       <section className="card p-5 rise">
-        <p className="font-mono text-[10px] uppercase tracking-widest text-fog mb-3">01 · Nicho</p>
+        <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog mb-3">01 · Nicho</p>
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-2">
           {NICHES.map((n) => (
             <button key={n.k} onClick={() => up({ nicho: n.k })} className={`rounded-xl border p-3 text-left transition-colors ${s.nicho === n.k ? "border-mint bg-mint/10" : "border-line hover:border-fog"}`}>
@@ -55,9 +55,9 @@ export default function StrategyStep({ d, set }: StepProps) {
         </div>
         {niche && (
           <div className="grid md:grid-cols-3 gap-3 mt-4">
-            <div className="rounded-xl bg-panel2 p-4"><p className="font-mono text-[10px] uppercase tracking-widest text-fog">O código do nicho</p><p className="text-sm mt-2">{niche.codigos}</p><p className="text-xs text-fog mt-2">Fontes: {niche.fontes}</p><p className="text-xs text-fog mt-1">Formas: {niche.formas}</p></div>
-            <div className="rounded-xl bg-panel2 p-4 border border-mint/30"><p className="font-mono text-[10px] uppercase tracking-widest text-mint">Onde se diferenciar</p><p className="text-sm mt-2">{niche.quebrar}</p></div>
-            <div className="rounded-xl bg-panel2 p-4"><p className="font-mono text-[10px] uppercase tracking-widest text-danger">Clichês para evitar</p><p className="text-sm mt-2">{niche.evitar}</p>
+            <div className="rounded-xl bg-panel2 p-4"><p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog">O código do nicho</p><p className="text-sm mt-2">{niche.codigos}</p><p className="text-xs text-fog mt-2">Fontes: {niche.fontes}</p><p className="text-xs text-fog mt-1">Formas: {niche.formas}</p></div>
+            <div className="rounded-xl bg-panel2 p-4 border border-mint/30"><p className="font-mono text-[0.625rem] uppercase tracking-widest text-mint">Onde se diferenciar</p><p className="text-sm mt-2">{niche.quebrar}</p></div>
+            <div className="rounded-xl bg-panel2 p-4"><p className="font-mono text-[0.625rem] uppercase tracking-widest text-danger">Clichês para evitar</p><p className="text-sm mt-2">{niche.evitar}</p>
               <div className="flex flex-wrap gap-1.5 mt-3">{niche.busca.map((q) => <a key={q} href={behanceSearch(q)} target="_blank" rel="noreferrer" className="chip hover:text-paper">Behance: {q} ↗</a>)}</div></div>
           </div>
         )}
@@ -69,7 +69,7 @@ export default function StrategyStep({ d, set }: StepProps) {
                 <p className="font-semibold text-sm">{CODIGO[k].l}</p>
                 <p className="text-xs mt-1"><span className="text-mint">Ganho:</span> {CODIGO[k].ganho}</p>
                 <p className="text-xs mt-0.5"><span className="text-danger">Risco:</span> {CODIGO[k].risco}</p>
-                {niche && <p className="text-[11px] text-fog mt-1.5">{k === "seguir" ? niche.codigos : niche.quebrar}</p>}
+                {niche && <p className="text-[0.6875rem] text-fog mt-1.5">{k === "seguir" ? niche.codigos : niche.quebrar}</p>}
               </button>
             ))}
           </div>
@@ -77,7 +77,7 @@ export default function StrategyStep({ d, set }: StepProps) {
       </section>
 
       <section className="card p-5 rise space-y-5">
-        <div className="flex flex-wrap items-baseline justify-between gap-3"><p className="font-mono text-[10px] uppercase tracking-widest text-fog">02 · Expressão arquetípica</p><p className="text-xs text-fog">Escolha até 3, na ordem: predominante, secundário e apoio</p></div>
+        <div className="flex flex-wrap items-baseline justify-between gap-3"><p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog">02 · Expressão arquetípica</p><p className="text-xs text-fog">Escolha até 3, na ordem: predominante, secundário e apoio</p></div>
         {cruz.mix.length > 0 && (
           <div className="rounded-xl bg-panel2 p-3 flex flex-wrap items-center gap-3">
             <p className="text-xs flex-1 min-w-60"><b className="text-paper">Leitura cruzada do briefing: {cruzTxt}.</b> <span className="text-fog">Junta {cruz.sinais.join(", ")}, não só o ponto da roda.{s.arq_sinais?.length ? "" : " Confira antes de seguir."}</span></p>
@@ -87,11 +87,11 @@ export default function StrategyStep({ d, set }: StepProps) {
         <div className="grid md:grid-cols-2 xl:grid-cols-4 gap-3">
           {ARCH_GROUPS.map((g) => (
             <div key={g.k}>
-              <p className="text-[11px] text-fog mb-1.5"><b className="text-paper">{g.l}</b> · {g.d}</p>
+              <p className="text-[0.6875rem] text-fog mb-1.5"><b className="text-paper">{g.l}</b> · {g.d}</p>
               <div className="grid grid-cols-2 md:grid-cols-1 gap-1.5">
                 {ARCHETYPES.filter((a) => a.grupo === g.k).map((a) => { const i = arch.indexOf(a.k); return (
                   <button key={a.k} onClick={() => toggle(a.k)} className={`w-full rounded-xl border p-3 text-left ${i >= 0 ? "border-mint bg-mint/10" : "border-line hover:border-fog"}`}>
-                    <div className="flex flex-wrap items-center justify-between gap-1"><p className="font-semibold text-sm">{a.l}</p>{i >= 0 && <span className="chip chip-mint !text-[10px]">{ARCH_ROLES[i].toLowerCase()} · {mix[i]?.pct}%</span>}</div>
+                    <div className="flex flex-wrap items-center justify-between gap-1"><p className="font-semibold text-sm">{a.l}</p>{i >= 0 && <span className="chip chip-mint !text-[0.625rem]">{ARCH_ROLES[i].toLowerCase()} · {mix[i]?.pct}%</span>}</div>
                     <p className="text-xs text-fog mt-0.5">{a.d}</p>
                   </button>
                 ); })}
@@ -101,7 +101,7 @@ export default function StrategyStep({ d, set }: StepProps) {
         </div>
 
         {mix.length > 0 && (
-          <div className="grid lg:grid-cols-[260px_1fr] gap-5 items-start">
+          <div className="grid lg:grid-cols-[16.25rem_1fr] gap-5 items-start">
             <div className="space-y-4">
               <ArchWheel mix={mix} />
               <div className="space-y-3">
@@ -111,7 +111,7 @@ export default function StrategyStep({ d, set }: StepProps) {
                     <input type="range" min={5} max={80} value={m.pct} onChange={(e) => { const p = mix.map((x) => x.pct); p[i] = +e.target.value; up({ pesos: p }); }} className="w-full accent-[var(--color-mint)]" />
                   </div>
                 ))}
-                {mix.reduce((t, m) => t + m.pct, 0) !== 100 && <p className="text-[11px] text-fog">Soma {mix.reduce((t, m) => t + m.pct, 0)}%. O ideal é fechar em 100%.</p>}
+                {mix.reduce((t, m) => t + m.pct, 0) !== 100 && <p className="text-[0.6875rem] text-fog">Soma {mix.reduce((t, m) => t + m.pct, 0)}%. O ideal é fechar em 100%.</p>}
               </div>
               {mix.length > 1 && (
                 <div className="grid grid-cols-2 gap-2">
@@ -122,8 +122,8 @@ export default function StrategyStep({ d, set }: StepProps) {
               )}
             </div>
             <div className="overflow-x-auto scroll-thin">
-              <table className="w-full text-xs border-collapse min-w-[560px]">
-                <thead><tr><th className="text-left font-mono text-[10px] uppercase tracking-widest text-fog font-normal pb-2 w-28">Aspecto</th>{mix.map((m) => <th key={m.a.k} className="text-left pb-2 pr-3"><span className="font-display text-base">{m.a.l}</span> <span className="text-fog font-normal">{m.pct}%</span></th>)}</tr></thead>
+              <table className="w-full text-xs border-collapse min-w-[35rem]">
+                <thead><tr><th className="text-left font-mono text-[0.625rem] uppercase tracking-widest text-fog font-normal pb-2 w-28">Aspecto</th>{mix.map((m) => <th key={m.a.k} className="text-left pb-2 pr-3"><span className="font-display text-base">{m.a.l}</span> <span className="text-fog font-normal">{m.pct}%</span></th>)}</tr></thead>
                 <tbody>
                   {ROWS.map(([l, f]) => (
                     <tr key={l} className="border-t border-line align-top">
@@ -140,7 +140,7 @@ export default function StrategyStep({ d, set }: StepProps) {
 
       <section className="card p-5 rise">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
-          <p className="font-mono text-[10px] uppercase tracking-widest text-fog">03 · Mapa de posicionamento</p>
+          <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog">03 · Mapa de posicionamento</p>
           <div className="flex flex-wrap gap-2 items-center text-xs text-fog min-w-0">
             Eixos
             {[0, 1].map((i) => <select key={i} value={ax[i]} onChange={(e) => { const n: [string, string] = [...ax] as any; n[i] = e.target.value; up({ eixos: n }); }} className="input !w-auto max-w-full !py-1 text-xs">{MAP_AXES.map(([k, a, z]) => <option key={k} value={k}>{a} ↔ {z}</option>)}</select>)}
@@ -149,10 +149,10 @@ export default function StrategyStep({ d, set }: StepProps) {
         <div className="grid lg:grid-cols-[1fr_240px] gap-4">
           <div ref={box} onPointerMove={move} onPointerUp={() => setDrag(null)} onPointerLeave={() => setDrag(null)} className="relative aspect-[16/10] rounded-xl bg-panel2 border border-line select-none touch-none overflow-hidden">
             <span className="absolute left-1/2 top-0 bottom-0 w-px bg-line" /><span className="absolute top-1/2 left-0 right-0 h-px bg-line" />
-            <span className="absolute left-2 top-1/2 -translate-y-1/2 text-[10px] font-mono text-fog uppercase">{A(ax[0])[1]}</span>
-            <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-mono text-fog uppercase">{A(ax[0])[2]}</span>
-            <span className="absolute top-2 left-1/2 -translate-x-1/2 text-[10px] font-mono text-fog uppercase">{A(ax[1])[2]}</span>
-            <span className="absolute bottom-2 left-1/2 -translate-x-1/2 text-[10px] font-mono text-fog uppercase">{A(ax[1])[1]}</span>
+            <span className="absolute left-2 top-1/2 -translate-y-1/2 text-[0.625rem] font-mono text-fog uppercase">{A(ax[0])[1]}</span>
+            <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[0.625rem] font-mono text-fog uppercase">{A(ax[0])[2]}</span>
+            <span className="absolute top-2 left-1/2 -translate-x-1/2 text-[0.625rem] font-mono text-fog uppercase">{A(ax[1])[2]}</span>
+            <span className="absolute bottom-2 left-1/2 -translate-x-1/2 text-[0.625rem] font-mono text-fog uppercase">{A(ax[1])[1]}</span>
             {dots.map((p) => (
               <button key={p.id} onPointerDown={(e) => { (e.target as HTMLElement).setPointerCapture?.(e.pointerId); setDrag(p.id); }} style={{ left: `${p.x}%`, top: `${p.y}%` }}
                 className={`absolute -translate-x-1/2 -translate-y-1/2 flex items-center gap-1.5 cursor-grab active:cursor-grabbing ${p.me ? "z-10" : ""}`}>
@@ -180,7 +180,7 @@ export default function StrategyStep({ d, set }: StepProps) {
 
 const ROWS: [string, (a: Archetype) => React.ReactNode][] = [
   ["Narrativa", (a) => a.narrativa],
-  ["Verbal", (a) => <>{a.verbal}<div className="flex flex-wrap gap-1 mt-1.5">{a.palavras.map((p) => <span key={p} className="chip !text-[10px]">{p}</span>)}</div></>],
+  ["Verbal", (a) => <>{a.verbal}<div className="flex flex-wrap gap-1 mt-1.5">{a.palavras.map((p) => <span key={p} className="chip !text-[0.625rem]">{p}</span>)}</div></>],
   ["Nunca diz", (a) => <span className="text-fog">{a.nunca}</span>],
   ["Forma", (a) => a.forma],
   ["Cor", (a) => <><div className="flex gap-1 mb-1">{a.cores.map((c) => <span key={c} className="w-6 h-6 rounded-md border border-line" style={{ background: c }} title={c} />)}</div><span className="text-fog">{a.visual}</span></>],
@@ -199,7 +199,7 @@ function ArchWheel({ mix }: { mix: { a: Archetype; pct: number }[] }) {
     return `M${p(a0, r0)} L${p(a0, R)} A${R} ${R} 0 0 1 ${p(a1, R)} L${p(a1, r0)} A${r0} ${r0} 0 0 0 ${p(a0, r0)}Z`;
   };
   return (
-    <svg viewBox="0 0 220 220" className="w-full max-w-[260px] mx-auto">
+    <svg viewBox="0 0 220 220" className="w-full max-w-[16.25rem] mx-auto">
       {ARCHETYPES.map((a, i) => { const m = mix.find((x) => x.a.k === a.k); const mid = ((i + .5) / n) * Math.PI * 2 - Math.PI / 2; return (
         <g key={a.k}>
           <path d={seg(i)} fill={m ? "var(--color-mint)" : "transparent"} fillOpacity={m ? .25 + m.pct / 100 : 0} stroke="var(--color-line)" strokeWidth="1" />

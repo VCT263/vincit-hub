@@ -19,7 +19,7 @@ export default function AgendaHoje({ items, today }: { items: AgendaItem[]; toda
         const body = (<>
           <span className="font-mono text-xs text-fog w-11 pt-1 shrink-0">{e.t || "dia"}</span>
           <span className="w-0.5 self-stretch rounded-full shrink-0" style={{ background: e.c }} />
-          <div className="min-w-0"><p className="text-[15px] truncate">{e.title}</p>{e.sub && <p className="text-xs text-fog truncate">{e.sub}</p>}</div>
+          <div className="min-w-0"><p className="text-[0.9375rem] truncate">{e.title}</p>{e.sub && <p className="text-xs text-fog truncate">{e.sub}</p>}</div>
         </>);
         return <li key={i}>{e.href ? <a href={e.href} target={e.href.startsWith("http") ? "_blank" : undefined} rel="noreferrer" className="flex gap-3 py-2.5 hover:text-mint">{body}</a> : <div className="flex gap-3 py-2.5">{body}</div>}</li>;
       })}

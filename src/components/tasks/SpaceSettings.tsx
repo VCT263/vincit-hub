@@ -84,7 +84,7 @@ export default function SpaceSettings({ open, onClose, space, statuses, lists, t
             {TEMPLATES.map((t) => (
               <button key={t.k} type="button" onClick={() => setTpl(t.k)} className={`text-left rounded-xl border p-3 ${tpl === t.k ? "border-mint bg-mint/5" : "border-line hover:border-slate"}`}>
                 <p className="text-sm font-semibold">{t.l}</p>
-                <div className="flex flex-wrap gap-1 mt-2">{t.statuses.map(([n, c]) => <span key={n} className="text-[10px] px-1.5 py-0.5 rounded" style={{ background: c + "22", color: c }}>{n}</span>)}</div>
+                <div className="flex flex-wrap gap-1 mt-2">{t.statuses.map(([n, c]) => <span key={n} className="text-[0.625rem] px-1.5 py-0.5 rounded" style={{ background: c + "22", color: c }}>{n}</span>)}</div>
               </button>
             ))}
           </div>
@@ -100,9 +100,9 @@ export default function SpaceSettings({ open, onClose, space, statuses, lists, t
               <ul className="space-y-1.5">
                 {st.map((x, i) => (
                   <li key={x.id} className="flex flex-wrap items-center gap-2 bg-panel2 rounded-lg p-2">
-                    <div className="flex flex-col"><button onClick={() => move(i, -1)} className="text-fog hover:text-paper text-[10px] leading-none">▲</button><button onClick={() => move(i, 1)} className="text-fog hover:text-paper text-[10px] leading-none">▼</button></div>
+                    <div className="flex flex-col"><button onClick={() => move(i, -1)} className="text-fog hover:text-paper text-[0.625rem] leading-none">▲</button><button onClick={() => move(i, 1)} className="text-fog hover:text-paper text-[0.625rem] leading-none">▼</button></div>
                     <input type="color" value={x.color} onChange={(e) => updStatus(x.id, { color: e.target.value })} className="w-7 h-7 rounded bg-transparent border-0 cursor-pointer" />
-                    <input className="input !py-1.5 flex-1 min-w-[140px]" defaultValue={x.name} onBlur={(e) => e.target.value.trim() && e.target.value !== x.name && updStatus(x.id, { name: e.target.value.trim() })} />
+                    <input className="input !py-1.5 flex-1 min-w-[8.75rem]" defaultValue={x.name} onBlur={(e) => e.target.value.trim() && e.target.value !== x.name && updStatus(x.id, { name: e.target.value.trim() })} />
                     <select className="input !py-1.5 !w-36" value={x.type} onChange={(e) => updStatus(x.id, { type: e.target.value })}>{STATUS_TYPES.map((t) => <option key={t.k} value={t.k}>{t.l}</option>)}</select>
                     <button onClick={() => delStatus(x)} className="text-fog hover:text-danger p-1"><I.trash className="w-4 h-4" /></button>
                   </li>
@@ -110,7 +110,7 @@ export default function SpaceSettings({ open, onClose, space, statuses, lists, t
               </ul>
               <div className="flex flex-wrap gap-2 mt-3 items-center">
                 <input type="color" value={newStatus.color} onChange={(e) => setNewStatus({ ...newStatus, color: e.target.value })} className="w-9 h-9 rounded bg-transparent border-0" />
-                <input className="input flex-1 min-w-[160px]" placeholder="Nova etapa" value={newStatus.name} onChange={(e) => setNewStatus({ ...newStatus, name: e.target.value })} onKeyDown={(e) => e.key === "Enter" && addStatus()} />
+                <input className="input flex-1 min-w-[10rem]" placeholder="Nova etapa" value={newStatus.name} onChange={(e) => setNewStatus({ ...newStatus, name: e.target.value })} onKeyDown={(e) => e.key === "Enter" && addStatus()} />
                 <select className="input !w-36" value={newStatus.type} onChange={(e) => setNewStatus({ ...newStatus, type: e.target.value })}>{STATUS_TYPES.map((t) => <option key={t.k} value={t.k}>{t.l}</option>)}</select>
                 <button onClick={addStatus} className="btn btn-ghost"><I.plus className="w-4 h-4" /></button>
               </div>
@@ -139,7 +139,7 @@ export default function SpaceSettings({ open, onClose, space, statuses, lists, t
                   <button onClick={() => delTag(x)} className="w-4 h-4 grid place-items-center rounded-full hover:bg-black/30">×</button>
                 </span>))}{!tg.length && <p className="text-sm text-fog">Nenhuma tag ainda.</p>}</div>
               <div className="flex flex-wrap gap-2 mt-4 items-center">
-                <input className="input flex-1 min-w-[160px]" placeholder="Nova tag (ex.: urgente-cliente, gravação, IPM)" value={newTag.name} onChange={(e) => setNewTag({ ...newTag, name: e.target.value })} onKeyDown={(e) => e.key === "Enter" && addTag()} />
+                <input className="input flex-1 min-w-[10rem]" placeholder="Nova tag (ex.: urgente-cliente, gravação, IPM)" value={newTag.name} onChange={(e) => setNewTag({ ...newTag, name: e.target.value })} onKeyDown={(e) => e.key === "Enter" && addTag()} />
                 <Swatches value={newTag.color} onChange={(c) => setNewTag({ ...newTag, color: c })} />
                 <button onClick={addTag} className="btn btn-ghost"><I.plus className="w-4 h-4" /></button>
               </div>

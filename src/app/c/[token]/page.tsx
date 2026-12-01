@@ -26,7 +26,7 @@ export default async function Cobranca({ params }: { params: Promise<{ token: st
       <div className="max-w-md mx-auto">
         <div className="flex items-center justify-between mb-6">
           {c.brand?.logo ? <Logo className="h-8" brand={c.brand} /> : <p className="font-display font-bold text-lg">{c.company?.name || "Cobrança"}</p>}
-          <span className={`text-[11px] font-semibold px-2.5 py-1 rounded-full ${paid ? "bg-mint/15 text-mint" : cancelled ? "bg-panel2 text-fog" : v.daysLate > 0 ? "bg-danger/15 text-danger" : "bg-[#e3c27a]/15 text-[#e3c27a]"}`}>{paid ? "Pago" : cancelled ? "Cancelada" : c.status === "informado" ? "Pagamento informado" : v.daysLate > 0 ? `Vencida há ${v.daysLate} dia(s)` : "Em aberto"}</span>
+          <span className={`text-[0.6875rem] font-semibold px-2.5 py-1 rounded-full ${paid ? "bg-mint/15 text-mint" : cancelled ? "bg-panel2 text-fog" : v.daysLate > 0 ? "bg-danger/15 text-danger" : "bg-[#e3c27a]/15 text-[#e3c27a]"}`}>{paid ? "Pago" : cancelled ? "Cancelada" : c.status === "informado" ? "Pagamento informado" : v.daysLate > 0 ? `Vencida há ${v.daysLate} dia(s)` : "Em aberto"}</span>
         </div>
         <div className="card p-6">
           {c.customer_name && <p className="text-sm text-fog">Olá, {c.customer_name}</p>}
@@ -46,9 +46,9 @@ export default async function Cobranca({ params }: { params: Promise<{ token: st
                 <p className="text-xs text-fog mt-1">Abra o app do seu banco e escaneie, ou use o copia e cola.</p>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img loading="lazy" decoding="async" src={qr} alt="QR Code Pix" className="mx-auto mt-4 rounded-xl w-56 h-56" />
-                <div className="mt-4 bg-panel2 rounded-lg p-2.5 text-[11px] font-mono break-all text-left">{pix}</div>
+                <div className="mt-4 bg-panel2 rounded-lg p-2.5 text-[0.6875rem] font-mono break-all text-left">{pix}</div>
                 <div className="mt-3 flex justify-center"><CopyButton text={pix} label="Copiar código Pix" /></div>
-                <p className="text-[11px] text-fog mt-3">Recebedor: {c.pix_name || c.company?.name}</p>
+                <p className="text-[0.6875rem] text-fog mt-3">Recebedor: {c.pix_name || c.company?.name}</p>
               </div>
             )}
             {c.methods?.includes("link") && c.payment_link && (
@@ -61,7 +61,7 @@ export default async function Cobranca({ params }: { params: Promise<{ token: st
           </div>
         )}
 
-        <div className="text-center text-[11px] text-fog mt-8 space-y-1">
+        <div className="text-center text-[0.6875rem] text-fog mt-8 space-y-1">
           {c.company?.cnpj && <p>{c.company.name} · CNPJ {c.company.cnpj}</p>}
           {(c.company?.email || c.company?.phone) && <p>{[c.company.email, c.company.phone].filter(Boolean).join(" · ")}</p>}
           <p className="flex items-center justify-center gap-1.5 pt-2 opacity-70">by <Logo className="h-3" vincitOnly /> HUB</p>

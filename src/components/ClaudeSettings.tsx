@@ -63,11 +63,11 @@ export default function ClaudeSettings() {
       </div>
       <p className="text-sm text-fog">No Claude, escolha o prompt <span className="text-paper">Começar no HUB</span> (botão + › VINCIT HUB). Regras, ferramentas e prompts se atualizam sozinhos a cada versão do HUB.</p>
       <details className="rounded-lg border border-line p-3">
-        <summary className="cursor-pointer text-sm font-semibold">Novidades de IA <span className="font-mono text-[11px] text-fog ml-1">versão {VERSAO_IA}</span></summary>
+        <summary className="cursor-pointer text-sm font-semibold">Novidades de IA <span className="font-mono text-[0.6875rem] text-fog ml-1">versão {VERSAO_IA}</span></summary>
         <ul className="mt-3 space-y-3">
           {NOVIDADES.map((n) => (
             <li key={n.versao} className="text-sm">
-              <p className="font-semibold">{n.titulo} <span className="font-mono text-[11px] text-fog">{n.data.split("-").reverse().join("/")}</span></p>
+              <p className="font-semibold">{n.titulo} <span className="font-mono text-[0.6875rem] text-fog">{n.data.split("-").reverse().join("/")}</span></p>
               <p className="text-fog">{n.texto}</p>
             </li>
           ))}

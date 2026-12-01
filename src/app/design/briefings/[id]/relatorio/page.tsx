@@ -48,25 +48,25 @@ export default function RelatorioBriefing() {
   const S = ({ t, children, alerta }: { t: string; children: React.ReactNode; alerta?: boolean }) => (
     <section className="py-7 border-t border-[#d9d4cb] break-inside-avoid [counter-increment:sec]">
       <div className="flex items-baseline gap-3 mb-4">
-        <span className="text-[13px] tabular-nums before:content-[counter(sec,decimal-leading-zero)]" style={{ color: alerta ? "#9b2c1f" : fog }} />
-        <h2 className="text-[26px] md:text-[30px] leading-tight" style={{ ...SERIF, color: alerta ? "#9b2c1f" : undefined }}>{t}</h2>
+        <span className="text-[0.8125rem] tabular-nums before:content-[counter(sec,decimal-leading-zero)]" style={{ color: alerta ? "#9b2c1f" : fog }} />
+        <h2 className="text-[1.625rem] md:text-[1.875rem] leading-tight" style={{ ...SERIF, color: alerta ? "#9b2c1f" : undefined }}>{t}</h2>
       </div>
       <div className="space-y-4">{children}</div>
     </section>
   );
   const F = ({ l, children }: { l: string; children: React.ReactNode }) => (
-    <div><p className="text-[11px] tracking-[.16em] uppercase" style={{ color: fog }}>{l}</p><div className="text-[15px] leading-relaxed mt-1 whitespace-pre-wrap">{children}</div></div>
+    <div><p className="text-[0.6875rem] tracking-[.16em] uppercase" style={{ color: fog }}>{l}</p><div className="text-[0.9375rem] leading-relaxed mt-1 whitespace-pre-wrap">{children}</div></div>
   );
   const T = ({ l, k }: { l: string; k: string }) => { const t = txt(a, k); return t ? <F l={l}>{t}</F> : null; };
-  const Chips = ({ xs }: { xs?: string[] }) => <div className="flex flex-wrap gap-1.5">{(xs || []).map((x) => <span key={x} className="px-3 py-1 rounded-full bg-[#ece6dc] text-[13px]">{x}</span>)}</div>;
+  const Chips = ({ xs }: { xs?: string[] }) => <div className="flex flex-wrap gap-1.5">{(xs || []).map((x) => <span key={x} className="px-3 py-1 rounded-full bg-[#ece6dc] text-[0.8125rem]">{x}</span>)}</div>;
 
   const pagina = !b ? <div className="min-h-full grid place-items-center" style={{ color: fog }}>Carregando…</div> : (
     <>
       <div className="relatorio-noprint sticky top-0 z-10 bg-[#f4f2ee]/90 backdrop-blur border-b border-[#e2ddd4]">
         <div className="max-w-3xl mx-auto px-5 h-14 flex items-center gap-3">
-          <Link href={`/design/briefings/${id}`} className="text-[14px] underline underline-offset-4 text-[#4a463f]">← Voltar</Link>
-          <label className="ml-auto flex items-center gap-2 text-[13px] text-[#4a463f]"><input type="checkbox" checked={completo} onChange={(e) => setCompleto(e.target.checked)} className="accent-[#151515]" />Com o formulário</label>
-          <button onClick={() => window.print()} className="bg-[#151515] text-[#f4f2ee] rounded-full px-4 py-2 text-[14px] whitespace-nowrap">Salvar PDF</button>
+          <Link href={`/design/briefings/${id}`} className="text-[0.875rem] underline underline-offset-4 text-[#4a463f]">← Voltar</Link>
+          <label className="ml-auto flex items-center gap-2 text-[0.8125rem] text-[#4a463f]"><input type="checkbox" checked={completo} onChange={(e) => setCompleto(e.target.checked)} className="accent-[#151515]" />Com o formulário</label>
+          <button onClick={() => window.print()} className="bg-[#151515] text-[#f4f2ee] rounded-full px-4 py-2 text-[0.875rem] whitespace-nowrap">Salvar PDF</button>
         </div>
       </div>
 
@@ -74,12 +74,12 @@ export default function RelatorioBriefing() {
         <header className="pb-8">
           <div className="flex items-center justify-between">
             <img src="/vincit-logo-escuro.svg" alt="VINCIT" className="h-5 w-auto" />
-            <span className="text-[11px] tracking-[.22em] uppercase" style={{ color: fog }}>Relatório do briefing</span>
+            <span className="text-[0.6875rem] tracking-[.22em] uppercase" style={{ color: fog }}>Relatório do briefing</span>
           </div>
-          <p className="text-[12px] tracking-[.18em] uppercase mt-12" style={{ color: fog }}>{b.client_name ? `Cliente · ${b.client_name}` : "Briefing de marca"}</p>
-          <h1 className="text-[52px] md:text-[76px] leading-[.98] mt-3" style={SERIF}>{a.marca_nome || b.title}</h1>
-          {a.oque && <p className="text-[18px] text-[#4a463f] mt-5 leading-relaxed max-w-2xl">{a.oque}</p>}
-          <p className="text-[13px] mt-6" style={{ color: fog }}>
+          <p className="text-[0.75rem] tracking-[.18em] uppercase mt-12" style={{ color: fog }}>{b.client_name ? `Cliente · ${b.client_name}` : "Briefing de marca"}</p>
+          <h1 className="text-[3.25rem] md:text-[4.75rem] leading-[.98] mt-3" style={SERIF}>{a.marca_nome || b.title}</h1>
+          {a.oque && <p className="text-[1.125rem] text-[#4a463f] mt-5 leading-relaxed max-w-2xl">{a.oque}</p>}
+          <p className="text-[0.8125rem] mt-6" style={{ color: fog }}>
             {quando ? `Respostas de ${new Date(quando).toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" })}` : "Sem resposta"}
             {b.respondent ? ` · por ${b.respondent}` : ""} · {filledCount(a)} de {totalCount} perguntas
             {versao ? ` · versão do histórico (${versao.motivo || "anterior"})` : ""}
@@ -88,7 +88,7 @@ export default function RelatorioBriefing() {
 
         {(a.nao_quer || a.nao_palavras?.length || a.cores_evita?.length || refs.some((r) => r.tipo === "evitar") || a.nome_extra) && (
           <S t="O que não pode acontecer" alerta>
-            {a.nao_quer && <p className="text-[19px] leading-snug border-l-2 border-[#9b2c1f] pl-4" style={SERIF}>{a.nao_quer}</p>}
+            {a.nao_quer && <p className="text-[1.1875rem] leading-snug border-l-2 border-[#9b2c1f] pl-4" style={SERIF}>{a.nao_quer}</p>}
             {a.nome_extra && <F l="Não entra no logo">{a.nome_extra}</F>}
             {!!a.nao_palavras?.length && <F l="Não pode parecer"><Chips xs={a.nao_palavras} /></F>}
             {!!a.cores_evita?.length && <F l="Cores que não quer">{a.cores_evita.join(", ")}</F>}
@@ -131,17 +131,17 @@ export default function RelatorioBriefing() {
           {!!mix.length && (
             <div className="grid sm:grid-cols-[1fr_1.2fr] gap-6">
               <div>
-                <p className="text-[34px] leading-tight" style={SERIF}>{mix[0].a.l}</p>
-                <p className="text-[14px] text-[#4a463f] mt-1">{mix[0].a.d}</p>
+                <p className="text-[2.125rem] leading-tight" style={SERIF}>{mix[0].a.l}</p>
+                <p className="text-[0.875rem] text-[#4a463f] mt-1">{mix[0].a.d}</p>
                 <div className="mt-4 space-y-2">{mix.map((m) => (
-                  <div key={m.a.k}><div className="flex justify-between text-[13px]"><span>{m.a.l}</span><span className="tabular-nums">{m.pct}%</span></div>
+                  <div key={m.a.k}><div className="flex justify-between text-[0.8125rem]"><span>{m.a.l}</span><span className="tabular-nums">{m.pct}%</span></div>
                     <div className="h-1.5 rounded-full bg-[#e2ddd4] overflow-hidden print-exact"><div className="h-full bg-[#151515]" style={{ width: `${m.pct}%` }} /></div></div>
                 ))}</div>
               </div>
               {tr && <div>
                 <F l="Jeito de ser"><Chips xs={tr.jeito} /></F>
-                <ul className="mt-3 space-y-1">{tr.seVe.map((x) => <li key={x} className="text-[14px] text-[#3a3733]">— {x}</li>)}</ul>
-                <p className="text-[17px] italic mt-3" style={SERIF}>{tr.fala}</p>
+                <ul className="mt-3 space-y-1">{tr.seVe.map((x) => <li key={x} className="text-[0.875rem] text-[#3a3733]">— {x}</li>)}</ul>
+                <p className="text-[1.0625rem] italic mt-3" style={SERIF}>{tr.fala}</p>
               </div>}
             </div>
           )}
@@ -155,15 +155,15 @@ export default function RelatorioBriefing() {
           {!!a.estilos?.length && (
             <F l="Estilos que marcou">
               <div className="flex flex-wrap gap-2 mt-1">{a.estilos.map((k: string) => { const e = ESTILOS.find((x) => x.k === k); if (!e) return null; return (
-                <div key={k} className="w-36 rounded-xl overflow-hidden border border-[#d9d4cb] print-exact"><div className="h-14 px-3 pt-2" style={{ background: e.bg, color: e.fg }}><span style={{ fontFamily: `"${e.font}"`, fontWeight: e.w, fontStyle: e.it ? "italic" : "normal", textTransform: e.up ? "uppercase" : "none", fontSize: 20 }}>{a.marca_nome?.split(" ")[0] || "Marca"}</span></div><p className="text-[11px] px-3 py-1.5">{e.l}</p></div>
+                <div key={k} className="w-36 rounded-xl overflow-hidden border border-[#d9d4cb] print-exact"><div className="h-14 px-3 pt-2" style={{ background: e.bg, color: e.fg }}><span style={{ fontFamily: `"${e.font}"`, fontWeight: e.w, fontStyle: e.it ? "italic" : "normal", textTransform: e.up ? "uppercase" : "none", fontSize: 20 }}>{a.marca_nome?.split(" ")[0] || "Marca"}</span></div><p className="text-[0.6875rem] px-3 py-1.5">{e.l}</p></div>
               ); })}</div>
             </F>
           )}
           {!!a.tipo_logo?.length && <F l="Logo que imagina">{a.tipo_logo.map((k: string) => TIPOS_LOGO.find((x) => x.k === k)?.l).filter(Boolean).join(", ")}</F>}
-          {!!a.cores_gosta?.length && <F l="Cores que gosta"><div className="flex flex-wrap gap-2 mt-1">{a.cores_gosta.map((n: string) => <span key={n} className="flex items-center gap-1.5 text-[13px]"><span className="w-5 h-5 rounded-full border border-black/10 print-exact" style={{ background: cor(n) }} />{n}</span>)}</div></F>}
-          {!!a.paletas?.length && <F l="Paletas que montou"><div className="grid sm:grid-cols-3 gap-2 mt-1">{(a.paletas as Paleta[]).map((p, i) => <div key={i} className="flex h-12 rounded-lg overflow-hidden border border-black/10 print-exact">{p.cores.map((c, j) => <span key={j} className="flex-1 flex items-end p-1 text-[9px] uppercase" style={{ background: c }}>{c.slice(1)}</span>)}</div>)}</div></F>}
+          {!!a.cores_gosta?.length && <F l="Cores que gosta"><div className="flex flex-wrap gap-2 mt-1">{a.cores_gosta.map((n: string) => <span key={n} className="flex items-center gap-1.5 text-[0.8125rem]"><span className="w-5 h-5 rounded-full border border-black/10 print-exact" style={{ background: cor(n) }} />{n}</span>)}</div></F>}
+          {!!a.paletas?.length && <F l="Paletas que montou"><div className="grid sm:grid-cols-3 gap-2 mt-1">{(a.paletas as Paleta[]).map((p, i) => <div key={i} className="flex h-12 rounded-lg overflow-hidden border border-black/10 print-exact">{p.cores.map((c, j) => <span key={j} className="flex-1 flex items-end p-1 text-[0.5625rem] uppercase" style={{ background: c }}>{c.slice(1)}</span>)}</div>)}</div></F>}
           {!!a.letras?.length && <F l="Tipos de letra"><div className="grid sm:grid-cols-2 gap-2 mt-1">{(a.letras as string[]).map((k) => { const c = LETRAS.find((x) => x.k === k); if (!c) return null; return (
-            <div key={k} className="rounded-xl border border-[#d9d4cb] p-3"><p className="text-[24px] truncate" style={{ fontFamily: `"${c.ex}"`, fontWeight: c.w || 400, fontStyle: c.it ? "italic" : "normal" }}>{a.marca_nome || "Marca"}</p><p className="text-[12px] mt-1" style={{ color: fog }}>{c.l} · {c.sente}</p></div>
+            <div key={k} className="rounded-xl border border-[#d9d4cb] p-3"><p className="text-[1.5rem] truncate" style={{ fontFamily: `"${c.ex}"`, fontWeight: c.w || 400, fontStyle: c.it ? "italic" : "normal" }}>{a.marca_nome || "Marca"}</p><p className="text-[0.75rem] mt-1" style={{ color: fog }}>{c.l} · {c.sente}</p></div>
           ); })}</div></F>}
           <T l="Jeito da letra" k="letra_eixos" />
           <T l="Onde a marca vai aparecer" k="onde" />
@@ -174,7 +174,7 @@ export default function RelatorioBriefing() {
             {refs.length > 0 && <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">{refs.map((r) => (
               <figure key={r.id} className="break-inside-avoid">
                 <img src={r.img} alt="" className={`w-full aspect-square object-cover rounded-lg border-2 ${r.tipo === "evitar" ? "border-[#9b2c1f]" : "border-transparent"}`} />
-                <figcaption className="text-[11px] mt-1 leading-tight"><b style={{ color: r.tipo === "evitar" ? "#9b2c1f" : undefined }}>{r.tipo === "evitar" ? "Não gosta" : "Gosta"}</b>{r.note ? ` · ${r.note}` : ""}</figcaption>
+                <figcaption className="text-[0.6875rem] mt-1 leading-tight"><b style={{ color: r.tipo === "evitar" ? "#9b2c1f" : undefined }}>{r.tipo === "evitar" ? "Não gosta" : "Gosta"}</b>{r.note ? ` · ${r.note}` : ""}</figcaption>
               </figure>
             ))}</div>}
             {!!a.links?.length && <F l="Links">{a.links.map((u: string) => <a key={u} href={u} target="_blank" rel="noreferrer" className="block underline truncate">{u}</a>)}</F>}
@@ -193,16 +193,16 @@ export default function RelatorioBriefing() {
 
         {completo && (
           <section className="pt-10 border-t-2 border-[#151515] print:break-before-page">
-            <p className="text-[11px] tracking-[.22em] uppercase" style={{ color: fog }}>Anexo</p>
-            <h2 className="text-[34px] leading-tight mt-2" style={SERIF}>Formulário completo</h2>
+            <p className="text-[0.6875rem] tracking-[.22em] uppercase" style={{ color: fog }}>Anexo</p>
+            <h2 className="text-[2.125rem] leading-tight mt-2" style={SERIF}>Formulário completo</h2>
             <div className="mt-6 space-y-8">
               {ETAPAS.map((e, ei) => {
                 const rows = e.qs.filter((q) => q.type !== "imagens").map((q) => ({ q, t: answerText(q, a[q.k]) }));
                 return (
                   <div key={e.k} className="break-inside-avoid">
-                    <p className="text-[20px]" style={SERIF}><span className="mr-2" style={{ color: fog }}>{String(ei + 1).padStart(2, "0")}</span>{e.t}</p>
+                    <p className="text-[1.25rem]" style={SERIF}><span className="mr-2" style={{ color: fog }}>{String(ei + 1).padStart(2, "0")}</span>{e.t}</p>
                     <dl className="mt-3 space-y-3">{rows.map(({ q, t }) => (
-                      <div key={q.k}><dt className="text-[12.5px]" style={{ color: fog }}>{q.l}</dt><dd className="text-[15px] mt-0.5 whitespace-pre-wrap">{t || <span className="text-[#b5afa5]">Sem resposta</span>}</dd></div>
+                      <div key={q.k}><dt className="text-[0.7812rem]" style={{ color: fog }}>{q.l}</dt><dd className="text-[0.9375rem] mt-0.5 whitespace-pre-wrap">{t || <span className="text-[#b5afa5]">Sem resposta</span>}</dd></div>
                     ))}</dl>
                   </div>
                 );
@@ -210,7 +210,7 @@ export default function RelatorioBriefing() {
             </div>
           </section>
         )}
-        <p className="mt-14 pt-5 border-t border-[#d9d4cb] text-[12px]" style={{ color: fog }}>VINCIT · identidade de marca</p>
+        <p className="mt-14 pt-5 border-t border-[#d9d4cb] text-[0.75rem]" style={{ color: fog }}>VINCIT · identidade de marca</p>
       </main>
     </>
   );

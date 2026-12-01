@@ -94,7 +94,7 @@ export default function NovoCliente() {
       </PageHead>
 
       {!passos && (
-        <ol className="flex gap-1.5 mb-6 text-[11px] font-mono tracking-widest uppercase overflow-x-auto [scrollbar-width:none]">
+        <ol className="flex gap-1.5 mb-6 text-[0.6875rem] font-mono tracking-widest uppercase overflow-x-auto [scrollbar-width:none]">
           {["Serviço", "Cliente", "Contrato", "Acesso"].map((t, i) => (
             <li key={t} className={`px-2.5 py-1 rounded-full border whitespace-nowrap ${i === step ? "border-mint text-mint" : i < step ? "border-line text-paper" : "border-line text-fog"}`}>{i + 1} · {t}</li>
           ))}
@@ -109,7 +109,7 @@ export default function NovoCliente() {
               <p className="font-display font-bold text-lg leading-tight">{x.nome}</p>
               <p className="text-sm text-fog mt-2 leading-relaxed flex-1">{x.desc}</p>
               <p className="text-xs text-fog mt-3">{x.exemplo}</p>
-              <div className="flex flex-wrap gap-1 mt-3">{x.escopo.map((e) => <span key={e.item} className="chip text-[10px]">{e.qtd}× {e.item}</span>)}</div>
+              <div className="flex flex-wrap gap-1 mt-3">{x.escopo.map((e) => <span key={e.item} className="chip text-[0.625rem]">{e.qtd}× {e.item}</span>)}</div>
             </button>
           ))}
         </div>
@@ -138,7 +138,7 @@ export default function NovoCliente() {
             <div><label className="label">Início</label><input type="date" className="input" value={f.inicio} onChange={(e) => setF({ ...f, inicio: e.target.value })} /></div>
           </div>
           <p className="label !mb-0">Escopo do mês</p>
-          <p className="text-[11px] text-fog -mt-1">O Gestor conta cada tipo no Quadro, nas gravações e nas páginas para mostrar entregue × combinado.</p>
+          <p className="text-[0.6875rem] text-fog -mt-1">O Gestor conta cada tipo no Quadro, nas gravações e nas páginas para mostrar entregue × combinado.</p>
           {f.escopo.map((e, i) => (
             <div key={i} className="flex gap-2">
               <input type="number" min={0} className="input !w-16 shrink-0" value={e.qtd} onChange={(ev) => { const es = [...f.escopo]; es[i] = { ...es[i], qtd: Number(ev.target.value) || 0 }; setF({ ...f, escopo: es }); }} />
@@ -162,7 +162,7 @@ export default function NovoCliente() {
           <div><label className="label">Editor que vai trabalhar neste perfil (opcional)</label><input className="input" type="email" value={f.editor} onChange={(e) => setF({ ...f, editor: e.target.value })} placeholder="e-mail do editor" /></div>
           <div className="bg-panel2 rounded-xl p-4 text-sm space-y-1">
             <p className="font-semibold">Vai ser montado</p>
-            <ul className="text-fog text-[13px] space-y-0.5 list-disc pl-4">
+            <ul className="text-fog text-[0.8125rem] space-y-0.5 list-disc pl-4">
               <li>Cliente {marca || "novo"} com contrato de R$ {Number(f.valor || 0).toLocaleString("pt-BR")}/mês e {m.onboarding.length} etapas de onboarding</li>
               <li>Perfil @{f.instagram.replace(/^@/, "") || slug(marca)} com nicho, objetivos e pilares ({m.pilares.join(", ")})</li>
               <li>Ficha de marca no Design ligada ao perfil</li>

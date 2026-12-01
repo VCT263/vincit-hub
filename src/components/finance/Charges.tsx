@@ -90,7 +90,7 @@ export default function Charges({ fin, prefill }: { fin: any; prefill?: any }) {
         <button onClick={() => openNew()} className="btn btn-mint btn-sm ml-auto"><I.plus className="w-4 h-4" />Nova cobrança</button>
       </div>
       <div className="card overflow-x-auto">
-        <table className="w-full text-sm min-w-[720px]">
+        <table className="w-full text-sm min-w-[45rem]">
           <thead><tr className="text-left text-fog text-xs border-b border-line">{["Cobrança", "Vencimento", "Valor", "Status", ""].map((h) => <th key={h} className="p-3 font-normal">{h}</th>)}</tr></thead>
           <tbody>
             {list.map((c: any) => { const st = stOf(c); return (
@@ -98,7 +98,7 @@ export default function Charges({ fin, prefill }: { fin: any; prefill?: any }) {
                 <td className="p-3"><p className="font-medium">{c.description}{c.installment ? <span className="text-fog font-normal"> · {c.installment}</span> : ""}</p><p className="text-xs text-fog">{c.ag_clients?.name || c.customer_name || "Sem cliente"}{c.viewed_at ? " · visualizada" : ""}{c.payer_note ? ` · “${c.payer_note}”` : ""}</p></td>
                 <td className={`p-3 text-xs ${st === "vencida" ? "text-danger" : "text-fog"}`}>{fmtD(c.due_date)}</td>
                 <td className="p-3 tabular-nums">{brl(Number(c.amount))}</td>
-                <td className="p-3"><span className="text-[11px] font-semibold px-2 py-0.5 rounded-full whitespace-nowrap" style={{ background: ST[st].c + "22", color: ST[st].c }}>{ST[st].l}</span></td>
+                <td className="p-3"><span className="text-[0.6875rem] font-semibold px-2 py-0.5 rounded-full whitespace-nowrap" style={{ background: ST[st].c + "22", color: ST[st].c }}>{ST[st].l}</span></td>
                 <td className="p-3 text-right whitespace-nowrap">
                   {c.payment_link?.includes("asaas.com/i/") ? <>
                     <a href={c.payment_link} target="_blank" rel="noopener noreferrer" className="btn btn-ghost btn-sm">Fatura no Asaas</a>
@@ -114,14 +114,14 @@ export default function Charges({ fin, prefill }: { fin: any; prefill?: any }) {
           </tbody>
         </table>
       </div>
-      <p className="text-[11px] text-fog mt-3">Cada cobrança gera uma página com Pix copia e cola + QR Code com o valor (multa, juros e desconto aplicados automaticamente). O cliente pode avisar que pagou; você confirma e o valor entra no financeiro. Para cartão e boleto, cole o link de pagamento do seu banco ou gateway.</p>
+      <p className="text-[0.6875rem] text-fog mt-3">Cada cobrança gera uma página com Pix copia e cola + QR Code com o valor (multa, juros e desconto aplicados automaticamente). O cliente pode avisar que pagou; você confirma e o valor entra no financeiro. Para cartão e boleto, cole o link de pagamento do seu banco ou gateway.</p>
 
       <Modal open={!!f} title={created ? "Cobrança criada" : "Nova cobrança"} onClose={() => { setF(null); setCreated(null); }} wide>
         {f && (created ? (
           <div className="space-y-3">
             {created.map((c) => (
               <div key={c.id} className="bg-panel2 rounded-xl p-3 flex flex-wrap items-center gap-2">
-                <div className="flex-1 min-w-[200px]"><p className="text-sm font-semibold">{c.description}{c.installment ? ` · ${c.installment}` : ""}</p><p className="text-xs text-fog">{brl(Number(c.amount))} · vence {fmtD(c.due_date)}</p></div>
+                <div className="flex-1 min-w-[12.5rem]"><p className="text-sm font-semibold">{c.description}{c.installment ? ` · ${c.installment}` : ""}</p><p className="text-xs text-fog">{brl(Number(c.amount))} · vence {fmtD(c.due_date)}</p></div>
                 <CopyButton text={link(c)} label="Copiar link" /><button onClick={() => whats(c)} className="btn btn-ghost btn-sm">Enviar no WhatsApp</button><a href={link(c)} target="_blank" rel="noopener noreferrer" className="btn btn-ghost btn-sm">Abrir</a>
               </div>
             ))}
@@ -143,7 +143,7 @@ export default function Charges({ fin, prefill }: { fin: any; prefill?: any }) {
               <div className="flex flex-wrap gap-2">{[["pix", "Pix (QR Code)"], ["link", "Link de cartão/boleto"], ["transferencia", "Transferência"]].map(([k, l]) => { const on = f.methods.includes(k); return <button type="button" key={k} onClick={() => setF({ ...f, methods: on ? f.methods.filter((x: string) => x !== k) : [...f.methods, k] })} className={`btn btn-sm ${on ? "btn-mint" : "btn-ghost"}`}>{l}</button>; })}</div>
               {f.methods.includes("pix") && <div className="grid md:grid-cols-3 gap-3"><div><label className="label">Chave Pix</label><input className="input" value={f.pix_key} onChange={(e) => setF({ ...f, pix_key: e.target.value })} placeholder="CNPJ, e-mail, telefone ou aleatória" /></div><div><label className="label">Nome do recebedor</label><input className="input" value={f.pix_name} onChange={(e) => setF({ ...f, pix_name: e.target.value })} /></div><div><label className="label">Cidade</label><input className="input" value={f.pix_city} onChange={(e) => setF({ ...f, pix_city: e.target.value })} /></div></div>}
               {f.methods.includes("link") && <div><label className="label">Link de pagamento (cartão/boleto)</label><input className="input" value={f.payment_link} onChange={(e) => setF({ ...f, payment_link: e.target.value })} placeholder="Link gerado no seu banco, Asaas, Mercado Pago…" /></div>}
-              {f.methods.includes("transferencia") && <div><label className="label">Dados bancários</label><textarea className="input min-h-[70px]" value={f.bank_info} onChange={(e) => setF({ ...f, bank_info: e.target.value })} placeholder={"Banco, agência, conta, titular, CNPJ"} /></div>}
+              {f.methods.includes("transferencia") && <div><label className="label">Dados bancários</label><textarea className="input min-h-[4.375rem]" value={f.bank_info} onChange={(e) => setF({ ...f, bank_info: e.target.value })} placeholder={"Banco, agência, conta, titular, CNPJ"} /></div>}
               <label className="flex items-center gap-2 text-xs text-fog cursor-pointer"><input type="checkbox" className="accent-[var(--color-mint)]" checked={!!f.saveDefaults} onChange={(e) => setF({ ...f, saveDefaults: e.target.checked })} />Salvar esses dados como padrão</label>
             </div>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">

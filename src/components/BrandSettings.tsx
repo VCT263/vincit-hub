@@ -63,7 +63,7 @@ export default function BrandSettings() {
           {PRESETS.map((c) => <button key={c} type="button" onClick={() => setColor(c)} className={`w-8 h-8 rounded-full border-2 ${color.toLowerCase() === c ? "border-paper" : "border-transparent"}`} style={{ background: c }} aria-label={c} />)}
           <label className="flex items-center gap-2 ml-1"><input type="color" value={isHex(color) ? color : "#18f2b2"} onChange={(e) => setColor(e.target.value)} className="w-8 h-8 bg-transparent border-0 cursor-pointer" /><input className="input !py-1.5 !w-28 font-mono text-sm" value={color} onChange={(e) => setColor(e.target.value)} /></label>
         </div>
-        {low && <p className="text-[11px] text-[#f5c84c] mt-1">Cor escura demais para o fundo do sistema: vamos clarear um pouco para manter a leitura.</p>}
+        {low && <p className="text-[0.6875rem] text-[#f5c84c] mt-1">Cor escura demais para o fundo do sistema: vamos clarear um pouco para manter a leitura.</p>}
       </div>
       <div className="grid sm:grid-cols-2 gap-4">
         <div>

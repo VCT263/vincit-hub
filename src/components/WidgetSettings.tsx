@@ -40,7 +40,7 @@ export default function WidgetSettings() {
   return (
     <section id="widget" className="card p-5 space-y-3">
       <div className="flex items-start gap-3">
-        <span className="w-9 h-9 rounded-[10px] bg-panel2 grid place-items-center shrink-0 text-mint"><I.calendar className="w-5 h-5" /></span>
+        <span className="w-9 h-9 rounded-[0.625rem] bg-panel2 grid place-items-center shrink-0 text-mint"><I.calendar className="w-5 h-5" /></span>
         <div>
           <p className="font-display font-bold flex items-center gap-2">Widget no celular e no Mac <Ajuda id="widget" /></p>
           <p className="text-xs text-fog">Tarefas de hoje, atrasadas, compromissos e o resumo da semana no widget de Calendário do iPhone e do Mac (sem baixar app) ou no widget do Scriptable.</p>
@@ -50,12 +50,12 @@ export default function WidgetSettings() {
         <button className="btn btn-mint w-full" disabled={busy} onClick={() => gerar()}>{busy ? "Gerando…" : "Criar meu widget e calendário"}</button>
       ) : (
         <>
-          <div className="rounded-[10px] border border-mint/40 p-3 space-y-2">
+          <div className="rounded-[0.625rem] border border-mint/40 p-3 space-y-2">
             <p className="text-sm"><b>App VINCIT HUB</b> (iPhone e Mac): widgets próprios na tela inicial, na tela bloqueada e na mesa do Mac, contador na barra de menus e avisos. Com o app instalado, toque abaixo no iPhone ou clique no Mac.</p>
             <a className="btn btn-mint w-full" href={`vincithub://conectar?u=${encodeURIComponent(url)}`}><I.link className="w-4 h-4" />Conectar o app VINCIT HUB</a>
             <button className="text-xs text-fog hover:text-paper underline" onClick={() => { navigator.clipboard?.writeText(url); setMsg({ t: "Link de conexão copiado. No app, toque em Colar link.", ok: true }); }}>Copiar link de conexão (se o botão não abrir o app)</button>
           </div>
-          <div className="rounded-[10px] border border-line p-3 space-y-2">
+          <div className="rounded-[0.625rem] border border-line p-3 space-y-2">
             <p className="text-sm"><b>Sem baixar nada:</b> assine o calendário do HUB. Tarefas, atrasos, compromissos, gravações e publicações aparecem no Calendário e no widget de Calendário que já vêm no iPhone e no Mac.</p>
             <a className="btn btn-mint w-full" href={url.replace(/^https?:/, "webcal:").replace("/api/resumo", "/api/calendario")}><I.calendar className="w-4 h-4" />Assinar calendário do HUB</a>
             <p className="text-xs text-fog">Toque no botão no iPhone ou clique no Mac e confirme em <b>Assinar</b>. Depois adicione o widget <b>Calendário</b> (no iPhone: segure a tela inicial → Editar → Adicionar widget; no Mac: botão direito na mesa → Editar Widgets). Para atualizar mais rápido: Ajustes → Calendário → Contas → Buscar Novos Dados → a cada 15 min.</p>

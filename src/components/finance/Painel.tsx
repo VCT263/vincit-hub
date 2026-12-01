@@ -60,8 +60,8 @@ export default function Painel({ fin, saldo }: { fin: any; saldo: number }) {
   ];
 
   const Kpi = ({ l, v, ant }: { l: string; v: number; ant: number }) => (
-    <div className="card p-4"><p className="text-xs text-fog">{l}</p><p className="font-display text-[26px] md:text-3xl font-extrabold tracking-tight mt-1"><Dinheiro v={v} semCentavos /></p>
-      <p className="text-[11px] text-fog mt-1">{variacao(v, ant, iv.antNome)}</p></div>
+    <div className="card p-4"><p className="text-xs text-fog">{l}</p><p className="font-display text-[1.625rem] md:text-3xl font-extrabold tracking-tight mt-1"><Dinheiro v={v} semCentavos /></p>
+      <p className="text-[0.6875rem] text-fog mt-1">{variacao(v, ant, iv.antNome)}</p></div>
   );
 
   return (
@@ -80,15 +80,15 @@ export default function Painel({ fin, saldo }: { fin: any; saldo: number }) {
 
       <section className="card p-5">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-4"><p className="font-display font-bold">{per === "ano" ? `Mês a mês de ${ref.y}` : "Últimos 12 meses"}</p>
-          <div className="flex gap-3 text-[11px] text-fog"><span className="flex items-center gap-1"><i className="w-2 h-2 rounded-sm bg-mint inline-block" />Receita</span>{ALOC_INFO.filter((x) => x.k !== "lucro").map((x) => <span key={x.k} className="flex items-center gap-1"><i className="w-2 h-2 rounded-sm inline-block" style={{ background: x.c }} />{x.l}</span>)}</div></div>
+          <div className="flex gap-3 text-[0.6875rem] text-fog"><span className="flex items-center gap-1"><i className="w-2 h-2 rounded-sm bg-mint inline-block" />Receita</span>{ALOC_INFO.filter((x) => x.k !== "lucro").map((x) => <span key={x.k} className="flex items-center gap-1"><i className="w-2 h-2 rounded-sm inline-block" style={{ background: x.c }} />{x.l}</span>)}</div></div>
         <div className="flex items-end gap-1.5 sm:gap-3 h-48">{serie.map((s) => { const dentro = s.m >= iv.de && s.m <= iv.ate; return (
           <div key={s.m} className={`flex-1 flex flex-col items-center gap-1 ${dentro ? "" : "opacity-40"}`}>
             <div className="flex items-end gap-0.5 h-40 w-full justify-center">
               <div title={`Receita ${brl(s.receita)}`} className="w-1/2 max-w-4 rounded-t bg-mint" style={{ height: `${(s.receita / sMax) * 100}%` }} />
               <div className="w-1/2 max-w-4 flex flex-col-reverse rounded-t overflow-hidden" style={{ height: `${(s.gasto / sMax) * 100}%` }}>{ALOC_INFO.filter((x) => x.k !== "lucro").map((x) => <div key={x.k} title={`${x.l} ${brl(s.saida[x.k])}`} style={{ height: `${s.gasto ? (Math.max(0, s.saida[x.k]) / s.gasto) * 100 : 0}%`, background: x.c }} />)}</div>
             </div>
-            <p className="text-[10px] text-fog capitalize">{MESES[Number(s.m.slice(5)) - 1]}</p>
-            <p className={`text-[9px] hidden sm:block ${s.saida.lucro < 0 ? "text-danger" : "text-fog"}`}>{s.receita || s.gasto ? <Dinheiro v={s.saida.lucro} curto /> : ""}</p>
+            <p className="text-[0.625rem] text-fog capitalize">{MESES[Number(s.m.slice(5)) - 1]}</p>
+            <p className={`text-[0.5625rem] hidden sm:block ${s.saida.lucro < 0 ? "text-danger" : "text-fog"}`}>{s.receita || s.gasto ? <Dinheiro v={s.saida.lucro} curto /> : ""}</p>
           </div>
         ); })}</div>
       </section>
@@ -98,9 +98,9 @@ export default function Painel({ fin, saldo }: { fin: any; saldo: number }) {
         <p className="text-xs text-fog mb-4">O ponto mostra se está dentro do alvo. Os alvos de divisão vêm do Fechamento do mês.</p>
         <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-3">{indices.map((x) => (
           <div key={x.l} className="bg-panel2 rounded-xl p-4" title={x.d}>
-            <p className="text-[11px] text-fog leading-tight min-h-7 flex gap-1.5 items-start"><span className="mt-1"><Ponto ok={x.ok} /></span>{x.l}</p>
-            <p className="font-display text-[26px] font-extrabold tracking-tight mt-1">{x.v}</p>
-            <p className="text-[10px] text-fog mt-1">{x.ref}</p>
+            <p className="text-[0.6875rem] text-fog leading-tight min-h-7 flex gap-1.5 items-start"><span className="mt-1"><Ponto ok={x.ok} /></span>{x.l}</p>
+            <p className="font-display text-[1.625rem] font-extrabold tracking-tight mt-1">{x.v}</p>
+            <p className="text-[0.625rem] text-fog mt-1">{x.ref}</p>
           </div>
         ))}</div>
       </section>

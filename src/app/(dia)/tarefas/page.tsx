@@ -164,13 +164,13 @@ function Tarefas() {
     await load(); if (data) setOpen(data);
   }
 
-  const Tags = ({ ids }: { ids: string[] }) => (<>{(ids || []).map((id) => tagById[id]).filter(Boolean).map((g: any) => <span key={g.id} className="text-[10px] px-1.5 py-px rounded-full whitespace-nowrap" style={{ background: g.color + "26", color: g.color }}>{g.name}</span>)}</>);
+  const Tags = ({ ids }: { ids: string[] }) => (<>{(ids || []).map((id) => tagById[id]).filter(Boolean).map((g: any) => <span key={g.id} className="text-[0.625rem] px-1.5 py-px rounded-full whitespace-nowrap" style={{ background: g.color + "26", color: g.color }}>{g.name}</span>)}</>);
   const Due = ({ t }: { t: any }) => t.due_date ? <span className={`text-xs whitespace-nowrap ${!t.done && t.due_date < td ? "text-danger" : t.due_date === td ? "text-mint" : "text-fog"}`}>{t.due_date === td ? "Hoje" : dtShort(t.due_date)}</span> : null;
   const Check = ({ t }: { t: any }) => {
     const c = statusById[t.status_id]?.color || "#a7a7a7";
-    return <button onClick={(e) => { e.stopPropagation(); toggleDone(t); }} title={t.done ? "Reabrir" : "Concluir"} className="w-4 h-4 rounded-full border-2 shrink-0 grid place-items-center text-[9px] text-ink" style={{ borderColor: c, background: t.done ? c : "transparent" }}>{t.done && "✓"}</button>;
+    return <button onClick={(e) => { e.stopPropagation(); toggleDone(t); }} title={t.done ? "Reabrir" : "Concluir"} className="w-4 h-4 rounded-full border-2 shrink-0 grid place-items-center text-[0.5625rem] text-ink" style={{ borderColor: c, background: t.done ? c : "transparent" }}>{t.done && "✓"}</button>;
   };
-  const Avatar = ({ n }: { n?: string }) => n ? <span title={n} className="w-6 h-6 rounded-full bg-slate text-[10px] font-semibold grid place-items-center shrink-0">{n.split(" ").map((p) => p[0]).slice(0, 2).join("").toUpperCase()}</span> : null;
+  const Avatar = ({ n }: { n?: string }) => n ? <span title={n} className="w-6 h-6 rounded-full bg-slate text-[0.625rem] font-semibold grid place-items-center shrink-0">{n.split(" ").map((p) => p[0]).slice(0, 2).join("").toUpperCase()}</span> : null;
 
   const sidebar = (
     <nav className="space-y-0.5 text-sm">
@@ -190,13 +190,13 @@ function Tarefas() {
         return (
           <div key={s.id}>
             <div className={`group flex items-center gap-2 px-2.5 py-2 rounded-lg ${active && !sel.list ? "bg-panel2" : "hover:bg-panel2"}`}>
-              <span className="w-5 h-5 rounded-md grid place-items-center text-[10px] font-bold text-ink shrink-0" style={{ background: s.color }}>{s.name[0]?.toUpperCase()}</span>
+              <span className="w-5 h-5 rounded-md grid place-items-center text-[0.625rem] font-bold text-ink shrink-0" style={{ background: s.color }}>{s.name[0]?.toUpperCase()}</span>
               <button onClick={() => { setSel({ space: s.id }); setNavOpen(false); }} className="flex-1 text-left truncate">{s.name}</button>
               <span className="text-xs text-fog group-hover:hidden">{d.tasks.filter((x) => !x.parent_id && !x.done && !x.inbox && x.space_id === s.id).length}</span>
               <button onClick={() => setCfg({ open: true, space: s })} className="hidden group-hover:block text-fog hover:text-mint" title="Configurar espaço">⚙</button>
             </div>
             {active && d.lists.filter((l) => l.space_id === s.id).map((l) => (
-              <button key={l.id} onClick={() => { setSel({ space: s.id, list: l.id }); setNavOpen(false); }} className={`w-full flex items-center gap-2 pl-9 pr-2.5 py-1.5 rounded-lg text-[13px] ${sel.list === l.id ? "bg-panel2 text-paper" : "text-fog hover:bg-panel2"}`}>
+              <button key={l.id} onClick={() => { setSel({ space: s.id, list: l.id }); setNavOpen(false); }} className={`w-full flex items-center gap-2 pl-9 pr-2.5 py-1.5 rounded-lg text-[0.8125rem] ${sel.list === l.id ? "bg-panel2 text-paper" : "text-fog hover:bg-panel2"}`}>
                 <span className="flex-1 text-left truncate">{l.name}</span><span className="text-xs">{d.tasks.filter((x) => !x.parent_id && !x.done && !x.inbox && x.list_id === l.id).length}</span>
               </button>
             ))}
@@ -250,7 +250,7 @@ function Tarefas() {
                   <li key={t.id} className="group flex items-center gap-3 bg-panel border border-line rounded-xl px-3 py-2.5 hover:border-slate">
                     <span className="w-1.5 h-1.5 rounded-full bg-mint/70 shrink-0" />
                     <button onClick={() => setOpen(t)} className="flex-1 text-left text-sm min-w-0"><span className="block truncate">{t.title}</span>{t.description && <span className="block text-xs text-fog truncate">{t.description}</span>}</button>
-                    <span className="text-[10px] text-fog hidden sm:block whitespace-nowrap">{new Date(t.created_at).toLocaleDateString("pt-BR", { day: "2-digit", month: "short" })}</span>
+                    <span className="text-[0.625rem] text-fog hidden sm:block whitespace-nowrap">{new Date(t.created_at).toLocaleDateString("pt-BR", { day: "2-digit", month: "short" })}</span>
                     <select className="input !py-1 !w-auto text-xs" value="" onChange={(e) => promote(t, e.target.value)} title="Mover para um espaço"><option value="">→ Espaço</option>{d.spaces.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select>
                     <button onClick={() => discard(t)} className="text-fog hover:text-danger" title="Descartar"><I.trash className="w-3.5 h-3.5" /></button>
                   </li>
@@ -279,23 +279,23 @@ function Tarefas() {
                 <div key={g.key} onDragOver={(e) => { e.preventDefault(); setOver(g.key); }} onDragLeave={() => setOver(null)} onDrop={() => { if (drag) moveTo(drag, g); setDrag(null); setOver(null); }} className={`rounded-xl ${over === g.key ? "ring-1 ring-mint/50" : ""}`}>
                   <button onClick={() => setCollapsed({ ...collapsed, [g.key]: !collapsed[g.key] })} className="flex items-center gap-2 mb-1.5">
                     <span className="text-fog text-xs w-3">{collapsed[g.key] ? "▸" : "▾"}</span>
-                    <span className="text-[11px] font-bold uppercase tracking-wide px-2 py-0.5 rounded" style={{ background: g.color, color: "#0c0c0d" }}>{g.name}</span>
+                    <span className="text-[0.6875rem] font-bold uppercase tracking-wide px-2 py-0.5 rounded" style={{ background: g.color, color: "#0c0c0d" }}>{g.name}</span>
                     <span className="text-xs text-fog">{g.items.length}</span>
                   </button>
                   {!collapsed[g.key] && (
                     <div className="card overflow-hidden">
-                      <div className="hidden md:grid grid-cols-[1fr_130px_90px_70px] gap-3 px-4 py-2 text-[11px] uppercase tracking-wide text-fog border-b border-line"><span>Tarefa</span><span>Responsável</span><span>Prazo</span><span>Prior.</span></div>
+                      <div className="hidden md:grid grid-cols-[1fr_130px_90px_70px] gap-3 px-4 py-2 text-[0.6875rem] uppercase tracking-wide text-fog border-b border-line"><span>Tarefa</span><span>Responsável</span><span>Prazo</span><span>Prior.</span></div>
                       {sortItems(g.items).map((t) => (
                         <div key={t.id} draggable onDragStart={() => setDrag(t.id)} onClick={() => setOpen(t)} className="grid grid-cols-[1fr_auto] md:grid-cols-[1fr_130px_90px_70px] gap-3 items-center px-4 py-2.5 border-b border-line/60 last:border-0 hover:bg-panel2 cursor-pointer">
                           <div className="flex items-center gap-2.5 min-w-0">
                             <Check t={t} />
                             {!space && <span className="w-1.5 h-1.5 rounded-full shrink-0" title={d.spaces.find((s) => s.id === t.space_id)?.name} style={{ background: d.spaces.find((s) => s.id === t.space_id)?.color }} />}
                             <span className={`text-sm truncate ${t.done ? "line-through text-fog" : ""}`}>{t.title}</span>
-                            {subCount[t.id] && <span className="text-[10px] text-fog whitespace-nowrap">⑂ {subCount[t.id][0]}/{subCount[t.id][1]}</span>}
-                            {t.description && <span className="text-fog text-[10px]">≡</span>}
+                            {subCount[t.id] && <span className="text-[0.625rem] text-fog whitespace-nowrap">⑂ {subCount[t.id][0]}/{subCount[t.id][1]}</span>}
+                            {t.description && <span className="text-fog text-[0.625rem]">≡</span>}
                             {t.recurrence && <span className="text-fog" title={recurLabel(t.recurrence)}><Recur /></span>}
                             <div className="hidden sm:flex gap-1 overflow-hidden"><Tags ids={t.tags} /></div>
-                            {!space && statusById[t.status_id] && <span className="hidden xl:inline text-[10px]" style={{ color: statusById[t.status_id].color }}>{statusById[t.status_id].name}</span>}
+                            {!space && statusById[t.status_id] && <span className="hidden xl:inline text-[0.625rem]" style={{ color: statusById[t.status_id].color }}>{statusById[t.status_id].name}</span>}
                           </div>
                           <div className="hidden md:flex items-center gap-2 min-w-0"><Avatar n={t.assignee} /><span className="text-xs text-fog truncate">{t.assignee}</span></div>
                           <div className="flex md:block items-center gap-2"><Due t={t} /><span className="md:hidden"><Flag p={t.priority} /></span></div>
@@ -314,22 +314,22 @@ function Tarefas() {
             <div className="flex gap-3 overflow-x-auto scroll-thin pb-4 -mx-1 px-1">
               {shown.map((g) => (
                 <div key={g.key} onDragOver={(e) => { e.preventDefault(); setOver(g.key); }} onDragLeave={() => setOver(null)} onDrop={() => { if (drag) moveTo(drag, g); setDrag(null); setOver(null); }}
-                  className={`w-[270px] shrink-0 rounded-xl p-2 bg-panel/60 border ${over === g.key ? "border-mint/60" : "border-line"}`}>
+                  className={`w-[16.875rem] shrink-0 rounded-xl p-2 bg-panel/60 border ${over === g.key ? "border-mint/60" : "border-line"}`}>
                   <div className="flex items-center gap-2 px-1 pb-2 mb-1 border-b-2" style={{ borderColor: g.color }}>
-                    <span className="text-[11px] font-bold uppercase tracking-wide" style={{ color: g.color }}>{g.name}</span>
+                    <span className="text-[0.6875rem] font-bold uppercase tracking-wide" style={{ color: g.color }}>{g.name}</span>
                     <span className="text-xs text-fog">{g.items.length}</span>
                   </div>
-                  <div className="space-y-2 min-h-[40px]">
+                  <div className="space-y-2 min-h-[2.5rem]">
                     {sortItems(g.items).map((t) => (
                       <div key={t.id} draggable onDragStart={() => setDrag(t.id)} onDragEnd={() => setDrag(null)} onClick={() => setOpen(t)} className={`bg-panel2 border border-line rounded-lg p-2.5 cursor-grab hover:border-slate ${drag === t.id ? "opacity-40" : ""}`}>
-                        {!space && <p className="text-[10px] text-fog mb-1 flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full" style={{ background: d.spaces.find((s) => s.id === t.space_id)?.color }} />{d.spaces.find((s) => s.id === t.space_id)?.name}</p>}
+                        {!space && <p className="text-[0.625rem] text-fog mb-1 flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full" style={{ background: d.spaces.find((s) => s.id === t.space_id)?.color }} />{d.spaces.find((s) => s.id === t.space_id)?.name}</p>}
                         <div className="flex items-start gap-2"><span className="mt-0.5"><Check t={t} /></span><p className={`text-sm leading-snug flex-1 ${t.done ? "line-through text-fog" : ""}`}>{t.title}</p></div>
                         {!!(t.tags || []).length && <div className="flex flex-wrap gap-1 mt-2"><Tags ids={t.tags} /></div>}
                         <div className="flex items-center gap-2 mt-2">
                           <Avatar n={t.assignee} />
                           <Due t={t} />
                           {t.recurrence && <span className="text-fog" title={recurLabel(t.recurrence)}><Recur /></span>}
-                          {subCount[t.id] && <span className="text-[10px] text-fog">⑂ {subCount[t.id][0]}/{subCount[t.id][1]}</span>}
+                          {subCount[t.id] && <span className="text-[0.625rem] text-fog">⑂ {subCount[t.id][0]}/{subCount[t.id][1]}</span>}
                           <span className="ml-auto"><Flag p={t.priority} /></span>
                         </div>
                       </div>

@@ -59,13 +59,13 @@ export default function WeekView({ tasks, statusById, spaces, today, showDone, o
       <div className="flex gap-2 overflow-x-auto scroll-thin pb-4 -mx-1 px-1">
         {cols.map((c) => (
           <div key={c.key} onDragOver={(e) => { e.preventDefault(); setOver(c.key); }} onDragLeave={() => setOver(null)} onDrop={() => drop(c)}
-            className={`w-[190px] shrink-0 rounded-xl p-2 border ${over === c.key && c.key !== "late" ? "border-mint/60" : "border-line"} ${c.date === today ? "bg-mint/5" : "bg-panel/60"}`}>
+            className={`w-[11.875rem] shrink-0 rounded-xl p-2 border ${over === c.key && c.key !== "late" ? "border-mint/60" : "border-line"} ${c.date === today ? "bg-mint/5" : "bg-panel/60"}`}>
             <div className="flex items-baseline gap-1.5 px-1 pb-2 mb-1 border-b border-line">
               <span className={`text-xs font-bold uppercase tracking-wide ${c.tone ? "text-danger" : c.date === today ? "text-mint" : ""}`}>{c.label}</span>
-              {c.sub && <span className="text-[11px] text-fog">{c.sub}</span>}
-              <span className="text-[11px] text-fog ml-auto">{c.items.length}</span>
+              {c.sub && <span className="text-[0.6875rem] text-fog">{c.sub}</span>}
+              <span className="text-[0.6875rem] text-fog ml-auto">{c.items.length}</span>
             </div>
-            <div className="space-y-1.5 min-h-[60px]">
+            <div className="space-y-1.5 min-h-[3.75rem]">
               {c.items.sort((a, b) => Number(!!a.done) - Number(!!b.done) || (a.position - b.position)).map((t) => {
                 const st = statusById[t.status_id];
                 const sp = spaces.find((s) => s.id === t.space_id);
@@ -73,10 +73,10 @@ export default function WeekView({ tasks, statusById, spaces, today, showDone, o
                   <div key={t.id} draggable onDragStart={() => setDrag(t.id)} onDragEnd={() => setDrag(null)} onClick={() => onOpen(t)}
                     className={`bg-panel2 border border-line rounded-lg p-2 cursor-grab hover:border-slate ${drag === t.id ? "opacity-40" : ""}`}>
                     <div className="flex items-start gap-2">
-                      <button onClick={(e) => { e.stopPropagation(); onToggle(t); }} title={t.done ? "Reabrir" : "Concluir"} className="mt-0.5 w-3.5 h-3.5 rounded-full border-2 shrink-0 grid place-items-center text-[8px] text-ink" style={{ borderColor: st?.color || "#a7a7a7", background: t.done ? st?.color || "#a7a7a7" : "transparent" }}>{t.done && "✓"}</button>
-                      <p className={`text-[13px] leading-snug flex-1 ${t.done ? "line-through text-fog" : ""}`}>{t.title}</p>
+                      <button onClick={(e) => { e.stopPropagation(); onToggle(t); }} title={t.done ? "Reabrir" : "Concluir"} className="mt-0.5 w-3.5 h-3.5 rounded-full border-2 shrink-0 grid place-items-center text-[0.5rem] text-ink" style={{ borderColor: st?.color || "#a7a7a7", background: t.done ? st?.color || "#a7a7a7" : "transparent" }}>{t.done && "✓"}</button>
+                      <p className={`text-[0.8125rem] leading-snug flex-1 ${t.done ? "line-through text-fog" : ""}`}>{t.title}</p>
                     </div>
-                    <div className="flex items-center gap-1.5 mt-1.5 text-[10px] text-fog">
+                    <div className="flex items-center gap-1.5 mt-1.5 text-[0.625rem] text-fog">
                       {sp && <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: sp.color }} title={sp.name} />}
                       {c.key === "late" && <span className="text-danger">{t.due_date.slice(8)}/{t.due_date.slice(5, 7)}</span>}
                       {t.assignee && <span className="truncate">{t.assignee}</span>}
@@ -90,7 +90,7 @@ export default function WeekView({ tasks, statusById, spaces, today, showDone, o
           </div>
         ))}
       </div>
-      <p className="text-[11px] text-fog">Arraste uma tarefa para outro dia para mudar o prazo, ou para &quot;Sem data&quot; para tirar o prazo.</p>
+      <p className="text-[0.6875rem] text-fog">Arraste uma tarefa para outro dia para mudar o prazo, ou para &quot;Sem data&quot; para tirar o prazo.</p>
     </div>
   );
 }

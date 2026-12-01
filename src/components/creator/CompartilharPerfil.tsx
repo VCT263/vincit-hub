@@ -59,7 +59,7 @@ export default function CompartilharPerfil({ accountId, ownerId }: { accountId: 
       </ul>
       {souDono && (
         <form onSubmit={add} className="flex flex-wrap gap-2">
-          <input type="email" required className="input flex-1 min-w-[180px]" placeholder="E-mail da conta no HUB" value={email} onChange={(e) => setEmail(e.target.value)} />
+          <input type="email" required className="input flex-1 min-w-[11.25rem]" placeholder="E-mail da conta no HUB" value={email} onChange={(e) => setEmail(e.target.value)} />
           <select className="input w-auto" value={role} onChange={(e) => setRole(e.target.value)}>
             <option value="admin">Administrador</option>
             <option value="leitura">Só leitura</option>

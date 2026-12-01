@@ -54,7 +54,7 @@ export default function Metrics() {
           <div key={k as string} className="card p-5">
             <p className="text-xs text-fog">{k}</p>
             <p className="font-display text-2xl md:text-3xl font-bold mt-1.5 tabular-nums">{v}</p>
-            <p className="text-[11px] text-fog mt-1">{s}</p>
+            <p className="text-[0.6875rem] text-fog mt-1">{s}</p>
           </div>
         ))}
       </div>
@@ -72,7 +72,7 @@ export default function Metrics() {
                 <div key={s.month} className="flex-1 flex flex-col items-center justify-end h-full gap-1.5">
                   <span className="text-xs tabular-nums text-fog">{s.n}</span>
                   <div className="w-full max-w-10 rounded-t-md bg-mint" style={{ height: `${(s.n / maxSign) * 100}%`, minHeight: s.n ? 4 : 1, opacity: s.n ? 1 : 0.25 }} />
-                  <span className="text-[11px] text-fog">{MONTHS[Number(mo) - 1]}</span>
+                  <span className="text-[0.6875rem] text-fog">{MONTHS[Number(mo) - 1]}</span>
                 </div>
               );
             })}
@@ -87,7 +87,7 @@ export default function Metrics() {
               const rev = (Number(p.price) / (PERIOD_MONTHS[p.period] || 1)) * p.active;
               return (
                 <div key={p.name} className="flex items-center justify-between py-2.5 text-sm">
-                  <div><p className="font-semibold">{p.name}</p><p className="text-[11px] text-fog">{brl(Number(p.price))} / {p.period} · {p.active} ativo(s) de {p.total}</p></div>
+                  <div><p className="font-semibold">{p.name}</p><p className="text-[0.6875rem] text-fog">{brl(Number(p.price))} / {p.period} · {p.active} ativo(s) de {p.total}</p></div>
                   <span className="tabular-nums font-semibold">{brl(rev)}<span className="text-fog text-xs font-normal">/mês</span></span>
                 </div>
               );
@@ -108,7 +108,7 @@ export default function Metrics() {
             : toolRows.map((t) => <Bar key={t.key} label={`${t.hub === "creator" ? "Creator" : t.hub === "agency" ? "Gestor" : "Geral"} · ${t.label}`} value={t.n} max={maxAccess} right={String(t.n)} />)}
         </section>
       </div>
-      <p className="text-[11px] text-fog">"Ativo" considera o último login. O uso conta registros criados por qualquer conta, inclusive a sua.</p>
+      <p className="text-[0.6875rem] text-fog">"Ativo" considera o último login. O uso conta registros criados por qualquer conta, inclusive a sua.</p>
     </div>
   );
 }

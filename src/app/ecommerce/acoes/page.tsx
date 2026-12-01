@@ -83,16 +83,16 @@ function Calendar({ ctx }: { ctx: any }) {
                 <p className="font-display font-bold text-lg">{MONTHS[Number(m.slice(5, 7)) - 1]}</p>
                 <p className="text-xs text-fog tabular-nums">{list.length} {list.length === 1 ? "ação" : "ações"}{goals[m] ? ` · ${brl(planned)} de ${brl(goals[m])}` : ""}</p>
               </div>
-              {list.length < 2 && <p className="text-[11px] text-fog">O método pede 2 datas no mês.</p>}
+              {list.length < 2 && <p className="text-[0.6875rem] text-fog">O método pede 2 datas no mês.</p>}
               {list.map((a) => {
                 const all = [...a.before_items, ...a.during_items, ...a.after_items];
                 const done = all.filter((x) => x.done).length;
                 return (
                   <Link key={a.id} href={`/ecommerce/acoes/campanha?id=${a.id}`} className={`block text-left rounded-xl border border-line bg-panel2/50 p-3 hover:border-mint transition-colors ${a.status === "cancelada" ? "opacity-50" : ""}`}>
                     <div className="flex items-center gap-2">
-                      <span className="font-mono text-[11px] text-mint">{fmtDay(a.date)}</span>
-                      <span className="chip text-[10px]">{KINDS[a.kind]}</span>
-                      {a.status !== "planejada" && <span className="chip text-[10px]">{STATUS[a.status]}</span>}
+                      <span className="font-mono text-[0.6875rem] text-mint">{fmtDay(a.date)}</span>
+                      <span className="chip text-[0.625rem]">{KINDS[a.kind]}</span>
+                      {a.status !== "planejada" && <span className="chip text-[0.625rem]">{STATUS[a.status]}</span>}
                     </div>
                     <p className="font-semibold mt-1.5">{a.title}</p>
                     <p className="text-xs text-fog mt-0.5">{[a.goal ? `meta ${brl(a.goal)}` : null, a.warmup_date ? `aquece em ${fmtDay(a.warmup_date)}` : null, a.campaign?.pauta?.length ? `${a.campaign.pauta.length} conteúdos` : null].filter(Boolean).join(" · ") || "sem meta"}</p>
@@ -102,7 +102,7 @@ function Calendar({ ctx }: { ctx: any }) {
               })}
               {ms.length > 0 && (
                 <div className="mt-auto pt-2 border-t border-line">
-                  <p className="text-[11px] text-fog mb-1.5">Datas do mês</p>
+                  <p className="text-[0.6875rem] text-fog mb-1.5">Datas do mês</p>
                   <div className="flex flex-col gap-1.5">
                     {ms.map((d) => (
                       <button key={d.title} onClick={() => create(d.date, d.title, d.kind)} title={d.tip} className="flex items-center gap-2 text-left text-xs text-fog hover:text-paper">

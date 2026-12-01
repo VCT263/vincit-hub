@@ -24,7 +24,7 @@ export default function ClienteBriefing({ briefingId }: { briefingId?: string | 
       </button>
       {open && (
         <div className="px-4 pb-4 grid md:grid-cols-2 gap-4 text-sm border-t border-line pt-4">
-          {b.nao_quer && <div className="md:col-span-2 border-l-2 border-danger pl-3"><p className="text-[11px] uppercase tracking-widest text-danger font-semibold">Não quer de jeito nenhum</p><p className="mt-1 whitespace-pre-wrap">{b.nao_quer}</p></div>}
+          {b.nao_quer && <div className="md:col-span-2 border-l-2 border-danger pl-3"><p className="text-[0.6875rem] uppercase tracking-widest text-danger font-semibold">Não quer de jeito nenhum</p><p className="mt-1 whitespace-pre-wrap">{b.nao_quer}</p></div>}
           {!!b.palavras?.length && <div><p className="label">Precisa transmitir</p><p>{b.palavras.join(", ")}</p></div>}
           {!!b.nao_palavras?.length && <div><p className="label">Não pode parecer</p><p>{b.nao_palavras.join(", ")}</p></div>}
           {b.nome_extra && <div><p className="label">Fora do logo</p><p>{b.nome_extra}</p></div>}

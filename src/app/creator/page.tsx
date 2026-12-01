@@ -69,13 +69,13 @@ export default async function Overview() {
       )}
 
       {/* o que fazer agora: o Quadro dividido pelo próximo passo (visual, 27/11) */}
-      <div className="flex items-end justify-between mb-3"><h2 className="secao-titulo"><span className="font-mono text-[11px] text-mint tracking-[.2em] mr-2.5 align-[3px]">01</span>O que fazer agora</h2><Link href="/creator/producao" className="text-xs text-fog hover:text-mint">Abrir Quadro →</Link></div>
+      <div className="flex items-end justify-between mb-3"><h2 className="secao-titulo"><span className="font-mono text-[0.6875rem] text-mint tracking-[.2em] mr-2.5 align-[3px]">01</span>O que fazer agora</h2><Link href="/creator/producao" className="text-xs text-fog hover:text-mint">Abrir Quadro →</Link></div>
       <div className="grid md:grid-cols-3 gap-3 mb-8">
         {lanes.map((l) => (
           <section key={l.t} className="card p-4">
             <div className="flex items-center gap-2.5 mb-3">
-              <span className="w-9 h-9 rounded-xl bg-mint/10 text-mint grid place-items-center"><l.Icon className="w-[18px] h-[18px]" /></span>
-              <div className="min-w-0 flex-1"><p className="font-display font-bold leading-none">{l.t}</p><p className="text-[11px] text-fog mt-1">{l.d}</p></div>
+              <span className="w-9 h-9 rounded-xl bg-mint/10 text-mint grid place-items-center"><l.Icon className="w-[1.125rem] h-[1.125rem]" /></span>
+              <div className="min-w-0 flex-1"><p className="font-display font-bold leading-none">{l.t}</p><p className="text-[0.6875rem] text-fog mt-1">{l.d}</p></div>
               <span className="font-display text-2xl font-bold tabular-nums">{l.items.length}</span>
             </div>
             {!l.items.length ? <p className="text-xs text-fog bg-panel2 rounded-lg px-3 py-3 text-center">Nada aqui agora.</p> : (
@@ -83,10 +83,10 @@ export default async function Overview() {
                 {l.items.slice(0, 4).map((c) => (
                   <li key={c.id}><Link href={`/creator/producao?c=${c.id}`} className="flex items-center gap-2 bg-panel2 hover:bg-panel2/70 rounded-lg px-2.5 py-2">
                     <span className="w-1.5 h-6 rounded-full shrink-0" style={{ background: colorOf(c.status_id) }} />
-                    <span className="min-w-0 flex-1"><span className="block text-sm truncate">{c.title}</span><span className="block text-[10px] text-fog">{[c.format, c.planned_for && new Date(c.planned_for + "T12:00").toLocaleDateString("pt-BR", { day: "2-digit", month: "short" })].filter(Boolean).join(" · ")}</span></span>
+                    <span className="min-w-0 flex-1"><span className="block text-sm truncate">{c.title}</span><span className="block text-[0.625rem] text-fog">{[c.format, c.planned_for && new Date(c.planned_for + "T12:00").toLocaleDateString("pt-BR", { day: "2-digit", month: "short" })].filter(Boolean).join(" · ")}</span></span>
                   </Link></li>
                 ))}
-                {l.items.length > 4 && <li className="text-[11px] text-fog px-1">+{l.items.length - 4} no Quadro</li>}
+                {l.items.length > 4 && <li className="text-[0.6875rem] text-fog px-1">+{l.items.length - 4} no Quadro</li>}
               </ul>
             )}
           </section>
@@ -105,7 +105,7 @@ export default async function Overview() {
       <div className="grid lg:grid-cols-5 gap-5">
         <section className="lg:col-span-3 card p-5">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="secao-titulo"><span className="font-mono text-[11px] text-mint tracking-[.2em] mr-2.5 align-[3px]">02</span>Posts com mais engajamento</h2>
+            <h2 className="secao-titulo"><span className="font-mono text-[0.6875rem] text-mint tracking-[.2em] mr-2.5 align-[3px]">02</span>Posts com mais engajamento</h2>
             <Link href="/creator/desempenho" className="text-xs text-fog hover:text-mint">Ver desempenho</Link>
           </div>
           {!top.length ? <p className="text-fog text-sm py-8 text-center">Sincronize um perfil conectado para ver os posts aqui.</p> : (
@@ -126,7 +126,7 @@ export default async function Overview() {
         </section>
         <section className="lg:col-span-2 card p-5">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="secao-titulo"><span className="font-mono text-[11px] text-mint tracking-[.2em] mr-2.5 align-[3px]">03</span>Quadro de produção</h2>
+            <h2 className="secao-titulo"><span className="font-mono text-[0.6875rem] text-mint tracking-[.2em] mr-2.5 align-[3px]">03</span>Quadro de produção</h2>
             <Link href="/creator/producao" className="text-xs text-fog hover:text-mint">Abrir Quadro</Link>
           </div>
           {!ideas?.length ? <p className="text-fog text-sm py-8 text-center">Ideias salvas de tendências, referências e copy aparecem aqui.</p> : (
