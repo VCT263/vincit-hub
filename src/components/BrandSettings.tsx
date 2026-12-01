@@ -8,7 +8,7 @@ import Ajuda from "@/components/ajuda/Ajuda";
 
 /** Personalização do assinante: cor de destaque e logo (sempre acompanhada de "by VINCIT HUB") */
 export default function BrandSettings() {
-  const [color, setColor] = useState("#6eefb6");
+  const [color, setColor] = useState("#18f2b2");
   const [logo, setLogo] = useState("");
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
@@ -48,7 +48,7 @@ export default function BrandSettings() {
     const { error } = await createClient().rpc("set_my_brand", { p_color: reset ? null : color, p_logo: reset ? "" : logo, p_name: reset ? "" : name });
     setBusy(false);
     if (error) return setMsg({ t: error.message });
-    if (reset) { setColor("#6eefb6"); setLogo(""); setName(""); }
+    if (reset) { setColor("#18f2b2"); setLogo(""); setName(""); }
     setMsg({ t: reset ? "Voltou ao padrão VINCIT." : "Personalização salva. Recarregando…", ok: true });
     setTimeout(() => location.reload(), 600);
   }
@@ -61,7 +61,7 @@ export default function BrandSettings() {
         <label className="label">Cor de destaque</label>
         <div className="flex flex-wrap items-center gap-2">
           {PRESETS.map((c) => <button key={c} type="button" onClick={() => setColor(c)} className={`w-8 h-8 rounded-full border-2 ${color.toLowerCase() === c ? "border-paper" : "border-transparent"}`} style={{ background: c }} aria-label={c} />)}
-          <label className="flex items-center gap-2 ml-1"><input type="color" value={isHex(color) ? color : "#6eefb6"} onChange={(e) => setColor(e.target.value)} className="w-8 h-8 bg-transparent border-0 cursor-pointer" /><input className="input !py-1.5 !w-28 font-mono text-sm" value={color} onChange={(e) => setColor(e.target.value)} /></label>
+          <label className="flex items-center gap-2 ml-1"><input type="color" value={isHex(color) ? color : "#18f2b2"} onChange={(e) => setColor(e.target.value)} className="w-8 h-8 bg-transparent border-0 cursor-pointer" /><input className="input !py-1.5 !w-28 font-mono text-sm" value={color} onChange={(e) => setColor(e.target.value)} /></label>
         </div>
         {low && <p className="text-[11px] text-[#f5c84c] mt-1">Cor escura demais para o fundo do sistema: vamos clarear um pouco para manter a leitura.</p>}
       </div>

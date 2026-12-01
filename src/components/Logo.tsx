@@ -2,7 +2,7 @@
 /* eslint-disable @next/next/no-img-element */
 import { useBrand, type Brand } from "./BrandContext";
 
-const Vincit = ({ className }: { className: string }) => <img src="/logo-green.png" alt="VINCIT" className={className + " w-auto max-w-none object-contain object-left shrink-0 select-none"} draggable={false} />;
+const Vincit = ({ className }: { className: string }) => <img src="/vincit-logo-menta.svg" alt="VINCIT" className={className + " w-auto max-w-none object-contain object-left shrink-0 select-none"} draggable={false} />;
 
 /** Logo do sistema. Se o assinante personalizou, mostra a logo dele + "by VINCIT HUB". */
 export default function Logo({ className = "h-6", brand, vincitOnly }: { className?: string; brand?: Brand; vincitOnly?: boolean }) {

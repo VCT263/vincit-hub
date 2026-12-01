@@ -136,7 +136,7 @@ export default function SymbolStep({ d, set, go }: StepProps) {
       <AvisoTerritorio d={d} set={set} go={go} etapa="simbolo" />
       <div className="flex gap-1 bg-panel border border-line rounded-xl p-1 w-fit">
         {([["claude", "Símbolo"], ["monograma", "Monograma"], ["arquivo", "Enviar arquivo"]] as const).map(([k, l]) => (
-          <button key={k} onClick={() => setTab(k)} className={`px-3 py-1.5 rounded-[9px] text-sm font-semibold ${tab === k ? "bg-mint text-[var(--color-on-mint,#06140e)]" : "text-fog hover:text-paper"}`}>{l}</button>
+          <button key={k} onClick={() => setTab(k)} className={`px-3 py-1.5 rounded-[9px] text-sm font-semibold ${tab === k ? "bg-mint text-[var(--color-on-mint,#000)]" : "text-fog hover:text-paper"}`}>{l}</button>
         ))}
       </div>
 

@@ -17,7 +17,7 @@ export default async function Overview() {
   ]);
   const { data: sts } = await s.from("content_statuses").select("id,stage,name,color");
   const stageOf = (id: string | null) => (sts || []).find((x) => x.id === id)?.stage || "ideia";
-  const colorOf = (id: string | null) => (sts || []).find((x) => x.id === id)?.color || "#8a8f94";
+  const colorOf = (id: string | null) => (sts || []).find((x) => x.id === id)?.color || "#a7a7a7";
   const lanes = [
     { t: "Escrever", d: "ideia e roteiro", Icon: I.pen, stages: ["ideia", "roteiro"] },
     { t: "Gravar", d: "pronto para o set", Icon: I.camera, stages: ["producao"] },
@@ -47,7 +47,7 @@ export default async function Overview() {
 
   return (
     <>
-      <PageHead kicker="CREATOR" title="Visão geral" desc="O que está em cada etapa e o próximo passo de cada conteúdo." />
+      <PageHead kicker="VISÃO GERAL" title="Creator" desc="O que está em cada etapa e o próximo passo de cada conteúdo." />
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-8">
         {kpis.map(([k, v], i) => (

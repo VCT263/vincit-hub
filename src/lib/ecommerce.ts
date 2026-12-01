@@ -116,4 +116,4 @@ export function goalMath(goal?: number | null, ticket?: number | null, conversao
 }
 export const daysBetween = (a: string, b: string) => Math.round((new Date(b + "T12:00:00").getTime() - new Date(a + "T12:00:00").getTime()) / 864e5);
 export const addDays = (d: string, n: number) => { const x = new Date(d + "T12:00:00"); x.setDate(x.getDate() + n); return iso(x); };
-export const PHASE_COLOR: Record<string, string> = { Antes: "#7aa7ff", Durante: "var(--color-mint)", Depois: "#c084fc" };
+export const PHASE_COLOR: Record<string, string> = { Antes: "#8fb0c4", Durante: "var(--color-mint)", Depois: "#d9a88f" };

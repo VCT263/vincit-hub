@@ -17,7 +17,7 @@ import { isProjectsSpace } from "@/components/dia/DiaNav";
 import { syncTask, unsyncTask } from "@/lib/gsync";
 import { apagarComLixeira } from "@/lib/lixeira";
 
-const TYPE_COLOR: Record<string, string> = { aberto: "#8a8f94", andamento: "#f5c84c", concluido: "#6eefb6" };
+const TYPE_COLOR: Record<string, string> = { aberto: "#a7a7a7", andamento: "#e3c27a", concluido: "#18f2b2" };
 const ls = { get: (k: string) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k: string, v: string) => { try { localStorage.setItem(k, v); } catch {} } };
 
 type Group = { key: string; name: string; color: string; type: string; items: any[]; statusId?: string };
@@ -167,7 +167,7 @@ function Tarefas() {
   const Tags = ({ ids }: { ids: string[] }) => (<>{(ids || []).map((id) => tagById[id]).filter(Boolean).map((g: any) => <span key={g.id} className="text-[10px] px-1.5 py-px rounded-full whitespace-nowrap" style={{ background: g.color + "26", color: g.color }}>{g.name}</span>)}</>);
   const Due = ({ t }: { t: any }) => t.due_date ? <span className={`text-xs whitespace-nowrap ${!t.done && t.due_date < td ? "text-danger" : t.due_date === td ? "text-mint" : "text-fog"}`}>{t.due_date === td ? "Hoje" : dtShort(t.due_date)}</span> : null;
   const Check = ({ t }: { t: any }) => {
-    const c = statusById[t.status_id]?.color || "#8a8f94";
+    const c = statusById[t.status_id]?.color || "#a7a7a7";
     return <button onClick={(e) => { e.stopPropagation(); toggleDone(t); }} title={t.done ? "Reabrir" : "Concluir"} className="w-4 h-4 rounded-full border-2 shrink-0 grid place-items-center text-[9px] text-ink" style={{ borderColor: c, background: t.done ? c : "transparent" }}>{t.done && "✓"}</button>;
   };
   const Avatar = ({ n }: { n?: string }) => n ? <span title={n} className="w-6 h-6 rounded-full bg-slate text-[10px] font-semibold grid place-items-center shrink-0">{n.split(" ").map((p) => p[0]).slice(0, 2).join("").toUpperCase()}</span> : null;
@@ -182,7 +182,7 @@ function Tarefas() {
         <span className="flex-1 text-left">Inbox</span><span className="text-xs text-fog">{d.tasks.filter((x) => x.inbox && !x.done).length}</span>
       </button>
       <button onClick={() => { router.push("/tarefas?view=projetos"); setNavOpen(false); }} className={`w-full flex items-center gap-2 px-2.5 py-2 rounded-lg ${boardView || sel.projeto ? "bg-mint/10 text-mint" : "hover:bg-panel2"}`}>
-        <span className="w-2 h-2 rounded-full bg-[#7aa7ff] mx-1" /><span className="flex-1 text-left">Projetos</span><span className="text-xs text-fog">{d.projects.filter((p) => p.stage !== "entregue").length}</span>
+        <span className="w-2 h-2 rounded-full bg-[#8fb0c4] mx-1" /><span className="flex-1 text-left">Projetos</span><span className="text-xs text-fog">{d.projects.filter((p) => p.stage !== "entregue").length}</span>
       </button>
       <p className="label !mt-4 !mb-1 px-2.5">Espaços</p>
       {d.spaces.filter((s) => !isProjectsSpace(s)).map((s) => {
@@ -221,7 +221,7 @@ function Tarefas() {
   return (
     <>
       {project
-        ? <PageHead kicker="SEU DIA · TAREFAS · PROJETOS" title={project.title} desc="As tarefas são a lista do projeto; os dados de entrega ficam no painel acima delas." />
+        ? <PageHead kicker="SEU DIA · TAREFAS · PROJETOS" title={project.title} acento={false} desc="As tarefas são a lista do projeto; os dados de entrega ficam no painel acima delas." />
         : <PageHead kicker="SEU DIA · TAREFAS" title={boardView ? "Projetos" : "Tarefas"} desc={boardView ? "Todos os projetos em colunas por etapa. Abra um projeto para ver o painel e as tarefas dele." : "Todas as demandas em um lugar: espaços, projetos, etapas, tags e rotinas."} />}
       {project && <ProjectPanel id={project.id} onChanged={load} />}
       <div>

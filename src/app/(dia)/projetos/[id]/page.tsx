@@ -175,7 +175,7 @@ export default function Projeto() {
             <ol className="relative border-l border-line ml-2 space-y-4">
               {events.map((e) => (
                 <li key={e.id} className="pl-4 relative">
-                  <span className={`absolute -left-[5px] top-1.5 w-2.5 h-2.5 rounded-full ${e.kind === "cliente" ? "bg-mint" : e.kind === "entrega" ? "bg-[#7aa7ff]" : "bg-line"}`} />
+                  <span className={`absolute -left-[5px] top-1.5 w-2.5 h-2.5 rounded-full ${e.kind === "cliente" ? "bg-mint" : e.kind === "entrega" ? "bg-[#8fb0c4]" : "bg-line"}`} />
                   <p className="text-sm">{e.kind === "cliente" && <span className="text-mint font-medium">{e.author}: </span>}{e.text}</p>
                   <p className="text-[11px] text-fog">{new Date(e.created_at).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}</p>
                 </li>

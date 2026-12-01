@@ -14,7 +14,7 @@ import { apagarComLixeira } from "@/lib/lixeira";
 import { PAPEIS, papelDe } from "@/lib/modelos";
 
 const STATUS: Record<string, { l: string; c: string }> = {
-  ativo: { l: "Ativo", c: "#6eefb6" }, pendente: { l: "Pendente", c: "#f5c84c" }, suspenso: { l: "Suspenso", c: "#ff6b6b" }, expirado: { l: "Vencido", c: "#ff6b6b" },
+  ativo: { l: "Ativo", c: "#18f2b2" }, pendente: { l: "Pendente", c: "#e3c27a" }, suspenso: { l: "Suspenso", c: "#ff6b6b" }, expirado: { l: "Vencido", c: "#ff6b6b" },
 };
 const HUBS: [string, string][] = [["creator", "Creator"], ["agency", "Gestor"], ["audiovisual", "Audiovisual"], ["ecommerce", "E-commerce"], ["design", "Design"], ["geral", "Geral"]];
 const PERIOD_MONTHS: Record<string, number> = { mensal: 1, trimestral: 3, semestral: 6, anual: 12 };
@@ -226,7 +226,7 @@ export default function Admin() {
                 {invites.map((i) => (
                   <li key={i.id} className="flex items-center gap-3 bg-panel2 rounded-lg px-3 py-2.5 text-sm">
                     <div className="flex-1 min-w-0"><p className="truncate">{i.name ? `${i.name} · ` : ""}{i.email}</p><p className="text-[11px] text-fog">{planById[i.plan_id]?.name || "Sem plano"}{i.expires_at ? ` · até ${fmtDate(i.expires_at)}` : ""}</p></div>
-                    {i.accepted_at ? <span className="text-[11px] text-mint">Cadastrado {fmtDate(i.accepted_at)}</span> : <><span className="text-[11px] text-[#f5c84c]">Aguardando cadastro</span><CopyButton text={signupLink(i.email)} label="Link" /></>}
+                    {i.accepted_at ? <span className="text-[11px] text-mint">Cadastrado {fmtDate(i.accepted_at)}</span> : <><span className="text-[11px] text-[#e3c27a]">Aguardando cadastro</span><CopyButton text={signupLink(i.email)} label="Link" /></>}
                     <button onClick={() => delInvite(i)} className="text-fog hover:text-danger"><I.trash className="w-3.5 h-3.5" /></button>
                   </li>
                 ))}

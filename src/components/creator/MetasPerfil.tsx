@@ -47,7 +47,7 @@ export default function MetasPerfil({ acc, posts, conta, dias }: { acc: any; pos
         ))}
       </div>
       {hip.length > 0 && (
-        <p className="text-xs text-fog mt-2.5">{hip.length} {hip.length === 1 ? "aprendizado em hipótese" : "aprendizados em hipótese"}{vencidas ? <span className="text-[#f5c84c]">, {vencidas} para reconferir</span> : ""}. No fechamento do mês, o Claude sobe para firme ou derruba com os números.</p>
+        <p className="text-xs text-fog mt-2.5">{hip.length} {hip.length === 1 ? "aprendizado em hipótese" : "aprendizados em hipótese"}{vencidas ? <span className="text-[#e3c27a]">, {vencidas} para reconferir</span> : ""}. No fechamento do mês, o Claude sobe para firme ou derruba com os números.</p>
       )}
     </section>
   );

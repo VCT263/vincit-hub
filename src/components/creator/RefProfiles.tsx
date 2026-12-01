@@ -10,7 +10,7 @@ import { apagarComLixeira } from "@/lib/lixeira";
 
 const ESTILO: Record<string, string> = { tom: "Tom", estetica: "Estética", ritmo_edicao: "Edição", persona: "Persona", frequencia: "Frequência" };
 const typeName = (t?: string) => (t === "CAROUSEL_ALBUM" ? "Carrossel" : t === "IMAGE" ? "Foto" : t === "VIDEO" ? "Vídeo" : t || "Post");
-const typeColor = (t: string) => ({ Reels: "#18F2B2", Carrossel: "#7aa7ff", Foto: "#f2c94c", Shorts: "#ff7a7a", "Vídeo": "#c58bff" } as Record<string, string>)[t] || "#8a948f";
+const typeColor = (t: string) => ({ Reels: "#18F2B2", Carrossel: "#8fb0c4", Foto: "#f2c94c", Shorts: "#ff7a7a", "Vídeo": "#c58bff" } as Record<string, string>)[t] || "#8a948f";
 const firstSentence = (s: string) => (s.match(/^.*?[.!?](\s|$)/)?.[0] || s).trim();
 
 function Stat({ n, l }: { n: string; l: string }) {

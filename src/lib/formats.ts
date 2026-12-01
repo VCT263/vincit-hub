@@ -8,10 +8,10 @@ export type Cat = "ideacao" | "ganchos" | "copy" | "estrutura" | "elementos" | "
 export const CATS: Record<Cat, { l: string; d: string; c: string }> = {
   ideacao: { l: "Ideação", d: "De onde vem a ideia: métodos para gerar e combinar ideias.", c: "#a3e635" },
   ganchos: { l: "Ganchos & retenção", d: "Parar o scroll nos primeiros segundos e segurar até o fim.", c: "#ff6b6b" },
-  copy: { l: "Copy & persuasão", d: "Frameworks de texto, argumento e conversão.", c: "#7aa7ff" },
-  estrutura: { l: "Estruturas narrativas", d: "O esqueleto que organiza a história do início ao fim.", c: "#f5c84c" },
-  elementos: { l: "Elementos de storytelling", d: "Temperos que dão emoção, tensão e memória.", c: "#c084fc" },
-  video: { l: "Formatos de vídeo", d: "Moldes de conteúdo prontos para gravar.", c: "#6eefb6" },
+  copy: { l: "Copy & persuasão", d: "Frameworks de texto, argumento e conversão.", c: "#8fb0c4" },
+  estrutura: { l: "Estruturas narrativas", d: "O esqueleto que organiza a história do início ao fim.", c: "#e3c27a" },
+  elementos: { l: "Elementos de storytelling", d: "Temperos que dão emoção, tensão e memória.", c: "#d9a88f" },
+  video: { l: "Formatos de vídeo", d: "Moldes de conteúdo prontos para gravar.", c: "#18f2b2" },
   visual: { l: "Linguagem visual & cinema", d: "Câmera, corte, som, cor e encenação.", c: "#22d3ee" },
   estrategia: { l: "Estratégia de conteúdo", d: "O que postar, para quem, em que ordem e por quê.", c: "#fb923c" },
 };

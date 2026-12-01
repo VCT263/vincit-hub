@@ -14,7 +14,7 @@ import { A } from "@/components/agency/icons";
 import { apagarComLixeira } from "@/lib/lixeira";
 
 const WD = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
-const KINDS = [...EVENT_KINDS, { k: "tarefa", l: "Tarefas", c: "#c084fc" }, { k: "google", l: "Google Agenda", c: "#7aa7ff" }];
+const KINDS = [...EVENT_KINDS, { k: "tarefa", l: "Tarefas", c: "#d9a88f" }, { k: "google", l: "Google Agenda", c: "#8fb0c4" }];
 /** envia a mudança para o Google Agenda, se conectado (não bloqueia a tela) */
 const gsync = (body: any) => fetch("/api/google/sync", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).then((r) => r.json()).catch(() => null);
 const toLocal = (iso: string) => new Date(new Date(iso).getTime() - 3 * 3600e3).toISOString().slice(0, 16);

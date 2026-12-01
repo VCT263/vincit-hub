@@ -54,7 +54,7 @@ export default function Metas() {
 
   const linhas = meses.map((m) => { const r = resumo(fin.tx, m, m); const mt: Meta = g.months[m] || {}; return { m, real: r.receita, lucro: r.saida.lucro, prolabore: r.saida.prolabore, mt }; });
   const tot = linhas.reduce((a, l) => ({ real: a.real + l.real, min: a.min + (l.mt.min || 0), meta: a.meta + (l.mt.meta || 0), sup: a.sup + (l.mt.super || 0) }), { real: 0, min: 0, meta: 0, sup: 0 });
-  const nivel = (v: number, mt: Meta) => (mt.super && v >= mt.super ? ["Super meta", "text-mint"] : mt.meta && v >= mt.meta ? ["Meta batida", "text-mint"] : mt.min && v >= mt.min ? ["Mínimo coberto", "text-[#f5c84c]"] : mt.min ? ["Abaixo do mínimo", "text-danger"] : ["Sem meta", "text-fog"]);
+  const nivel = (v: number, mt: Meta) => (mt.super && v >= mt.super ? ["Super meta", "text-mint"] : mt.meta && v >= mt.meta ? ["Meta batida", "text-mint"] : mt.min && v >= mt.min ? ["Mínimo coberto", "text-[#e3c27a]"] : mt.min ? ["Abaixo do mínimo", "text-danger"] : ["Sem meta", "text-fog"]);
   const pctBar = (v: number, max: number) => `${Math.min(100, max ? (v / max) * 100 : 0)}%`;
   const num = (v: any) => (v === undefined || v === null ? "" : String(v));
 

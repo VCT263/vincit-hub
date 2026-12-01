@@ -120,7 +120,7 @@ function clean(t: string) {
 
 const TABS = [["gancho", "Gancho"], ["roteiro", "Tempo do roteiro"], ["legenda", "Legenda"], ["humanizar", "Humanizar"]] as const;
 const Ok = ({ ok }: { ok: boolean }) => <span className={`w-4 h-4 rounded-full grid place-items-center text-[10px] shrink-0 ${ok ? "bg-mint text-ink" : "bg-danger/20 text-danger"}`}>{ok ? "✓" : "!"}</span>;
-const Meter = ({ v }: { v: number }) => (<div className="flex items-center gap-3"><span className={`font-display text-4xl font-extrabold tabular-nums ${v >= 75 ? "text-mint" : v >= 50 ? "text-[#f5c84c]" : "text-danger"}`}>{v}</span><div className="flex-1 h-2 bg-panel2 rounded-full overflow-hidden"><div className="h-full rounded-full transition-all" style={{ width: `${v}%`, background: v >= 75 ? "#6eefb6" : v >= 50 ? "#f5c84c" : "#ff6b6b" }} /></div></div>);
+const Meter = ({ v }: { v: number }) => (<div className="flex items-center gap-3"><span className={`font-display text-4xl font-extrabold tabular-nums ${v >= 75 ? "text-mint" : v >= 50 ? "text-[#e3c27a]" : "text-danger"}`}>{v}</span><div className="flex-1 h-2 bg-panel2 rounded-full overflow-hidden"><div className="h-full rounded-full transition-all" style={{ width: `${v}%`, background: v >= 75 ? "#18f2b2" : v >= 50 ? "#e3c27a" : "#ff6b6b" }} /></div></div>);
 
 export default function Revisar() {
   const [tab, setTab] = useState<(typeof TABS)[number][0]>("gancho");
@@ -158,7 +158,7 @@ export default function Revisar() {
             <div className="card p-5">
               <label className="label">Compare vários (um por linha)</label>
               <textarea className="input min-h-[130px]" value={hooks} onChange={(e) => setHooks(e.target.value)} placeholder={"Cole aqui os ganchos do agente Ganchos\n…"} />
-              {!!ranked.length && <ol className="mt-3 space-y-1.5">{ranked.map(({ h, r }, i) => <li key={i} className="flex items-center gap-3 bg-panel2 rounded-lg px-3 py-2 text-sm"><span className={`font-mono w-8 ${r.score >= 75 ? "text-mint" : r.score >= 50 ? "text-[#f5c84c]" : "text-danger"}`}>{r.score}</span><span className="flex-1">{h}</span><span className="text-[10px] text-fog hidden sm:block">{r.formulas[0]?.name}</span></li>)}</ol>}
+              {!!ranked.length && <ol className="mt-3 space-y-1.5">{ranked.map(({ h, r }, i) => <li key={i} className="flex items-center gap-3 bg-panel2 rounded-lg px-3 py-2 text-sm"><span className={`font-mono w-8 ${r.score >= 75 ? "text-mint" : r.score >= 50 ? "text-[#e3c27a]" : "text-danger"}`}>{r.score}</span><span className="flex-1">{h}</span><span className="text-[10px] text-fog hidden sm:block">{r.formulas[0]?.name}</span></li>)}</ol>}
             </div>
           </div>
           <div className="lg:col-span-2 card p-5 h-fit">

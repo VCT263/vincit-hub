@@ -13,10 +13,10 @@ import { FUNCOES, GANCHOS, funcaoLabel, limparGanchos } from "@/lib/funcaoPost";
 type Props = { item: any; statuses: any[]; accounts: any[]; clients: any[]; pillars: string[]; assignees: string[]; onClose: () => void; onSaved: () => void };
 
 const APPROVAL: Record<string, { l: string; c: string }> = {
-  pendente: { l: "Aguardando o cliente", c: "#f5c84c" },
-  aprovado: { l: "Aprovado", c: "#6eefb6" },
+  pendente: { l: "Aguardando o cliente", c: "#e3c27a" },
+  aprovado: { l: "Aprovado", c: "#18f2b2" },
   ajuste: { l: "Ajuste pedido", c: "#ff6b6b" },
-  dispensada: { l: "Etapa pulada", c: "#8a8f94" },
+  dispensada: { l: "Etapa pulada", c: "#a7a7a7" },
 };
 
 /** painel lateral de um conteúdo: campos de cada etapa, aprovação, revisões, link do post e histórico */

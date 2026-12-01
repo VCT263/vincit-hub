@@ -60,7 +60,7 @@ export default function ProjectPanel({ id, onChanged }: { id: string; onChanged?
         <Cell label="Captação">{p.shoot_date ? dtShort(p.shoot_date) : "—"}</Cell>
         <Cell label="Entrega"><span className={p.due_date && p.due_date < new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10) && p.stage !== "entregue" ? "text-danger" : ""}>{p.due_date ? dtShort(p.due_date) : "—"}</span></Cell>
         <Cell label="Etapa">
-          <select className="bg-transparent text-[13px] border border-[#f5c84c66] text-[#f5c84c] rounded-full px-2 py-0.5 outline-none" value={p.stage} onChange={(e) => setStage(e.target.value)}>
+          <select className="bg-transparent text-[13px] border border-[#e3c27a66] text-[#e3c27a] rounded-full px-2 py-0.5 outline-none" value={p.stage} onChange={(e) => setStage(e.target.value)}>
             {PROJECT_STAGES.map((x) => <option key={x.k} value={x.k} className="bg-panel text-paper">{x.l}</option>)}
           </select>
         </Cell>
@@ -81,7 +81,7 @@ export default function ProjectPanel({ id, onChanged }: { id: string; onChanged?
         </div>
         <div>
           <p className="text-xs text-fog mb-1.5">Revisões</p>
-          <div className="flex gap-1">{Array.from({ length: MAX_REV }, (_, i) => <span key={i} className={`h-1.5 flex-1 rounded-full ${i < rev ? (rev > MAX_REV ? "bg-danger" : "bg-[#f5c84c]") : "bg-panel2"}`} />)}</div>
+          <div className="flex gap-1">{Array.from({ length: MAX_REV }, (_, i) => <span key={i} className={`h-1.5 flex-1 rounded-full ${i < rev ? (rev > MAX_REV ? "bg-danger" : "bg-[#e3c27a]") : "bg-panel2"}`} />)}</div>
           <p className={`text-xs mt-1.5 ${rev > MAX_REV ? "text-danger" : "text-fog"}`}>{rev} de {MAX_REV}{rev > MAX_REV ? " · passou do limite" : ""}</p>
         </div>
         <div className="min-w-0">

@@ -1,19 +1,28 @@
 @import "tailwindcss";
 
+/* Identidade: VINCIT Brand System v1 (https://claude.ai/artifact/2kLH7aoQXXmXH6rKdBvM1C).
+   O HUB usa a marca VINCIT: preto com grão (70%), papel (15%), menta só como luz (10%), verde-noite em fio (5%).
+   Cinza nunca é hex próprio: é papel ou branco com alfa sobre o preto (os valores abaixo já são o resultado opaco). */
 @theme {
-  --color-ink: #0c0c0d;
-  --color-panel: #151517;
-  --color-panel2: #1c1c1f;
-  --color-line: #2a2a2e;
+  --color-ink: #000000;      /* preto-tela */
+  --color-panel: #0a0a0a;    /* branco 4% sobre preto */
+  --color-panel2: #141414;   /* branco 8% sobre preto */
+  --color-line: #232323;     /* branco 12% sobre preto (branco-12) */
   --color-slate: #3d525a;
-  --color-fog: #8a8f94;
-  --color-paper: #f1f1f1;
-  --color-mint: #6eefb6;
-  --color-mint-dim: #2c6b52;
+  --color-fog: #a7a7a7;      /* papel-70: 10,1:1 sobre o preto */
+  --color-paper: #efefef;    /* papel */
+  --color-mint: #18f2b2;     /* menta, a luz */
+  --color-mint-dim: #094231; /* verde-noite: fio e borda, nunca texto */
   --color-danger: #ff6b6b;
-  --font-display: var(--font-bricolage), system-ui, sans-serif;
-  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-bodoni), Didot, "Bodoni 72", Georgia, serif;
+  --font-sans: var(--font-poppins), system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
   --font-mono: var(--font-jet), ui-monospace, monospace;
+  /* cantos do manual: campo 12, cartão 18, bloco 22, pílula em botão e chip */
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 14px;
+  --radius-2xl: 18px;
+  --radius-3xl: 22px;
 }
 
 html, body { background: var(--color-ink); color: var(--color-paper); }
@@ -25,39 +34,51 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; overf
 html.compacto { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 ::selection { background: var(--color-mint); color: #000; }
 
+/* Títulos em Bodoni Moda 700, sem tamanho óptico (o eixo opsz troca o desenho em tamanho grande) */
+.font-display { font-optical-sizing: none; letter-spacing: -.015em; }
+.font-display:is(.font-extrabold, .font-black, .font-bold, .font-semibold) { font-weight: 700; }
+/* tamanhos de título presos à escala do manual (16 × 1,333): 21, 28, 38, 51, 67 */
+.font-display.text-xl:not([class*="md:text-"]) { font-size: 21px; line-height: 1.3; }
+.font-display.text-2xl:not([class*="md:text-"]), .font-display.text-3xl:not([class*="md:text-"]), .font-display.text-\[26px\]:not([class*="md:text-"]) { font-size: 28px; line-height: 1.2; }
+.font-display.text-4xl:not([class*="md:text-"]) { font-size: 38px; line-height: 1.12; }
+.font-display.text-5xl:not([class*="md:text-"]) { font-size: 51px; line-height: 1.08; }
+.font-display.text-6xl:not([class*="md:text-"]) { font-size: 67px; line-height: 1.05; }
+/* abaixo de 20 px a Bodoni perde a leitura na tela: título pequeno vai em Poppins 600 (regra de tela, DEDUZIDO) */
+.font-display:is(.text-lg, .text-base, .text-sm, .text-xs, .text-\[15px\], .text-\[13px\], .text-\[11px\]):not([class*="md:text-"]):not([class*="sm:text-"]) { font-family: var(--font-sans); font-weight: 600; letter-spacing: -.01em; }
+
 .grain::before {
   content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: .035;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 .input {
-  width: 100%; background: var(--color-panel2); border: 1px solid var(--color-line); border-radius: 10px;
+  width: 100%; background: var(--color-panel); border: 1px solid var(--color-line); border-radius: 12px;
   padding: 10px 12px; color: var(--color-paper); font-size: 14px; outline: none; transition: border-color .15s;
 }
 .input:focus { border-color: var(--color-mint); }
-.input::placeholder { color: #5d6166; }
+.input::placeholder { color: rgba(239,239,239,.4); }
 textarea.input { min-height: 96px; resize: vertical; line-height: 1.5; }
-select.input { appearance: none; background-image: linear-gradient(45deg, transparent 50%, #8a8f94 50%), linear-gradient(135deg, #8a8f94 50%, transparent 50%); background-position: calc(100% - 16px) 50%, calc(100% - 11px) 50%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 32px; }
+select.input { appearance: none; background-image: linear-gradient(45deg, transparent 50%, #a7a7a7 50%), linear-gradient(135deg, #a7a7a7 50%, transparent 50%); background-position: calc(100% - 16px) 50%, calc(100% - 11px) 50%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 32px; }
 
 .label { display: block; font-size: 12px; color: var(--color-fog); margin-bottom: 6px; letter-spacing: .02em; }
 
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 10px; padding: 10px 16px; font-size: 14px; font-weight: 600; transition: background-color .15s, border-color .15s, color .15s, opacity .15s; cursor: pointer; white-space: nowrap; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 999px; padding: 10px 18px; font-size: 14px; font-weight: 600; transition: background-color .15s, border-color .15s, color .15s, opacity .15s; cursor: pointer; white-space: nowrap; }
 .btn:disabled { opacity: .5; cursor: not-allowed; }
-.btn-mint { background: var(--color-mint); color: var(--color-on-mint, #06140e); }
-.btn-mint:hover:not(:disabled) { background: var(--color-mint-hover, #8ff5c8); }
+.btn-mint { background: var(--color-mint); color: var(--color-on-mint, #000); box-shadow: 0 0 28px color-mix(in srgb, var(--color-mint) 22%, transparent); }
+.btn-mint:hover:not(:disabled) { background: var(--color-mint-hover, #5ff6c9); }
 .btn-ghost { border: 1px solid var(--color-line); color: var(--color-paper); background: transparent; }
 .btn-ghost:hover:not(:disabled) { border-color: var(--color-mint); color: var(--color-mint); }
-.btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+.btn-sm { padding: 6px 12px; font-size: 12px; border-radius: 999px; }
 
-.card { background: var(--color-panel); border: 1px solid var(--color-line); border-radius: 16px; }
+.card { background: var(--color-panel); border: 1px solid var(--color-line); border-radius: 18px; box-shadow: inset 0 1px 0 rgba(255,255,255,.04); }
 
 .chip { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--color-line); color: var(--color-fog); }
 .chip-mint { border-color: var(--color-mint-dim); color: var(--color-mint); background: color-mix(in srgb, var(--color-mint) 7%, transparent); }
 
 .md h1, .md h2, .md h3 { font-family: var(--font-display); font-weight: 700; margin: 1.1em 0 .4em; color: var(--color-paper); }
 .md h1 { font-size: 20px; } .md h2 { font-size: 17px; } .md h3 { font-size: 15px; color: var(--color-mint); }
-.md p { margin: .5em 0; line-height: 1.65; color: #d6d7d8; }
-.md ul, .md ol { margin: .4em 0 .6em 1.2em; color: #d6d7d8; }
+.md p { margin: .5em 0; line-height: 1.65; color: rgba(239,239,239,.85); }
+.md ul, .md ol { margin: .4em 0 .6em 1.2em; color: rgba(239,239,239,.85); }
 .md ul { list-style: disc; } .md ol { list-style: decimal; }
 .md li { margin: .25em 0; line-height: 1.55; }
 .md strong { color: var(--color-paper); }
@@ -84,11 +105,11 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
   --color-brand-hover: var(--color-mint);
   --color-brand-active: var(--color-mint);
   --color-selection: var(--color-mint);
-  --ui-font: var(--font-inter), system-ui, sans-serif;
+  --ui-font: var(--font-poppins), system-ui, sans-serif;
 }
 .brainstorm .excalidraw.excalidraw.theme--dark {
-  --island-bg-color: #151517; --default-border-color: #2a2a2e;
-  --color-surface-primary-container: color-mix(in srgb, var(--color-mint) 22%, #1c1c1f);
+  --island-bg-color: #0a0a0a; --default-border-color: #232323;
+  --color-surface-primary-container: color-mix(in srgb, var(--color-mint) 22%, #141414);
   --color-on-primary-container: var(--color-mint);
 }
 

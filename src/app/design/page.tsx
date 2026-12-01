@@ -32,7 +32,7 @@ export default function DesignHome() {
 
   return (
     <>
-      <PageHead kicker="DESIGN" title="Visão geral" desc="Crie marcas do briefing ao manual e monte carrosséis e peças com o kit da marca. O Claude sugere caminhos pela sua assinatura, sem custo extra.">
+      <PageHead kicker="VISÃO GERAL" title="Design" desc="Crie marcas do briefing ao manual e monte carrosséis e peças com o kit da marca. O Claude sugere caminhos pela sua assinatura, sem custo extra.">
         <Link href="/design/pecas" className="btn btn-ghost"><I.cards className="w-4 h-4" />Peças</Link>
         <button onClick={() => start("marca")} disabled={!!busy} className="btn btn-mint"><I.plus className="w-4 h-4" />Nova marca</button>
       </PageHead>
@@ -44,7 +44,7 @@ export default function DesignHome() {
           ["peca", "Fazer uma peça estática", "Anúncio, frase, aviso ou produto com foto, em 4:5, 1:1 ou 9:16.", I.pen],
         ] as const).map(([k, t, d, Icon], i) => (
           <button key={k} onClick={() => start(k)} disabled={!!busy} className="card p-5 text-left hover:border-mint transition-colors rise group" style={{ animationDelay: `${i * .04}s` }}>
-            <span className="w-10 h-10 rounded-xl bg-panel2 grid place-items-center text-mint mb-4 group-hover:bg-mint group-hover:text-[var(--color-on-mint,#06140e)] transition-colors"><Icon className="w-5 h-5" /></span>
+            <span className="w-10 h-10 rounded-xl bg-panel2 grid place-items-center text-mint mb-4 group-hover:bg-mint group-hover:text-[var(--color-on-mint,#000)] transition-colors"><Icon className="w-5 h-5" /></span>
             <p className="font-display font-bold text-lg">{busy === k ? "Criando…" : t}</p>
             <p className="text-sm text-fog mt-1">{d}</p>
           </button>

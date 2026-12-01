@@ -21,7 +21,7 @@ const fmt = (iso?: string | null) => (iso ? new Date(iso).toLocaleString("pt-BR"
 
 const CHIP: Record<Estado, { t: string; c: string }> = {
   ok: { t: "Pronto", c: "bg-mint/15 text-mint" },
-  parcial: { t: "Em parte", c: "bg-[#f5c84c]/15 text-[#f5c84c]" },
+  parcial: { t: "Em parte", c: "bg-[#e3c27a]/15 text-[#e3c27a]" },
   falta: { t: "Falta", c: "bg-danger/15 text-danger" },
   sem: { t: "Confira", c: "bg-panel2 text-fog" },
 };
@@ -149,7 +149,7 @@ export default function Configurar() {
                 return (
                   <div key={x.id} className="card">
                     <button type="button" onClick={() => setAberto(open ? null : x.id)} className="w-full flex items-center gap-3 p-4 text-left" aria-expanded={open}>
-                      <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${x.estado === "ok" ? "bg-mint" : x.estado === "parcial" ? "bg-[#f5c84c]" : x.estado === "falta" ? "bg-danger" : "bg-line"}`} />
+                      <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${x.estado === "ok" ? "bg-mint" : x.estado === "parcial" ? "bg-[#e3c27a]" : x.estado === "falta" ? "bg-danger" : "bg-line"}`} />
                       <span className="flex-1 min-w-0">
                         <span className="font-semibold block">{x.titulo}</span>
                         <span className="text-xs text-fog block truncate">{x.detalhe}</span>

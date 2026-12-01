@@ -77,7 +77,7 @@ export default function ServicesCatalog() {
                 <p className="font-display text-2xl font-bold mt-4">{brl(c.price)}</p>
                 <div className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-fog mt-1">
                   <span>custo {brl(c.cost)}</span>
-                  <span className={c.profitPct >= 20 ? "text-mint" : c.profitPct > 0 ? "text-[#f5c84c]" : "text-danger"}>lucro {brl(c.profit)} ({c.profitPct.toFixed(0)}%)</span>
+                  <span className={c.profitPct >= 20 ? "text-mint" : c.profitPct > 0 ? "text-[#e3c27a]" : "text-danger"}>lucro {brl(c.profit)} ({c.profitPct.toFixed(0)}%)</span>
                   {s.deadline_days && <span>{s.deadline_days} dias</span>}
                 </div>
                 <div className="flex gap-2 mt-auto pt-4"><button onClick={() => openEdit(s)} className="btn btn-ghost btn-sm flex-1">Editar</button><button onClick={() => dup(s)} className="btn btn-ghost btn-sm" title="Duplicar"><I.copy className="w-4 h-4" /></button></div>
@@ -138,8 +138,8 @@ export default function ServicesCatalog() {
               <div className="card p-4 space-y-1.5 text-sm">
                 {[["Base dos insumos", calc.base], ["Custo real", calc.cost], ["Impostos", calc.taxValue]].map(([k, v]) => <div key={k as string} className="flex justify-between"><span className="text-fog">{k}</span><span className="font-mono">{brl(v as number)}</span></div>)}
                 <div className="flex justify-between border-t border-line pt-2 mt-2"><span className="font-semibold">Preço final</span><span className="font-display font-bold text-xl text-mint">{brl(calc.price)}</span></div>
-                <div className="flex justify-between"><span className="text-fog">Lucro</span><span className={`font-mono ${calc.profitPct >= 20 ? "text-mint" : calc.profitPct > 0 ? "text-[#f5c84c]" : "text-danger"}`}>{brl(calc.profit)} · {calc.profitPct.toFixed(0)}%</span></div>
-                {calc.profitPct < 15 && <p className="text-[11px] text-[#f5c84c] pt-1">Lucro abaixo de 15%: revise margem, custos ou preço.</p>}
+                <div className="flex justify-between"><span className="text-fog">Lucro</span><span className={`font-mono ${calc.profitPct >= 20 ? "text-mint" : calc.profitPct > 0 ? "text-[#e3c27a]" : "text-danger"}`}>{brl(calc.profit)} · {calc.profitPct.toFixed(0)}%</span></div>
+                {calc.profitPct < 15 && <p className="text-[11px] text-[#e3c27a] pt-1">Lucro abaixo de 15%: revise margem, custos ou preço.</p>}
               </div>
             </div>
 

@@ -285,7 +285,7 @@ export default function MidiaPage() {
               <div key={it.id} className={`card p-2.5 cursor-pointer hover:border-fog transition-colors ${sel?.id === it.id ? "!border-mint-dim" : ""}`} onClick={() => setSel(it)}>
                 <div className="relative h-28 rounded-xl bg-panel2 overflow-hidden grid place-items-center">
                   {AUDIO(it.mime) ? (
-                    <button onClick={(e) => { e.stopPropagation(); toggleAudio(it); }} className={`w-11 h-11 rounded-full grid place-items-center ${playing === it.drive_id ? "bg-mint text-[var(--color-on-mint,#06140e)]" : "border border-line text-paper"}`} aria-label="Ouvir">
+                    <button onClick={(e) => { e.stopPropagation(); toggleAudio(it); }} className={`w-11 h-11 rounded-full grid place-items-center ${playing === it.drive_id ? "bg-mint text-[var(--color-on-mint,#000)]" : "border border-line text-paper"}`} aria-label="Ouvir">
                       {playing === it.drive_id ? <I.pause className="w-4 h-4" /> : <I.play className="w-4 h-4 ml-0.5" />}
                     </button>
                   ) : it.has_thumb ? (

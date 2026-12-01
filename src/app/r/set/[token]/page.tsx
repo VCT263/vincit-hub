@@ -67,7 +67,7 @@ export default function SetPage() {
                 <div className="mt-2 divide-y divide-line">
                   {c.shots.map((s: any, si: number) => (
                     <button key={s.id} onClick={() => check(ci, si)} className="w-full flex items-start gap-3 py-3 text-left">
-                      <span className={`mt-0.5 w-6 h-6 rounded-md border-2 shrink-0 grid place-items-center text-sm ${s.done ? "bg-mint border-mint text-[var(--color-on-mint,#06140e)]" : "border-[#4a4d52]"}`}>{s.done && "✓"}</span>
+                      <span className={`mt-0.5 w-6 h-6 rounded-md border-2 shrink-0 grid place-items-center text-sm ${s.done ? "bg-mint border-mint text-[var(--color-on-mint,#000)]" : "border-[#4a4d52]"}`}>{s.done && "✓"}</span>
                       <span className="font-mono text-[11px] text-fog mt-1 w-5 shrink-0">{String(si + 1).padStart(2, "0")}</span>
                       <span className="flex-1 min-w-0">
                         <span className={`block text-[15px] font-semibold leading-snug ${s.done ? "text-fog line-through" : ""}`}>{s.description}</span>

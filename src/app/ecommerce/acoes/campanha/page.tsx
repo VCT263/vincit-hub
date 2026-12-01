@@ -112,7 +112,7 @@ function Studio({ ctx }: { ctx: any }) {
 
   return (
     <>
-      <PageHead kicker={`E-COMMERCE · CAMPANHA · ${KINDS[a.kind]?.toUpperCase()}`} title={a.title} desc={c.mensagem || [a.do_what && `Vou fazer ${a.do_what}`, a.because && `porque ${a.because}`, a.offering && `oferecendo ${a.offering}`, a.audience && `para ${a.audience}`, a.aiming && `mirando ${a.aiming}`].filter(Boolean).join(", ") || "Preencha a frase da ação em Editar ação."}>
+      <PageHead kicker={`E-COMMERCE · CAMPANHA · ${KINDS[a.kind]?.toUpperCase()}`} title={a.title} acento={false} desc={c.mensagem || [a.do_what && `Vou fazer ${a.do_what}`, a.because && `porque ${a.because}`, a.offering && `oferecendo ${a.offering}`, a.audience && `para ${a.audience}`, a.aiming && `mirando ${a.aiming}`].filter(Boolean).join(", ") || "Preencha a frase da ação em Editar ação."}>
         <Link href="/ecommerce/acoes" className="btn btn-ghost"><I.back className="w-4 h-4" />Calendário</Link>
         <button onClick={() => setDrawer(true)} className="btn btn-ghost"><I.pen className="w-4 h-4" />Editar ação</button>
         <button onClick={() => sendToBoard(pieces.filter((x) => x.status === "aprovado" && !x.sent_at))} disabled={busy} className="btn btn-mint"><I.board className="w-4 h-4" />Enviar aprovados ao Quadro</button>

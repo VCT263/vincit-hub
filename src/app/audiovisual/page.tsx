@@ -33,7 +33,7 @@ export default async function Overview() {
 
   return (
     <>
-      <PageHead kicker="AUDIOVISUAL" title="Visão geral" desc="O que grava, o que está na edição e o acervo da produtora. Roteiros e datas vêm do Quadro de produção do Creator.">
+      <PageHead kicker="VISÃO GERAL" title="Audiovisual" desc="O que grava, o que está na edição e o acervo da produtora. Roteiros e datas vêm do Quadro de produção do Creator.">
         <Link href="/audiovisual/midia" className="btn btn-ghost"><I.folder className="w-4 h-4" />Banco de mídia</Link>
         <Link href="/audiovisual/teleprompter" className="btn btn-mint"><I.prompter className="w-4 h-4" />Abrir teleprompter</Link>
       </PageHead>

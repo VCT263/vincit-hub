@@ -82,7 +82,7 @@ export default function Pauta() {
         const y = cursor.getFullYear(), m = cursor.getMonth(); const first = new Date(y, m, 1).getDay(), days = new Date(y, m + 1, 0).getDate();
         const pad = (n: number) => String(n).padStart(2, "0");
         const cells = Array.from({ length: Math.ceil((first + days) / 7) * 7 }, (_, i) => { const d = i - first + 1; return d >= 1 && d <= days ? `${y}-${pad(m + 1)}-${pad(d)}` : null; });
-        const FC: Record<string, string> = { Reels: "#6eefb6", Carrossel: "#7aa7ff", Stories: "#f5c84c", YouTube: "#ff6b6b", Foto: "#c084fc", Live: "#22d3ee" };
+        const FC: Record<string, string> = { Reels: "#18f2b2", Carrossel: "#8fb0c4", Stories: "#e3c27a", YouTube: "#ff6b6b", Foto: "#d9a88f", Live: "#22d3ee" };
         return (
           <div className="mb-6">
             <div className="flex items-center gap-2 mb-2"><button onClick={() => setCursor(new Date(y, m - 1, 1))} className="btn btn-ghost btn-sm">‹</button><p className="font-display font-bold capitalize w-44 text-center">{cursor.toLocaleDateString("pt-BR", { month: "long", year: "numeric" })}</p><button onClick={() => setCursor(new Date(y, m + 1, 1))} className="btn btn-ghost btn-sm">›</button>
@@ -91,7 +91,7 @@ export default function Pauta() {
               <div className="grid grid-cols-7">{cells.map((d, i) => (
                 <div key={i} onDragOver={(e) => e.preventDefault()} onDrop={async () => { if (d && drag) { setItems((xs) => xs.map((x) => (x.id === drag ? { ...x, planned_for: d } : x))); await createClient().from("content_ideas").update({ planned_for: d }).eq("id", drag); setDrag(null); } }} className={`min-h-[104px] border-b border-r border-line/60 p-1.5 ${d ? "" : "bg-ink/40"}`}>
                   {d && <><p className="text-[11px] text-fog mb-1">{Number(d.slice(8))}</p><div className="space-y-1">{shown.filter((x) => x.planned_for === d).map((x) => (
-                    <button key={x.id} draggable onDragStart={() => setDrag(x.id)} onClick={() => setSel(x)} title={statuses.find((st) => st.id === x.status_id)?.name} className={`w-full text-left text-[10px] md:text-[11px] rounded px-1.5 py-1 truncate flex items-center gap-1 ${x.status === "publicado" ? "opacity-50 line-through" : ""} ${isLate(x, statuses) ? "ring-1 ring-danger/70" : ""}`} style={{ background: (FC[x.format] || "#8a8f94") + "22", color: FC[x.format] || "#c9cdd1" }}><span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: statuses.find((st) => st.id === x.status_id)?.color || "#8a8f94" }} /><span className="truncate">{x.format ? `${x.format} · ` : ""}{x.title}</span></button>
+                    <button key={x.id} draggable onDragStart={() => setDrag(x.id)} onClick={() => setSel(x)} title={statuses.find((st) => st.id === x.status_id)?.name} className={`w-full text-left text-[10px] md:text-[11px] rounded px-1.5 py-1 truncate flex items-center gap-1 ${x.status === "publicado" ? "opacity-50 line-through" : ""} ${isLate(x, statuses) ? "ring-1 ring-danger/70" : ""}`} style={{ background: (FC[x.format] || "#a7a7a7") + "22", color: FC[x.format] || "#c9cdd1" }}><span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: statuses.find((st) => st.id === x.status_id)?.color || "#a7a7a7" }} /><span className="truncate">{x.format ? `${x.format} · ` : ""}{x.title}</span></button>
                   ))}</div></>}
                 </div>
               ))}</div></div>

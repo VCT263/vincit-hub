@@ -32,7 +32,7 @@ export default function Bell() {
     <div ref={box} className="relative">
       <button type="button" onClick={() => setOpen(!open)} className={`btn btn-ghost btn-sm relative ${open ? "border-mint text-mint" : ""}`} aria-expanded={open} aria-label={`Avisos${n.total ? `, ${n.total} não lidos` : ""}`}>
         <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg>
-        {n.total > 0 && <span className={`absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-bold grid place-items-center ${n.urgente ? "bg-danger text-white" : "bg-mint text-[var(--color-on-mint,#06140e)]"}`}>{n.total > 9 ? "9+" : n.total}</span>}
+        {n.total > 0 && <span className={`absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-bold grid place-items-center ${n.urgente ? "bg-danger text-white" : "bg-mint text-[var(--color-on-mint,#000)]"}`}>{n.total > 9 ? "9+" : n.total}</span>}
       </button>
       {open && (
         <div className="fixed sm:absolute inset-x-3 sm:inset-x-auto top-[4.25rem] sm:top-auto sm:right-0 sm:mt-2 sm:w-[420px] card shadow-2xl z-40 overflow-hidden">

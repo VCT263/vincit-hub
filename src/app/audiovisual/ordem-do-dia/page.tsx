@@ -201,7 +201,7 @@ export default function OrdemDoDia() {
             <p className="font-mono text-[10px] uppercase tracking-widest text-fog mb-2">Checklist de set · {done}/{ck.length}</p>
             {ck.map((c: Check, k: number) => (
               <button key={k} onClick={() => toggleCheck(sh, k)} className="w-full flex items-start gap-2 py-1 text-left text-sm">
-                <span className={`mt-0.5 w-4 h-4 rounded border shrink-0 grid place-items-center text-[10px] ${c.done ? "bg-mint border-mint text-[var(--color-on-mint,#06140e)]" : "border-[#4a4d52]"}`}>{c.done && "✓"}</span>
+                <span className={`mt-0.5 w-4 h-4 rounded border shrink-0 grid place-items-center text-[10px] ${c.done ? "bg-mint border-mint text-[var(--color-on-mint,#000)]" : "border-[#4a4d52]"}`}>{c.done && "✓"}</span>
                 <span className={c.done ? "text-fog line-through" : ""}>{c.t}</span>
               </button>
             ))}

@@ -69,7 +69,7 @@ export default async function AgencyHome() {
 
   return (
     <>
-      <PageHead kicker="GESTOR" title="Visão geral" desc={`Saúde do negócio nos últimos 12 meses e o caixa de ${monthName}.`} />
+      <PageHead kicker="VISÃO GERAL" title="Gestor" desc={`Saúde do negócio nos últimos 12 meses e o caixa de ${monthName}.`} />
       <SaudeNegocio s={sn} saldo={saldo} />
 
       <section className="card p-6 md:p-7 mb-5 relative overflow-hidden rise">

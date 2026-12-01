@@ -39,7 +39,7 @@ function etapaColor(e: string) {
 }
 /* ---------- identidade da marca na folha ---------- */
 type Brand = { name: string; accent: string; dark: string; font: string; logo?: string; from: "marca" | "kit" | "hub" };
-const HUB_BRAND: Brand = { name: "VINCIT HUB", accent: "#6eefb6", dark: "#141416", font: "Bricolage Grotesque", from: "hub" };
+const HUB_BRAND: Brand = { name: "VINCIT HUB", accent: "#18f2b2", dark: "#141416", font: "Bodoni Moda", from: "hub" };
 /** marca do cliente na seção Design; senão o kit de estilo do perfil ou do cliente; senão a do HUB */
 function pickBrand(item: any, marcas: any[], kits: any[], clientName?: string | null): Brand {
   const m = item.client_id && marcas.find((x) => x.client_id === item.client_id);

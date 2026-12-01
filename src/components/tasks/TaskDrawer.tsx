@@ -120,7 +120,7 @@ export default function TaskDrawer({ task, onClose, onChanged, spaces, statuses,
               <div className="flex flex-wrap gap-1">
                 {tg.map((g) => {
                   const on = (t.tags || []).includes(g.id);
-                  return <button key={g.id} onClick={() => toggleTag(g.id)} className="text-[11px] px-2 py-0.5 rounded-full border" style={on ? { background: g.color + "33", color: g.color, borderColor: g.color } : { color: "#8a8f94", borderColor: "#2a2a2e" }}>{g.name}</button>;
+                  return <button key={g.id} onClick={() => toggleTag(g.id)} className="text-[11px] px-2 py-0.5 rounded-full border" style={on ? { background: g.color + "33", color: g.color, borderColor: g.color } : { color: "#a7a7a7", borderColor: "#2a2a2e" }}>{g.name}</button>;
                 })}
                 {!tg.length && <span className="text-xs text-fog">Crie tags na engrenagem do espaço.</span>}
               </div>

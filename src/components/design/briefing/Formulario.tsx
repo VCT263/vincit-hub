@@ -10,7 +10,7 @@ import Pergunta from "@/components/design/briefing/Pergunta";
    modo "equipe": a equipe edita as respostas pelo mesmo formulário, começando pela revisão. */
 
 export const shellCliente = (children: React.ReactNode) => (
-  <div id="briefing-shell" className="fixed inset-0 overflow-y-auto bg-[#f4f2ee] text-[#151515] z-[60]" style={{ fontFamily: "var(--font-inter), system-ui, sans-serif" }}>{children}</div>
+  <div id="briefing-shell" className="fixed inset-0 overflow-y-auto bg-[#f4f2ee] text-[#151515] z-[60]" style={{ fontFamily: "var(--font-poppins), system-ui, sans-serif" }}>{children}</div>
 );
 
 export type BriefingPub = { title?: string; client_name?: string; intro?: string; status?: string; answered_at?: string; company?: string };

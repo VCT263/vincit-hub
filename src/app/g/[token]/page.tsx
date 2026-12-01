@@ -54,7 +54,7 @@ export default function PreProjetoPublico() {
   }
 
   const shell = (children: React.ReactNode) => (
-    <div id="gosto-shell" className="fixed inset-0 overflow-y-auto bg-[#f4f2ee] text-[#151515] z-10" style={{ fontFamily: "var(--font-inter), system-ui, sans-serif" }}>{children}</div>
+    <div id="gosto-shell" className="fixed inset-0 overflow-y-auto bg-[#f4f2ee] text-[#151515] z-10" style={{ fontFamily: "var(--font-poppins), system-ui, sans-serif" }}>{children}</div>
   );
   if (p === undefined) return shell(<div className="min-h-full grid place-items-center text-[#8a847a]">Carregando…</div>);
   if (!p) return shell(<div className="min-h-full grid place-items-center px-6 text-center"><div><p className="text-[28px]" style={SERIF}>Link não encontrado</p><p className="text-[#7a746a] mt-2">Peça um link novo para quem te enviou.</p></div></div>);

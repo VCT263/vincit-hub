@@ -73,11 +73,11 @@ export default async function Resumo({ searchParams }: { searchParams: Promise<{
   const shootsToday = evOn(today).filter((e) => e.kind === "captacao").map((e) => loc(e.starts_at).slice(11, 16));
   const projShoots = P.filter((p) => p.shoot_date === today);
   const agenda: AgendaItem[] = [
-    ...evOn(today).map((e) => ({ t: loc(e.starts_at).slice(11, 16), title: e.title, sub: e.location, c: e.kind === "captacao" ? "#ff6b6b" : e.kind === "reuniao" ? "#f5c84c" : "#8a8f94", href: "/agenda" })),
+    ...evOn(today).map((e) => ({ t: loc(e.starts_at).slice(11, 16), title: e.title, sub: e.location, c: e.kind === "captacao" ? "#ff6b6b" : e.kind === "reuniao" ? "#e3c27a" : "#a7a7a7", href: "/agenda" })),
     ...projShoots.map((p) => ({ t: "", title: "Captação · " + p.title, sub: "Projeto", c: "#ff6b6b", href: `/tarefas?projeto=${p.id}` })),
-    ...P.filter((p) => p.due_date === today && p.stage !== "entregue").map((p) => ({ t: "", title: "Entrega · " + p.title, sub: "Projeto", c: "#6eefb6", href: `/tarefas?projeto=${p.id}` })),
+    ...P.filter((p) => p.due_date === today && p.stage !== "entregue").map((p) => ({ t: "", title: "Entrega · " + p.title, sub: "Projeto", c: "#18f2b2", href: `/tarefas?projeto=${p.id}` })),
     ...C.filter((c) => c.record_date === today).map((c) => ({ t: "", title: "Gravação · " + c.title, sub: c.format || "Conteúdo", c: "#ff6b6b", href: "/creator/producao?c=" + c.id })),
-    ...pubToday.map((c) => ({ t: "", title: "Publicar: " + c.title, sub: c.format || "Conteúdo", c: "#c084fc", href: statusList ? "/creator/producao?c=" + c.id : "/creator/pauta" })),
+    ...pubToday.map((c) => ({ t: "", title: "Publicar: " + c.title, sub: c.format || "Conteúdo", c: "#d9a88f", href: statusList ? "/creator/producao?c=" + c.id : "/creator/pauta" })),
   ];
   const gravacoes = shootsToday.length + projShoots.length + C.filter((c) => c.record_date === today).length;
   const agora = [
@@ -223,7 +223,7 @@ export default async function Resumo({ searchParams }: { searchParams: Promise<{
           <p className={kicker + " mb-3"}>Rotina da semana</p>
           {rotWeek.length ? <>
             <p className="font-display text-2xl font-bold">{rotDone} de {rotWeek.length}</p>
-            <div className="h-1.5 bg-panel2 rounded-full mt-2 overflow-hidden"><div className="h-full bg-[#f5c84c] rounded-full" style={{ width: `${(rotDone / rotWeek.length) * 100}%` }} /></div>
+            <div className="h-1.5 bg-panel2 rounded-full mt-2 overflow-hidden"><div className="h-full bg-[#e3c27a] rounded-full" style={{ width: `${(rotDone / rotWeek.length) * 100}%` }} /></div>
             <p className="text-xs text-fog mt-2 truncate">{rotNext ? `Próxima: ${rotNext.title}` : "Rotina da semana feita."}</p>
           </> : <p className="text-sm text-fog">Ligue rotinas prontas, como planejar a semana e o relatório de sexta.</p>}
         </Link>
