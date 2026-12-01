@@ -63,6 +63,8 @@ export async function POST(req: Request) {
           if (token) {
             out.historico += await fotoDiaria(db, acc as any, token as string);
             try { out.historico += await preencherQuadrimestre(db, acc as any, token as string, 30); } catch {}
+            // posts dos últimos 30 dias: sem isso ler_desempenho, função do post e teste de gancho só viam o que alguém sincronizou à mão
+            try { (out as any).sync = ((out as any).sync || 0) + await sincronizarPosts(db, acc as any, token as string); } catch {}
           }
         } catch {} // token expirado: tenta no próximo tique
       }
@@ -108,4 +110,16 @@ async function fecharMesClientes(db: any, mes: string, fase: "fechamento" | "con
     } catch {}
   }
   return n;
+}
+
+/** Mesma sincronização do botão do Desempenho (/api/meta/sync), feita uma vez por dia por perfil pelo agendador */
+async function sincronizarPosts(db: any, acc: { id: string; owner_id: string; ig_user_id: string }, token: string) {
+  const media = await gget(`${acc.ig_user_id}/media`, { access_token: token, limit: "30", fields: MEDIA_FIELDS });
+  const rows = await Promise.all((media.data || []).map((m: any) => mediaRow(m, token, { owner_id: acc.owner_id, account_id: acc.id })));
+  if (rows.length) {
+    const { error } = await db.from("ig_posts").upsert(rows, { onConflict: "account_id,ig_media_id" });
+    if (error) throw new Error(error.message);
+  }
+  await db.from("ig_accounts").update({ last_synced_at: new Date().toISOString() }).eq("id", acc.id);
+  return rows.length;
 }

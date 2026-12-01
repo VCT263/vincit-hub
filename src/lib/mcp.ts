@@ -271,6 +271,13 @@ export const TOOLS: Tool[] = [
         .map((p: any) => ({ permalink: p.permalink, media_type: p.media_type, posted_at: p.posted_at, compart_por_alcance_pct: p.compart_por_alcance_pct, curtidas_por_alcance_pct: p.curtidas_por_alcance_pct, salvos_por_alcance_pct: p.salvos_por_alcance_pct, plays: p.plays, tempo_medio_assistido_s: p.tempo_medio_assistido_s, pilar: p.pilar }));
       return {
         perfil: acc, periodo_dias: dias, quantidade: posts.length,
+        ...(await (async () => {
+          // posts vêm da última sincronização; o agendador sincroniza 1x por dia, mas avisa se estiver velha
+          const { data: s } = await ctx.sb.from("ig_accounts").select("last_synced_at").eq("id", a.perfil_id).maybeSingle();
+          const em = s?.last_synced_at || null;
+          const velha = !em || Date.now() - new Date(em).getTime() > 36 * 3600e3;
+          return { posts_sincronizados_em: em, ...(velha ? { aviso_sincronizacao: "Os posts não são sincronizados há mais de 36 h: números de posts recentes podem faltar. Peça para sincronizar no Desempenho do HUB antes de concluir." } : {}) };
+        })()),
         totais: { alcance: alc, curtidas: sum("like_count"), comentarios: sum("comments_count"), salvamentos: sum("saved"), compartilhamentos: sum("shares"), plays: sum("plays") },
         taxas_por_alcance_pct: alc ? { compartilhamentos: Math.round((sum("shares") / alc) * 10000) / 100, curtidas: Math.round((sum("like_count") / alc) * 10000) / 100, salvamentos: Math.round((sum("saved") / alc) * 10000) / 100, views: Math.round((sum("plays") / alc) * 10000) / 100 } : null,
         metas: await (async () => {
