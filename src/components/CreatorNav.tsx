@@ -15,6 +15,8 @@ const items = [
   { href: "/creator/laboratorio", label: "Laboratório", Icon: I.flask, group: "02 · Criação", also: ["/creator/formatos"] },
   { href: "/creator/producao", label: "Quadro de produção", Icon: I.board, group: "02 · Criação", also: ["/creator/pauta"] },
   { href: "/creator/agendar", label: "Agendar publicações", Icon: I.calendar, group: "03 · Publicação", needsIg: true },
+  // 01/12: central de anúncios (campanha paga, anúncios do Quadro e leitura do Gerenciador)
+  { href: "/creator/anuncios", label: "Anúncios", Icon: I.target, group: "03 · Publicação" },
 ];
 
 export default function CreatorNav() {

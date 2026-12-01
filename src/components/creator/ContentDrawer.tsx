@@ -7,7 +7,7 @@ import { FORMAT_LIST, MAX_REVISIONS, blockers, isLate } from "@/lib/content";
 import { estimate, parseScript } from "@/lib/prompter";
 import ScriptSheet from "@/components/creator/ScriptSheet";
 import { apagarComLixeira } from "@/lib/lixeira";
-import { AD_BOTOES, AD_OBJETIVOS, AD_RULES } from "@/lib/anuncio";
+import { AD_BOTOES, AD_OBJETIVOS, AD_RULES, ANGULOS, FORMATOS_AD, IMAGEM_CLIENTE, checarAnuncio, comUtm, proximoCodigo } from "@/lib/anuncio";
 import { FUNCOES, GANCHOS, funcaoLabel, limparGanchos } from "@/lib/funcaoPost";
 
 type Props = { item: any; statuses: any[]; accounts: any[]; clients: any[]; pillars: string[]; assignees: string[]; onClose: () => void; onSaved: () => void };
@@ -35,6 +35,18 @@ export default function ContentDrawer({ item, statuses, accounts, clients, pilla
   const stageOf = (id: string) => statuses.find((x) => x.id === id)?.stage;
   const statusFor = (stage: string) => statuses.find((x) => x.stage === stage)?.id;
   const hasApproval = statuses.some((x) => x.stage === "aprovacao");
+  // central de anúncios: campanhas pagas do perfil do card (para ligar o anúncio a uma delas)
+  const [camps, setCamps] = useState<any[]>([]);
+  useEffect(() => {
+    if (!f?.is_ad || !f?.account_id) { setCamps([]); return; }
+    s().from("ad_campaigns").select("id, nome, destino_url").eq("account_id", f.account_id).is("archived_at", null).order("created_at", { ascending: false }).then(({ data }) => setCamps(data || []));
+  }, [f?.is_ad, f?.account_id]); // eslint-disable-line react-hooks/exhaustive-deps
+  async function ligarCampanha(id: string) {
+    if (!id) { setAd("campanha_id", ""); return; }
+    const { data } = await s().from("content_ideas").select("ad_brief").eq("account_id", f.account_id).eq("is_ad", true).neq("id", item.id);
+    const cod = ad.codigo && ad.campanha_id === id ? ad.codigo : proximoCodigo((data || []).filter((x: any) => x.ad_brief?.campanha_id === id));
+    setF((x: any) => ({ ...x, ad_brief: { ...(x.ad_brief || {}), campanha_id: id, codigo: cod } }));
+  }
 
   useEffect(() => { setF(item); setErr([]); }, [item]);
   useEffect(() => {
@@ -223,7 +235,20 @@ export default function ContentDrawer({ item, statuses, accounts, clients, pilla
               <div className="col-span-2"><label className="label">Variações de gancho (uma por linha)</label><textarea className="input min-h-[70px]" value={ad.ganchos || ""} onChange={(e) => setAd("ganchos", e.target.value)} /></div>
               <div className="col-span-2"><label className="label">Texto principal</label><textarea className="input min-h-[70px]" value={ad.texto || ""} onChange={(e) => setAd("texto", e.target.value)} placeholder="Até 125 caracteres antes do 'mais'" />{ad.texto && <p className={`text-[11px] mt-1 ${ad.texto.length > 125 ? "text-danger" : "text-fog"}`}>{ad.texto.length}/125</p>}</div>
               <div className="col-span-2"><label className="label">Título</label><input className="input" value={ad.titulo || ""} onChange={(e) => setAd("titulo", e.target.value)} />{ad.titulo && <p className={`text-[11px] mt-1 ${ad.titulo.length > 40 ? "text-danger" : "text-fog"}`}>{ad.titulo.length}/40</p>}</div>
+              <div className="col-span-2 sm:col-span-1"><label className="label">Campanha paga</label><select className="input" value={ad.campanha_id || ""} onChange={(e) => ligarCampanha(e.target.value)}><option value="">–</option>{camps.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}</select>{!camps.length && f.account_id && <Link href={`/creator/anuncios?perfil=${f.account_id}`} className="text-[11px] text-fog hover:text-mint">Criar campanha na central →</Link>}</div>
+              <div className="col-span-2 sm:col-span-1"><label className="label">Código</label><input className="input" value={ad.codigo || ""} onChange={(e) => setAd("codigo", e.target.value.toUpperCase())} placeholder="A01" /></div>
+              <div className="col-span-2"><label className="label">Conceito</label><input className="input" value={ad.conceito || ""} onChange={(e) => setAd("conceito", e.target.value)} placeholder="A ideia em 1 frase" /></div>
+              <div className="col-span-2"><label className="label">Hipótese do teste</label><input className="input" value={ad.hipotese || ""} onChange={(e) => setAd("hipotese", e.target.value)} placeholder="Ex.: mostrar a peça no corpo de cliente real vende mais que a peça no cabide" /></div>
+              <div className="col-span-2 sm:col-span-1"><label className="label">Para quem (persona)</label><input className="input" value={ad.persona || ""} onChange={(e) => setAd("persona", e.target.value)} placeholder="Ex.: mãe que vai receber a família" /></div>
+              <div className="col-span-2 sm:col-span-1"><label className="label">Imagem de cliente</label><select className="input" value={ad.imagem_cliente || "nao_usa"} onChange={(e) => setAd("imagem_cliente", e.target.value)}>{IMAGEM_CLIENTE.map((x) => <option key={x.k} value={x.k}>{x.l}</option>)}</select></div>
+              <div className="col-span-2"><label className="label">Ângulo</label><div className="flex flex-wrap gap-1.5">{ANGULOS.map((x) => <button key={x.k} type="button" title={x.dica} onClick={() => setAd("angulo", ad.angulo === x.k ? "" : x.k)} className={`rounded-full text-xs px-3 py-1 border ${ad.angulo === x.k ? "border-mint text-mint bg-mint/10" : "border-line text-fog hover:text-paper"}`}>{x.l}</button>)}</div></div>
+              <div className="col-span-2"><label className="label">Formato no Gerenciador</label><div className="flex flex-wrap gap-1.5">{FORMATOS_AD.map((x) => <button key={x.k} type="button" onClick={() => setAd("formato_ad", ad.formato_ad === x.k ? "" : x.k)} className={`rounded-full text-xs px-3 py-1 border ${ad.formato_ad === x.k ? "border-mint text-mint bg-mint/10" : "border-line text-fog hover:text-paper"}`}>{x.l}</button>)}</div></div>
+              <div className="col-span-2"><label className="label">Referência (anúncio que inspirou)</label><input className="input" value={ad.referencia || ""} onChange={(e) => setAd("referencia", e.target.value)} placeholder="Link da Biblioteca de Anúncios ou do post" /></div>
+              <div className="col-span-2"><label className="label">Link de destino</label><input className="input" value={ad.url_destino || ""} onChange={(e) => setAd("url_destino", e.target.value)} onBlur={(e) => { const c = camps.find((x) => x.id === ad.campanha_id); if (e.target.value) setAd("url_destino", comUtm(e.target.value, c?.nome || "", ad.codigo)); }} placeholder={camps.find((x) => x.id === ad.campanha_id)?.destino_url || "https://… (o HUB põe as UTMs)"} /></div>
             </div>
+            {(() => { const ck = checarAnuncio(f); return (
+              <div className="mt-3 rounded-lg bg-panel2 p-3"><p className="text-xs font-semibold mb-1.5">Antes de subir · {ck.ok}/{ck.total}</p><ul className="grid sm:grid-cols-2 gap-x-3 gap-y-1 text-[11px]">{ck.itens.map((i) => <li key={i.t} className={i.ok ? "text-mint" : "text-fog"}>{i.ok ? "✓" : "○"} {i.t}</li>)}</ul></div>
+            ); })()}
             <details className="mt-3"><summary className="text-xs text-fog cursor-pointer">Regras de anúncio</summary><ul className="mt-2 space-y-1 text-xs list-disc pl-4">{AD_RULES.map((r) => <li key={r}>{r}</li>)}</ul></details>
           </Section>
         ) : (
