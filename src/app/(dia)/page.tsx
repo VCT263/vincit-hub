@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Secao from "@/components/Secao";
 import Ajuda from "@/components/ajuda/Ajuda";
 import { I } from "@/components/icons";
 import { createClient } from "@/lib/supabase/server";
@@ -128,7 +129,6 @@ export default async function Resumo({ searchParams }: { searchParams: Promise<{
   const rotNext = rotWeek.filter((t) => !t.done).sort((a, b) => a.due_date.localeCompare(b.due_date))[0];
 
   const dateLabel = new Date(today + "T12:00:00Z").toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
-  const kicker = "font-mono text-[11px] tracking-widest uppercase text-fog";
 
   return (
     <>
@@ -140,9 +140,9 @@ export default async function Resumo({ searchParams }: { searchParams: Promise<{
         </Link>
       )}
       <section className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 rise">
-        <div>
+        <div className="visor md:pr-10">
           <p className="font-mono text-[11px] text-mint tracking-widest uppercase">{dateLabel}</p>
-          <h1 className="font-display text-3xl md:text-5xl font-extrabold tracking-tight mt-2">Seu dia na {casa} <Ajuda tela className="relative -top-1.5 ml-1" /></h1>
+          <h1 className="font-display text-[38px] leading-[1.12] md:text-[51px] md:leading-[1.08] font-bold mt-2">Seu dia na <span className="text-mint">{casa}</span> <Ajuda tela className="relative -top-1.5 ml-1" /></h1>
           <p className="mt-3 text-[15px] md:text-base">
             {agora.length ? agora.map((a, i) => <span key={i}>{i > 0 && <span className="text-fog"> · </span>}<span className={a.red ? "text-danger" : ""}>{a.t}</span></span>) : <span className="text-fog">Nada pedindo atenção agora. Bom momento para planejar.</span>}
           </p>
@@ -157,11 +157,11 @@ export default async function Resumo({ searchParams }: { searchParams: Promise<{
 
       <section className="grid lg:grid-cols-[3fr_2fr] gap-4 mb-4">
         <div className="card p-5 rise">
-          <div className="flex items-center justify-between mb-2"><p className={kicker}>Hoje · Tarefas</p><Link href="/tarefas" className="text-xs text-fog hover:text-mint">Abrir Tarefas</Link></div>
+          <Secao n={1} titulo="Tarefas de hoje" href="/tarefas" link="Abrir Tarefas" className="mb-2" />
           <TodayTasks tasks={todayTasks} spaces={spaces || []} statuses={statuses || []} today={today} />
         </div>
         <div className="card p-5 rise" style={{ animationDelay: ".04s" }}>
-          <div className="flex items-center justify-between mb-2"><p className={kicker}>Hoje · Agenda</p><Link href="/agenda" className="text-xs text-fog hover:text-mint">Abrir Agenda</Link></div>
+          <Secao n={2} titulo="Agenda de hoje" href="/agenda" link="Abrir Agenda" className="mb-2" />
           <AgendaHoje items={agenda} today={today} />
         </div>
       </section>
@@ -171,7 +171,7 @@ export default async function Resumo({ searchParams }: { searchParams: Promise<{
       </section>
 
       <section className="card p-5 mb-4 rise" style={{ animationDelay: ".12s" }}>
-        <div className="flex items-center justify-between mb-3"><p className={kicker}>Semana</p><Link href="/tarefas?view=semana" className="text-xs text-fog hover:text-mint">Abrir visão Semana</Link></div>
+        <Secao n={3} titulo="Semana" href="/tarefas?view=semana" link="Abrir visão Semana" />
         <div className="grid grid-flow-col auto-cols-[minmax(110px,1fr)] gap-2 overflow-x-auto scroll-thin pb-1">
           {week.map((w, i) => {
             const empty = !w.nt && !w.grav && !w.reun && !w.pub && !w.rec;
@@ -195,7 +195,7 @@ export default async function Resumo({ searchParams }: { searchParams: Promise<{
       <section className={`grid gap-4 mb-12 ${hasCreator && hasAgency ? "lg:grid-cols-[5fr_4fr_3fr]" : "lg:grid-cols-2"}`}>
         {hasCreator && (
           <div className="card p-5 rise">
-            <div className="flex items-center justify-between mb-3"><p className={kicker}>Conteúdo</p><Link href={statusList ? "/creator/producao" : "/creator/pauta"} className="text-xs text-fog hover:text-mint">Quadro de produção</Link></div>
+            <Secao n={4} titulo="Conteúdo" href={statusList ? "/creator/producao" : "/creator/pauta"} link="Quadro de produção" />
             <div className="grid grid-cols-3 sm:grid-cols-5 gap-3">
               {contentCols.map((c) => <div key={c.l}><p className="text-xs text-fog leading-tight">{c.l}</p><p className="font-display text-2xl font-bold tabular-nums">{c.n}</p></div>)}
             </div>
@@ -204,7 +204,7 @@ export default async function Resumo({ searchParams }: { searchParams: Promise<{
         )}
         {hasAgency && (
           <Link href="/agency/financeiro" className="card p-5 rise hover:border-slate">
-            <p className={kicker + " mb-3"}>Comercial</p>
+            <Secao n={5} titulo="Comercial" />
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <p className="text-xs text-fog">Faturado no mês</p>
@@ -220,7 +220,7 @@ export default async function Resumo({ searchParams }: { searchParams: Promise<{
           </Link>
         )}
         <Link href="/rotina" className="card p-5 rise hover:border-slate">
-          <p className={kicker + " mb-3"}>Rotina da semana</p>
+          <Secao n={6} titulo="Rotina da semana" />
           {rotWeek.length ? <>
             <p className="font-display text-2xl font-bold">{rotDone} de {rotWeek.length}</p>
             <div className="h-1.5 bg-panel2 rounded-full mt-2 overflow-hidden"><div className="h-full bg-[#e3c27a] rounded-full" style={{ width: `${(rotDone / rotWeek.length) * 100}%` }} /></div>

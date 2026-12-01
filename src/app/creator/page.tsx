@@ -69,7 +69,7 @@ export default async function Overview() {
       )}
 
       {/* o que fazer agora: o Quadro dividido pelo próximo passo (visual, 27/11) */}
-      <div className="flex items-end justify-between mb-3"><h2 className="font-display font-bold text-xl">O que fazer agora</h2><Link href="/creator/producao" className="text-xs text-fog hover:text-mint">Abrir Quadro →</Link></div>
+      <div className="flex items-end justify-between mb-3"><h2 className="secao-titulo"><span className="font-mono text-[11px] text-mint tracking-[.2em] mr-2.5 align-[3px]">01</span>O que fazer agora</h2><Link href="/creator/producao" className="text-xs text-fog hover:text-mint">Abrir Quadro →</Link></div>
       <div className="grid md:grid-cols-3 gap-3 mb-8">
         {lanes.map((l) => (
           <section key={l.t} className="card p-4">
@@ -105,7 +105,7 @@ export default async function Overview() {
       <div className="grid lg:grid-cols-5 gap-5">
         <section className="lg:col-span-3 card p-5">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="font-display font-bold text-lg">Posts com mais engajamento</h2>
+            <h2 className="secao-titulo"><span className="font-mono text-[11px] text-mint tracking-[.2em] mr-2.5 align-[3px]">02</span>Posts com mais engajamento</h2>
             <Link href="/creator/desempenho" className="text-xs text-fog hover:text-mint">Ver desempenho</Link>
           </div>
           {!top.length ? <p className="text-fog text-sm py-8 text-center">Sincronize um perfil conectado para ver os posts aqui.</p> : (
@@ -126,7 +126,7 @@ export default async function Overview() {
         </section>
         <section className="lg:col-span-2 card p-5">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="font-display font-bold text-lg">Quadro de produção</h2>
+            <h2 className="secao-titulo"><span className="font-mono text-[11px] text-mint tracking-[.2em] mr-2.5 align-[3px]">03</span>Quadro de produção</h2>
             <Link href="/creator/producao" className="text-xs text-fog hover:text-mint">Abrir Quadro</Link>
           </div>
           {!ideas?.length ? <p className="text-fog text-sm py-8 text-center">Ideias salvas de tendências, referências e copy aparecem aqui.</p> : (
