@@ -54,11 +54,11 @@ export default function BriefStep({ d, set }: StepProps) {
         </section>
         {BRIEF.map((sec, si) => (
           <section key={sec.k} className="card p-5 rise" style={{ animationDelay: `${si * .04}s` }}>
-            <p className="font-mono text-[10px] uppercase tracking-widest text-fog mb-4">0{si + 1} · {sec.l}</p>
+            <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog mb-4">0{si + 1} · {sec.l}</p>
             <div className="grid md:grid-cols-2 gap-4">
               {sec.fields.map((f) => (
                 <div key={f.k} className={f.type === "textarea" || f.type === "multi" || f.type === "chips" ? "md:col-span-2" : ""}>
-                  <label className="label">{f.l}{ia.includes(f.k) && <span className="ml-2 text-[10px] uppercase tracking-wider text-mint">Claude · revisar</span>}</label>
+                  <label className="label">{f.l}{ia.includes(f.k) && <span className="ml-2 text-[0.625rem] uppercase tracking-wider text-mint">Claude · revisar</span>}</label>
                   {f.type === "textarea" ? <textarea value={b[f.k] || ""} onChange={(e) => up(f.k, e.target.value)} placeholder={f.ph} rows={["narrativa", "manifesto", "pesquisa"].includes(f.k) ? 8 : ["resumo"].includes(f.k) ? 4 : 2} className="input resize-y" />
                     : f.type === "chips" ? <Chips value={b[f.k] || []} onChange={(v) => up(f.k, v)} ph={f.ph} />
                     : f.type === "multi" ? (
@@ -85,7 +85,7 @@ export default function BriefStep({ d, set }: StepProps) {
       </div>
 
       <aside className="card p-5 lg:sticky lg:top-24 rise">
-        <p className="font-mono text-[10px] uppercase tracking-widest text-fog">Personalidade</p>
+        <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog">Personalidade</p>
         <p className="text-xs text-fog mt-1 mb-4">Arraste para onde a marca está. Isso guia o Claude e as sugestões de cor e fonte.</p>
         <div className="space-y-4">
           {AXES.map(([k, a, z]) => (
@@ -98,7 +98,7 @@ export default function BriefStep({ d, set }: StepProps) {
         <div className="mt-5 pt-4 border-t border-line">
           <div className="flex justify-between text-xs text-fog mb-1.5"><span>Briefing preenchido</span><span>{filled} de {total}</span></div>
           <div className="h-1.5 bg-line rounded-full overflow-hidden"><div className="h-full bg-mint transition-all" style={{ width: `${(filled / total) * 100}%` }} /></div>
-          <p className="text-[11px] text-fog mt-2">Nome, o que faz, público e as palavras-chave já bastam para começar.</p>
+          <p className="text-[0.6875rem] text-fog mt-2">Nome, o que faz, público e as palavras-chave já bastam para começar.</p>
         </div>
       </aside>
     </div>

@@ -56,7 +56,7 @@ export default function Propostas() {
         ))}
       </div>
       <div className="card overflow-x-auto scroll-thin">
-        <table className="w-full text-sm min-w-[640px]">
+        <table className="w-full text-sm min-w-[40rem]">
           <thead><tr className="text-left text-fog text-xs border-b border-line">{["Proposta", "Cliente", "Status", "Criada", "Total"].map((h) => <th key={h} className="p-3 font-normal">{h}</th>)}</tr></thead>
           <tbody>
             {p.rows.map((x) => (

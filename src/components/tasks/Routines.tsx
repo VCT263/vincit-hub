@@ -267,7 +267,7 @@ export function RoutinesPanel({ spaces, statuses, tasks, today, onChanged, wide 
                     ? <p className="text-xs text-danger mt-0.5 truncate">Ficou para trás em {ddmm(c.atrasadas[0].due_date)}. Não deixe virar 2 seguidas{f.minimo ? `: hoje vale a versão de 2 min (${f.minimo})` : ": hoje vale fazer o mínimo"}.</p>
                     : c.feitas > 0 && <p className="text-xs text-mint mt-0.5">Feita {c.feitas} {c.feitas === 1 ? "vez" : "vezes"} nos últimos 30 dias</p>}
                 </div>
-                {nx && <span className="text-[11px] text-fog whitespace-nowrap">{atraso ? "atrasada" : `próxima ${nx === today ? "hoje" : ddmm(nx)}`}</span>}
+                {nx && <span className="text-[0.6875rem] text-fog whitespace-nowrap">{atraso ? "atrasada" : `próxima ${nx === today ? "hoje" : ddmm(nx)}`}</span>}
                 <I.pen className="w-3.5 h-3.5 text-fog shrink-0" />
               </button>
             </li>
@@ -320,12 +320,12 @@ function RoutineEditor({ initial, isNew, busy, spaces, rotinaId, carga, onClose,
           <div>
             <label className="label">Depois de</label>
             <input className="input" placeholder="Ex.: o primeiro café, chegar no IPM" value={f.gatilho} onChange={(e) => set({ gatilho: e.target.value })} />
-            <p className="text-[11px] text-fog mt-1">Um momento fixo que já acontece. Hábito pega mais pelo ambiente que pela força de vontade.</p>
+            <p className="text-[0.6875rem] text-fog mt-1">Um momento fixo que já acontece. Hábito pega mais pelo ambiente que pela força de vontade.</p>
           </div>
           <div>
             <label className="label">Versão de 2 minutos</label>
             <input className="input" placeholder="Ex.: mandar 1 mensagem" value={f.minimo} onChange={(e) => set({ minimo: e.target.value })} />
-            <p className="text-[11px] text-fog mt-1">O mínimo que vale no dia ruim. Fazer pouco mantém a sequência; falhar 2 vezes seguidas zera.</p>
+            <p className="text-[0.6875rem] text-fog mt-1">O mínimo que vale no dia ruim. Fazer pouco mantém a sequência; falhar 2 vezes seguidas zera.</p>
           </div>
         </div>
         <div>
@@ -347,7 +347,7 @@ function RoutineEditor({ initial, isNew, busy, spaces, rotinaId, carga, onClose,
                   <button type="button" key={w} aria-pressed={f.days.includes(w)} title={carga[w] ? `${carga[w]} ${carga[w] === 1 ? "rotina" : "rotinas"} nesse dia` : undefined}
                     className={`w-11 ${chip(f.days.includes(w))} !px-0 relative`}
                     onClick={() => set({ days: f.days.includes(w) ? f.days.filter((x) => x !== w) : [...f.days, w] })}>
-                    {WD[w]}{carga[w] > 0 && <span className="absolute -top-1.5 -right-1 text-[10px] leading-none bg-panel2 border border-line rounded-full px-1 py-0.5 text-fog">{carga[w]}</span>}
+                    {WD[w]}{carga[w] > 0 && <span className="absolute -top-1.5 -right-1 text-[0.625rem] leading-none bg-panel2 border border-line rounded-full px-1 py-0.5 text-fog">{carga[w]}</span>}
                   </button>
                 ))}
               </div>
@@ -402,12 +402,12 @@ function RoutineEditor({ initial, isNew, busy, spaces, rotinaId, carga, onClose,
             <input className="input" placeholder="Adicionar passo" value={item} onChange={(e) => setItem(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addItem(); } }} />
             <button type="button" className="btn btn-ghost" onClick={addItem} aria-label="Adicionar passo"><I.plus className="w-4 h-4" /></button>
           </div>
-          {f.checklist.length > 5 && <p className="text-[11px] text-fog mt-1">Muitos passos deixam a rotina pesada de começar. Vale separar em duas.</p>}
+          {f.checklist.length > 5 && <p className="text-[0.6875rem] text-fog mt-1">Muitos passos deixam a rotina pesada de começar. Vale separar em duas.</p>}
         </div>
 
         <div>
           <label className="label">Observações</label>
-          <textarea className="input min-h-[56px]" placeholder="Opcional" value={f.description} onChange={(e) => set({ description: e.target.value })} />
+          <textarea className="input min-h-[3.5rem]" placeholder="Opcional" value={f.description} onChange={(e) => set({ description: e.target.value })} />
         </div>
 
         <div className="grid sm:grid-cols-3 gap-3">

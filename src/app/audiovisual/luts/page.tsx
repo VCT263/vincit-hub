@@ -186,8 +186,8 @@ export default function Luts() {
           {marca.luts.map((l) => (
             <button key={l.id} onClick={() => { setLutId(l.id); setExterna(null); }} className={`text-left rounded-xl border p-1.5 ${lut.id === l.id && !externa ? "border-mint" : "border-line"}`}>
               <canvas ref={(el) => { thumbs.current[l.id] = el; }} className="w-full aspect-[4/5] object-cover rounded-lg bg-black" />
-              <p className="text-[11px] font-semibold mt-1 leading-tight">{l.nome}</p>
-              <p className="text-[10px] text-fog leading-tight">{l.tipo}</p>
+              <p className="text-[0.6875rem] font-semibold mt-1 leading-tight">{l.nome}</p>
+              <p className="text-[0.625rem] text-fog leading-tight">{l.tipo}</p>
             </button>
           ))}
         </div>
@@ -199,8 +199,8 @@ export default function Luts() {
               <canvas ref={depoisRef} className="absolute inset-0 w-full h-full" />
               <canvas ref={antesRef} className="absolute inset-0 w-full h-full" style={{ clipPath: `inset(0 ${100 - corte}% 0 0)` }} />
               <div className="absolute top-0 bottom-0 w-0.5 bg-white/90 pointer-events-none" style={{ left: `${corte}%` }} />
-              <span className="absolute top-2 left-2 chip !bg-black/60 !text-white text-[11px]">{rotuloAntes}</span>
-              <span className="absolute top-2 right-2 chip !bg-black/60 !text-white text-[11px]">{externa ? "Sua LUT" : "Prévia"}</span>
+              <span className="absolute top-2 left-2 chip !bg-black/60 !text-white text-[0.6875rem]">{rotuloAntes}</span>
+              <span className="absolute top-2 right-2 chip !bg-black/60 !text-white text-[0.6875rem]">{externa ? "Sua LUT" : "Prévia"}</span>
               <input type="range" min={0} max={100} value={corte} onChange={(e) => setCorte(+e.target.value)} aria-label="Comparar antes e depois" className="absolute inset-0 w-full h-full opacity-0 cursor-ew-resize" />
             </div>
             <p className="text-xs text-fog mt-2">Arraste sobre a imagem para comparar. {lut.tabela ? "Esta prévia usa o arquivo original da LUT." : lut.autoral ? "LUT nossa: o arquivo baixado é o mesmo da prévia." : "A prévia é uma aproximação feita pelo HUB; a original pode variar um pouco."} Para ver a original de verdade, baixe e use &quot;Testar a LUT que baixei&quot;.</p>
@@ -208,7 +208,7 @@ export default function Luts() {
 
           <div className="space-y-4 min-w-0">
             <div>
-              <p className="font-mono text-[11px] text-mint tracking-widest uppercase">{marca.nome} · {lut.tipo}</p>
+              <p className="font-mono text-[0.6875rem] text-mint tracking-widest uppercase">{marca.nome} · {lut.tipo}</p>
               <p className="font-display text-xl font-extrabold mt-1">{externa ? externa.nome : lut.nome}</p>
               <p className="text-sm text-fog mt-1">{lut.desc}</p>
               <p className="text-xs mt-2"><span className="text-fog">Entra:</span> {lut.entrada ? NOME_LOG[lut.entrada] : "vídeo já convertido (Rec.709)"}</p>
@@ -224,7 +224,7 @@ export default function Luts() {
                 {FOTOS.map((f, i) => <button key={i} onClick={() => carregarFoto(i)} className={`chip text-xs ${fotoIdx === i ? "!border-mint !text-mint" : ""}`}>{f.nome}</button>)}
                 <button onClick={() => carregarFoto(-1)} className={`chip text-xs ${fotoIdx === -1 ? "!border-mint !text-mint" : ""}`}>Cartela</button>
               </div>
-              {fotoIdx >= 0 && <p className="text-[11px] text-fog mt-1">Foto: <a href={FOTOS[fotoIdx].pagina} target="_blank" rel="noreferrer" className="underline">Pexels</a> (uso livre).</p>}
+              {fotoIdx >= 0 && <p className="text-[0.6875rem] text-fog mt-1">Foto: <a href={FOTOS[fotoIdx].pagina} target="_blank" rel="noreferrer" className="underline">Pexels</a> (uso livre).</p>}
               <label className="chip text-xs mt-2 cursor-pointer w-full justify-center"><I.video className="w-3.5 h-3.5" />Quadro do meu vídeo
                 <input type="file" accept="video/*,image/*" className="hidden" onChange={(e) => abrirArquivo(e.target.files?.[0])} />
               </label>

@@ -50,30 +50,30 @@ export default function ConstructionStep({ d, set }: StepProps) {
 
       <div className="grid md:grid-cols-2 gap-4">
         <section className="card p-5">
-          <p className="font-mono text-[10px] uppercase tracking-widest text-fog mb-3">Teste de redução</p>
+          <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog mb-3">Teste de redução</p>
           <div className="rounded-xl bg-[#f4f4f2] p-5 flex items-end gap-6 flex-wrap">
             {[64, 40, c.min_px, 16].map((h, i) => (
               <div key={i} className="text-center">
                 <div style={{ height: h, width: (h * W) / H }}><SvgView svg={base} className="w-full h-full" /></div>
-                <p className={`text-[10px] mt-1 ${h < c.min_px ? "text-[#e03131]" : "text-neutral-500"}`}>{h}px{h < c.min_px ? " · abaixo do mínimo" : ""}</p>
+                <p className={`text-[0.625rem] mt-1 ${h < c.min_px ? "text-[#e03131]" : "text-neutral-500"}`}>{h}px{h < c.min_px ? " · abaixo do mínimo" : ""}</p>
               </div>
             ))}
           </div>
         </section>
         <section className="card p-5">
-          <p className="font-mono text-[10px] uppercase tracking-widest text-fog mb-3">Favicon e ícone de app</p>
+          <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog mb-3">Favicon e ícone de app</p>
           <div className="flex items-end gap-5 flex-wrap">
             {[180, 64, 32, 16].map((s) => (
               <div key={s} className="text-center">
                 <div className="grid place-items-center overflow-hidden" style={{ width: Math.max(s, 16), height: Math.max(s, 16), borderRadius: s * .22, background: pal["Primária"] || "#111" }}>
                   <SvgView svg={fav} className="w-[78%] h-[78%]" />
                 </div>
-                <p className="text-[10px] text-fog mt-1">{s}px</p>
+                <p className="text-[0.625rem] text-fog mt-1">{s}px</p>
               </div>
             ))}
             <div className="rounded-lg bg-panel2 border border-line px-3 py-2 flex items-center gap-2 text-xs"><span className="w-4 h-4 rounded-sm overflow-hidden grid place-items-center" style={{ background: pal["Primária"] || "#111" }}><SvgView svg={fav} className="w-full h-full" /></span>{d.brief?.nome || "Marca"} · site</div>
           </div>
-          <p className="text-[11px] text-fog mt-3">Se o detalhe some em 16 px, use o monograma ou uma versão simplificada do símbolo.</p>
+          <p className="text-[0.6875rem] text-fog mt-3">Se o detalhe some em 16 px, use o monograma ou uma versão simplificada do símbolo.</p>
         </section>
       </div>
     </div>

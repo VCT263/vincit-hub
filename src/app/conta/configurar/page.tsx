@@ -121,7 +121,7 @@ export default function Configurar() {
       </header>
       <div className="max-w-xl mx-auto px-5 py-10 space-y-6">
         <div>
-          <p className="font-mono text-[11px] text-mint tracking-widest uppercase">Primeiros passos</p>
+          <p className="font-mono text-[0.6875rem] text-mint tracking-widest uppercase">Primeiros passos</p>
           <h1 className="font-display text-3xl font-extrabold mt-1 flex items-center gap-2">Guia de configuração <Ajuda tela /></h1>
         </div>
 
@@ -154,7 +154,7 @@ export default function Configurar() {
                         <span className="font-semibold block">{x.titulo}</span>
                         <span className="text-xs text-fog block truncate">{x.detalhe}</span>
                       </span>
-                      <span className={`text-[11px] font-semibold px-2 py-1 rounded-md shrink-0 ${CHIP[x.estado].c}`}>{CHIP[x.estado].t}</span>
+                      <span className={`text-[0.6875rem] font-semibold px-2 py-1 rounded-md shrink-0 ${CHIP[x.estado].c}`}>{CHIP[x.estado].t}</span>
                       <span className={`text-fog transition-transform ${open ? "rotate-90" : ""}`}>›</span>
                     </button>
                     {open && (
@@ -163,7 +163,7 @@ export default function Configurar() {
                         {x.detalhe && <p className="text-xs bg-panel2 rounded-lg px-3 py-2">{x.detalhe}</p>}
                         <ol className="space-y-1.5 text-sm">
                           {x.passos.map((p, i) => (
-                            <li key={i} className="flex gap-2"><span className="w-5 h-5 shrink-0 rounded-full bg-mint/15 text-mint text-[11px] font-bold grid place-items-center">{i + 1}</span><span>{p}</span></li>
+                            <li key={i} className="flex gap-2"><span className="w-5 h-5 shrink-0 rounded-full bg-mint/15 text-mint text-[0.6875rem] font-bold grid place-items-center">{i + 1}</span><span>{p}</span></li>
                           ))}
                         </ol>
                         {x.acao && (x.acao.externo

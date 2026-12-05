@@ -58,7 +58,7 @@ export default function TaskDrawer({ task, onClose, onChanged, spaces, statuses,
   const parent = t.parent_id ? tasks.find((x) => x.id === t.parent_id) : null;
 
   const Row = ({ label, children }: { label: string; children: React.ReactNode }) => (
-    <div className="grid grid-cols-[110px_1fr] items-center gap-3 min-h-9"><span className="text-xs text-fog">{label}</span><div className="min-w-0">{children}</div></div>
+    <div className="grid grid-cols-[6.875rem_1fr] items-center gap-3 min-h-9"><span className="text-xs text-fog">{label}</span><div className="min-w-0">{children}</div></div>
   );
 
   return (
@@ -81,7 +81,7 @@ export default function TaskDrawer({ task, onClose, onChanged, spaces, statuses,
           <div className="space-y-1.5">
             <Row label="Etapa">
               <div className="flex flex-wrap gap-1">{st.map((x) => (
-                <button key={x.id} onClick={() => upd({ status_id: x.id })} className="text-[11px] font-semibold uppercase tracking-wide px-2 py-1 rounded-md border"
+                <button key={x.id} onClick={() => upd({ status_id: x.id })} className="text-[0.6875rem] font-semibold uppercase tracking-wide px-2 py-1 rounded-md border"
                   style={x.id === t.status_id ? { background: x.color, color: "#0c0c0d", borderColor: x.color } : { color: x.color, borderColor: x.color + "55" }}>{x.name}</button>
               ))}</div>
             </Row>
@@ -106,7 +106,7 @@ export default function TaskDrawer({ task, onClose, onChanged, spaces, statuses,
                 <select className="input !py-1.5" value={t.recurrence || ""} onChange={(e) => upd({ recurrence: e.target.value || null, recur_spawned: false })}>{RECUR.map((r) => <option key={r.k} value={r.k}>{r.l}</option>)}</select>
                 {t.recurrence && <input type="date" className="input !py-1.5" title="Repetir até" value={t.recurrence_until || ""} onChange={(e) => upd({ recurrence_until: e.target.value || null })} />}
               </div>
-              {t.recurrence && <p className="text-[11px] text-fog mt-1">Ao concluir, a próxima tarefa é criada sozinha{t.due_date ? "" : " (defina um prazo)"}.{t.recurrence_until ? "" : " Sem data final."}</p>}
+              {t.recurrence && <p className="text-[0.6875rem] text-fog mt-1">Ao concluir, a próxima tarefa é criada sozinha{t.due_date ? "" : " (defina um prazo)"}.{t.recurrence_until ? "" : " Sem data final."}</p>}
             </Row>
             {t.event_id && <Row label="Agenda"><Link href="/agenda" className="text-sm text-mint hover:underline">Compromisso vinculado ↗</Link></Row>}
             <Row label="Prioridade">
@@ -120,7 +120,7 @@ export default function TaskDrawer({ task, onClose, onChanged, spaces, statuses,
               <div className="flex flex-wrap gap-1">
                 {tg.map((g) => {
                   const on = (t.tags || []).includes(g.id);
-                  return <button key={g.id} onClick={() => toggleTag(g.id)} className="text-[11px] px-2 py-0.5 rounded-full border" style={on ? { background: g.color + "33", color: g.color, borderColor: g.color } : { color: "#a7a7a7", borderColor: "#2a2a2e" }}>{g.name}</button>;
+                  return <button key={g.id} onClick={() => toggleTag(g.id)} className="text-[0.6875rem] px-2 py-0.5 rounded-full border" style={on ? { background: g.color + "33", color: g.color, borderColor: g.color } : { color: "#a7a7a7", borderColor: "#2a2a2e" }}>{g.name}</button>;
                 })}
                 {!tg.length && <span className="text-xs text-fog">Crie tags na engrenagem do espaço.</span>}
               </div>
@@ -150,7 +150,7 @@ export default function TaskDrawer({ task, onClose, onChanged, spaces, statuses,
                   <li key={x.id} className="flex items-center gap-2 bg-panel2 rounded-lg px-3 py-2 group">
                     <input type="checkbox" checked={!!x.done} onChange={() => toggleSub(x)} className="accent-[var(--color-mint)]" />
                     <button onClick={() => (onOpen || setT)(x)} className={`flex-1 text-left text-sm ${x.done ? "line-through text-fog" : ""}`}>{x.title}</button>
-                    {x.assignee && <span className="text-[10px] text-fog">{x.assignee}</span>}
+                    {x.assignee && <span className="text-[0.625rem] text-fog">{x.assignee}</span>}
                     <button onClick={() => delSub(x)} className="opacity-0 group-hover:opacity-100 text-fog hover:text-danger"><I.trash className="w-3.5 h-3.5" /></button>
                   </li>
                 ))}
@@ -158,7 +158,7 @@ export default function TaskDrawer({ task, onClose, onChanged, spaces, statuses,
               <form onSubmit={addSub} className="flex gap-2 mt-2"><input className="input !py-1.5" placeholder="+ Adicionar subtarefa" value={sub} onChange={(e) => setSub(e.target.value)} /></form>
             </div>
           )}
-          {cur && <p className="text-[11px] text-fog">Criada em {new Date(t.created_at).toLocaleDateString("pt-BR")}{t.done_at ? ` · concluída em ${new Date(t.done_at).toLocaleDateString("pt-BR")}` : ""}</p>}
+          {cur && <p className="text-[0.6875rem] text-fog">Criada em {new Date(t.created_at).toLocaleDateString("pt-BR")}{t.done_at ? ` · concluída em ${new Date(t.done_at).toLocaleDateString("pt-BR")}` : ""}</p>}
         </div>
       </aside>
     </div>

@@ -59,9 +59,9 @@ export default function QuarterBoard({ ctx }: { ctx: any }) {
   const R = 34, C = 2 * Math.PI * R;
 
   return (
-    <div className="grid lg:grid-cols-[260px_1fr] gap-4 mb-4">
+    <div className="grid lg:grid-cols-[16.25rem_1fr] gap-4 mb-4">
       <section className="card p-5">
-        <p className="font-mono text-[10px] uppercase tracking-widest text-fog">Nota do método · {quarter}º tri</p>
+        <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog">Nota do método · {quarter}º tri</p>
         <div className="flex items-center gap-4 mt-3">
           <svg width="84" height="84" viewBox="0 0 84 84" className="shrink-0" aria-label={`${score}%`}>
             <circle cx="42" cy="42" r={R} fill="none" stroke="var(--color-line)" strokeWidth="8" />
@@ -77,27 +77,27 @@ export default function QuarterBoard({ ctx }: { ctx: any }) {
 
       <section className="card p-5 min-w-0">
         <div className="flex items-center justify-between mb-3">
-          <p className="font-mono text-[10px] uppercase tracking-widest text-fog">Linha do tempo do trimestre</p>
-          <div className="flex gap-3 text-[10px] text-fog"><span className="flex items-center gap-1"><span className="w-3 h-1.5 rounded-full" style={{ background: PHASE_COLOR.Antes }} />aquecimento</span><span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-mint" />ação</span></div>
+          <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog">Linha do tempo do trimestre</p>
+          <div className="flex gap-3 text-[0.625rem] text-fog"><span className="flex items-center gap-1"><span className="w-3 h-1.5 rounded-full" style={{ background: PHASE_COLOR.Antes }} />aquecimento</span><span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-mint" />ação</span></div>
         </div>
         <div className="relative">
-          <div className="grid grid-cols-3 text-[11px] text-fog mb-1">{months.map((m) => <span key={m}>{MONTHS[Number(m.slice(5, 7)) - 1]}</span>)}</div>
+          <div className="grid grid-cols-3 text-[0.6875rem] text-fog mb-1">{months.map((m) => <span key={m}>{MONTHS[Number(m.slice(5, 7)) - 1]}</span>)}</div>
           <div className="relative rounded-lg bg-panel2/50 border border-line" style={{ height: Math.max(1, lanes.length) * 30 + 34 }}>
             {[1, 2].map((i) => <span key={i} className="absolute top-0 bottom-0 w-px bg-line" style={{ left: `${pos(months[i])}%` }} />)}
             {today >= months[0] && today <= qEnd && <span className="absolute top-0 bottom-0 w-0.5 bg-danger/70 z-10" style={{ left: `${pos(today)}%` }} title="hoje" />}
-            {d.launch?.launch_date && d.launch.launch_date >= months[0] && d.launch.launch_date <= qEnd && <span className="absolute -top-1 text-[10px] text-mint z-10" style={{ left: `${pos(d.launch.launch_date)}%` }} title="estreia da loja online">★</span>}
+            {d.launch?.launch_date && d.launch.launch_date >= months[0] && d.launch.launch_date <= qEnd && <span className="absolute -top-1 text-[0.625rem] text-mint z-10" style={{ left: `${pos(d.launch.launch_date)}%` }} title="estreia da loja online">★</span>}
             {lanes.map((lane, li) => lane.map((a) => {
               const s = a.warmup_date || addDays(a.date, -5), e = a.end_date || a.date;
               return (
                 <Link key={a.id} href={`/ecommerce/acoes/campanha?id=${a.id}`} className="absolute flex items-center group" style={{ top: 8 + li * 30, left: `${pos(s)}%`, width: `${Math.max(2, pos(e) - pos(s) + 100 / span)}%` }} title={`${a.title} · ${fmtDay(a.date)}`}>
                   <span className="h-1.5 rounded-full w-full" style={{ background: PHASE_COLOR.Antes, opacity: 0.7 }} />
                   <span className="absolute w-3 h-3 rounded-full bg-mint ring-2 ring-[var(--color-panel)]" style={{ left: `calc(${(daysBetween(s, a.date) / Math.max(1, daysBetween(s, e) + 1)) * 100}% - 4px)` }} />
-                  <span className="absolute top-3 left-0 text-[10px] whitespace-nowrap text-fog group-hover:text-paper">{a.title}</span>
+                  <span className="absolute top-3 left-0 text-[0.625rem] whitespace-nowrap text-fog group-hover:text-paper">{a.title}</span>
                 </Link>
               );
             }))}
             <div className="absolute left-0 right-0 bottom-1">
-              {sugg.map((x) => <Link key={x.title} href={`/ecommerce/acoes?nova=${x.date}&t=${encodeURIComponent(x.title)}&k=${x.kind}`} className="absolute -translate-x-1/2 text-[9px] text-fog/70 hover:text-paper whitespace-nowrap" style={{ left: `${pos(x.date)}%` }} title={`${x.title}: adicionar`}>◇</Link>)}
+              {sugg.map((x) => <Link key={x.title} href={`/ecommerce/acoes?nova=${x.date}&t=${encodeURIComponent(x.title)}&k=${x.kind}`} className="absolute -translate-x-1/2 text-[0.5625rem] text-fog/70 hover:text-paper whitespace-nowrap" style={{ left: `${pos(x.date)}%` }} title={`${x.title}: adicionar`}>◇</Link>)}
             </div>
           </div>
         </div>
@@ -107,13 +107,13 @@ export default function QuarterBoard({ ctx }: { ctx: any }) {
             const at = (v: any) => (top ? Math.min(100, (Number(v) / top) * 100) : 0);
             return (
               <div key={m}>
-                <div className="flex justify-between text-[11px]"><span className="text-fog">{MONTHS[Number(m.slice(5, 7)) - 1].slice(0, 3)} · {per(m).length} {per(m).length === 1 ? "ação" : "ações"}</span><span className="tabular-nums">{r.goal ? brl(r.goal) : "sem meta"}</span></div>
+                <div className="flex justify-between text-[0.6875rem]"><span className="text-fog">{MONTHS[Number(m.slice(5, 7)) - 1].slice(0, 3)} · {per(m).length} {per(m).length === 1 ? "ação" : "ações"}</span><span className="tabular-nums">{r.goal ? brl(r.goal) : "sem meta"}</span></div>
                 <div className="relative h-2 rounded-full bg-line mt-1 overflow-hidden">
                   {sold > 0 && <div className="h-full bg-mint" style={{ width: `${at(sold)}%` }} />}
                   {r.goal_min && <span className="absolute top-0 h-full w-0.5 bg-paper/50" style={{ left: `${at(r.goal_min)}%` }} title="mínima" />}
                   {r.goal && r.goal_super && <span className="absolute top-0 h-full w-0.5 bg-paper" style={{ left: `${at(r.goal)}%` }} title="meta" />}
                 </div>
-                <p className="text-[10px] text-fog mt-0.5 tabular-nums">{sold ? `vendido ${brl(sold)}` : monthEnd(m) < today ? "lance o vendido" : "em andamento"}</p>
+                <p className="text-[0.625rem] text-fog mt-0.5 tabular-nums">{sold ? `vendido ${brl(sold)}` : monthEnd(m) < today ? "lance o vendido" : "em andamento"}</p>
               </div>
             );
           })}

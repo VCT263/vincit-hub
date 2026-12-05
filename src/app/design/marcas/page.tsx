@@ -71,7 +71,7 @@ export default function Marcas() {
         ))}</div>
       )}
       {undo && (
-        <div className="fixed bottom-[calc(88px+env(safe-area-inset-bottom))] md:bottom-5 left-1/2 -translate-x-1/2 z-50 card px-4 py-3 flex items-center gap-3 text-sm shadow-xl">
+        <div className="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] md:bottom-5 left-1/2 -translate-x-1/2 z-50 card px-4 py-3 flex items-center gap-3 text-sm shadow-xl">
           <span><b>{undo.data?.brief?.nome || undo.title}</b> foi para a lixeira. Some sozinha em 15 dias.</span>
           <button onClick={() => recuperar(undo)} className="btn btn-ghost !py-1 text-mint">Desfazer</button>
           <button onClick={() => setUndo(null)} className="text-fog hover:text-white" aria-label="Fechar">×</button>
@@ -79,7 +79,7 @@ export default function Marcas() {
       )}
       {!!trash.length && (
         <div className="mt-10">
-          <button onClick={() => setShowTrash((v) => !v)} className="font-mono text-[11px] text-fog tracking-widest uppercase hover:text-white flex items-center gap-2">
+          <button onClick={() => setShowTrash((v) => !v)} className="font-mono text-[0.6875rem] text-fog tracking-widest uppercase hover:text-white flex items-center gap-2">
             <I.trash className="w-3.5 h-3.5" />Lixeira · {trash.length} {showTrash ? "▴" : "▾"}
           </button>
           {showTrash && (
@@ -92,7 +92,7 @@ export default function Marcas() {
                     <div className="flex h-6 w-16 rounded overflow-hidden shrink-0">{(b.data?.palette || []).map((s: any) => <span key={s.hex} className="flex-1" style={{ background: s.hex }} />)}</div>
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-semibold truncate">{b.data?.brief?.nome || b.title}</p>
-                      <p className="text-[11px] text-fog">{n === 0 ? "Será apagada hoje" : `Apagada em ${n} ${n === 1 ? "dia" : "dias"}`}</p>
+                      <p className="text-[0.6875rem] text-fog">{n === 0 ? "Será apagada hoje" : `Apagada em ${n} ${n === 1 ? "dia" : "dias"}`}</p>
                     </div>
                     <button onClick={() => recuperar(b)} className="btn btn-ghost !py-1.5 text-sm"><I.refresh className="w-4 h-4" />Recuperar</button>
                   </div>

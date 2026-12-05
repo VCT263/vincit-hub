@@ -102,7 +102,7 @@ export default function Diagnostico() {
 
       <div className="grid md:grid-cols-3 gap-2 mb-5">
         {STEPS.map((s, i) => {
-          const body = (<><p className="font-mono text-[11px] text-mint">ETAPA {s.n}</p><p className="font-display font-bold">{s.t}</p><p className="text-xs text-fog">{s.d}</p></>);
+          const body = (<><p className="font-mono text-[0.6875rem] text-mint">ETAPA {s.n}</p><p className="font-display font-bold">{s.t}</p><p className="text-xs text-fog">{s.d}</p></>);
           return s.href ? <Link key={s.n} href={s.href} className="card p-4 hover:border-mint-dim">{body}</Link> : <div key={s.n} className={`card p-4 ${i === 0 ? "border-mint-dim bg-mint/[.04]" : ""}`}>{body}</div>;
         })}
       </div>
@@ -117,9 +117,9 @@ export default function Diagnostico() {
       {busy && <section className="card p-5 mb-5 border-mint-dim">
         <p className="label text-mint mb-3">Raio-X na fila do Claude{queued ? ` desde ${new Date(queued.since).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}` : ""}</p>
         <div className="grid sm:grid-cols-3 gap-2 text-sm">
-          <div className="bg-panel2 rounded-lg p-3"><p className="font-mono text-[11px] text-mint">1 · ENVIADO</p><p>O HUB juntou métricas, briefing e referências e mandou o pedido.</p></div>
-          <div className="rounded-lg p-3 border border-mint/40"><p className="font-mono text-[11px] text-mint">2 · VOCÊ</p><p>Toque em <b>Abrir o Claude</b> e envie a mensagem que já vem escrita (“responda os pedidos do HUB”). Leva de 2 a 5 minutos, com pesquisa de mercado.</p><button type="button" onClick={() => openClaudePopup()} className="btn btn-mint btn-sm mt-2 w-full sm:w-auto">Abrir o Claude</button><p className="text-xs text-fog mt-2">Use o Claude da conta que tem o conector VINCIT HUB ligado a este login do HUB.</p></div>
-          <div className="bg-panel2 rounded-lg p-3"><p className="font-mono text-[11px] text-fog">3 · PRONTO</p><p className="text-fog">O resultado aparece aqui sozinho. Pode sair desta tela: ao voltar, ele é retomado.</p></div>
+          <div className="bg-panel2 rounded-lg p-3"><p className="font-mono text-[0.6875rem] text-mint">1 · ENVIADO</p><p>O HUB juntou métricas, briefing e referências e mandou o pedido.</p></div>
+          <div className="rounded-lg p-3 border border-mint/40"><p className="font-mono text-[0.6875rem] text-mint">2 · VOCÊ</p><p>Toque em <b>Abrir o Claude</b> e envie a mensagem que já vem escrita (“responda os pedidos do HUB”). Leva de 2 a 5 minutos, com pesquisa de mercado.</p><button type="button" onClick={() => openClaudePopup()} className="btn btn-mint btn-sm mt-2 w-full sm:w-auto">Abrir o Claude</button><p className="text-xs text-fog mt-2">Use o Claude da conta que tem o conector VINCIT HUB ligado a este login do HUB.</p></div>
+          <div className="bg-panel2 rounded-lg p-3"><p className="font-mono text-[0.6875rem] text-fog">3 · PRONTO</p><p className="text-fog">O resultado aparece aqui sozinho. Pode sair desta tela: ao voltar, ele é retomado.</p></div>
         </div>
       </section>}
       {err && <div className="card px-4 py-3 mb-5 text-sm text-danger border-danger/40">{err}</div>}
@@ -128,12 +128,12 @@ export default function Diagnostico() {
       {cur && (
         <div className="space-y-5">
           <section className="card p-5 md:p-6">
-            <div className="grid md:grid-cols-[180px_1fr] gap-6 items-center">
+            <div className="grid md:grid-cols-[11.25rem_1fr] gap-6 items-center">
               <div className="text-center md:border-r md:border-line md:pr-6">
                 <p className="text-xs text-fog">Nota média</p>
                 <p className="font-display text-6xl font-extrabold text-mint leading-none my-1">{media ?? "–"}</p>
-                <p className="text-[11px] text-fog">{scored.length} de 5 eixos avaliados</p>
-                <div className="flex justify-center gap-1.5 mt-3 text-[10px] font-mono text-fog flex-wrap">
+                <p className="text-[0.6875rem] text-fog">{scored.length} de 5 eixos avaliados</p>
+                <div className="flex justify-center gap-1.5 mt-3 text-[0.625rem] font-mono text-fog flex-wrap">
                   <span className="px-1.5 py-0.5 rounded bg-panel2">{inp.posts?.n ?? 0} posts</span>
                   <span className="px-1.5 py-0.5 rounded bg-panel2">briefing {inp.briefing_pct ?? 0}%</span>
                   <span className="px-1.5 py-0.5 rounded bg-panel2">{(inp.referencias?.perfis ?? 0) + (inp.referencias?.biblioteca ?? 0)} refs</span>
@@ -158,7 +158,7 @@ export default function Diagnostico() {
               <summary className="cursor-pointer"><b>{String(r.resumo).split(/(?<=[.!?])\s/)[0]}</b> <span className="text-mint text-xs">ler resumo completo</span></summary>
               <p className="leading-relaxed mt-2 text-fog">{r.resumo}</p>
             </details>}
-            {cur.id && <button onClick={del} className="text-[11px] text-fog hover:text-danger mt-3">Excluir versão</button>}
+            {cur.id && <button onClick={del} className="text-[0.6875rem] text-fog hover:text-danger mt-3">Excluir versão</button>}
           </section>
 
           {!!r.prioridades?.length && <section>
@@ -181,7 +181,7 @@ export default function Diagnostico() {
                 <section key={a.key} id={`eixo-${a.key}`} className="card p-5 scroll-mt-20">
                   <div className="flex items-start justify-between gap-3 mb-2">
                     <div><p className="font-display font-bold">{a.label}</p><p className="text-xs text-fog">{a.q}</p></div>
-                    <div className="text-right"><Score v={e.nota ?? null} />{pn != null && e.nota != null && e.nota !== pn && <p className={`text-[11px] font-mono mt-1 ${e.nota > pn ? "text-mint" : "text-danger"}`}>{e.nota > pn ? "+" : ""}{Math.round((e.nota - pn) * 10) / 10} desde a versão anterior</p>}</div>
+                    <div className="text-right"><Score v={e.nota ?? null} />{pn != null && e.nota != null && e.nota !== pn && <p className={`text-[0.6875rem] font-mono mt-1 ${e.nota > pn ? "text-mint" : "text-danger"}`}>{e.nota > pn ? "+" : ""}{Math.round((e.nota - pn) * 10) / 10} desde a versão anterior</p>}</div>
                   </div>
                   {e.nota == null ? (
                     <p className="text-sm text-fog">Falta {a.needs} para avaliar este eixo. <Link href={a.fix[1]} className="text-mint underline">{a.fix[0]}</Link></p>
@@ -189,10 +189,10 @@ export default function Diagnostico() {
                     <>
                       {e.evidencia && <p className="text-sm border-l-2 border-mint pl-3 text-fog">{e.evidencia}</p>}
                       <div className="grid sm:grid-cols-2 gap-3 mt-3 text-sm">
-                        {!!e.pontos_fortes?.length && <div className="rounded-lg border border-mint/30 bg-mint/5 p-3"><p className="text-[11px] text-mint mb-1.5 font-semibold">✓ Pontos fortes</p><ul className="space-y-1">{e.pontos_fortes.map((x: string, i: number) => <li key={i}>{x}</li>)}</ul></div>}
-                        {!!e.lacunas?.length && <div className="rounded-lg border border-danger/30 bg-danger/5 p-3"><p className="text-[11px] text-danger mb-1.5 font-semibold">! Lacunas</p><ul className="space-y-1">{e.lacunas.map((x: string, i: number) => <li key={i}>{x}</li>)}</ul></div>}
+                        {!!e.pontos_fortes?.length && <div className="rounded-lg border border-mint/30 bg-mint/5 p-3"><p className="text-[0.6875rem] text-mint mb-1.5 font-semibold">✓ Pontos fortes</p><ul className="space-y-1">{e.pontos_fortes.map((x: string, i: number) => <li key={i}>{x}</li>)}</ul></div>}
+                        {!!e.lacunas?.length && <div className="rounded-lg border border-danger/30 bg-danger/5 p-3"><p className="text-[0.6875rem] text-danger mb-1.5 font-semibold">! Lacunas</p><ul className="space-y-1">{e.lacunas.map((x: string, i: number) => <li key={i}>{x}</li>)}</ul></div>}
                       </div>
-                      {!!e.recomendacoes?.length && <div className="mt-4"><p className="text-[11px] text-fog mb-1">Recomendações de conteúdo</p><ul className="space-y-1.5">{e.recomendacoes.map((x: any) => (
+                      {!!e.recomendacoes?.length && <div className="mt-4"><p className="text-[0.6875rem] text-fog mb-1">Recomendações de conteúdo</p><ul className="space-y-1.5">{e.recomendacoes.map((x: any) => (
                         <li key={x.id}><label className="flex items-start gap-2 text-sm cursor-pointer bg-panel2 rounded-lg p-2.5">
                           <input type="checkbox" className="accent-[var(--color-mint)] mt-1" checked={sel.includes(x.id)} onChange={() => setSel(sel.includes(x.id) ? sel.filter((s) => s !== x.id) : [...sel, x.id])} />
                           <span><b>{x.titulo}</b> <span className="text-fog text-xs">· {x.formato}{x.pilar ? ` · ${x.pilar}` : ""}</span>{x.gancho && <span className="block text-xs mt-0.5">“{x.gancho}”</span>}{x.porque && <span className="block text-xs text-fog mt-0.5">{x.porque}</span>}</span>
@@ -208,8 +208,8 @@ export default function Diagnostico() {
           <div className="grid lg:grid-cols-2 gap-4">
             {r.nicho && <section className="card p-5"><p className="label text-mint mb-3">Nicho</p>
               <div className="grid sm:grid-cols-2 gap-2">
-                {r.nicho.posicionamento_atual && <div className="bg-panel2 rounded-lg p-3"><p className="text-[11px] text-fog mb-1">Hoje</p><p className="text-sm">{r.nicho.posicionamento_atual}</p></div>}
-                {r.nicho.lacuna && <div className="rounded-lg p-3 border border-mint/40"><p className="text-[11px] text-mint mb-1">Espaço livre</p><p className="text-sm">{r.nicho.lacuna}</p></div>}
+                {r.nicho.posicionamento_atual && <div className="bg-panel2 rounded-lg p-3"><p className="text-[0.6875rem] text-fog mb-1">Hoje</p><p className="text-sm">{r.nicho.posicionamento_atual}</p></div>}
+                {r.nicho.lacuna && <div className="rounded-lg p-3 border border-mint/40"><p className="text-[0.6875rem] text-mint mb-1">Espaço livre</p><p className="text-sm">{r.nicho.lacuna}</p></div>}
               </div>
               {!!r.nicho.oportunidades?.length && <div className="flex flex-wrap gap-1.5 mt-3">{r.nicho.oportunidades.map((x: string, i: number) => <span key={i} className="text-xs px-2.5 py-1 rounded-full bg-panel2">{x}</span>)}</div>}
             </section>}
@@ -224,7 +224,7 @@ export default function Diagnostico() {
           {r.evolucao && <section className="card p-5"><p className="label text-mint">Evolução desde a versão anterior</p><p className="text-sm">{r.evolucao}</p></section>}
 
           <div className="card p-5 flex flex-wrap items-center gap-3 border-mint-dim sticky bottom-4">
-            <p className="flex-1 min-w-[220px] text-sm">{msg || (sel.length ? `${sel.length} recomendação(ões) selecionada(s).` : "Selecione recomendações para virar ideias no Quadro, ou siga para a estratégia.")}</p>
+            <p className="flex-1 min-w-[13.75rem] text-sm">{msg || (sel.length ? `${sel.length} recomendação(ões) selecionada(s).` : "Selecione recomendações para virar ideias no Quadro, ou siga para a estratégia.")}</p>
             <button onClick={toPauta} disabled={!sel.length} className="btn btn-ghost btn-sm"><I.board className="w-4 h-4" />Enviar ao Quadro</button>
             <Link href={`/creator/estrategia?perfil=${accId}&novo=1`} className="btn btn-mint btn-sm"><I.trend className="w-4 h-4" />Montar estratégia</Link>
           </div>

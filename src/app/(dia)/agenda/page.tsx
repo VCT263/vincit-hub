@@ -161,7 +161,7 @@ export default function Agenda() {
     const task = e.task || e.linked;
     const done = task?.done && !e.projected;
     return (
-      <span className={`flex items-center gap-1 text-[10px] md:text-[11px] rounded px-1 py-0.5 ${e.projected ? "border border-dashed" : ""}`} style={{ background: e.projected ? "transparent" : (k?.c || "#888") + "22", color: k?.c, borderColor: (k?.c || "#888") + "66" }}>
+      <span className={`flex items-center gap-1 text-[0.625rem] md:text-[0.6875rem] rounded px-1 py-0.5 ${e.projected ? "border border-dashed" : ""}`} style={{ background: e.projected ? "transparent" : (k?.c || "#888") + "22", color: k?.c, borderColor: (k?.c || "#888") + "66" }}>
         {task && !e.projected && <span role="checkbox" aria-checked={!!task.done} onClick={(ev2) => { ev2.stopPropagation(); toggleTask(task); }} className="w-2.5 h-2.5 rounded-full border shrink-0 grid place-items-center" style={{ borderColor: k?.c, background: done ? k?.c : "transparent" }} />}
         <span className={`truncate ${done ? "line-through opacity-60" : ""}`}>{e.time ? e.time + " " : ""}{e.title}</span>
         {e.recurring && <Recur className="w-2.5 h-2.5 shrink-0 opacity-70" />}
@@ -187,10 +187,10 @@ export default function Agenda() {
       </div>
 
       <div className="card overflow-hidden">
-        <div className="grid grid-cols-7 border-b border-line">{WD.map((d) => <p key={d} className="text-[11px] text-fog text-center py-2 uppercase tracking-wider">{d}</p>)}</div>
+        <div className="grid grid-cols-7 border-b border-line">{WD.map((d) => <p key={d} className="text-[0.6875rem] text-fog text-center py-2 uppercase tracking-wider">{d}</p>)}</div>
         <div className="grid grid-cols-7">
           {cells.map((d, i) => (
-            <div key={i} onClick={() => d && openNew(d)} className={`min-h-[92px] md:min-h-[118px] border-b border-r border-line/60 p-1.5 ${d ? "cursor-pointer hover:bg-panel2/40" : "bg-ink/40"}`}>
+            <div key={i} onClick={() => d && openNew(d)} className={`min-h-[5.75rem] md:min-h-[7.375rem] border-b border-r border-line/60 p-1.5 ${d ? "cursor-pointer hover:bg-panel2/40" : "bg-ink/40"}`}>
               {d && <>
                 <p className={`text-xs mb-1 w-6 h-6 grid place-items-center rounded-full ${d === td ? "bg-mint text-black font-bold" : "text-fog"}`}>{Number(d.slice(8))}</p>
                 <div className="space-y-0.5">
@@ -199,7 +199,7 @@ export default function Agenda() {
                     : e.href ? <Link key={e.id} href={e.href} onClick={(x) => x.stopPropagation()} className="block"><Chip e={e} /></Link>
                       : <button key={e.id} className="w-full text-left" onClick={(x) => { x.stopPropagation(); e.ev ? openEvent(e) : setOpenTask(e.task); }}><Chip e={e} /></button>
                   )}
-                  {byDay(d).length > 4 && <p className="text-[10px] text-fog px-1">+{byDay(d).length - 4}</p>}
+                  {byDay(d).length > 4 && <p className="text-[0.625rem] text-fog px-1">+{byDay(d).length - 4}</p>}
                 </div>
               </>}
             </div>

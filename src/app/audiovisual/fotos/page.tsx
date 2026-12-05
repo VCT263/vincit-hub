@@ -381,7 +381,7 @@ function Fotos() {
       <CorTabs />
       <div className="flex flex-wrap items-end justify-between gap-4 mb-5">
         <div>
-          <p className="font-mono text-[11px] tracking-[.2em] text-mint uppercase">Audiovisual · Cor</p>
+          <p className="font-mono text-[0.6875rem] tracking-[.2em] text-mint uppercase">Audiovisual · Cor</p>
           <h1 className="font-display text-3xl font-extrabold tracking-tight mt-1">Fotos</h1>
           <p className="text-sm text-fog mt-1 max-w-2xl">Correção automática, catálogo de estilos com prévia e os ajustes básicos de luz, contraste, sombras e cor. Para qualquer foto: produto, ensaio, evento, bastidor. Roda no navegador, sem custo. O Claude pode olhar a foto e escolher o estilo e os ajustes.</p>
         </div>
@@ -410,7 +410,7 @@ function Fotos() {
                 onPointerDown={() => setAntes(true)} onPointerUp={() => setAntes(false)} onPointerLeave={() => setAntes(false)} onContextMenu={(e) => e.preventDefault()}>
                 <canvas ref={canvas} className="max-w-full max-h-[62vh] w-auto h-auto block touch-none" />
                 <span className="absolute left-2 top-2 chip !bg-black/60">{antes ? "Antes" : estiloAtual.nome + (estado.lut && lutPorId(estado.lut) ? ` + ${lutPorId(estado.lut)!.nome}` : "")}</span>
-                <span className="absolute right-2 bottom-2 text-[10px] text-white/70 bg-black/50 rounded px-1.5 py-0.5">Segure para ver o antes</span>
+                <span className="absolute right-2 bottom-2 text-[0.625rem] text-white/70 bg-black/50 rounded px-1.5 py-0.5">Segure para ver o antes</span>
               </div>
               {fotos.length > 1 && (
                 <div className="flex gap-2 overflow-x-auto mt-3 pb-1">
@@ -454,11 +454,11 @@ function Fotos() {
                     {catalogo.map((e) => (
                       <button key={e.id} onClick={() => mudar({ estilo: e.id, intensidade: 100, finos: {} })} title={e.desc} className={`text-left rounded-lg border-2 overflow-hidden ${estado.estilo === e.id ? "border-mint" : "border-transparent"}`}>
                         {thumbs[e.id] ? <img src={thumbs[e.id]} alt="" className="w-full aspect-[4/5] object-cover" /> : <div className="w-full aspect-[4/5] bg-white/5" />}
-                        <p className="text-[11px] font-semibold px-1 py-1 truncate">{e.nome}</p>
+                        <p className="text-[0.6875rem] font-semibold px-1 py-1 truncate">{e.nome}</p>
                       </button>
                     ))}
                   </div>
-                  <p className="text-[11px] text-fog mt-2">{estiloAtual.desc}{estiloAtual.mexeCor && !estado.manterCor ? " Este estilo mexe nas cores: em foto de produto, marque \"Manter cor da peça\"." : ""}</p>
+                  <p className="text-[0.6875rem] text-fog mt-2">{estiloAtual.desc}{estiloAtual.mexeCor && !estado.manterCor ? " Este estilo mexe nas cores: em foto de produto, marque \"Manter cor da peça\"." : ""}</p>
                   <label className="text-xs text-fog block mt-3">Intensidade: {estado.intensidade}%</label>
                   <input type="range" min={0} max={150} value={estado.intensidade} onChange={(e) => mudar({ intensidade: +e.target.value })} className="w-full accent-[var(--color-mint)]" />
                   <div className="flex gap-2 mt-3">
@@ -471,12 +471,12 @@ function Fotos() {
               {aba === "ajustes" && (
                 <div className="max-h-[52vh] overflow-y-auto pr-1">
                   <div className="flex justify-between items-center mb-2">
-                    <p className="text-[11px] text-fog">Por cima do estilo. O número entre parênteses é o valor final.</p>
+                    <p className="text-[0.6875rem] text-fog">Por cima do estilo. O número entre parênteses é o valor final.</p>
                     <button onClick={() => mudar({ finos: {} })} className="chip shrink-0">Zerar</button>
                   </div>
                   {CONTROLES.map((g) => (
                     <div key={g.grupo} className="mb-3">
-                      <p className="font-mono text-[10px] uppercase tracking-widest text-mint mb-1">{g.grupo}</p>
+                      <p className="font-mono text-[0.625rem] uppercase tracking-widest text-mint mb-1">{g.grupo}</p>
                       {g.itens.map((c) => (
                         <div key={c.k} className="mb-1.5">
                           <div className="flex justify-between text-xs"><span>{c.nome}</span><span className="text-fog tabular-nums">{Math.round(estado.finos[c.k] ?? 0)} ({Math.round(fA[c.k])})</span></div>
@@ -500,17 +500,17 @@ function Fotos() {
                   </div>
                   <div className="grid grid-cols-3 gap-2 max-h-[40vh] overflow-y-auto pr-1 mt-2">
                     <button onClick={() => mudar({ lut: undefined })} className={`text-left rounded-lg border-2 overflow-hidden ${!estado.lut ? "border-mint" : "border-transparent"}`}>
-                      <div className="w-full aspect-square bg-black/40 grid place-items-center text-[11px] text-fog">Sem LUT</div>
+                      <div className="w-full aspect-square bg-black/40 grid place-items-center text-[0.6875rem] text-fog">Sem LUT</div>
                     </button>
                     {marcaLut?.luts.map((l) => (
                       <button key={l.id} onClick={() => mudar({ lut: l.id, lutForca: 100 })} title={l.desc} className={`text-left rounded-lg border-2 overflow-hidden ${estado.lut === l.id ? "border-mint" : "border-transparent"}`}>
                         {lutThumbs[l.id] ? <img src={lutThumbs[l.id]} alt="" className="w-full aspect-square object-cover" /> : <div className="w-full aspect-square bg-black/40 animate-pulse" />}
-                        <p className="text-[10px] leading-tight px-1 py-0.5 truncate">{l.nome}</p>
+                        <p className="text-[0.625rem] leading-tight px-1 py-0.5 truncate">{l.nome}</p>
                       </button>
                     ))}
                   </div>
                   {estado.lut && lutPorId(estado.lut) && <>
-                    <p className="text-[11px] text-fog mt-2">{lutPorId(estado.lut)!.desc}</p>
+                    <p className="text-[0.6875rem] text-fog mt-2">{lutPorId(estado.lut)!.desc}</p>
                     <label className="text-xs text-fog block mt-3">Força da LUT: {estado.lutForca ?? 100}%</label>
                     <input type="range" min={0} max={100} value={estado.lutForca ?? 100} onChange={(e) => mudar({ lutForca: +e.target.value })} className="w-full accent-[var(--color-mint)]" />
                   </>}
@@ -546,7 +546,7 @@ function Fotos() {
       )}
 
       <section className="card p-5">
-        <p className="font-mono text-[10px] uppercase tracking-widest text-fog mb-3">Minhas fotos</p>
+        <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog mb-3">Minhas fotos</p>
         {linhas === null && <p className="text-sm text-fog">Carregando…</p>}
         {linhas && !linhas.some((l) => l.tipo === "foto") && <p className="text-sm text-fog py-4 text-center">Nenhuma foto salva ainda.</p>}
         <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2">
@@ -555,7 +555,7 @@ function Fotos() {
               <button onClick={() => abrirSalva(l)} className="block w-full rounded-lg overflow-hidden bg-white/5">
                 {l.resultado_url || l.original_url ? <img src={(l.resultado_url || l.original_url)!} alt={l.titulo} loading="lazy" className="w-full aspect-[4/5] object-cover" /> : <div className="aspect-[4/5]" />}
               </button>
-              <p className="text-[11px] font-semibold truncate mt-1">{l.titulo}</p>
+              <p className="text-[0.6875rem] font-semibold truncate mt-1">{l.titulo}</p>
               <div className="flex gap-1 mt-1">
                 {l.resultado_url && <a href={l.resultado_url} target="_blank" rel="noreferrer" className="chip">Ver</a>}
                 <button onClick={() => excluir(l)} className="chip text-red-400" aria-label={`Excluir ${l.titulo}`}><I.trash className="w-3 h-3" /></button>
@@ -565,7 +565,7 @@ function Fotos() {
         </div>
         {salvos.length > 0 && (
           <>
-            <p className="font-mono text-[10px] uppercase tracking-widest text-fog mt-5 mb-2">Estilos salvos</p>
+            <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog mt-5 mb-2">Estilos salvos</p>
             <div className="flex flex-wrap gap-2">
               {linhas?.filter((l) => l.tipo === "estilo").map((l) => (
                 <span key={l.id} className="chip">{l.titulo}<button onClick={() => excluir(l)} className="ml-1 text-red-400" aria-label={`Excluir ${l.titulo}`}><I.trash className="w-3 h-3" /></button></span>
@@ -582,7 +582,7 @@ function Fotos() {
             <button key={p.folder} onClick={() => abrirSessao(p.folder)} className="text-left rounded-xl border border-line p-2 hover:border-mint min-w-0">
               <img src={`/api/av/drive/thumb/${p.capa}?s=480`} alt="" loading="lazy" className="w-full aspect-[4/3] object-cover rounded-lg bg-white/5" />
               <p className="text-sm font-semibold truncate mt-2">{p.folder.split("/").pop() || "Pasta do banco"}</p>
-              <p className="text-[11px] text-fog truncate">{p.n} foto(s) · {p.folder || "raiz"}</p>
+              <p className="text-[0.6875rem] text-fog truncate">{p.n} foto(s) · {p.folder || "raiz"}</p>
             </button>
           ))}
         </div>

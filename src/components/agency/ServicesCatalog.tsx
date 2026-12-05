@@ -71,11 +71,11 @@ export default function ServicesCatalog() {
             const c = calcService(s.items || [], s.margin, s.tax, s.fixed_price);
             return (
               <div key={s.id} className={`card p-5 flex flex-col ${s.active ? "" : "opacity-50"}`}>
-                <p className="text-[11px] uppercase tracking-wide text-fog">{s.category}</p>
+                <p className="text-[0.6875rem] uppercase tracking-wide text-fog">{s.category}</p>
                 <button onClick={() => openEdit(s)} className="font-display font-bold text-lg text-left hover:text-mint mt-1">{s.name}</button>
                 {s.description && <p className="text-sm text-fog mt-1 line-clamp-2">{s.description}</p>}
                 <p className="font-display text-2xl font-bold mt-4">{brl(c.price)}</p>
-                <div className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-fog mt-1">
+                <div className="flex flex-wrap gap-x-3 gap-y-1 text-[0.6875rem] text-fog mt-1">
                   <span>custo {brl(c.cost)}</span>
                   <span className={c.profitPct >= 20 ? "text-mint" : c.profitPct > 0 ? "text-[#e3c27a]" : "text-danger"}>lucro {brl(c.profit)} ({c.profitPct.toFixed(0)}%)</span>
                   {s.deadline_days && <span>{s.deadline_days} dias</span>}
@@ -95,8 +95,8 @@ export default function ServicesCatalog() {
               <div><label className="label">Categoria</label><select className="input" value={ed.category || ""} onChange={(e) => setEd({ ...ed, category: e.target.value })}>{CATS.map((c) => <option key={c}>{c}</option>)}</select></div>
               <div><label className="label">Prazo (dias)</label><input type="number" className="input" value={ed.deadline_days || ""} onChange={(e) => setEd({ ...ed, deadline_days: e.target.value })} /></div>
               <div className="md:col-span-3 grid md:grid-cols-2 gap-3">
-                <div><label className="label">O que é / escopo (vai para a proposta)</label><textarea className="input min-h-[80px]" value={ed.description || ""} onChange={(e) => setEd({ ...ed, description: e.target.value })} placeholder="Roteiro, 1 diária de captação com 2 câmeras, edição com trilha licenciada…" /></div>
-                <div><label className="label">Entregáveis</label><textarea className="input min-h-[80px]" value={ed.deliverables || ""} onChange={(e) => setEd({ ...ed, deliverables: e.target.value })} placeholder={"- 1 vídeo 60s em 4K\n- 3 cortes verticais\n- 2 rodadas de ajuste"} /></div>
+                <div><label className="label">O que é / escopo (vai para a proposta)</label><textarea className="input min-h-[5rem]" value={ed.description || ""} onChange={(e) => setEd({ ...ed, description: e.target.value })} placeholder="Roteiro, 1 diária de captação com 2 câmeras, edição com trilha licenciada…" /></div>
+                <div><label className="label">Entregáveis</label><textarea className="input min-h-[5rem]" value={ed.deliverables || ""} onChange={(e) => setEd({ ...ed, deliverables: e.target.value })} placeholder={"- 1 vídeo 60s em 4K\n- 3 cortes verticais\n- 2 rodadas de ajuste"} /></div>
               </div>
             </div>
 
@@ -109,8 +109,8 @@ export default function ServicesCatalog() {
                 <button type="button" onClick={() => setEd({ ...ed, items: [...items, { name: "", unit: "unidade", qty: 1, days: 1, price: 0, cost: 0 }] })} className="btn btn-ghost btn-sm">+ Item avulso</button>
               </div>
               {items.length ? (
-                <div className="overflow-x-auto"><table className="w-full text-sm min-w-[560px]">
-                  <thead><tr className="text-left text-[11px] text-fog"><th className="font-normal pb-1">Item</th><th className="font-normal pb-1 w-16">Qtd</th><th className="font-normal pb-1 w-16">× Dias</th><th className="font-normal pb-1 w-24">Preço un.</th><th className="font-normal pb-1 w-24">Custo un.</th><th className="font-normal pb-1 w-24 text-right">Subtotal</th><th /></tr></thead>
+                <div className="overflow-x-auto"><table className="w-full text-sm min-w-[35rem]">
+                  <thead><tr className="text-left text-[0.6875rem] text-fog"><th className="font-normal pb-1">Item</th><th className="font-normal pb-1 w-16">Qtd</th><th className="font-normal pb-1 w-16">× Dias</th><th className="font-normal pb-1 w-24">Preço un.</th><th className="font-normal pb-1 w-24">Custo un.</th><th className="font-normal pb-1 w-24 text-right">Subtotal</th><th /></tr></thead>
                   <tbody>{items.map((it, i) => (
                     <tr key={i} className="border-t border-line/60">
                       <td className="py-1.5 pr-2"><input className="input !py-1 text-sm" value={it.name} onChange={(e) => setItem(i, { name: e.target.value })} /></td>
@@ -124,7 +124,7 @@ export default function ServicesCatalog() {
                   ))}</tbody>
                 </table></div>
               ) : <p className="text-sm text-fog">Adicione os insumos que compõem o serviço (equipe, equipamentos, edição, deslocamento…). Ou defina um preço fixo abaixo.</p>}
-              <p className="text-[11px] text-fog mt-2">Preço = quanto você cobra pelo insumo. Custo = quanto você paga (cachê, aluguel). Os insumos ficam na aba Insumos.</p>
+              <p className="text-[0.6875rem] text-fog mt-2">Preço = quanto você cobra pelo insumo. Custo = quanto você paga (cachê, aluguel). Os insumos ficam na aba Insumos.</p>
             </div>
 
             <div className="grid md:grid-cols-[1fr_300px] gap-4">
@@ -132,14 +132,14 @@ export default function ServicesCatalog() {
                 <div><label className="label">Margem (%)</label><input type="number" className="input" value={ed.margin} onChange={(e) => setEd({ ...ed, margin: e.target.value })} /></div>
                 <div><label className="label">Impostos (%)</label><input type="number" className="input" value={ed.tax} onChange={(e) => setEd({ ...ed, tax: e.target.value })} /></div>
                 <label className="col-span-2 flex items-center gap-2 text-sm cursor-pointer"><input type="checkbox" className="accent-[var(--color-mint)]" checked={!!ed.useFixed} onChange={(e) => setEd({ ...ed, useFixed: e.target.checked, fixed_price: e.target.checked ? Math.round(calc.suggested) : null })} />Usar preço fixo (arredondado ou de mercado)</label>
-                {ed.useFixed && <div className="col-span-2"><label className="label">Preço fixo (R$)</label><input type="number" className="input" value={ed.fixed_price ?? ""} onChange={(e) => setEd({ ...ed, fixed_price: e.target.value })} /><p className="text-[11px] text-fog mt-1">Sugerido pela composição: {brl(calc.suggested)}</p></div>}
+                {ed.useFixed && <div className="col-span-2"><label className="label">Preço fixo (R$)</label><input type="number" className="input" value={ed.fixed_price ?? ""} onChange={(e) => setEd({ ...ed, fixed_price: e.target.value })} /><p className="text-[0.6875rem] text-fog mt-1">Sugerido pela composição: {brl(calc.suggested)}</p></div>}
                 <label className="col-span-2 flex items-center gap-2 text-sm cursor-pointer"><input type="checkbox" className="accent-[var(--color-mint)]" checked={ed.active !== false} onChange={(e) => setEd({ ...ed, active: e.target.checked })} />Disponível nas propostas</label>
               </div>
               <div className="card p-4 space-y-1.5 text-sm">
                 {[["Base dos insumos", calc.base], ["Custo real", calc.cost], ["Impostos", calc.taxValue]].map(([k, v]) => <div key={k as string} className="flex justify-between"><span className="text-fog">{k}</span><span className="font-mono">{brl(v as number)}</span></div>)}
                 <div className="flex justify-between border-t border-line pt-2 mt-2"><span className="font-semibold">Preço final</span><span className="font-display font-bold text-xl text-mint">{brl(calc.price)}</span></div>
                 <div className="flex justify-between"><span className="text-fog">Lucro</span><span className={`font-mono ${calc.profitPct >= 20 ? "text-mint" : calc.profitPct > 0 ? "text-[#e3c27a]" : "text-danger"}`}>{brl(calc.profit)} · {calc.profitPct.toFixed(0)}%</span></div>
-                {calc.profitPct < 15 && <p className="text-[11px] text-[#e3c27a] pt-1">Lucro abaixo de 15%: revise margem, custos ou preço.</p>}
+                {calc.profitPct < 15 && <p className="text-[0.6875rem] text-[#e3c27a] pt-1">Lucro abaixo de 15%: revise margem, custos ou preço.</p>}
               </div>
             </div>
 

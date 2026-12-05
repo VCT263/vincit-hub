@@ -160,16 +160,16 @@ export default function MotionStudio({ initial, onSaved, onUse, useLabel = "Usar
   const fontes = useMemo(() => Array.from(new Set([...FONTS, spec.fontes.titulo, spec.fontes.texto])), [spec.fontes]);
 
   return (
-    <div className={`grid gap-3 ${compact ? "lg:grid-cols-[minmax(0,1fr)_340px]" : "lg:grid-cols-[260px_minmax(0,1fr)_340px]"}`}>
+    <div className={`grid gap-3 ${compact ? "lg:grid-cols-[minmax(0,1fr)_340px]" : "lg:grid-cols-[16.25rem_minmax(0,1fr)_340px]"}`}>
       {/* ---------- modelos e visual ---------- */}
       {!compact && (
         <aside className="card p-3 space-y-3 order-2 lg:order-1 min-w-0">
-          <p className="font-mono text-[10px] tracking-[.14em] text-fog uppercase">Modelos</p>
+          <p className="font-mono text-[0.625rem] tracking-[.14em] text-fog uppercase">Modelos</p>
           <div className="grid grid-cols-2 lg:grid-cols-1 gap-1.5">
             {MODELOS.map((m) => (
               <button key={m.id} onClick={() => modelo(m.id)} className="text-left rounded-xl border border-line hover:border-mint-dim px-3 py-2">
                 <p className="text-sm font-semibold">{m.nome}</p>
-                <p className="text-[11px] text-fog leading-snug">{m.desc}</p>
+                <p className="text-[0.6875rem] text-fog leading-snug">{m.desc}</p>
               </button>
             ))}
           </div>
@@ -179,7 +179,7 @@ export default function MotionStudio({ initial, onSaved, onUse, useLabel = "Usar
       {/* ---------- prévia ---------- */}
       <section className="card p-3 min-w-0 order-1 lg:order-2">
         <div className="flex flex-wrap items-center gap-2 mb-3">
-          <input value={doc.titulo} onChange={(e) => setDoc((d) => ({ ...d, titulo: e.target.value }))} className="input !w-auto flex-1 min-w-[160px] font-semibold" aria-label="Nome do motion" />
+          <input value={doc.titulo} onChange={(e) => setDoc((d) => ({ ...d, titulo: e.target.value }))} className="input !w-auto flex-1 min-w-[10rem] font-semibold" aria-label="Nome do motion" />
           <div className="flex rounded-xl border border-line overflow-hidden text-xs">
             {(["9:16", "16:9", "1:1"] as MotionFormat[]).map((f) => (
               <button key={f} onClick={() => set({ formato: f })} className={`px-2.5 py-2 font-semibold ${spec.formato === f ? "bg-mint/10 text-mint" : "text-fog"}`} title={MOTION_FORMAT_LABEL[f]}>{f}</button>
@@ -197,14 +197,14 @@ export default function MotionStudio({ initial, onSaved, onUse, useLabel = "Usar
         <div className="flex items-center gap-2 mt-3">
           <button onClick={() => setPlaying((p) => !p)} className="w-9 h-9 grid place-items-center rounded-full bg-mint text-ink shrink-0" aria-label={playing ? "Pausar" : "Tocar"}>{playing ? <I.pause className="w-4 h-4" /> : <I.play className="w-4 h-4" />}</button>
           <input type="range" min={0} max={total || 1} step={0.01} value={t} onChange={(e) => seek(+e.target.value)} className="flex-1 accent-[var(--color-mint)]" aria-label="Tempo" />
-          <span className="font-mono text-[11px] text-fog w-20 text-right">{t.toFixed(1)}/{total.toFixed(1)} s</span>
+          <span className="font-mono text-[0.6875rem] text-fog w-20 text-right">{t.toFixed(1)}/{total.toFixed(1)} s</span>
         </div>
         {/* linha das cenas */}
         <div className="flex gap-1 mt-2 overflow-x-auto pb-1">
           {spec.cenas.map((k, i) => (
             <button key={k.id} onClick={() => { setSel(i); seek(startOf(i) + 0.05); }} style={{ flex: `${k.dur} 0 60px` }} className={`rounded-lg border px-2 py-1.5 text-left ${sel === i ? "border-mint text-mint" : "border-line text-fog"}`}>
-              <p className="text-[11px] font-semibold truncate">{CENA_LABEL[k.tipo].split(" (")[0]}</p>
-              <p className="font-mono text-[10px]">{k.dur.toFixed(1)} s</p>
+              <p className="text-[0.6875rem] font-semibold truncate">{CENA_LABEL[k.tipo].split(" (")[0]}</p>
+              <p className="font-mono text-[0.625rem]">{k.dur.toFixed(1)} s</p>
             </button>
           ))}
           <select value="" onChange={(e) => { if (!e.target.value) return; const n = novaCena(e.target.value as CenaTipo); setDoc((d) => ({ ...d, spec: { ...d.spec, cenas: [...d.spec.cenas, n] } })); setSel(spec.cenas.length); }} className="input !w-auto !py-1 text-xs shrink-0" aria-label="Adicionar cena">
@@ -220,7 +220,7 @@ export default function MotionStudio({ initial, onSaved, onUse, useLabel = "Usar
           <button disabled={!!busy || !total} onClick={() => exportar("webm")} className="btn btn-ghost btn-sm" title="Fundo transparente, para pôr por cima do vídeo em outro editor"><I.download className="w-4 h-4" />WebM transparente</button>
           {onUse && <button disabled={!total} onClick={usar} className="btn btn-mint btn-sm ml-auto"><I.video className="w-4 h-4" />{useLabel}</button>}
         </div>
-        {transp && <p className="text-[11px] text-fog mt-2">Fundo transparente: no Editor ele entra por cima do vídeo. O MP4 sai com fundo preto; para outro editor, use o WebM.</p>}
+        {transp && <p className="text-[0.6875rem] text-fog mt-2">Fundo transparente: no Editor ele entra por cima do vídeo. O MP4 sai com fundo preto; para outro editor, use o WebM.</p>}
       </section>
 
       {/* ---------- cena e visual ---------- */}
@@ -228,7 +228,7 @@ export default function MotionStudio({ initial, onSaved, onUse, useLabel = "Usar
         {c ? (
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-2">
-              <p className="font-mono text-[10px] tracking-[.14em] text-fog uppercase">Cena {sel + 1}</p>
+              <p className="font-mono text-[0.625rem] tracking-[.14em] text-fog uppercase">Cena {sel + 1}</p>
               <div className="flex gap-1">
                 <button onClick={() => { if (sel === 0) return; setDoc((d) => { const a = [...d.spec.cenas]; [a[sel - 1], a[sel]] = [a[sel], a[sel - 1]]; return { ...d, spec: { ...d.spec, cenas: a } }; }); setSel(sel - 1); }} className="chip" aria-label="Mover para antes">←</button>
                 <button onClick={() => { if (sel >= spec.cenas.length - 1) return; setDoc((d) => { const a = [...d.spec.cenas]; [a[sel + 1], a[sel]] = [a[sel], a[sel + 1]]; return { ...d, spec: { ...d.spec, cenas: a } }; }); setSel(sel + 1); }} className="chip" aria-label="Mover para depois">→</button>
@@ -262,7 +262,7 @@ export default function MotionStudio({ initial, onSaved, onUse, useLabel = "Usar
         ) : <p className="text-sm text-fog">Escolha um modelo ou adicione uma cena.</p>}
 
         <div className="space-y-2 border-t border-line pt-3">
-          <p className="font-mono text-[10px] tracking-[.14em] text-fog uppercase">Visual</p>
+          <p className="font-mono text-[0.625rem] tracking-[.14em] text-fog uppercase">Visual</p>
           <div className="grid grid-cols-2 gap-2">
             <Field label="Kit de estilo">
               <select value={doc.kit_id || ""} onChange={(e) => aplicarKit(e.target.value)} className="input !py-1.5 text-sm">
@@ -279,7 +279,7 @@ export default function MotionStudio({ initial, onSaved, onUse, useLabel = "Usar
           </div>
           <div className="grid grid-cols-4 gap-2">
             {(["fundo", "texto", "destaque", "apoio"] as const).map((k) => (
-              <label key={k} className="text-[11px] text-fog capitalize">{k}<input type="color" value={spec.cores[k]} onChange={(e) => set({ cores: { ...spec.cores, [k]: e.target.value } })} className="block w-full h-8 rounded-lg border border-line bg-transparent mt-1" /></label>
+              <label key={k} className="text-[0.6875rem] text-fog capitalize">{k}<input type="color" value={spec.cores[k]} onChange={(e) => set({ cores: { ...spec.cores, [k]: e.target.value } })} className="block w-full h-8 rounded-lg border border-line bg-transparent mt-1" /></label>
             ))}
           </div>
           <div className="grid grid-cols-2 gap-2">
@@ -306,7 +306,7 @@ export default function MotionStudio({ initial, onSaved, onUse, useLabel = "Usar
 }
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  return <label className="block"><span className="block text-[11px] text-fog mb-1">{label}</span>{children}</label>;
+  return <label className="block"><span className="block text-[0.6875rem] text-fog mb-1">{label}</span>{children}</label>;
 }
 function UploadBtn({ label, accept, onFile, onClear }: { label: string; accept: string; onFile: (f: File) => void; onClear?: () => void }) {
   return (

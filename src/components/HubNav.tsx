@@ -40,16 +40,16 @@ export default function HubNav({ title, desc, root, items }: { title: string; de
             lastGroup = group;
             return (
               <div key={href}>
-                {header && <p className="text-[10px] uppercase tracking-widest text-fog/70 px-3 pt-4 pb-1 font-mono">{header}</p>}
+                {header && <p className="text-[0.625rem] uppercase tracking-widest text-fog/70 px-3 pt-4 pb-1 font-mono">{header}</p>}
                 <Link href={href}
                   className={`relative flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors ${isActive(href, also) ? "text-white bg-white/[.05] [&>svg]:text-mint before:absolute before:left-0 before:top-2 before:bottom-2 before:w-0.5 before:rounded-full before:bg-mint" : "text-fog hover:text-paper hover:bg-panel2"}`}>
-                  <Icon className="w-[18px] h-[18px]" /> {label}
+                  <Icon className="w-[1.125rem] h-[1.125rem]" /> {label}
                 </Link>
               </div>
             );
           })}
         </nav>
-        <p className="mt-auto pt-6 px-2 text-[11px] text-fog font-mono">VINCIT HUB</p>
+        <p className="mt-auto pt-6 px-2 text-[0.6875rem] text-fog font-mono">VINCIT HUB</p>
       </aside>
       <nav className="print:hidden lg:hidden flex gap-2 overflow-x-auto scroll-thin px-4 py-3 border-b border-line">
         {visible.map(({ href, label, also }) => (

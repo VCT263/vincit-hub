@@ -72,11 +72,11 @@ export default function Perfis() {
               </div>
               <div className="grid grid-cols-3 gap-2 mt-5 text-center">
                 {[["Seguidores", a.followers_count], ["Seguindo", a.follows_count], ["Posts", a.media_count]].map(([k, v]) => (
-                  <div key={k as string} className="bg-panel2 rounded-lg py-2.5"><p className="font-mono text-sm">{fmt(v)}</p><p className="text-[11px] text-fog mt-0.5">{k}</p></div>
+                  <div key={k as string} className="bg-panel2 rounded-lg py-2.5"><p className="font-mono text-sm">{fmt(v)}</p><p className="text-[0.6875rem] text-fog mt-0.5">{k}</p></div>
                 ))}
               </div>
               {a.niche && <p className="text-xs text-fog mt-4 truncate">Nicho: {a.niche}</p>}
-              <div className="mt-3"><div className="flex justify-between text-[11px] mb-1"><span className="text-fog">Briefing</span><span className={briefingProgress(a.briefing) >= 70 ? "text-mint font-mono" : "text-fog font-mono"}>{briefingProgress(a.briefing)}%</span></div><div className="h-1 bg-panel2 rounded-full overflow-hidden"><div className="h-full bg-mint" style={{ width: `${briefingProgress(a.briefing)}%` }} /></div></div>
+              <div className="mt-3"><div className="flex justify-between text-[0.6875rem] mb-1"><span className="text-fog">Briefing</span><span className={briefingProgress(a.briefing) >= 70 ? "text-mint font-mono" : "text-fog font-mono"}>{briefingProgress(a.briefing)}%</span></div><div className="h-1 bg-panel2 rounded-full overflow-hidden"><div className="h-full bg-mint" style={{ width: `${briefingProgress(a.briefing)}%` }} /></div></div>
             </Link>
           ))}
         </div>

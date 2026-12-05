@@ -104,8 +104,8 @@ export default function MockupsPage() {
           <select value={cat} onChange={(e) => setCat(e.target.value)} className="input w-44 !py-1.5 text-sm">{Object.entries(CATS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
           <button onClick={importar} disabled={busy || !url} className="btn btn-mint !py-1.5 text-sm">{busy ? "Importando…" : "Importar"}</button>
         </div>
-        <p className="text-[11px] text-fog">Leva de 20 segundos a 2 minutos por pacote (o arquivo tem de 50 a 300 MB e é processado aqui no navegador). Funciona melhor com mockups de objeto inteligente plano ou em perspectiva; efeitos 3D de camada (chanfro, relevo) não são lidos. Licença do site: uso comercial liberado; o PSD não é guardado nem repassado.</p>
-        {!!log.length && <div className="font-mono text-[11px] text-fog space-y-0.5">{log.map((l, i) => <p key={i}>{l}</p>)}</div>}
+        <p className="text-[0.6875rem] text-fog">Leva de 20 segundos a 2 minutos por pacote (o arquivo tem de 50 a 300 MB e é processado aqui no navegador). Funciona melhor com mockups de objeto inteligente plano ou em perspectiva; efeitos 3D de camada (chanfro, relevo) não são lidos. Licença do site: uso comercial liberado; o PSD não é guardado nem repassado.</p>
+        {!!log.length && <div className="font-mono text-[0.6875rem] text-fog space-y-0.5">{log.map((l, i) => <p key={i}>{l}</p>)}</div>}
         </div>
       </details>
       {!!brands.length && <div className="flex flex-wrap items-center gap-2 mb-5">
@@ -129,7 +129,7 @@ export default function MockupsPage() {
               <img loading="lazy" decoding="async" src={m.thumb_url || m.base_url} alt="" className="w-full aspect-[4/3] object-cover" /></>}
               <div className="p-3 space-y-1.5">
                 <p className="text-sm font-semibold truncate">{m.title}</p>
-                <p className="text-[11px] text-fog">{m.slots.length} {m.slots.length === 1 ? "área" : "áreas"} · {m.width}×{m.height}</p>
+                <p className="text-[0.6875rem] text-fog">{m.slots.length} {m.slots.length === 1 ? "área" : "áreas"} · {m.width}×{m.height}</p>
                 <div className="flex gap-2 items-center">
                   <select value={m.category} onChange={(e) => recat(m, e.target.value)} className="input !py-0.5 text-xs flex-1">{Object.entries(CATS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
                   <button onClick={() => toggle(m)} className="text-xs text-fog hover:text-mint">{m.active ? "Ocultar" : "Mostrar"}</button>

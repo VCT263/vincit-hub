@@ -91,12 +91,12 @@ export default function MotionHtml({ row, onProduzir, onRefinar, onSaved }: {
   return (
     <div className="card p-4 sm:p-5">
       <div className="flex flex-wrap items-center gap-2">
-        <input value={titulo} onChange={(e) => setTitulo(e.target.value)} className="input !w-auto flex-1 min-w-[160px] font-semibold" aria-label="Nome do motion" />
+        <input value={titulo} onChange={(e) => setTitulo(e.target.value)} className="input !w-auto flex-1 min-w-[10rem] font-semibold" aria-label="Nome do motion" />
         <span className="chip">HyperFrames · {info.w}x{info.h}{html ? ` · ${info.duracao} s` : ""}</span>
         {brief && html && <button onClick={() => setVerBrief((v) => !v)} className="chip">{verBrief ? "Esconder brief" : "Ver brief"}</button>}
       </div>
 
-      <div className={`grid gap-5 mt-4 ${html ? "lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)]" : ""}`}>
+      <div className={`grid gap-5 mt-4 ${html ? "lg:grid-cols-[minmax(0,21.25rem)_minmax(0,1fr)]" : ""}`}>
         {html && <Previa html={html} valores={valores} w={info.w} h={info.h} duracao={info.duracao} som={somAtivo} paleta={paletaAtiva} cenas={cenas} />}
 
         <div className="min-w-0 space-y-4">
@@ -116,19 +116,19 @@ export default function MotionHtml({ row, onProduzir, onRefinar, onSaved }: {
 
           {html && (
             <div className="max-w-sm">
-              <p className="font-mono text-[10px] uppercase tracking-widest text-fog mb-2">Efeitos sonoros</p>
+              <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog mb-2">Efeitos sonoros</p>
               <EstiloSomSelect compacto value={somAtivo} onChange={(v) => setSom(v || "nenhum")} />
-              <p className="text-[11px] text-fog mt-1">Tocam na prévia e saem no MP4 e no WebM. Salve para guardar a escolha.</p>
+              <p className="text-[0.6875rem] text-fog mt-1">Tocam na prévia e saem no MP4 e no WebM. Salve para guardar a escolha.</p>
             </div>
           )}
 
           {html && vars.length > 0 && (
             <div>
-              <p className="font-mono text-[10px] uppercase tracking-widest text-fog mb-2">Textos e cores</p>
+              <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog mb-2">Textos e cores</p>
               <div className="grid sm:grid-cols-2 gap-2">
                 {vars.map((v) => (
                   <label key={v.id} className="block min-w-0">
-                    <span className="text-[11px] text-fog">{v.label || v.id}</span>
+                    <span className="text-[0.6875rem] text-fog">{v.label || v.id}</span>
                     {v.type === "color"
                       ? <div className="flex items-center gap-2"><input type="color" value={valores[v.id] ?? v.default} onChange={(e) => setValores((x) => ({ ...x, [v.id]: e.target.value }))} className="h-9 w-12 rounded border border-line bg-transparent" /><span className="text-xs text-fog">{valores[v.id] ?? v.default}</span></div>
                       : v.type === "select" && Array.isArray(v.options)
@@ -199,7 +199,7 @@ export function CapaMotion({ html, valores, className = "" }: { html: string; va
   return (
     <div ref={box} className={`relative w-full overflow-hidden rounded-lg bg-black ${className}`} style={{ aspectRatio: `${info.w} / ${info.h}`, backgroundImage: "repeating-conic-gradient(#2c2c2c 0 25%, #1f1f1f 0 50%)", backgroundSize: "20px 20px" }}>
       {visivel && <iframe ref={ifr} sandbox="allow-scripts" tabIndex={-1} aria-hidden title="Capa do motion" style={{ width: info.w, height: info.h, transform: `scale(${scale})`, transformOrigin: "0 0", border: 0, position: "absolute", left: 0, top: 0, pointerEvents: "none", opacity: pronta ? 1 : 0, transition: "opacity .3s" }} />}
-      {!pronta && <span className="absolute inset-0 grid place-items-center font-mono text-[10px] uppercase tracking-widest text-mint">Pronto</span>}
+      {!pronta && <span className="absolute inset-0 grid place-items-center font-mono text-[0.625rem] uppercase tracking-widest text-mint">Pronto</span>}
     </div>
   );
 }
@@ -285,7 +285,7 @@ export function Previa({ html, valores, w, h, duracao, className = "", som, pale
       <div className="flex items-center gap-2 mt-2">
         <button onClick={alternar} className="chip" aria-label={tocando ? "Pausar" : "Tocar"}>{tocando ? "Pausar" : "Tocar"}</button>
         <input type="range" min={0} max={duracao || 1} step={0.01} value={t} onChange={(e) => ir(+e.target.value)} className="flex-1 accent-[var(--color-mint)]" aria-label="Tempo" />
-        <span className="font-mono text-[11px] text-fog w-12 text-right">{t.toFixed(1)} s</span>
+        <span className="font-mono text-[0.6875rem] text-fog w-12 text-right">{t.toFixed(1)} s</span>
         {som && <button onClick={() => setMudo((m) => !m)} className={`chip ${mudo ? "" : "chip-mint"}`} title="Efeitos sonoros do estilo de som">{mudo ? "Som desligado" : "Som"}</button>}
         <button onClick={() => setGrade((g) => !g)} className={`chip ${grade ? "chip-mint" : ""}`} title="Margem de 35 px e as faixas que o app do Instagram cobre">Área segura</button>
       </div>
@@ -295,14 +295,14 @@ export function Previa({ html, valores, w, h, duracao, className = "", som, pale
 
 function BriefView({ brief, respostas, setRespostas }: { brief: Brief; respostas: Record<number, string>; setRespostas: (f: (r: Record<number, string>) => Record<number, string>) => void }) {
   const linha = (n: string, rotulo: string, corpo: React.ReactNode) => (
-    <div className="grid grid-cols-[28px_minmax(0,1fr)] gap-2 py-2 border-b border-line last:border-0">
-      <span className="font-mono text-[11px] text-mint pt-0.5">{n}</span>
-      <div className="min-w-0"><p className="text-[11px] uppercase tracking-wider text-fog">{rotulo}</p><div className="text-sm mt-0.5">{corpo}</div></div>
+    <div className="grid grid-cols-[1.75rem_minmax(0,1fr)] gap-2 py-2 border-b border-line last:border-0">
+      <span className="font-mono text-[0.6875rem] text-mint pt-0.5">{n}</span>
+      <div className="min-w-0"><p className="text-[0.6875rem] uppercase tracking-wider text-fog">{rotulo}</p><div className="text-sm mt-0.5">{corpo}</div></div>
     </div>
   );
   return (
     <div className="rounded-xl border border-line p-3">
-      <p className="font-mono text-[10px] uppercase tracking-widest text-fog">Brief do Claude · {brief.formato.largura}x{brief.formato.altura} · {brief.formato.duracao} s</p>
+      <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog">Brief do Claude · {brief.formato.largura}x{brief.formato.altura} · {brief.formato.duracao} s</p>
       {linha("1", "Régua", brief.regua)}
       {linha("3", "Ideia", brief.ideia)}
       {linha("4", "Visual", <>

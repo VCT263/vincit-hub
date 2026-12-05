@@ -35,7 +35,7 @@ function ToolPicker({ value, onChange }: { value: string[]; onChange: (v: string
           <div key={hub}>
             <div className="flex items-center justify-between mb-1.5">
               <p className="text-xs font-bold tracking-wide">{label}</p>
-              {ts.length > 1 && <button type="button" onClick={() => onChange(all ? value.filter((k) => !ts.some((t) => t.key === k)) : Array.from(new Set([...value, ...ts.map((t) => t.key)])))} className="text-[11px] text-fog hover:text-mint">{all ? "Nenhuma" : "Todas"}</button>}
+              {ts.length > 1 && <button type="button" onClick={() => onChange(all ? value.filter((k) => !ts.some((t) => t.key === k)) : Array.from(new Set([...value, ...ts.map((t) => t.key)])))} className="text-[0.6875rem] text-fog hover:text-mint">{all ? "Nenhuma" : "Todas"}</button>}
             </div>
             <div className="space-y-1">{ts.map((t) => (
               <label key={t.key} className="flex items-center gap-2 text-sm cursor-pointer"><input type="checkbox" className="accent-[var(--color-mint)]" checked={value.includes(t.key)} onChange={() => toggle(t.key)} />{t.label}</label>
@@ -139,12 +139,12 @@ export default function Admin() {
   async function delInvite(i: any) { if (await apagarComLixeira({ tabela: "invites", filtro: { id: i.id }, oque: `o convite de ${i.email}`, rotulo: `Convite: ${i.email}`, link: "/admin" })) load(); }
   const signupLink = (email: string) => `${typeof location !== "undefined" ? location.origin : "https://vincit-hub.vercel.app"}/login?cadastro=1&email=${encodeURIComponent(email)}`;
 
-  const Chip = ({ s }: { s: string }) => <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full" style={{ background: STATUS[s]?.c + "22", color: STATUS[s]?.c }}>{STATUS[s]?.l || s}</span>;
+  const Chip = ({ s }: { s: string }) => <span className="text-[0.6875rem] font-semibold px-2 py-0.5 rounded-full" style={{ background: STATUS[s]?.c + "22", color: STATUS[s]?.c }}>{STATUS[s]?.l || s}</span>;
 
   return (
     <main className="relative z-10 min-h-screen">
       <header className="flex items-center justify-between px-5 md:px-10 py-5 border-b border-line">
-        <div className="flex items-center gap-3"><Link href="/"><Logo className="h-6" /></Link><span className="font-mono text-[11px] text-ink bg-mint rounded-md px-1.5 py-0.5">ADMIN</span></div>
+        <div className="flex items-center gap-3"><Link href="/"><Logo className="h-6" /></Link><span className="font-mono text-[0.6875rem] text-ink bg-mint rounded-md px-1.5 py-0.5">ADMIN</span></div>
         <Link href="/" className="btn btn-ghost btn-sm"><I.back className="w-3.5 h-3.5" />Hubs</Link>
       </header>
 
@@ -174,15 +174,15 @@ export default function Admin() {
               <button onClick={() => { setTab("convites"); setInv({ email: "", plan_id: plans[0]?.id || "" }); }} className="btn btn-mint btn-sm ml-auto"><I.plus className="w-4 h-4" />Novo usuário</button>
             </div>
             <div className="card overflow-x-auto scroll-thin">
-              <table className="w-full text-sm min-w-[760px]">
+              <table className="w-full text-sm min-w-[47.5rem]">
                 <thead><tr className="text-left text-fog text-xs border-b border-line">{["Usuário", "Status", "Plano", "Validade", "Último acesso", ""].map((h) => <th key={h} className="py-2.5 px-4 font-normal">{h}</th>)}</tr></thead>
                 <tbody>
                   {list.map((u) => (
                     <tr key={u.id} className="border-b border-line/60 last:border-0 hover:bg-panel2/50">
-                      <td className="py-3 px-4"><p className="font-medium">{u.name || u.email}{u.role === "superadmin" && <span className="ml-2 text-[10px] font-mono text-ink bg-mint rounded px-1">ADMIN</span>}</p><p className="text-xs text-fog">{u.name ? u.email : ""}{u.cpf ? ` · CPF ${hideCPF(u.cpf)}` : " · sem CPF"}{u.company ? ` · ${u.company}` : ""}{!u.confirmed ? " · e-mail não confirmado" : ""}</p>
-                        {(u.papel || u.pedido) && <p className="text-[11px] mt-1"><span className="chip">{papelDe(u.papel || u.pedido?.papel)?.l || "Sem papel"}</span>{u.status === "pendente" && u.pedido?.empresa && <span className="text-fog ml-1.5">pediu acesso para {u.pedido.empresa}</span>}{u.pedido?.mensagem && <span className="text-fog ml-1.5">“{u.pedido.mensagem}”</span>}</p>}</td>
+                      <td className="py-3 px-4"><p className="font-medium">{u.name || u.email}{u.role === "superadmin" && <span className="ml-2 text-[0.625rem] font-mono text-ink bg-mint rounded px-1">ADMIN</span>}</p><p className="text-xs text-fog">{u.name ? u.email : ""}{u.cpf ? ` · CPF ${hideCPF(u.cpf)}` : " · sem CPF"}{u.company ? ` · ${u.company}` : ""}{!u.confirmed ? " · e-mail não confirmado" : ""}</p>
+                        {(u.papel || u.pedido) && <p className="text-[0.6875rem] mt-1"><span className="chip">{papelDe(u.papel || u.pedido?.papel)?.l || "Sem papel"}</span>{u.status === "pendente" && u.pedido?.empresa && <span className="text-fog ml-1.5">pediu acesso para {u.pedido.empresa}</span>}{u.pedido?.mensagem && <span className="text-fog ml-1.5">“{u.pedido.mensagem}”</span>}</p>}</td>
                       <td className="px-4"><Chip s={eff(u)} /></td>
-                      <td className="px-4">{u.role === "superadmin" ? <span className="text-fog text-xs">Acesso total</span> : <>{planById[u.plan_id]?.name || <span className="text-fog">Sem plano</span>}{u.tools && <span className="text-[10px] text-fog ml-1">(personalizado)</span>}</>}</td>
+                      <td className="px-4">{u.role === "superadmin" ? <span className="text-fog text-xs">Acesso total</span> : <>{planById[u.plan_id]?.name || <span className="text-fog">Sem plano</span>}{u.tools && <span className="text-[0.625rem] text-fog ml-1">(personalizado)</span>}</>}</td>
                       <td className={`px-4 text-xs ${u.expires_at && u.expires_at < td ? "text-danger" : "text-fog"}`}>{u.role === "superadmin" ? "–" : u.expires_at ? fmtDate(u.expires_at) : "Sem vencimento"}</td>
                       <td className="px-4 text-xs text-fog">{u.last_sign_in_at ? new Date(u.last_sign_in_at).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "Nunca"}</td>
                       <td className="px-4 text-right whitespace-nowrap">
@@ -218,15 +218,15 @@ export default function Admin() {
                 <div><label className="label">Válido até</label><input type="date" className="input" value={inv?.expires_at || ""} onChange={(e) => setInv({ ...(inv || {}), expires_at: e.target.value })} /></div>
               </div>
               <button disabled={busy} className="btn btn-mint w-full">Liberar acesso</button>
-              {inv?.done && <div className="bg-panel2 rounded-xl p-3 text-sm space-y-2"><p className="text-mint">{inv.done}</p>{!users.some((u) => u.email.toLowerCase() === inv.email.trim().toLowerCase()) && <div className="flex items-center gap-2"><code className="text-[11px] text-fog truncate flex-1">{signupLink(inv.email.trim())}</code><CopyButton text={signupLink(inv.email.trim())} /></div>}</div>}
+              {inv?.done && <div className="bg-panel2 rounded-xl p-3 text-sm space-y-2"><p className="text-mint">{inv.done}</p>{!users.some((u) => u.email.toLowerCase() === inv.email.trim().toLowerCase()) && <div className="flex items-center gap-2"><code className="text-[0.6875rem] text-fog truncate flex-1">{signupLink(inv.email.trim())}</code><CopyButton text={signupLink(inv.email.trim())} /></div>}</div>}
             </form>
             <section className="lg:col-span-3 card p-5">
               <p className="font-display font-bold mb-3">Convites</p>
               <ul className="space-y-1.5">
                 {invites.map((i) => (
                   <li key={i.id} className="flex items-center gap-3 bg-panel2 rounded-lg px-3 py-2.5 text-sm">
-                    <div className="flex-1 min-w-0"><p className="truncate">{i.name ? `${i.name} · ` : ""}{i.email}</p><p className="text-[11px] text-fog">{planById[i.plan_id]?.name || "Sem plano"}{i.expires_at ? ` · até ${fmtDate(i.expires_at)}` : ""}</p></div>
-                    {i.accepted_at ? <span className="text-[11px] text-mint">Cadastrado {fmtDate(i.accepted_at)}</span> : <><span className="text-[11px] text-[#e3c27a]">Aguardando cadastro</span><CopyButton text={signupLink(i.email)} label="Link" /></>}
+                    <div className="flex-1 min-w-0"><p className="truncate">{i.name ? `${i.name} · ` : ""}{i.email}</p><p className="text-[0.6875rem] text-fog">{planById[i.plan_id]?.name || "Sem plano"}{i.expires_at ? ` · até ${fmtDate(i.expires_at)}` : ""}</p></div>
+                    {i.accepted_at ? <span className="text-[0.6875rem] text-mint">Cadastrado {fmtDate(i.accepted_at)}</span> : <><span className="text-[0.6875rem] text-[#e3c27a]">Aguardando cadastro</span><CopyButton text={signupLink(i.email)} label="Link" /></>}
                     <button onClick={() => delInvite(i)} className="text-fog hover:text-danger"><I.trash className="w-3.5 h-3.5" /></button>
                   </li>
                 ))}
@@ -261,22 +261,22 @@ export default function Admin() {
           <div className="grid md:grid-cols-2 gap-3">
             <div><label className="label">Nome</label><input className="input" value={editU.name || ""} onChange={(e) => setEditU({ ...editU, name: e.target.value })} /></div>
             <div><label className="label">Empresa</label><input className="input" value={editU.company || ""} onChange={(e) => setEditU({ ...editU, company: e.target.value })} /></div>
-            <div><label className="label">CPF</label><input className="input" inputMode="numeric" value={maskCPF(editU.cpf || "")} onChange={(e) => setEditU({ ...editU, cpf: onlyDigits(e.target.value) })} placeholder="000.000.000-00" />{editU.cpf?.length === 11 && <p className={`text-[11px] mt-1 ${isValidCPF(editU.cpf) ? "text-mint" : "text-danger"}`}>{isValidCPF(editU.cpf) ? "✓ CPF válido" : "CPF inválido"}</p>}</div>
+            <div><label className="label">CPF</label><input className="input" inputMode="numeric" value={maskCPF(editU.cpf || "")} onChange={(e) => setEditU({ ...editU, cpf: onlyDigits(e.target.value) })} placeholder="000.000.000-00" />{editU.cpf?.length === 11 && <p className={`text-[0.6875rem] mt-1 ${isValidCPF(editU.cpf) ? "text-mint" : "text-danger"}`}>{isValidCPF(editU.cpf) ? "✓ CPF válido" : "CPF inválido"}</p>}</div>
             <div><label className="label">WhatsApp</label><div className="flex gap-2"><input className="input" inputMode="tel" value={maskPhone(editU.phone || "")} onChange={(e) => setEditU({ ...editU, phone: onlyDigits(e.target.value) })} placeholder="(00) 00000-0000" />{editU.phone && <a href={`https://wa.me/55${editU.phone}`} target="_blank" rel="noopener noreferrer" className="btn btn-ghost btn-sm">Abrir</a>}</div></div>
             <div><label className="label">Status</label><select className="input" value={editU.status} onChange={(e) => setEditU({ ...editU, status: e.target.value })}><option value="ativo">Ativo</option><option value="pendente">Pendente</option><option value="suspenso">Suspenso</option></select></div>
             <div><label className="label">Plano</label><select className="input" value={editU.plan_id || ""} onChange={(e) => setEditU({ ...editU, plan_id: e.target.value, tools: editU.custom ? editU.tools : planById[e.target.value]?.tools || [] })}><option value="">Sem plano</option>{plans.map((p) => <option key={p.id} value={p.id}>{p.name}{!p.active ? " (inativo)" : ""}</option>)}</select></div>
-            <div><label className="label">Válido até</label><div className="flex gap-2"><input type="date" className="input" value={editU.expires_at || ""} onChange={(e) => setEditU({ ...editU, expires_at: e.target.value })} /><button type="button" onClick={() => renew(editU)} className="btn btn-ghost btn-sm whitespace-nowrap">+1 período</button></div><p className="text-[11px] text-fog mt-1">Vazio = sem vencimento.</p></div>
+            <div><label className="label">Válido até</label><div className="flex gap-2"><input type="date" className="input" value={editU.expires_at || ""} onChange={(e) => setEditU({ ...editU, expires_at: e.target.value })} /><button type="button" onClick={() => renew(editU)} className="btn btn-ghost btn-sm whitespace-nowrap">+1 período</button></div><p className="text-[0.6875rem] text-fog mt-1">Vazio = sem vencimento.</p></div>
             <div><label className="label">Observações</label><input className="input" value={editU.notes || ""} onChange={(e) => setEditU({ ...editU, notes: e.target.value })} placeholder="Forma de pagamento, combinado…" /></div>
           </div>
           <div className="bg-panel2 rounded-xl p-4 space-y-3">
             <p className="label !mb-0">Papel e perfil</p>
             <div className="grid sm:grid-cols-3 gap-2">{PAPEIS.map((pa) => (
               <button type="button" key={pa.k} onClick={() => setEditU({ ...editU, papel: pa.k, custom: true, tools: pa.tools })} className={`text-left rounded-lg border p-3 ${editU.papel === pa.k ? "border-mint bg-mint/5" : "border-line hover:border-slate"}`}>
-                <p className="text-sm font-semibold">{pa.l}</p><p className="text-[11px] text-fog mt-0.5 leading-snug">{pa.d}</p></button>
+                <p className="text-sm font-semibold">{pa.l}</p><p className="text-[0.6875rem] text-fog mt-0.5 leading-snug">{pa.d}</p></button>
             ))}</div>
             <div className="grid sm:grid-cols-2 gap-2 items-end">
               <div><label className="label">Ligar a um perfil (opcional)</label><select className="input" value={editU.perfil || ""} onChange={(e) => setEditU({ ...editU, perfil: e.target.value })}><option value="">Nenhum</option>{perfis.map((x) => <option key={x.id} value={x.id}>@{x.username}{x.name ? ` · ${x.name}` : ""}</option>)}</select></div>
-              <p className="text-[11px] text-fog">A pessoa vê os cards desse perfil no Quadro{editU.papel === "editor" ? " e pode mudar o status" : editU.papel === "cliente" ? " e aprova o conteúdo" : ""}. Escolher o papel preenche as ferramentas; ajuste abaixo se quiser.</p>
+              <p className="text-[0.6875rem] text-fog">A pessoa vê os cards desse perfil no Quadro{editU.papel === "editor" ? " e pode mudar o status" : editU.papel === "cliente" ? " e aprova o conteúdo" : ""}. Escolher o papel preenche as ferramentas; ajuste abaixo se quiser.</p>
             </div>
           </div>
           <div className="bg-panel2 rounded-xl p-4">

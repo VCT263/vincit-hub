@@ -119,7 +119,7 @@ function clean(t: string) {
 }
 
 const TABS = [["gancho", "Gancho"], ["roteiro", "Tempo do roteiro"], ["legenda", "Legenda"], ["humanizar", "Humanizar"]] as const;
-const Ok = ({ ok }: { ok: boolean }) => <span className={`w-4 h-4 rounded-full grid place-items-center text-[10px] shrink-0 ${ok ? "bg-mint text-ink" : "bg-danger/20 text-danger"}`}>{ok ? "✓" : "!"}</span>;
+const Ok = ({ ok }: { ok: boolean }) => <span className={`w-4 h-4 rounded-full grid place-items-center text-[0.625rem] shrink-0 ${ok ? "bg-mint text-ink" : "bg-danger/20 text-danger"}`}>{ok ? "✓" : "!"}</span>;
 const Meter = ({ v }: { v: number }) => (<div className="flex items-center gap-3"><span className={`font-display text-4xl font-extrabold tabular-nums ${v >= 75 ? "text-mint" : v >= 50 ? "text-[#e3c27a]" : "text-danger"}`}>{v}</span><div className="flex-1 h-2 bg-panel2 rounded-full overflow-hidden"><div className="h-full rounded-full transition-all" style={{ width: `${v}%`, background: v >= 75 ? "#18f2b2" : v >= 50 ? "#e3c27a" : "#ff6b6b" }} /></div></div>);
 
 export default function Revisar() {
@@ -157,14 +157,14 @@ export default function Revisar() {
             </div>
             <div className="card p-5">
               <label className="label">Compare vários (um por linha)</label>
-              <textarea className="input min-h-[130px]" value={hooks} onChange={(e) => setHooks(e.target.value)} placeholder={"Cole aqui os ganchos do agente Ganchos\n…"} />
-              {!!ranked.length && <ol className="mt-3 space-y-1.5">{ranked.map(({ h, r }, i) => <li key={i} className="flex items-center gap-3 bg-panel2 rounded-lg px-3 py-2 text-sm"><span className={`font-mono w-8 ${r.score >= 75 ? "text-mint" : r.score >= 50 ? "text-[#e3c27a]" : "text-danger"}`}>{r.score}</span><span className="flex-1">{h}</span><span className="text-[10px] text-fog hidden sm:block">{r.formulas[0]?.name}</span></li>)}</ol>}
+              <textarea className="input min-h-[8.125rem]" value={hooks} onChange={(e) => setHooks(e.target.value)} placeholder={"Cole aqui os ganchos do agente Ganchos\n…"} />
+              {!!ranked.length && <ol className="mt-3 space-y-1.5">{ranked.map(({ h, r }, i) => <li key={i} className="flex items-center gap-3 bg-panel2 rounded-lg px-3 py-2 text-sm"><span className={`font-mono w-8 ${r.score >= 75 ? "text-mint" : r.score >= 50 ? "text-[#e3c27a]" : "text-danger"}`}>{r.score}</span><span className="flex-1">{h}</span><span className="text-[0.625rem] text-fog hidden sm:block">{r.formulas[0]?.name}</span></li>)}</ol>}
             </div>
           </div>
           <div className="lg:col-span-2 card p-5 h-fit">
             <p className="font-display font-bold mb-1">26 fórmulas de gancho</p>
             <p className="text-xs text-fog mb-3">Clique para testar a estrutura.</p>
-            <ul className="space-y-1 max-h-[560px] overflow-y-auto scroll-thin pr-1">{FORMULAS.map((f, i) => <li key={f.id}><button onClick={() => setHook(f.ex)} className="w-full text-left rounded-lg px-2.5 py-2 hover:bg-panel2"><span className="font-mono text-[10px] text-fog mr-2">{String(i + 1).padStart(2, "0")}</span><span className="text-sm font-semibold">{f.name}</span><p className="text-xs text-fog ml-7">"{f.ex}"</p></button></li>)}</ul>
+            <ul className="space-y-1 max-h-[35rem] overflow-y-auto scroll-thin pr-1">{FORMULAS.map((f, i) => <li key={f.id}><button onClick={() => setHook(f.ex)} className="w-full text-left rounded-lg px-2.5 py-2 hover:bg-panel2"><span className="font-mono text-[0.625rem] text-fog mr-2">{String(i + 1).padStart(2, "0")}</span><span className="text-sm font-semibold">{f.name}</span><p className="text-xs text-fog ml-7">"{f.ex}"</p></button></li>)}</ul>
           </div>
         </div>
       )}
@@ -179,16 +179,16 @@ export default function Revisar() {
             <ol className="space-y-1.5">
               {STRUCTS[st].beats.map(([name, pct, tip]) => { const from = acc; acc += (pct / 100) * dur; return (
                 <li key={name} className="flex items-center gap-3 bg-panel2 rounded-lg px-3 py-2.5">
-                  <span className="font-mono text-xs text-mint w-[86px] shrink-0">{from.toFixed(0)}s–{acc.toFixed(0)}s</span>
+                  <span className="font-mono text-xs text-mint w-[5.375rem] shrink-0">{from.toFixed(0)}s–{acc.toFixed(0)}s</span>
                   <div className="flex-1"><p className="text-sm font-semibold">{name}</p><p className="text-xs text-fog">{tip}</p></div>
-                  <span className="text-[10px] text-fog whitespace-nowrap">~{Math.round(((pct / 100) * dur) * WPS)} palavras</span>
+                  <span className="text-[0.625rem] text-fog whitespace-nowrap">~{Math.round(((pct / 100) * dur) * WPS)} palavras</span>
                 </li>); })}
             </ol>
             <p className="text-xs text-fog">Referência de ritmo: ~{WPS} palavras por segundo de fala em português. O gancho precisa caber nos primeiros 2–3 segundos.</p>
           </div>
           <div className="card p-5">
             <label className="label">Cole o roteiro (só as falas)</label>
-            <textarea className="input min-h-[300px]" value={script} onChange={(e) => setScript(e.target.value)} placeholder="Cole aqui o texto falado do vídeo…" />
+            <textarea className="input min-h-[18.75rem]" value={script} onChange={(e) => setScript(e.target.value)} placeholder="Cole aqui o texto falado do vídeo…" />
             {!!words && <div className="mt-3 flex flex-wrap items-center gap-3 text-sm"><span className="chip">{words} palavras</span><span className={`chip ${Math.abs(est - dur) <= dur * 0.15 ? "chip-mint" : ""}`}>~{est}s de fala</span>
               <span className="text-fog">{est > dur * 1.15 ? `Corte ~${Math.round((est - dur) * WPS)} palavras para caber em ${dur}s.` : est < dur * 0.85 ? "Sobra tempo: dá para respirar ou incluir b-roll." : "Tempo no ponto."}</span></div>}
           </div>
@@ -199,7 +199,7 @@ export default function Revisar() {
         <div className="grid lg:grid-cols-2 gap-5">
           <div className="card p-5">
             <div className="flex justify-between"><label className="label">Legenda</label><span className={`text-xs font-mono ${cl.len > 2200 ? "text-danger" : "text-fog"}`}>{cl.len}/2200</span></div>
-            <textarea className="input min-h-[320px]" value={cap} onChange={(e) => setCap(e.target.value)} placeholder="Cole a legenda completa…" />
+            <textarea className="input min-h-[20rem]" value={cap} onChange={(e) => setCap(e.target.value)} placeholder="Cole a legenda completa…" />
           </div>
           <div className="space-y-5">
             <div className="card p-5">
@@ -222,7 +222,7 @@ export default function Revisar() {
         <div className="grid lg:grid-cols-2 gap-5">
           <div className="card p-5">
             <label className="label">Texto</label>
-            <textarea className="input min-h-[320px]" value={hum} onChange={(e) => setHum(e.target.value)} placeholder="Cole um texto gerado por IA (ou o seu) para checar se soa humano…" />
+            <textarea className="input min-h-[20rem]" value={hum} onChange={(e) => setHum(e.target.value)} placeholder="Cole um texto gerado por IA (ou o seu) para checar se soa humano…" />
             <div className="flex gap-2 mt-3"><button disabled={!hum} onClick={() => setHum(clean(hum))} className="btn btn-mint btn-sm">Limpar automaticamente</button><CopyButton text={hum} /></div>
             <p className="text-xs text-fog mt-2">A limpeza troca clichês e travessões. Para reescrita completa, use o agente Humanizar.</p>
           </div>

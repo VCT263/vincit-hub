@@ -202,10 +202,10 @@ export default function Entrevista() {
               <div className={`absolute inset-3 rounded-full border-2 border-dashed border-mint/60 ${estado === "pensando" ? "animate-spin [animation-duration:5s]" : ""}`} />
               <div className={`absolute inset-7 rounded-full grid place-items-center ${estado === "ouvindo" ? "bg-mint text-ink" : "bg-mint/20 text-mint"}`}><I.mic className="w-7 h-7" /></div>
             </div>
-            <p className="font-mono text-[11px] tracking-widest uppercase text-fog min-h-[16px]">
+            <p className="font-mono text-[0.6875rem] tracking-widest uppercase text-fog min-h-[1rem]">
               {estado === "pensando" ? "Pensando no seu Claude…" : estado === "falando" ? "Falando" : estado === "ouvindo" ? "Ouvindo" : ent?.status === "andamento" ? "Sua vez" : ent ? "Entrevista encerrada" : "Pronta para começar"}
             </p>
-            {ent && <span className="text-[11px] text-mint bg-mint/10 rounded-full px-3 py-1">Tema {tema} de {TEMAS.length} · {TEMAS[tema - 1].split(":")[0]}</span>}
+            {ent && <span className="text-[0.6875rem] text-mint bg-mint/10 rounded-full px-3 py-1">Tema {tema} de {TEMAS.length} · {TEMAS[tema - 1].split(":")[0]}</span>}
             <p className="font-display text-xl sm:text-2xl leading-snug max-w-[34ch] text-balance">{fala || "Uns 20 minutos de conversa para fechar o que falta da marca. Ela pergunta em voz alta, vocês respondem falando."}</p>
             <div className="w-full max-w-xs h-1 bg-panel2 rounded-full overflow-hidden"><div className="h-full bg-mint transition-all" style={{ width: `${ent?.status === "andamento" ? Math.round(((tema - 1) / TEMAS.length) * 100) : ent ? 100 : 0}%` }} /></div>
             {(!ent || ent.status !== "andamento") && (
@@ -227,7 +227,7 @@ export default function Entrevista() {
                 <input id="quem" className="input" value={quem} onChange={(e) => setQuem(e.target.value)} placeholder="Ex.: Isa" />
               </div>
               {parcial && <p className="text-sm text-fog italic">{parcial}</p>}
-              <textarea id="resposta" className="input min-h-[110px]" value={txt} onChange={(e) => setTxt(e.target.value)} placeholder="Toque no microfone e fale. O texto aparece aqui e dá para corrigir antes de enviar." />
+              <textarea id="resposta" className="input min-h-[6.875rem]" value={txt} onChange={(e) => setTxt(e.target.value)} placeholder="Toque no microfone e fale. O texto aparece aqui e dá para corrigir antes de enviar." />
               <div className="grid grid-cols-2 gap-2">
                 <button type="button" onClick={mic} disabled={busy} className={`btn ${estado === "ouvindo" ? "btn-mint" : "btn-ghost"} !py-3`}><I.mic className="w-5 h-5" />{estado === "ouvindo" ? "Parar" : "Responder por áudio"}</button>
                 <button type="button" onClick={() => enviar()} disabled={busy || !txt.trim()} className="btn btn-mint !py-3">Enviar resposta</button>
@@ -259,7 +259,7 @@ export default function Entrevista() {
                         <span className="min-w-0 text-sm">
                           <span className="font-semibold block">{rotuloCampo(k)}</span>
                           <span className="block whitespace-pre-wrap">{mostra(v)}</span>
-                          {atual && mostra(atual) !== mostra(v) && <span className="block text-[12px] text-fog mt-1">Antes: {mostra(atual).slice(0, 240)}</span>}
+                          {atual && mostra(atual) !== mostra(v) && <span className="block text-[0.75rem] text-fog mt-1">Antes: {mostra(atual).slice(0, 240)}</span>}
                         </span>
                       </label>
                     );

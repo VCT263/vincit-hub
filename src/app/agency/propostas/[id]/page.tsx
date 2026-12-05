@@ -123,12 +123,12 @@ export default function Proposta() {
                 <option value="">+ Insumo</option>{prices.map((x) => <option key={x.id} value={x.id}>{x.category} · {x.name} ({brl(x.price)}/{x.unit})</option>)}
               </select></div>
             <div className="overflow-x-auto scroll-thin">
-              <table className="w-full text-sm min-w-[620px]">
+              <table className="w-full text-sm min-w-[38.75rem]">
                 <thead><tr className="text-left text-fog text-xs">{["Item", "Unid.", "Qtd", "Diárias", "Preço un.", "Subtotal", ""].map((h) => <th key={h} className="pb-2 pr-2 font-normal">{h}</th>)}</tr></thead>
                 <tbody>
                   {items.map((it, i) => (
                     <tr key={i} className="align-top">
-                      <td className="pr-2 pb-2"><input className="input !py-2" value={it.name} onChange={(e) => setItem(i, { name: e.target.value })} />{it.final && <p className="text-[10px] text-mint mt-0.5">Serviço do catálogo · preço final (sem margem/imposto extra)</p>}</td>
+                      <td className="pr-2 pb-2"><input className="input !py-2" value={it.name} onChange={(e) => setItem(i, { name: e.target.value })} />{it.final && <p className="text-[0.625rem] text-mint mt-0.5">Serviço do catálogo · preço final (sem margem/imposto extra)</p>}</td>
                       <td className="pr-2 pb-2 w-24"><select className="input !py-2" value={it.unit || "unidade"} onChange={(e) => setItem(i, { unit: e.target.value })}>{UNITS.map((u) => <option key={u}>{u}</option>)}</select></td>
                       <td className="pr-2 pb-2 w-16"><input type="number" className="input !py-2" value={it.qty} onChange={(e) => setItem(i, { qty: Number(e.target.value) })} /></td>
                       <td className="pr-2 pb-2 w-16"><input type="number" className="input !py-2" value={it.days ?? 1} onChange={(e) => setItem(i, { days: Number(e.target.value) })} /></td>

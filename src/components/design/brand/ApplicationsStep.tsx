@@ -96,13 +96,13 @@ export default function ApplicationsStep({ d, set, go }: StepProps) {
             <div className="flex flex-wrap gap-1.5">
               <button onClick={() => setCat("")} className={`chip ${!cat ? "!border-mint text-mint" : ""}`}>Todos · {lib.length}</button>
               {byGroup(lib).map(({ g, items }) => <button key={g.k} onClick={() => setCat(g.k)} className={`chip ${cat === g.k ? "!border-mint text-mint" : ""}`}>{g.l} · {items.length}</button>)}
-              <span className="text-[11px] text-fog self-center ml-auto">{chosen.length} no manual</span>
+              <span className="text-[0.6875rem] text-fog self-center ml-auto">{chosen.length} no manual</span>
             </div>
             {byGroup(lib.filter((m) => !cat || groupOf(m.category).k === cat)).map(({ g, items }) => (
               <div key={g.k} className="space-y-2">
                 <div className="flex items-baseline gap-2 border-b border-line pb-1">
                   <p className="text-sm font-semibold">{g.l}</p>
-                  <p className="text-[11px] text-fog">{g.d} · {items.filter((m) => chosen.includes(m.id)).length} de {items.length} no manual</p>
+                  <p className="text-[0.6875rem] text-fog">{g.d} · {items.filter((m) => chosen.includes(m.id)).length} de {items.length} no manual</p>
                 </div>
                 <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
                   {items.map((m: Mockup) => {
@@ -112,11 +112,11 @@ export default function ApplicationsStep({ d, set, go }: StepProps) {
                         <button onClick={() => toggleMk(m.id)} className="block w-full text-left"><Fit w={m.width} h={m.height}><MockupStage d={d} m={m} arts={arts[m.id]} /></Fit></button>
                         <div className="flex items-center justify-between px-1 pt-2 gap-2">
                           <span className="text-sm font-semibold truncate">{m.title}</span>
-                          <button onClick={() => toggleMk(m.id)} className={`text-[11px] font-mono shrink-0 ${on ? "text-mint" : "text-fog"}`}>{on ? "no manual" : "fora"}</button>
+                          <button onClick={() => toggleMk(m.id)} className={`text-[0.6875rem] font-mono shrink-0 ${on ? "text-mint" : "text-fog"}`}>{on ? "no manual" : "fora"}</button>
                         </div>
                         {m.slots.map((sl, i) => (
                           <label key={i} className="flex items-center gap-2 px-1 pt-1.5">
-                            <span className="text-[10px] text-fog w-16 truncate">{m.slots.length > 1 ? sl.name : "Arte"}</span>
+                            <span className="text-[0.625rem] text-fog w-16 truncate">{m.slots.length > 1 ? sl.name : "Arte"}</span>
                             <select value={(arts[m.id] || [])[i] || "auto"} onChange={(e) => setArt(m.id, i, e.target.value, m.slots.length)} className="input !py-0.5 text-xs flex-1">
                               {ARTS.map((a) => <option key={a.k} value={a.k}>{a.l}</option>)}
                             </select>
@@ -146,8 +146,8 @@ export default function ApplicationsStep({ d, set, go }: StepProps) {
               <button key={c.k} onClick={() => toggle(c.k)} className={`text-left rounded-xl border p-2 transition-colors ${on ? "border-mint" : "border-line opacity-60 hover:opacity-100"}`}>
                 <Fit><Scene d={d} k={c.k} W={W} H={H} kit={kit} /></Fit>
                 <div className="flex items-center justify-between px-1 pt-2">
-                  <span><span className="text-sm font-semibold">{c.l}</span><span className="block text-[11px] text-fog">{c.d}</span></span>
-                  <span className={`text-[11px] font-mono ${on ? "text-mint" : "text-fog"}`}>{on ? "no manual" : "fora"}</span>
+                  <span><span className="text-sm font-semibold">{c.l}</span><span className="block text-[0.6875rem] text-fog">{c.d}</span></span>
+                  <span className={`text-[0.6875rem] font-mono ${on ? "text-mint" : "text-fog"}`}>{on ? "no manual" : "fora"}</span>
                 </div>
               </button>
             );
@@ -168,14 +168,14 @@ export default function ApplicationsStep({ d, set, go }: StepProps) {
           </label>
           <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="ou cole o link da imagem (images.pexels.com/…)" className="input flex-1 min-w-56 !py-1.5 text-sm" />
           <button onClick={() => { if (/^https:\/\//.test(url)) { add(url.trim()); setUrl(""); } }} disabled={!/^https:\/\//.test(url) || fotos.length >= 8} className="btn btn-ghost !py-1.5 text-sm">Usar link</button>
-          <span className="text-[11px] text-fog">{fotos.length}/8</span>
+          <span className="text-[0.6875rem] text-fog">{fotos.length}/8</span>
         </div>
         {err && <p className="text-xs text-danger">{err}</p>}
         <div className="flex flex-wrap gap-1.5">
-          <span className="text-[11px] text-fog self-center mr-1">Fotos grátis no Pexels:</span>
+          <span className="text-[0.6875rem] text-fog self-center mr-1">Fotos grátis no Pexels:</span>
           {[...(seg ? [[seg, seg]] : []), ...PEXELS].map(([l, q]) => <a key={l} href={`https://www.pexels.com/pt-br/procurar/${encodeURIComponent(q)}/`} target="_blank" rel="noreferrer" className="chip hover:border-mint">{l} ↗</a>)}
         </div>
-        <p className="text-[11px] text-fog">No Pexels, abra a foto, clique com o botão direito nela e copie o endereço da imagem. Licença livre para uso comercial, sem precisar dar crédito.</p>
+        <p className="text-[0.6875rem] text-fog">No Pexels, abra a foto, clique com o botão direito nela e copie o endereço da imagem. Licença livre para uso comercial, sem precisar dar crédito.</p>
         {!!fotos.length && (
           <div className="grid md:grid-cols-2 gap-4">
             {fotos.map((f) => (

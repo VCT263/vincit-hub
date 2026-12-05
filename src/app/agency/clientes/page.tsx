@@ -45,10 +45,10 @@ export default function Clientes() {
       </PageHead>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-5">
-        <div className="card p-4"><p className="text-[11px] text-fog">Contratos por mês</p><p className="font-display text-2xl font-extrabold mt-1"><Dinheiro v={tot.contrato} semCentavos /></p></div>
-        <div className="card p-4"><p className="text-[11px] text-fog">Entregue do combinado</p><p className="font-display text-2xl font-extrabold mt-1"><Pct v={tot.pct} /></p></div>
-        <div className="card p-4"><p className="text-[11px] text-fog">Margem dos clientes no mês</p><p className="font-display text-2xl font-extrabold mt-1"><Dinheiro v={tot.margem} semCentavos /></p></div>
-        <div className="card p-4"><p className="text-[11px] text-fog">Ativos sem contrato</p><p className="font-display text-2xl font-extrabold mt-1 flex items-center gap-2"><Ponto ok={tot.semContrato === 0} />{tot.semContrato}</p></div>
+        <div className="card p-4"><p className="text-[0.6875rem] text-fog">Contratos por mês</p><p className="font-display text-2xl font-extrabold mt-1"><Dinheiro v={tot.contrato} semCentavos /></p></div>
+        <div className="card p-4"><p className="text-[0.6875rem] text-fog">Entregue do combinado</p><p className="font-display text-2xl font-extrabold mt-1"><Pct v={tot.pct} /></p></div>
+        <div className="card p-4"><p className="text-[0.6875rem] text-fog">Margem dos clientes no mês</p><p className="font-display text-2xl font-extrabold mt-1"><Dinheiro v={tot.margem} semCentavos /></p></div>
+        <div className="card p-4"><p className="text-[0.6875rem] text-fog">Ativos sem contrato</p><p className="font-display text-2xl font-extrabold mt-1 flex items-center gap-2"><Ponto ok={tot.semContrato === 0} />{tot.semContrato}</p></div>
       </div>
 
       <div className="flex flex-col md:flex-row gap-2 mb-4">
@@ -67,7 +67,7 @@ export default function Clientes() {
                   <div className="w-10 h-10 rounded-full bg-panel2 grid place-items-center font-display font-bold text-mint shrink-0">{(x.company || x.name)[0]?.toUpperCase()}</div>
                   <div className="min-w-0"><p className="font-semibold truncate">{x.company || x.name}</p><p className="text-xs text-fog truncate">{[mo?.curto, x.segment].filter(Boolean).join(" · ") || "–"}</p></div>
                 </div>
-                {k?.valor_mensal ? <span className="font-display font-bold shrink-0"><Dinheiro v={k.valor_mensal} semCentavos /></span> : <span className="chip text-[10px] shrink-0">sem contrato</span>}
+                {k?.valor_mensal ? <span className="font-display font-bold shrink-0"><Dinheiro v={k.valor_mensal} semCentavos /></span> : <span className="chip text-[0.625rem] shrink-0">sem contrato</span>}
               </div>
               {x.status === "ativo" && (d ? (
                 <div className="mt-4 space-y-2 text-xs">
@@ -77,7 +77,7 @@ export default function Clientes() {
                   <div className="flex justify-between text-fog"><span className="flex items-center gap-1.5"><Ponto ok={d.atrasados ? false : d.entregues.length ? true : null} />{d.entregues.length} entregue(s){d.atrasados ? ` · ${d.atrasados} atrasado(s)` : ""}</span><span>margem <Dinheiro v={d.dinheiro.margem} semCentavos className="text-paper" /></span></div>
                 </div>
               ) : <p className="text-xs text-fog mt-4">Calculando o mês…</p>)}
-              {o.length > 0 && od < o.length && <p className="text-[11px] text-fog mt-2">Onboarding {od}/{o.length}</p>}
+              {o.length > 0 && od < o.length && <p className="text-[0.6875rem] text-fog mt-2">Onboarding {od}/{o.length}</p>}
             </Link>
           );
         })}

@@ -70,7 +70,7 @@ function Overview({ ctx }: { ctx: any }) {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
         {kpis.map(([k, v, h], i) => (
           <div key={k} className="card p-5 rise" style={{ animationDelay: `${i * 0.04}s` }}>
-            <p className="font-mono text-[10px] uppercase tracking-widest text-fog">{k}</p>
+            <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog">{k}</p>
             <p className="font-display text-2xl md:text-3xl font-extrabold mt-2 tabular-nums">{v}</p>
             <p className="text-xs text-fog mt-1 truncate">{h}</p>
           </div>
@@ -82,7 +82,7 @@ function Overview({ ctx }: { ctx: any }) {
       <div className="grid lg:grid-cols-[1.3fr_1fr] gap-4">
         <section className="card p-5">
           <div className="flex items-center justify-between mb-3">
-            <p className="font-mono text-[10px] uppercase tracking-widest text-fog">Próximas ações</p>
+            <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog">Próximas ações</p>
             <Link href="/ecommerce/acoes" className="text-xs text-fog hover:text-paper">Calendário →</Link>
           </div>
           {actions.length === 0 && <p className="text-sm text-fog py-6 text-center">Nenhuma ação planejada. O método pede duas datas por mês, cada uma com objetivo.</p>}
@@ -92,12 +92,12 @@ function Overview({ ctx }: { ctx: any }) {
               const done = all.filter((x: any) => x.done).length;
               return (
                 <Link key={a.id} href={`/ecommerce/acoes/campanha?id=${a.id}`} className="flex items-center gap-3 py-3 hover:bg-panel2/40 -mx-2 px-2 rounded-lg">
-                  <span className="font-mono text-[11px] text-fog w-12 shrink-0">{fmtDay(a.date)}</span>
+                  <span className="font-mono text-[0.6875rem] text-fog w-12 shrink-0">{fmtDay(a.date)}</span>
                   <div className="flex-1 min-w-0">
                     <p className="font-semibold text-sm truncate">{a.title}</p>
                     <p className="text-xs text-fog truncate">{[KINDS[a.kind], a.goal ? `meta ${brl(a.goal)}` : null, a.campaign?.pauta?.length ? `${a.campaign.pauta.length} conteúdos` : null].filter(Boolean).join(" · ")}</p>
                   </div>
-                  <span className="text-[11px] text-fog shrink-0 tabular-nums">{(() => { const n = daysBetween(today, a.date); return n > 0 ? `em ${n}d` : n === 0 ? "hoje" : ""; })()}</span>
+                  <span className="text-[0.6875rem] text-fog shrink-0 tabular-nums">{(() => { const n = daysBetween(today, a.date); return n > 0 ? `em ${n}d` : n === 0 ? "hoje" : ""; })()}</span>
                   <span className="chip shrink-0 tabular-nums">{done}/{all.length}</span>
                 </Link>
               );
@@ -117,7 +117,7 @@ function Overview({ ctx }: { ctx: any }) {
         <MonthMeetingCard ctx={ctx} month={month.slice(0, 7)} />
         <StoreProfileCard ctx={ctx} />
         <section className="card p-5">
-          <p className="font-mono text-[10px] uppercase tracking-widest text-fog mb-3">Quem vê esta loja</p>
+          <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog mb-3">Quem vê esta loja</p>
           <div className="space-y-2">
             {members.map((u) => (
               <div key={u.user_id} className="flex items-center gap-3 text-sm">
@@ -132,7 +132,7 @@ function Overview({ ctx }: { ctx: any }) {
               <label className="label">Adicionar pela conta do HUB (e-mail)</label>
               <div className="flex gap-2"><input type="email" className="input" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="usuario@loja.com" /><button className="btn btn-ghost">Adicionar</button></div>
               {msg && <p className="text-xs text-fog mt-2">{msg}</p>}
-              <p className="text-[11px] text-fog mt-2">A pessoa precisa ter conta no HUB e a seção E-commerce liberada em Admin.</p>
+              <p className="text-[0.6875rem] text-fog mt-2">A pessoa precisa ter conta no HUB e a seção E-commerce liberada em Admin.</p>
             </form>
           )}
         </section>
@@ -168,7 +168,7 @@ function StoreProfileCard({ ctx }: { ctx: any }) {
     <section className="card p-5">
       <button onClick={() => setOpen(!open)} className="w-full flex items-center justify-between gap-3 text-left">
         <div>
-          <p className="font-mono text-[10px] uppercase tracking-widest text-mint">Perfil da loja</p>
+          <p className="font-mono text-[0.625rem] uppercase tracking-widest text-mint">Perfil da loja</p>
           <p className="text-xs text-fog mt-1">{filled}/{total} preenchidos · as campanhas usam este perfil</p>
         </div>
         <div className="w-16 h-1.5 rounded-full bg-line overflow-hidden shrink-0"><div className="h-full bg-mint" style={{ width: `${(filled / total) * 100}%` }} /></div>
@@ -191,7 +191,7 @@ function StoreProfileCard({ ctx }: { ctx: any }) {
             <div><label className="label">Ticket médio (R$)</label><input inputMode="decimal" className="input" defaultValue={p.ticket ?? ""} disabled={!ctx.isOwner} onBlur={(e) => save("ticket", num(e.target.value))} /></div>
             <div><label className="label">Conversão do atendimento (%)</label><input inputMode="decimal" className="input" defaultValue={p.conversao ?? ""} placeholder="Ex.: 30" disabled={!ctx.isOwner} onBlur={(e) => save("conversao", num(e.target.value))} /></div>
           </div>
-          <p className="text-[11px] text-fog">Ticket médio e conversão saem do sistema da loja; com eles o HUB calcula quantas vendas e atendimentos cada ação precisa.{!ctx.isOwner ? " Só o dono edita." : ""}</p>
+          <p className="text-[0.6875rem] text-fog">Ticket médio e conversão saem do sistema da loja; com eles o HUB calcula quantas vendas e atendimentos cada ação precisa.{!ctx.isOwner ? " Só o dono edita." : ""}</p>
           {msg && <p className="text-xs text-danger">{msg}</p>}
         </div>
       )}
@@ -226,14 +226,14 @@ function MonthMeetingCard({ ctx, month }: { ctx: any; month: string }) {
     <section className="card p-5">
       <button onClick={() => setOpen(!open)} className="w-full flex items-center justify-between gap-3 text-left">
         <div>
-          <p className="font-mono text-[10px] uppercase tracking-widest text-mint">Reunião de {label.toLowerCase()}</p>
+          <p className="font-mono text-[0.625rem] uppercase tracking-widest text-mint">Reunião de {label.toLowerCase()}</p>
           <p className="text-xs text-fog mt-1">{r.feita ? `feita em ${fmtDay(r.feita)}` : "ainda não feita"} · {filled}/{MEETING.length} respostas</p>
         </div>
         <span className={`chip shrink-0 ${r.feita ? "text-mint" : ""}`}>{r.feita ? "feita" : "a fazer"}</span>
       </button>
       {open && (
         <div className="mt-4 space-y-3">
-          <p className="text-[11px] text-fog">Uma conversa curta com a loja no começo do mês. As respostas viram as ações e a pauta do mês: peça ao Claude no chat para montar a partir daqui.</p>
+          <p className="text-[0.6875rem] text-fog">Uma conversa curta com a loja no começo do mês. As respostas viram as ações e a pauta do mês: peça ao Claude no chat para montar a partir daqui.</p>
           {MEETING.map(([k, l, ph]) => (
             <div key={k}><label className="label">{l}</label><textarea rows={2} className="input !min-h-0 text-sm" defaultValue={r[k] || ""} placeholder={ph} disabled={!ctx.isOwner} onBlur={(e) => { const v = e.target.value.trim() || null; if ((r[k] ?? null) !== v) save({ [k]: v }); }} /></div>
           ))}

@@ -45,9 +45,9 @@ export default function StatusSettings({ open, onClose, statuses, items, onChang
       <ul className="space-y-1.5">
         {st.map((x, i) => (
           <li key={x.id} className="flex flex-wrap items-center gap-2 bg-panel2 rounded-lg p-2">
-            <div className="flex flex-col"><button onClick={() => move(i, -1)} className="text-fog hover:text-paper text-[10px] leading-none">▲</button><button onClick={() => move(i, 1)} className="text-fog hover:text-paper text-[10px] leading-none">▼</button></div>
+            <div className="flex flex-col"><button onClick={() => move(i, -1)} className="text-fog hover:text-paper text-[0.625rem] leading-none">▲</button><button onClick={() => move(i, 1)} className="text-fog hover:text-paper text-[0.625rem] leading-none">▼</button></div>
             <input type="color" value={x.color} onChange={(e) => upd(x.id, { color: e.target.value })} className="w-7 h-7 rounded bg-transparent border-0 cursor-pointer" />
-            <input className="input !py-1.5 flex-1 min-w-[140px]" defaultValue={x.name} onBlur={(e) => e.target.value.trim() && e.target.value !== x.name && upd(x.id, { name: e.target.value.trim() })} />
+            <input className="input !py-1.5 flex-1 min-w-[8.75rem]" defaultValue={x.name} onBlur={(e) => e.target.value.trim() && e.target.value !== x.name && upd(x.id, { name: e.target.value.trim() })} />
             <select className="input !py-1.5 !w-44" value={x.stage || ""} onChange={(e) => upd(x.id, { stage: e.target.value || null })}>
               <option value="">Sem regra</option>{STAGES.map((t) => <option key={t.k} value={t.k}>Regra: {t.l}</option>)}
             </select>
@@ -58,7 +58,7 @@ export default function StatusSettings({ open, onClose, statuses, items, onChang
       </ul>
       <div className="flex flex-wrap gap-2 mt-3 items-center">
         <input type="color" value={nw.color} onChange={(e) => setNw({ ...nw, color: e.target.value })} className="w-9 h-9 rounded bg-transparent border-0" />
-        <input className="input flex-1 min-w-[160px]" placeholder="Novo status (ex.: Legendagem)" value={nw.name} onChange={(e) => setNw({ ...nw, name: e.target.value })} onKeyDown={(e) => e.key === "Enter" && add()} />
+        <input className="input flex-1 min-w-[10rem]" placeholder="Novo status (ex.: Legendagem)" value={nw.name} onChange={(e) => setNw({ ...nw, name: e.target.value })} onKeyDown={(e) => e.key === "Enter" && add()} />
         <button onClick={add} className="btn btn-ghost"><I.plus className="w-4 h-4" /></button>
       </div>
       <p className="text-xs text-fog mt-3">Status opcionais podem ser pulados ao arrastar o conteúdo para frente. Publicar pelo HUB move o conteúdo sozinho para o status com a regra Publicado.</p>

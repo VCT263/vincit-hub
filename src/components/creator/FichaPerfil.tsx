@@ -32,7 +32,7 @@ export function AbasPerfil({ aba, setAba }: { aba: Aba; setAba: (a: Aba) => void
     <div className="flex gap-1.5 overflow-x-auto scroll-thin -mx-1 px-1 pb-1 mb-5">
       {ABAS.map(([k, l], i) => (
         <button key={k} onClick={() => setAba(k)} className={`chip whitespace-nowrap ${aba === k ? "chip-mint" : "hover:text-paper"}`}>
-          <span className="font-mono text-[10px] opacity-70 mr-1">{i + 1}</span>{l}
+          <span className="font-mono text-[0.625rem] opacity-70 mr-1">{i + 1}</span>{l}
         </button>
       ))}
     </div>
@@ -43,7 +43,7 @@ function Linha({ href, titulo, sub, fim, children }: { href: string; titulo: str
   return (
     <Link href={href} className="card px-4 py-3.5 flex items-center gap-3 hover:border-mint-dim transition-colors min-w-0">
       <div className="min-w-0 flex-1">
-        <p className="font-semibold text-[15px] truncate">{titulo}</p>
+        <p className="font-semibold text-[0.9375rem] truncate">{titulo}</p>
         {sub && <div className="text-xs text-fog mt-0.5 truncate">{sub}</div>}
         {children}
       </div>
@@ -56,7 +56,7 @@ function Linha({ href, titulo, sub, fim, children }: { href: string; titulo: str
 function Bloco({ titulo, children }: { titulo: string; children: React.ReactNode }) {
   return (
     <section className="mb-5">
-      <p className="font-mono text-[11px] text-mint tracking-widest uppercase mb-2">{titulo}</p>
+      <p className="font-mono text-[0.6875rem] text-mint tracking-widest uppercase mb-2">{titulo}</p>
       <div className="grid md:grid-cols-2 gap-2">{children}</div>
     </section>
   );

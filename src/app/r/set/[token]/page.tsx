@@ -34,12 +34,12 @@ export default function SetPage() {
   return (
     <main className="relative z-10 min-h-screen">
       <div className="max-w-2xl mx-auto px-4 py-6 md:py-10">
-        <header className="flex items-center justify-between mb-8"><Logo className="h-5" /><span className="font-mono text-[10px] text-fog">ORDEM DO DIA</span></header>
-        <p className="font-mono text-[11px] text-mint uppercase tracking-widest">{date}</p>
+        <header className="flex items-center justify-between mb-8"><Logo className="h-5" /><span className="font-mono text-[0.625rem] text-fog">ORDEM DO DIA</span></header>
+        <p className="font-mono text-[0.6875rem] text-mint uppercase tracking-widest">{date}</p>
         <h1 className="font-display text-3xl font-extrabold tracking-tight mt-1">{p.title}</h1>
         <div className="grid grid-cols-2 gap-2 mt-4">
-          <div className="card p-3"><p className="text-[11px] text-fog">Chegada</p><p className="font-display font-bold text-xl">{hhmm(p.call_time) || "–"}</p></div>
-          <div className="card p-3"><p className="text-[11px] text-fog">Fim previsto</p><p className="font-display font-bold text-xl">{hhmm(p.wrap_time) || "–"}</p></div>
+          <div className="card p-3"><p className="text-[0.6875rem] text-fog">Chegada</p><p className="font-display font-bold text-xl">{hhmm(p.call_time) || "–"}</p></div>
+          <div className="card p-3"><p className="text-[0.6875rem] text-fog">Fim previsto</p><p className="font-display font-bold text-xl">{hhmm(p.wrap_time) || "–"}</p></div>
         </div>
         {(p.location || p.address) && (
           <div className="card p-3 mt-2 flex items-center gap-3">
@@ -68,9 +68,9 @@ export default function SetPage() {
                   {c.shots.map((s: any, si: number) => (
                     <button key={s.id} onClick={() => check(ci, si)} className="w-full flex items-start gap-3 py-3 text-left">
                       <span className={`mt-0.5 w-6 h-6 rounded-md border-2 shrink-0 grid place-items-center text-sm ${s.done ? "bg-mint border-mint text-[var(--color-on-mint,#000)]" : "border-[#4a4d52]"}`}>{s.done && "✓"}</span>
-                      <span className="font-mono text-[11px] text-fog mt-1 w-5 shrink-0">{String(si + 1).padStart(2, "0")}</span>
+                      <span className="font-mono text-[0.6875rem] text-fog mt-1 w-5 shrink-0">{String(si + 1).padStart(2, "0")}</span>
                       <span className="flex-1 min-w-0">
-                        <span className={`block text-[15px] font-semibold leading-snug ${s.done ? "text-fog line-through" : ""}`}>{s.description}</span>
+                        <span className={`block text-[0.9375rem] font-semibold leading-snug ${s.done ? "text-fog line-through" : ""}`}>{s.description}</span>
                         <span className="block text-xs text-fog mt-0.5">{[s.framing, s.audio].filter(Boolean).join(" · ")}</span>
                         {s.notes && <span className="block text-xs text-mint mt-0.5">{s.notes}</span>}
                       </span>
@@ -91,7 +91,7 @@ export default function SetPage() {
                 <span className={c.done ? "text-fog line-through" : ""}>{c.t}</span>
               </p>
             ))}
-            <p className="text-[11px] text-fog mt-3">Quem marca o checklist é a produção, no HUB.</p>
+            <p className="text-[0.6875rem] text-fog mt-3">Quem marca o checklist é a produção, no HUB.</p>
           </div>
         )}
 
@@ -111,7 +111,7 @@ export default function SetPage() {
             )}
           </div>
         )}
-        <p className="text-center text-[11px] text-fog mt-10">Feito no VINCIT HUB</p>
+        <p className="text-center text-[0.6875rem] text-fog mt-10">Feito no VINCIT HUB</p>
       </div>
     </main>
   );

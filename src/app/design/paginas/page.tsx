@@ -121,7 +121,7 @@ export default function Paginas() {
         </section>
       )}
 
-      <p className="font-mono text-[11px] text-fog tracking-widest uppercase mb-3">Suas páginas{rows ? ` · ${rows.length}` : ""}</p>
+      <p className="font-mono text-[0.6875rem] text-fog tracking-widest uppercase mb-3">Suas páginas{rows ? ` · ${rows.length}` : ""}</p>
       {rows === null ? <div className="card h-40 animate-pulse" /> : !rows.length ? (
         <div className="card p-8 text-center">
           <p className="font-semibold">Nenhuma página ainda</p>
@@ -139,7 +139,7 @@ export default function Paginas() {
                 <Link href={alheia && r.share_token ? `/w/${r.share_token}` : `/design/paginas/${r.id}`} className="block p-4">
                   <div className="flex items-center gap-2 mb-2">
                     <span className={`chip ${st.tone === "mint" ? "chip-mint" : ""}`} style={st.tone === "warn" ? { color: "#f2c46d", borderColor: "#f2c46d55" } : undefined}>{st.l}</span>
-                    <span className="text-[11px] text-fog">{TIPOS.find((t) => t.k === r.tipo)?.l}</span>
+                    <span className="text-[0.6875rem] text-fog">{TIPOS.find((t) => t.k === r.tipo)?.l}</span>
                     {alheia && <span className="chip chip-mint ml-auto">Feito pela agência</span>}
                   </div>
                   <p className="font-display font-bold text-lg leading-tight pr-8">{r.title}</p>

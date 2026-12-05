@@ -45,16 +45,16 @@ export default function Equipamentos() {
       <div className="flex flex-wrap gap-1 mb-4">{["", ...CATS.filter((c) => e.rows.some((x) => x.category === c))].map((c) => <button key={c || "all"} onClick={() => setCat(c)} className={`btn btn-sm ${cat === c ? "btn-mint" : "btn-ghost"}`}>{c || "Todos"}</button>)}</div>
       <div className="grid lg:grid-cols-3 gap-5">
         <section className="lg:col-span-2 card overflow-x-auto scroll-thin">
-          <table className="w-full text-sm min-w-[560px]">
+          <table className="w-full text-sm min-w-[35rem]">
             <thead><tr className="text-left text-fog text-xs border-b border-line">{["Equipamento", "Categoria", "Situação", "Próxima reserva", "Valor"].map((h) => <th key={h} className="p-3 font-normal">{h}</th>)}</tr></thead>
             <tbody>{list.map((x) => {
               const use = inUse(x.id), nx = next(x.id);
               const st = use ? ["Em uso", "chip chip-mint"] : x.status === "disponivel" ? ["Disponível", "chip"] : [STATUS.find((s) => s.v === x.status)?.l, "chip text-danger border-danger/40"];
               return (
                 <tr key={x.id} onClick={() => setForm(x)} className="border-b border-line/60 hover:bg-panel2/50 cursor-pointer">
-                  <td className="p-3"><p>{x.name}</p><p className="text-[11px] text-fog">{[x.brand, x.serial].filter(Boolean).join(" · ")}</p></td>
+                  <td className="p-3"><p>{x.name}</p><p className="text-[0.6875rem] text-fog">{[x.brand, x.serial].filter(Boolean).join(" · ")}</p></td>
                   <td className="p-3 text-fog">{x.category || "–"}</td>
-                  <td className="p-3"><span className={st[1]}>{st[0]}</span>{use?.ag_projects && <p className="text-[11px] text-fog mt-1">{use.ag_projects.title}</p>}</td>
+                  <td className="p-3"><span className={st[1]}>{st[0]}</span>{use?.ag_projects && <p className="text-[0.6875rem] text-fog mt-1">{use.ag_projects.title}</p>}</td>
                   <td className="p-3 text-fog text-xs">{nx ? `${dtShort(nx.start_date)} · ${nx.ag_projects?.title || ""}` : "–"}</td>
                   <td className="p-3 font-mono text-xs">{brl(x.value)}</td>
                 </tr>);
@@ -67,7 +67,7 @@ export default function Equipamentos() {
           <p className="text-xs text-fog mb-4">Reserve equipamentos dentro de cada projeto; conflitos de data são bloqueados.</p>
           <ul className="space-y-2">{upcoming.map((x) => (
             <li key={x.id} className="bg-panel2 rounded-lg px-3 py-2 text-sm"><p className="truncate">{e.rows.find((q) => q.id === x.equipment_id)?.name}</p>
-              <p className="text-[11px] text-fog">{dtShort(x.start_date)}{x.end_date !== x.start_date ? ` – ${dtShort(x.end_date)}` : ""} · {x.ag_projects ? <Link href={`/projetos/${x.ag_projects.id}`} className="hover:text-mint">{x.ag_projects.title}</Link> : "–"}</p></li>
+              <p className="text-[0.6875rem] text-fog">{dtShort(x.start_date)}{x.end_date !== x.start_date ? ` – ${dtShort(x.end_date)}` : ""} · {x.ag_projects ? <Link href={`/projetos/${x.ag_projects.id}`} className="hover:text-mint">{x.ag_projects.title}</Link> : "–"}</p></li>
           ))}{!upcoming.length && <p className="text-fog text-sm">Nenhuma reserva futura.</p>}</ul>
         </section>
       </div>

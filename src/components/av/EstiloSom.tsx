@@ -30,7 +30,7 @@ export function EstiloSomSelect({ value, onChange, vazio = "Sem som", compacto =
           </button>
         )}
       </div>
-      {atual && <p className="text-[11px] text-fog mt-1">{ESTILOS_SOM[atual].quando}</p>}
+      {atual && <p className="text-[0.6875rem] text-fog mt-1">{ESTILOS_SOM[atual].quando}</p>}
     </div>
   );
 }

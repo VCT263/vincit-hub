@@ -301,7 +301,7 @@ export default function BrainstormEditor({ id }: { id: string }) {
       <div className="h-14 shrink-0 flex items-center gap-2 px-3 md:px-4 border-b border-line bg-panel">
         <button onClick={back} className="btn btn-ghost btn-sm !px-2" aria-label="Voltar para os quadros"><I.back className="w-4 h-4" /></button>
         <input value={title} onChange={(e) => setTitle(e.target.value)} onBlur={(e) => rename(e.target.value)} onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()} className="bg-transparent font-display font-bold text-base md:text-lg outline-none min-w-0 w-28 sm:w-40 md:w-72 rounded-md px-1 focus:bg-panel2" aria-label="Nome do quadro" />
-        <span className={`hidden sm:inline font-mono text-[10px] uppercase tracking-widest ${status === "erro" ? "text-danger" : status === "salvo" ? "text-mint" : "text-fog"}`}>{label}</span>
+        <span className={`hidden sm:inline font-mono text-[0.625rem] uppercase tracking-widest ${status === "erro" ? "text-danger" : status === "salvo" ? "text-mint" : "text-fog"}`}>{label}</span>
         {status === "erro" && <button onClick={save} className="text-xs underline text-danger">tentar de novo</button>}
 
         <div className="ml-auto flex items-center gap-1.5 overflow-x-auto scroll-thin">
@@ -331,9 +331,9 @@ export default function BrainstormEditor({ id }: { id: string }) {
           <p className="text-xs text-fog px-2 pt-1 pb-1">Inserir no centro da tela</p>
           {CATEGORIES.map((cat) => (
             <div key={cat}>
-              <p className="font-mono text-[10px] text-mint tracking-widest uppercase px-3 pt-3 pb-1">{cat}</p>
+              <p className="font-mono text-[0.625rem] text-mint tracking-widest uppercase px-3 pt-3 pb-1">{cat}</p>
               {TEMPLATES.filter((t) => t.cat === cat).map((t) => (
-                <button key={t.key} onClick={() => addTemplate(t.key)} className="w-full text-left rounded-[10px] px-3 py-2 hover:bg-panel2">
+                <button key={t.key} onClick={() => addTemplate(t.key)} className="w-full text-left rounded-[0.625rem] px-3 py-2 hover:bg-panel2">
                   <p className="text-sm font-semibold">{t.name}</p>
                   <p className="text-xs text-fog">{t.desc}</p>
                 </button>
@@ -354,7 +354,7 @@ export default function BrainstormEditor({ id }: { id: string }) {
             ["Zoom", "Ctrl/⌘ + rolagem"],
             ["Ferramentas", "R retângulo · O elipse · A seta · T texto · P lápis · 9 imagem"],
             ["Desfazer", "Ctrl/⌘ + Z"],
-          ].map(([a, b]) => <div key={a} className="flex justify-between gap-3"><span className="text-fog">{a}</span><span className="text-right font-mono text-[11px]">{b}</span></div>)}
+          ].map(([a, b]) => <div key={a} className="flex justify-between gap-3"><span className="text-fog">{a}</span><span className="text-right font-mono text-[0.6875rem]">{b}</span></div>)}
           <p className="text-xs text-fog pt-1">Arraste imagens do computador direto para o quadro.</p>
         </div>
       )}
@@ -398,7 +398,7 @@ export default function BrainstormEditor({ id }: { id: string }) {
         ) : (
           <div className="absolute inset-0 grid place-items-center text-fog text-sm">Abrindo o quadro…</div>
         )}
-        {toast && <div className="absolute left-1/2 -translate-x-1/2 bottom-20 z-50 bg-panel border border-line rounded-[10px] px-4 py-2 text-sm shadow-xl rise">{toast}</div>}
+        {toast && <div className="absolute left-1/2 -translate-x-1/2 bottom-20 z-50 bg-panel border border-line rounded-[0.625rem] px-4 py-2 text-sm shadow-xl rise">{toast}</div>}
       </div>
     </div>
   );

@@ -104,7 +104,7 @@ export default function LixeiraPage() {
               <div key={x.key} className="px-4 py-3 flex items-center gap-3">
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-semibold truncate">{x.titulo}</p>
-                  <p className="text-[11px] text-fog">{x.sub ? `${x.sub} · ` : ""}{prazoTexto(x.at)}</p>
+                  <p className="text-[0.6875rem] text-fog">{x.sub ? `${x.sub} · ` : ""}{prazoTexto(x.at)}</p>
                 </div>
                 {x.apagar && <button onClick={() => apagarJa(x)} disabled={!!busy} className="text-xs text-danger shrink-0">{busy === x.key ? "Apagando…" : "Apagar de vez"}</button>}
                 <button onClick={() => recuperar(x)} disabled={!!busy} className="btn btn-ghost !py-1.5 text-sm shrink-0"><I.refresh className="w-4 h-4" />{busy === x.key ? "Recuperando…" : "Recuperar"}</button>

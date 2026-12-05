@@ -113,14 +113,14 @@ export default function QuickRules() {
           {list.map((a) => (
             <div key={a.id} className="card p-4 md:p-5 flex flex-col md:flex-row md:items-center gap-4">
               <button onClick={() => toggle(a)} className={`w-11 h-6 rounded-full relative transition-colors shrink-0 ${a.active ? "bg-mint" : "bg-line"}`} aria-label="Ativar">
-                <span className={`absolute top-0.5 w-5 h-5 rounded-full bg-ink transition-all ${a.active ? "left-[22px]" : "left-0.5"}`} />
+                <span className={`absolute top-0.5 w-5 h-5 rounded-full bg-ink transition-all ${a.active ? "left-[1.375rem]" : "left-0.5"}`} />
               </button>
               <div className="flex-1 min-w-0">
                 <p className="font-semibold">{a.name}</p>
                 <p className="text-xs text-fog mt-1">@{a.ig_accounts?.username} · {a.trigger_type === "comment" ? (a.media_id ? "comentário em 1 post" : "comentário em qualquer post") : "mensagem no direct"}</p>
                 <div className="flex flex-wrap gap-1 mt-2">{a.keywords?.length ? a.keywords.map((k: string) => <span key={k} className="chip chip-mint">{k}</span>) : <span className="chip">qualquer texto</span>}</div>
               </div>
-              <div className="text-right shrink-0"><p className="font-mono text-lg">{a.runs_count}</p><p className="text-[11px] text-fog">disparos</p></div>
+              <div className="text-right shrink-0"><p className="font-mono text-lg">{a.runs_count}</p><p className="text-[0.6875rem] text-fog">disparos</p></div>
               <div className="flex gap-2 shrink-0">
                 <button className="btn btn-ghost btn-sm" onClick={() => setForm({ ...a, keywords: (a.keywords || []).join(", "), media_id: a.media_id || "", public_reply: a.public_reply || "", dm_message: a.dm_message || "", dm_link: a.dm_link || "", offer: "" })}>Editar</button>
                 <button className="btn btn-ghost btn-sm" onClick={() => del(a)}><I.trash className="w-3.5 h-3.5" /></button>
@@ -139,7 +139,7 @@ export default function QuickRules() {
                 <span className={`w-2 h-2 rounded-full shrink-0 ${l.status === "ok" ? "bg-mint" : "bg-danger"}`} />
                 <span className="text-fog text-xs w-32 shrink-0">{new Date(l.created_at).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}</span>
                 <span className="truncate flex-1">{l.from_username ? `@${l.from_username}: ` : ""}{l.text}</span>
-                <span className="text-xs text-fog hidden md:block truncate max-w-[220px]">{l.automations?.name} · {l.detail}</span>
+                <span className="text-xs text-fog hidden md:block truncate max-w-[13.75rem]">{l.automations?.name} · {l.detail}</span>
               </li>
             ))}
           </ul>

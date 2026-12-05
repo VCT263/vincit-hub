@@ -77,7 +77,7 @@ export default function Pecas() {
         <span className="text-xs text-fog">Cores, letras, logo e fotos da marca entram no modelo.</span>
       </div>
 
-      <p className="font-mono text-[11px] text-fog tracking-widest uppercase mb-1">Moda e varejo</p>
+      <p className="font-mono text-[0.6875rem] text-fog tracking-widest uppercase mb-1">Moda e varejo</p>
       <p className="text-xs text-fog mb-3">Coleção, peças novas e vendas. Troque as fotos, edite a cor e o enquadramento e escreva o texto. Preço e condição sempre os da loja.</p>
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 mb-3">
         {MODA_CARROSSEIS.map((t, i) => (
@@ -92,14 +92,14 @@ export default function Pecas() {
         {MODA_ESTATICOS.map((t) => (
           <button key={t.k} onClick={() => start("peca", t.k)} disabled={!!busy} className="card p-4 text-left hover:border-mint transition-colors flex gap-3 items-start">
             <div className={`${t.size === "9x16" ? "w-8" : "w-10"} h-12 shrink-0 flex`}><Mini l={t.slide.layout} /></div>
-            <div><p className="font-mono text-[10px] text-mint">{t.size.replace("x", ":")} · post</p>
+            <div><p className="font-mono text-[0.625rem] text-mint">{t.size.replace("x", ":")} · post</p>
             <p className="font-semibold text-sm mt-0.5">{busy === t.k ? "Criando…" : t.l}</p>
             <p className="text-xs text-fog mt-1">{t.d}</p></div>
           </button>
         ))}
       </div>
 
-      <p className="font-mono text-[11px] text-fog tracking-widest uppercase mb-3">Modelos de carrossel</p>
+      <p className="font-mono text-[0.6875rem] text-fog tracking-widest uppercase mb-3">Modelos de carrossel</p>
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
         {CAROUSEL_TEMPLATES.map((t, i) => (
           <button key={t.k} onClick={() => start("carrossel", t.k)} disabled={!!busy} className="card p-4 text-left hover:border-mint transition-colors rise" style={{ animationDelay: `${i * .03}s` }}>
@@ -110,18 +110,18 @@ export default function Pecas() {
         ))}
       </div>
 
-      <p className="font-mono text-[11px] text-fog tracking-widest uppercase mb-3">Peças estáticas</p>
+      <p className="font-mono text-[0.6875rem] text-fog tracking-widest uppercase mb-3">Peças estáticas</p>
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-8">
         {STATIC_TEMPLATES.map((t) => (
           <button key={t.k} onClick={() => start("peca", t.k)} disabled={!!busy} className="card p-4 text-left hover:border-mint transition-colors">
-            <p className="font-mono text-[10px] text-mint">{t.size.replace("x", ":")}</p>
+            <p className="font-mono text-[0.625rem] text-mint">{t.size.replace("x", ":")}</p>
             <p className="font-semibold text-sm mt-1">{busy === t.k ? "Criando…" : t.l}</p>
             <p className="text-xs text-fog mt-1">{t.d}</p>
           </button>
         ))}
       </div>
 
-      <p className="font-mono text-[11px] text-fog tracking-widest uppercase mb-3">Suas peças{rows ? ` · ${rows.length}` : ""}</p>
+      <p className="font-mono text-[0.6875rem] text-fog tracking-widest uppercase mb-3">Suas peças{rows ? ` · ${rows.length}` : ""}</p>
       {rows === null ? <div className="card h-40 animate-pulse" /> : !rows.length ? (
         <p className="text-sm text-fog py-8 text-center card">Nenhuma peça ainda. Comece por um modelo acima.</p>
       ) : (
@@ -130,7 +130,7 @@ export default function Pecas() {
             <div key={r.id} className="card overflow-hidden group relative">
               <Link href={`/design/pecas/${r.id}`} className="block">
                 <div className="aspect-[4/5] bg-panel2">{r.preview && <img loading="lazy" decoding="async" src={r.preview} alt="" className="w-full h-full object-cover" />}</div>
-                <div className="p-3"><p className="font-semibold text-sm truncate">{r.title}</p><p className="text-[11px] text-fog">{r.kind === "carrossel" ? `${(r.data?.slides || []).length} páginas` : "estática"} · {timeAgo(r.updated_at)}</p></div>
+                <div className="p-3"><p className="font-semibold text-sm truncate">{r.title}</p><p className="text-[0.6875rem] text-fog">{r.kind === "carrossel" ? `${(r.data?.slides || []).length} páginas` : "estática"} · {timeAgo(r.updated_at)}</p></div>
               </Link>
               <button onClick={() => remove(r)} className="absolute top-2 right-2 w-8 h-8 rounded-lg bg-ink/80 text-fog hover:text-danger grid place-items-center sm:opacity-0 group-hover:opacity-100 focus:opacity-100" aria-label="Excluir peça"><I.trash className="w-3.5 h-3.5" /></button>
             </div>

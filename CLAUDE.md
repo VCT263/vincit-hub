@@ -16,6 +16,9 @@ O HUB é a plataforma de gestão do grupo e tem DADO REAL de cliente. Supabase h
 - Conector MCP do HUB: `src/lib/mcp.ts` e `src/app/api/mcp/route.ts`. OAuth: `/api/oauth/metadata` e `/api/oauth/register`.
 - `premiere-plugin/`: plugin do HUB para o Premiere. O editor de vídeo do IPM fica em outro repositório (VCT263/edits).
 
+## Tela
+- Escala de 90% no computador (decisão do Vinícius, 05/12/2026): `html { font-size: 90% }` a partir de 768 px em `globals.css`. Toda medida nova em rem (px ÷ 16), nunca em px; só borda e fio de até 2 px ficam em px. Celular segue o `lib/compacto.ts`.
+
 ## Escrita
 - Português do Brasil, direto. Nada inventado: número, nome, case e depoimento só reais.
 - Passo técnico para o Vinícius: um por vez, dizendo onde rodar (Terminal, Claude Code ou chat), o comando pronto e o risco.

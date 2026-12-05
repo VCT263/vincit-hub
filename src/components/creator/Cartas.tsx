@@ -64,7 +64,7 @@ export default function Cartas({ embedded = false }: { embedded?: boolean }) {
       {!embedded && <PageHead kicker="CREATOR · 02 CRIAÇÃO" title="Formatos criativos" desc={`${FORMATS.length} cartas de ideação, ganchos, copy, storytelling, formatos de vídeo, cinema e estratégia para fugir do mais do mesmo. Estude o porquê, aplique ao seu tema com a IA e combine cartas.`} />}
 
       <div className="card p-4 mb-5 flex flex-wrap items-center gap-3">
-        <div className="flex-1 min-w-[200px]">
+        <div className="flex-1 min-w-[12.5rem]">
           <div className="flex justify-between text-xs mb-1.5"><span className="text-fog">Cartas que você já aplicou</span><span className="font-mono text-mint">{done.length}/{FORMATS.length}</span></div>
           <div className="h-1.5 bg-panel2 rounded-full overflow-hidden"><div className="h-full bg-mint rounded-full transition-all" style={{ width: `${(done.length / FORMATS.length) * 100}%` }} /></div>
         </div>
@@ -102,14 +102,14 @@ export default function Cartas({ embedded = false }: { embedded?: boolean }) {
           <button key={x.id} onClick={() => open(x)} className="card p-4 text-left hover:border-slate transition-colors rise relative overflow-hidden" style={{ animationDelay: `${Math.min(i, 16) * 0.02}s` }}>
             <span className="absolute inset-x-0 top-0 h-0.5" style={{ background: CATS[x.cat].c }} />
             <div className="flex items-center justify-between">
-              <span className="font-mono text-[11px] text-fog">CARTA {String(x.n).padStart(2, "0")}</span>
-              {done.includes(x.n) ? <span className="text-mint text-xs">✓ feita</span> : <span className="text-[10px] text-fog">{x.deck === "hannah" ? "Hannah" : "VINCIT"}</span>}
+              <span className="font-mono text-[0.6875rem] text-fog">CARTA {String(x.n).padStart(2, "0")}</span>
+              {done.includes(x.n) ? <span className="text-mint text-xs">✓ feita</span> : <span className="text-[0.625rem] text-fog">{x.deck === "hannah" ? "Hannah" : "VINCIT"}</span>}
             </div>
             <p className="font-display font-bold text-lg mt-2 leading-tight">{x.name}</p>
             <p className="text-sm text-fog mt-1.5 line-clamp-3">{x.essence}</p>
             <div className="flex items-center justify-between gap-2 mt-3">
-              <p className="text-[10px] uppercase tracking-wide" style={{ color: CATS[x.cat].c }}>{CATS[x.cat].l}</p>
-              <div className="flex gap-1">{x.fmt.map((m) => <span key={m} className="text-[9px] px-1.5 py-0.5 rounded border border-line text-fog">{MIDIA_LABEL[m]}</span>)}</div>
+              <p className="text-[0.625rem] uppercase tracking-wide" style={{ color: CATS[x.cat].c }}>{CATS[x.cat].l}</p>
+              <div className="flex gap-1">{x.fmt.map((m) => <span key={m} className="text-[0.5625rem] px-1.5 py-0.5 rounded border border-line text-fog">{MIDIA_LABEL[m]}</span>)}</div>
             </div>
           </button>
         ))}
@@ -131,7 +131,7 @@ export default function Cartas({ embedded = false }: { embedded?: boolean }) {
             </div>
             {EXAMPLES[sel.id] && <div className="bg-panel2 rounded-xl p-4">
               <p className="label text-mint">Exemplo de roteiro</p>
-              <ol className="space-y-2 mt-2">{EXAMPLES[sel.id].map(([st, tx], i) => <li key={i} className="grid grid-cols-[22px_1fr] gap-2 text-sm"><span className="font-mono text-[11px] text-mint pt-0.5">{String(i + 1).padStart(2, "0")}</span><span><b className="font-semibold">{st}</b><span className="text-fog"> — </span>{tx}</span></li>)}</ol>
+              <ol className="space-y-2 mt-2">{EXAMPLES[sel.id].map(([st, tx], i) => <li key={i} className="grid grid-cols-[1.375rem_1fr] gap-2 text-sm"><span className="font-mono text-[0.6875rem] text-mint pt-0.5">{String(i + 1).padStart(2, "0")}</span><span><b className="font-semibold">{st}</b><span className="text-fog"> — </span>{tx}</span></li>)}</ol>
             </div>}
             {!!sel.combo?.length && <div><p className="label">Combina com</p><div className="flex flex-wrap gap-1.5">{sel.combo.map((n) => { const c = FORMATS.find((x) => x.n === n)!; return <button key={n} onClick={() => open(c)} className="chip hover:text-mint">{n}. {c.name}</button>; })}</div></div>}
 

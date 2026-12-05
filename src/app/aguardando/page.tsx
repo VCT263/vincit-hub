@@ -23,7 +23,7 @@ export default async function Aguardando() {
     <main className="relative z-10 min-h-screen grid place-items-center px-5">
       <div className="card p-8 max-w-md w-full text-center rise">
         <Logo className="h-6 mx-auto" />
-        <p className="font-mono text-[11px] text-mint tracking-widest uppercase mt-8">{st}</p>
+        <p className="font-mono text-[0.6875rem] text-mint tracking-widest uppercase mt-8">{st}</p>
         <h1 className="font-display text-2xl font-bold mt-2">{t}</h1>
         <p className="text-fog text-sm mt-3 leading-relaxed">{d}</p>
         <p className="text-xs text-fog mt-6">{user.email}</p>

@@ -275,7 +275,7 @@ function Motion() {
     <>
       <div className="flex flex-wrap items-end justify-between gap-4 mb-5">
         <div>
-          <p className="font-mono text-[11px] tracking-[.2em] text-mint uppercase">Audiovisual · Pós-produção</p>
+          <p className="font-mono text-[0.6875rem] tracking-[.2em] text-mint uppercase">Audiovisual · Pós-produção</p>
           <h1 className="font-display text-3xl font-extrabold tracking-tight mt-1">Motion</h1>
           <p className="text-sm text-fog mt-1 max-w-2xl">Vinhetas, peças animadas, nome na tela e transições em 9:16, 16:9 ou 1:1, com as cores do kit ou da marca do Design. O motion entra no <Link href="/audiovisual/editor" className="text-mint">Editor</Link> por cima do vídeo ou como clipe, e o Editor cria motion a partir do vídeo.</p>
         </div>
@@ -324,7 +324,7 @@ function Motion() {
           {MODELOS_HTML.map((m) => (
             <button key={m.id} onClick={() => usarModelo(m.id)} className="text-left rounded-xl border border-line p-3 hover:border-mint">
               <p className="text-sm font-semibold">{m.nome}</p>
-              <p className="text-[11px] text-fog mt-1">{m.desc}</p>
+              <p className="text-[0.6875rem] text-fog mt-1">{m.desc}</p>
               <span className="chip mt-2 inline-block">{m.marca}</span>
             </button>
           ))}
@@ -337,8 +337,8 @@ function Motion() {
         <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2 mt-3">
           {ESTILOS_TEXTO.map((m) => (
             <button key={m.id} onClick={() => usarModelo(m.id)} title={m.desc} className="text-left rounded-xl border border-line p-2.5 hover:border-mint min-w-0">
-              <p className="text-[13px] font-semibold leading-tight">{m.nome}</p>
-              <p className="text-[10px] text-fog mt-1 line-clamp-2">{m.desc}</p>
+              <p className="text-[0.8125rem] font-semibold leading-tight">{m.nome}</p>
+              <p className="text-[0.625rem] text-fog mt-1 line-clamp-2">{m.desc}</p>
             </button>
           ))}
         </div>
@@ -347,7 +347,7 @@ function Motion() {
 
       {aba === "meus" && <>
       <section className="card p-5">
-        <p className="font-mono text-[10px] uppercase tracking-widest text-fog mb-3">Meus motions</p>
+        <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog mb-3">Meus motions</p>
         {rows === null && <p className="text-sm text-fog">Carregando…</p>}
         {rows?.length === 0 && <p className="text-sm text-fog py-6 text-center">Nenhum motion ainda. Comece por um modelo em &quot;Novo motion&quot; ou peça um ao Claude.</p>}
         {!!rows?.some((r) => r.spec?.avaliacao) && (
@@ -388,13 +388,13 @@ function Motion() {
                   {!esperando && h
                     ? <button onClick={() => (selecao && !alheio(r) ? marcar(r.id) : abrir(r))} className="block w-full" aria-label={`Abrir ${r.titulo}`}><CapaMotion html={h} valores={r.spec?.valores} /></button>
                     : <button disabled={esperando && !selecao} onClick={() => (selecao && !alheio(r) ? marcar(r.id) : abrir(r))} className="block w-full aspect-[9/12] rounded-lg bg-white/5 p-3 text-left">
-                    <span className="font-mono text-[10px] uppercase tracking-widest text-mint">{fase}</span>
+                    <span className="font-mono text-[0.625rem] uppercase tracking-widest text-mint">{fase}</span>
                     <p className="text-xs text-fog mt-2 line-clamp-6">{r.spec?.brief?.ideia || r.pedido || ""}</p>
                     {esperando && (falhas[r.id] || r.spec?.pendente?.erro) && <span className="block text-red-400 text-xs mt-2">{falhas[r.id] || r.spec?.pendente?.erro}</span>}
                   </button>}
                   {esperando && (falhas[r.id] || r.spec?.pendente?.erro || travado(r)) && <button onClick={() => refazer(r)} className="chip chip-mint mt-2" title="Manda o pedido de novo para o Claude">↻ Refazer</button>}
                   <p className="text-sm font-semibold truncate mt-2">{r.titulo}</p>
-                  <p className="text-[11px] text-fog">{r.formato}{inf ? ` · ${inf.duracao} s` : ""} · HyperFrames</p>
+                  <p className="text-[0.6875rem] text-fog">{r.formato}{inf ? ` · ${inf.duracao} s` : ""} · HyperFrames</p>
                   <div className="flex flex-wrap gap-1 mt-2">
                     {!esperando && <button onClick={() => abrir(r)} className="chip">Abrir</button>}
                     {alheio(r) && <span className="chip chip-mint" title="A agência fez esta peça para o seu perfil. Você pode abrir, exportar e duplicar para criar a sua versão.">Feito pela agência</span>}
@@ -418,7 +418,7 @@ function Motion() {
                   ? <div className="aspect-[9/12] grid place-items-center text-center text-xs text-fog p-3 rounded-lg bg-white/5">{r.ai_request_id ? "Esperando o Claude…" : falhas[r.id] ? <span className="text-red-400">{falhas[r.id]}</span> : "Enviando o pedido…"}<br />{r.pedido?.slice(0, 80)}{falhas[r.id] && <button onClick={() => reenviar(r)} className="chip mt-2">Tentar de novo</button>}</div>
                   : <button onClick={() => (selecao && !alheio(r) ? marcar(r.id) : abrir(r))} className="block w-full"><MotionThumb spec={spec} /></button>}
                 <p className="text-sm font-semibold truncate mt-2">{r.titulo}</p>
-                <p className="text-[11px] text-fog">{r.formato} · {motionDuration(spec).toFixed(1)} s</p>
+                <p className="text-[0.6875rem] text-fog">{r.formato} · {motionDuration(spec).toFixed(1)} s</p>
                 <div className="flex flex-wrap gap-1 mt-2">
                   {r.status === "pronto" && <button onClick={() => abrir(r)} className="chip">Abrir</button>}
                   {alheio(r) && <span className="chip chip-mint">Feito pela agência</span>}

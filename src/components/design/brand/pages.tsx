@@ -94,7 +94,7 @@ export function PaginasStatus({ id, d, set, x, slides, format, mockups }: { id: 
   useEffect(() => () => { run.current++; }, []);
 
   return (
-    <p className="text-[11px] text-fog leading-relaxed">
+    <p className="text-[0.6875rem] text-fog leading-relaxed">
       {prog !== null ? <>Preparando as páginas para o celular e o link… {Math.round(prog * 100)}%</>
         : emDia ? <>Páginas prontas para o celular e o link do cliente ({pg!.urls.length} imagens).</>
         : pg?.urls?.length ? <span className="text-danger">Manual desatualizado: os dados da marca mudaram depois que as páginas foram geradas. {lite ? "Abra esta etapa no computador para regenerar; até lá o celular e o link mostram a versão antiga." : "Regenerando em instantes."}</span>

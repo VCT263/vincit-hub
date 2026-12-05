@@ -38,13 +38,13 @@ export default function Controle() {
   return (
     <div className="max-w-md mx-auto">
       <Link href="/audiovisual/teleprompter" className="text-xs text-fog flex items-center gap-1 mb-4"><I.back className="w-3.5 h-3.5" />Teleprompter</Link>
-      <p className="font-mono text-[11px] text-mint tracking-widest uppercase">Controle remoto</p>
+      <p className="font-mono text-[0.6875rem] text-mint tracking-widest uppercase">Controle remoto</p>
       <h1 className="font-display text-3xl font-extrabold tracking-tight mt-1 truncate">{live ? st.title : "Teleprompter"}</h1>
       <p className="text-sm text-fog mt-1">
         {!ok ? "Conectando…" : live ? <><span className="inline-block w-2 h-2 rounded-full bg-mint mr-1.5" />Conectado · {fmt(st.elapsed)} · {Math.round(st.progress * 100)}%</> : "Abra um roteiro no teleprompter do outro aparelho, com a mesma conta."}
       </p>
 
-      <div className="mt-5 rounded-2xl bg-black border border-line p-5 min-h-[150px] text-lg font-semibold leading-relaxed text-center">
+      <div className="mt-5 rounded-2xl bg-black border border-line p-5 min-h-[9.375rem] text-lg font-semibold leading-relaxed text-center">
         {live ? st.line || "…" : <span className="text-fog text-sm font-normal">O texto que está na linha de leitura aparece aqui.</span>}
       </div>
 
@@ -56,7 +56,7 @@ export default function Controle() {
         <button onClick={() => send("fwd")} className="w-16 h-16 rounded-full border border-line grid place-items-center text-xl active:bg-panel2" aria-label="Avançar">↻</button>
       </div>
 
-      <p className="font-mono text-[10px] uppercase tracking-widest text-fog mt-7">{live && st.voice ? "Rolando pela voz" : `Velocidade · ${live ? st.speed.toFixed(1) : "–"}`}</p>
+      <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog mt-7">{live && st.voice ? "Rolando pela voz" : `Velocidade · ${live ? st.speed.toFixed(1) : "–"}`}</p>
       <div className="grid grid-cols-2 gap-2 mt-2">
         <button onClick={() => send("slower")} className="btn btn-ghost py-4">− mais lento</button>
         <button onClick={() => send("faster")} className="btn btn-ghost py-4">+ mais rápido</button>

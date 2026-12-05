@@ -112,7 +112,7 @@ export default function Cliente() {
         <div className="space-y-5">
           <div className="flex items-center gap-2">
             <button className="btn btn-ghost btn-sm" onClick={() => setMes(mesAnterior(mes))}><A.chevL className="w-4 h-4" /></button>
-            <p className="font-display font-bold capitalize min-w-[150px] text-center">{nomeMes(mes)}</p>
+            <p className="font-display font-bold capitalize min-w-[9.375rem] text-center">{nomeMes(mes)}</p>
             <button className="btn btn-ghost btn-sm" disabled={mes >= mesAtual()} onClick={() => setMes(proximo(mes))}><A.chevR className="w-4 h-4" /></button>
             <button className="btn btn-mint btn-sm ml-auto" onClick={() => fecharMes()}>{reps.some((r) => r.month === mes) ? "Atualizar fechamento" : "Fechar o mês"}</button>
           </div>
@@ -120,7 +120,7 @@ export default function Cliente() {
             <>
               {!k?.escopo?.length && <p className="card p-4 text-sm text-fog">Sem escopo no contrato: registre o que está incluído por mês na aba <button className="text-mint" onClick={() => setAba("contrato")}>Contrato</button> para o Gestor contar entregue × combinado.</p>}
               <RelatorioView d={d} cliente={marca} />
-              <p className="text-[11px] text-fog">Conta como entregue o card do Quadro que chegou em Publicado (ou tem link do post) no mês, as gravações da Ordem do dia e as páginas aprovadas. Margem = o que entrou do cliente (ou o valor do contrato, se nada foi lançado) menos as despesas lançadas com este cliente no Financeiro.</p>
+              <p className="text-[0.6875rem] text-fog">Conta como entregue o card do Quadro que chegou em Publicado (ou tem link do post) no mês, as gravações da Ordem do dia e as páginas aprovadas. Margem = o que entrou do cliente (ou o valor do contrato, se nada foi lançado) menos as despesas lançadas com este cliente no Financeiro.</p>
             </>
           )}
         </div>
@@ -169,7 +169,7 @@ export default function Cliente() {
               <div key={p.id} className="bg-panel2 rounded-xl p-3.5 text-sm space-y-1.5">
                 <Link href={`/creator/desempenho/${p.id}`} className="font-semibold hover:text-mint">@{p.username}</Link>
                 {([["Instagram conectado", p.instagram, `/creator/perfis`], ["Briefing", p.briefing, `/creator/desempenho/${p.id}?aba=plano`], ["Entrevista de marca", p.entrevista === "concluida" || p.entrevista === "aprovada" ? true : p.entrevista ? null : false, `/creator/entrevista?perfil=${p.id}`], ["Ficha de marca", !!p.marca, p.marca ? `/design/marcas/${p.marca}` : "/design/marcas"]] as [string, boolean | null, string][]).map(([l, ok, href]) => (
-                  <Link key={l} href={href} className="flex items-center gap-2 hover:text-mint"><Ponto ok={ok} /><span className="flex-1">{l}</span><span className="text-[11px] text-fog">{ok ? "pronto" : ok === null ? "em andamento" : "falta"}</span></Link>
+                  <Link key={l} href={href} className="flex items-center gap-2 hover:text-mint"><Ponto ok={ok} /><span className="flex-1">{l}</span><span className="text-[0.6875rem] text-fog">{ok ? "pronto" : ok === null ? "em andamento" : "falta"}</span></Link>
                 ))}
               </div>
             ))}
@@ -183,8 +183,8 @@ export default function Cliente() {
             <p className="text-xs text-fog -mt-2">Cada pessoa precisa do próprio Claude (conector VINCIT HUB) e do próprio Google Drive. A IA que ela usar no HUB consome a assinatura dela.</p>
             {setup?.pessoas?.length ? setup.pessoas.map((p: any) => (
               <div key={p.id} className="bg-panel2 rounded-xl p-3 text-sm">
-                <div className="flex justify-between gap-2"><span className="font-semibold truncate">{p.name || p.email}</span><span className="chip text-[10px]">{p.role === "dono" ? "Dono do perfil" : papelDe(p.role === "admin" ? "agencia" : p.role)?.l || p.role}</span></div>
-                <div className="flex flex-wrap gap-x-4 gap-y-1 mt-1.5 text-[12px]">
+                <div className="flex justify-between gap-2"><span className="font-semibold truncate">{p.name || p.email}</span><span className="chip text-[0.625rem]">{p.role === "dono" ? "Dono do perfil" : papelDe(p.role === "admin" ? "agencia" : p.role)?.l || p.role}</span></div>
+                <div className="flex flex-wrap gap-x-4 gap-y-1 mt-1.5 text-[0.75rem]">
                   <span className="flex items-center gap-1.5"><Ponto ok={p.status === "ativo"} />Acesso {p.status}</span>
                   <span className="flex items-center gap-1.5"><Ponto ok={p.claude} />Claude</span>
                   <span className="flex items-center gap-1.5"><Ponto ok={p.google} />Google Drive</span>
@@ -198,7 +198,7 @@ export default function Cliente() {
               <p className="text-sm font-semibold">Convidar pessoa</p>
               <div className="flex gap-2"><input type="email" required className="input min-w-0" placeholder="e-mail" value={conv.email} onChange={(e) => setConv({ ...conv, email: e.target.value })} />
                 <select className="input !w-32 shrink-0" value={conv.papel} onChange={(e) => setConv({ ...conv, papel: e.target.value })}>{PAPEIS.map((p) => <option key={p.k} value={p.k}>{p.l}</option>)}</select></div>
-              <p className="text-[11px] text-fog">{papelDe(conv.papel)?.d} Quem você convida entra aprovado; quem se cadastra sozinho espera a sua aprovação no Admin.</p>
+              <p className="text-[0.6875rem] text-fog">{papelDe(conv.papel)?.d} Quem você convida entra aprovado; quem se cadastra sozinho espera a sua aprovação no Admin.</p>
               <button className="btn btn-mint btn-sm">Criar convite</button>
             </form>
           </section>
@@ -206,15 +206,15 @@ export default function Cliente() {
       )}
 
       {aba === "relatorios" && (
-        <div className="grid lg:grid-cols-[220px_1fr] gap-4">
+        <div className="grid lg:grid-cols-[13.75rem_1fr] gap-4">
           <aside className="space-y-1.5">
             {reps.map((r) => (
               <button key={r.id} onClick={() => setRep(r)} className={`w-full text-left rounded-lg px-3 py-2 text-sm border ${rep?.id === r.id ? "border-mint" : "border-line hover:border-slate"}`}>
-                <span className="capitalize">{nomeMes(r.month)}</span><span className="block text-[11px] text-fog">{r.status === "enviado" ? "Enviado ao cliente" : "Rascunho"}{r.analise ? " · com leitura" : ""}</span>
+                <span className="capitalize">{nomeMes(r.month)}</span><span className="block text-[0.6875rem] text-fog">{r.status === "enviado" ? "Enviado ao cliente" : "Rascunho"}{r.analise ? " · com leitura" : ""}</span>
               </button>
             ))}
             <button onClick={() => fecharMes(mesAnterior(mesAtual()))} className="btn btn-ghost btn-sm w-full">Fechar {nomeMes(mesAnterior(mesAtual())).split(" ")[0]}</button>
-            <p className="text-[11px] text-fog">Na última sexta do mês o HUB faz o fechamento (rascunho para você conferir) e no dia 1º conclui com os números do mês inteiro e te avisa.</p>
+            <p className="text-[0.6875rem] text-fog">Na última sexta do mês o HUB faz o fechamento (rascunho para você conferir) e no dia 1º conclui com os números do mês inteiro e te avisa.</p>
           </aside>
           {!rep ? <p className="text-sm text-fog">Escolha um mês ou feche o mês na aba Mês.</p> : (
             <div className="card p-5 space-y-4">
@@ -225,11 +225,11 @@ export default function Cliente() {
                   : <button className="btn btn-ghost btn-sm" onClick={() => salvarRep({ status: "rascunho" })}>Tirar do ar</button>}
               </div>
               {ai.error && <p className="text-sm text-danger">{ai.error}</p>}
-              {rep.status === "enviado" && <div className="flex items-center gap-2 bg-panel2 rounded-lg p-2.5"><code className="text-[11px] text-fog truncate flex-1">{linkRep}</code><CopyButton text={linkRep} />{c.phone && <a className="btn btn-ghost btn-sm" target="_blank" rel="noopener noreferrer" href={`https://wa.me/55${String(c.phone).replace(/\D/g, "")}?text=${encodeURIComponent(`Relatório de ${nomeMes(rep.month)}: ${linkRep}`)}`}>WhatsApp</a>}</div>}
+              {rep.status === "enviado" && <div className="flex items-center gap-2 bg-panel2 rounded-lg p-2.5"><code className="text-[0.6875rem] text-fog truncate flex-1">{linkRep}</code><CopyButton text={linkRep} />{c.phone && <a className="btn btn-ghost btn-sm" target="_blank" rel="noopener noreferrer" href={`https://wa.me/55${String(c.phone).replace(/\D/g, "")}?text=${encodeURIComponent(`Relatório de ${nomeMes(rep.month)}: ${linkRep}`)}`}>WhatsApp</a>}</div>}
               <div><label className="label">Leitura do mês (vai para o cliente)</label>
                 <textarea className="input" rows={5} defaultValue={rep.analise || ""} key={rep.id + (rep.updated_at || "")} onBlur={(e) => e.target.value !== (rep.analise || "") && salvarRep({ analise: e.target.value || null })} placeholder="O que rendeu, o que foi entregue e as prioridades do próximo mês. O Claude escreve com os números abaixo." /></div>
               <RelatorioView d={rep.data} cliente={marca} />
-              <p className="text-[11px] text-fog">O cliente vê o mesmo relatório sem a parte de dinheiro (recebido, custos e margem).</p>
+              <p className="text-[0.6875rem] text-fog">O cliente vê o mesmo relatório sem a parte de dinheiro (recebido, custos e margem).</p>
             </div>
           )}
         </div>

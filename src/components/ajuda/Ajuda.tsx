@@ -57,7 +57,7 @@ export default function Ajuda({ id, tela, dica, className = "" }: { id?: string;
     <>
       <button ref={btn} type="button" onClick={(e) => { e.preventDefault(); e.stopPropagation(); setOpen(!open); }}
         aria-label={`Ajuda: ${d.titulo}`} aria-expanded={open}
-        className={`print:hidden inline-grid place-items-center w-[18px] h-[18px] rounded-full border border-line text-[11px] font-bold leading-none text-fog hover:text-mint hover:border-mint transition-colors align-middle shrink-0 ${open ? "text-mint border-mint" : ""} ${className}`}>
+        className={`print:hidden inline-grid place-items-center w-[1.125rem] h-[1.125rem] rounded-full border border-line text-[0.6875rem] font-bold leading-none text-fog hover:text-mint hover:border-mint transition-colors align-middle shrink-0 ${open ? "text-mint border-mint" : ""} ${className}`}>
         ?
       </button>
       {open && typeof document !== "undefined" && createPortal(
@@ -65,16 +65,16 @@ export default function Ajuda({ id, tela, dica, className = "" }: { id?: string;
           <div className="sm:hidden fixed inset-0 z-[90] bg-black/50" onClick={() => setOpen(false)} />
           <div ref={box} role="dialog" aria-label={d.titulo}
             style={pos ? { top: pos.top, left: pos.left, transform: up ? "translateY(-100%)" : undefined } : undefined}
-            className="fixed z-[91] bottom-0 inset-x-0 sm:bottom-auto sm:inset-x-auto sm:w-[300px] bg-panel border border-line sm:rounded-2xl rounded-t-2xl p-4 pb-6 sm:pb-4 shadow-2xl text-left font-sans normal-case tracking-normal">
+            className="fixed z-[91] bottom-0 inset-x-0 sm:bottom-auto sm:inset-x-auto sm:w-[18.75rem] bg-panel border border-line sm:rounded-2xl rounded-t-2xl p-4 pb-6 sm:pb-4 shadow-2xl text-left font-sans normal-case tracking-normal">
             <div className="flex items-start gap-2">
-              <p className="font-display font-bold text-[15px] text-paper flex-1">{d.titulo}</p>
+              <p className="font-display font-bold text-[0.9375rem] text-paper flex-1">{d.titulo}</p>
               <button type="button" onClick={() => setOpen(false)} className="text-fog hover:text-paper text-lg leading-none -mt-0.5" aria-label="Fechar">×</button>
             </div>
             <p className="text-sm text-fog mt-1.5 font-normal">{d.texto}</p>
             {d.passos && (
-              <ol className="mt-2.5 space-y-1.5 text-[13px] text-paper/90 font-normal">
+              <ol className="mt-2.5 space-y-1.5 text-[0.8125rem] text-paper/90 font-normal">
                 {d.passos.map((p, i) => (
-                  <li key={i} className="flex gap-2"><span className="w-[18px] h-[18px] shrink-0 rounded-full bg-mint/15 text-mint text-[10px] font-bold grid place-items-center mt-px">{i + 1}</span><span>{p}</span></li>
+                  <li key={i} className="flex gap-2"><span className="w-[1.125rem] h-[1.125rem] shrink-0 rounded-full bg-mint/15 text-mint text-[0.625rem] font-bold grid place-items-center mt-px">{i + 1}</span><span>{p}</span></li>
                 ))}
               </ol>
             )}

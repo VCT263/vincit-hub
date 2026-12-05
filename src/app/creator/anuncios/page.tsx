@@ -131,7 +131,7 @@ export default function Anuncios() {
           { n: "6", t: "Reposição", d: "toda segunda", ok: false },
         ].map((x) => (
           <div key={x.n} className={`card p-3 ${x.ok ? "border-mint-dim" : ""}`}>
-            <p className="font-mono text-[10px] uppercase tracking-widest text-fog">{x.n} · {x.t}</p>
+            <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog">{x.n} · {x.t}</p>
             <p className={`text-sm mt-1 ${x.ok ? "text-mint" : "text-paper"}`}>{x.d}</p>
           </div>
         ))}
@@ -146,9 +146,9 @@ export default function Anuncios() {
       {camps.length > 0 && (
         <div className="flex gap-2 overflow-x-auto pb-2 mb-4">
           {camps.map((c) => (
-            <button key={c.id} onClick={() => setSel(c.id)} className={`shrink-0 text-left rounded-xl border px-3 py-2 min-w-[180px] ${c.id === sel ? "border-mint bg-mint/5" : "border-line hover:border-fog"}`}>
+            <button key={c.id} onClick={() => setSel(c.id)} className={`shrink-0 text-left rounded-xl border px-3 py-2 min-w-[11.25rem] ${c.id === sel ? "border-mint bg-mint/5" : "border-line hover:border-fog"}`}>
               <p className="text-sm font-semibold truncate">{c.nome}</p>
-              <p className="text-[11px] text-fog"><span style={{ color: STATUS[c.status]?.c }}>● </span>{STATUS[c.status]?.l} · {objetivoDe(c.objetivo)?.l}</p>
+              <p className="text-[0.6875rem] text-fog"><span style={{ color: STATUS[c.status]?.c }}>● </span>{STATUS[c.status]?.l} · {objetivoDe(c.objetivo)?.l}</p>
             </button>
           ))}
         </div>
@@ -170,7 +170,7 @@ export default function Anuncios() {
           <div><label className="label">Região</label><input className="input" value={form.regiao} onChange={(e) => setForm({ ...form, regiao: e.target.value })} placeholder="Ex.: Goiânia + 40 km" /></div>
           <div><label className="label">Idade</label><input className="input" value={form.idade} onChange={(e) => setForm({ ...form, idade: e.target.value })} placeholder="Ex.: 25-55" /></div>
           <div><label className="label">% para quem não conhece</label><input inputMode="numeric" className="input" value={form.descoberta_pct} onChange={(e) => setForm({ ...form, descoberta_pct: e.target.value })} /></div>
-          <div className="sm:col-span-2 lg:col-span-4"><label className="label">Notas</label><textarea className="input min-h-[60px]" value={form.notas} onChange={(e) => setForm({ ...form, notas: e.target.value })} /></div>
+          <div className="sm:col-span-2 lg:col-span-4"><label className="label">Notas</label><textarea className="input min-h-[3.75rem]" value={form.notas} onChange={(e) => setForm({ ...form, notas: e.target.value })} /></div>
           <div className="sm:col-span-2 lg:col-span-4 flex gap-2 justify-end"><button type="button" onClick={() => setForm(null)} className="btn btn-ghost">Cancelar</button><button disabled={busy} className="btn btn-mint">{busy ? "Salvando…" : "Salvar campanha"}</button></div>
         </form>
       )}
@@ -191,7 +191,7 @@ export default function Anuncios() {
             <div><p className="label">Público</p><p className="truncate">{[camp.publico?.regiao, camp.publico?.idade].filter(Boolean).join(" · ") || "amplo"} · {camp.publico?.descoberta_pct ?? 70}/{camp.publico?.aquecimento_pct ?? 30}</p></div>
             <div><p className="label">Oferta</p><p className="truncate" title={camp.oferta || ""}>{camp.oferta || "–"}</p></div>
           </div>
-          {camp.destino_url && <p className="text-[11px] text-fog mt-3 break-all">Destino: {comUtm(camp.destino_url, camp.nome)}</p>}
+          {camp.destino_url && <p className="text-[0.6875rem] text-fog mt-3 break-all">Destino: {comUtm(camp.destino_url, camp.nome)}</p>}
         </div>
       )}
 
@@ -213,14 +213,14 @@ export default function Anuncios() {
                     <div className="flex items-start gap-2">
                       <span className="font-mono text-xs text-mint shrink-0 mt-0.5">{c.ad_brief?.codigo || "–"}</span>
                       <p className="text-sm font-semibold leading-snug mr-auto">{String(c.title || "").replace(/^A\d+\s·\s/, "")}</p>
-                      {dec && <span className="text-[10px] rounded-full px-2 py-0.5 shrink-0" style={{ background: dec.c + "22", color: dec.c }}>{dec.l}</span>}
+                      {dec && <span className="text-[0.625rem] rounded-full px-2 py-0.5 shrink-0" style={{ background: dec.c + "22", color: dec.c }}>{dec.l}</span>}
                     </div>
-                    <p className="text-[11px] text-fog mt-1.5">
+                    <p className="text-[0.6875rem] text-fog mt-1.5">
                       {ANGULOS.find((x) => x.k === c.ad_brief?.angulo)?.l || "sem ângulo"} · {FORMATOS_AD.find((x) => x.k === c.ad_brief?.formato_ad)?.l || "sem formato"} · <span style={{ color: c.content_statuses?.color }}>{c.content_statuses?.name || "sem etapa"}</span>
                     </p>
-                    <div className="flex items-center gap-2 mt-2"><div className="h-1 flex-1 rounded bg-panel2 overflow-hidden"><div className="h-full bg-mint" style={{ width: `${(ck.ok / ck.total) * 100}%` }} /></div><span className="text-[10px] text-fog">{ck.ok}/{ck.total} regras</span></div>
-                    {d?.motivo && <p className="text-[11px] text-fog mt-1.5">{d.motivo}</p>}
-                    {acc && <p className="text-[10px] text-fog/70 mt-1 truncate">No Gerenciador: {nomeNoGerenciador(acc.username, camp.nome, c.ad_brief || {})}</p>}
+                    <div className="flex items-center gap-2 mt-2"><div className="h-1 flex-1 rounded bg-panel2 overflow-hidden"><div className="h-full bg-mint" style={{ width: `${(ck.ok / ck.total) * 100}%` }} /></div><span className="text-[0.625rem] text-fog">{ck.ok}/{ck.total} regras</span></div>
+                    {d?.motivo && <p className="text-[0.6875rem] text-fog mt-1.5">{d.motivo}</p>}
+                    {acc && <p className="text-[0.625rem] text-fog/70 mt-1 truncate">No Gerenciador: {nomeNoGerenciador(acc.username, camp.nome, c.ad_brief || {})}</p>}
                   </Link>
                 );
               })}
@@ -250,7 +250,7 @@ export default function Anuncios() {
                 </div>
               )}
               <div className="overflow-x-auto -mx-4 sm:mx-0">
-                <table className="w-full text-xs min-w-[640px]">
+                <table className="w-full text-xs min-w-[40rem]">
                   <thead><tr className="text-fog text-left">{["Anúncio", "Gasto", "Freq.", "Gancho", "CTR link", "Custo/res.", "ROAS", "Decisão"].map((h) => <th key={h} className="font-normal py-1.5 px-2">{h}</th>)}</tr></thead>
                   <tbody>{(leitura.anuncios || []).map((l: any, i: number) => { const dec = DECISOES[l.decisao as Decisao]; const r = roas(l); return (
                     <tr key={i} className="border-t border-line/60 align-top">
@@ -261,13 +261,13 @@ export default function Anuncios() {
                       <td className="py-1.5 px-2">{pct(ctrLink(l))}</td>
                       <td className="py-1.5 px-2">{brl(custoPorResultado(l, camp.objetivo))}</td>
                       <td className="py-1.5 px-2">{r == null ? "–" : r.toFixed(2)}</td>
-                      <td className="py-1.5 px-2">{dec ? <span title={l.motivo} className="rounded-full px-2 py-0.5" style={{ background: dec.c + "22", color: dec.c }}>{dec.l}</span> : "–"}{l.motivo && <p className="text-fog mt-1 max-w-[220px]">{l.motivo}</p>}{l.status_meta && <p className="text-fog/70 mt-0.5">Meta: {l.status_meta}</p>}</td>
+                      <td className="py-1.5 px-2">{dec ? <span title={l.motivo} className="rounded-full px-2 py-0.5" style={{ background: dec.c + "22", color: dec.c }}>{dec.l}</span> : "–"}{l.motivo && <p className="text-fog mt-1 max-w-[13.75rem]">{l.motivo}</p>}{l.status_meta && <p className="text-fog/70 mt-0.5">Meta: {l.status_meta}</p>}</td>
                     </tr>
                   ); })}</tbody>
                 </table>
               </div>
               {leitura.texto && <div className="mt-4 text-sm whitespace-pre-wrap leading-relaxed text-paper/90">{leitura.texto}</div>}
-              {leituras.filter((l) => l.campaign_id === sel).length > 1 && <p className="text-[11px] text-fog mt-3">{leituras.filter((l) => l.campaign_id === sel).length - 1} leitura(s) anterior(es) guardada(s).</p>}
+              {leituras.filter((l) => l.campaign_id === sel).length > 1 && <p className="text-[0.6875rem] text-fog mt-3">{leituras.filter((l) => l.campaign_id === sel).length - 1} leitura(s) anterior(es) guardada(s).</p>}
             </div>
           )}
         </section>
@@ -284,11 +284,11 @@ export default function Anuncios() {
                 {p.thumbnail_url ? <img src={p.thumbnail_url} alt="" className="w-14 h-20 object-cover rounded-md shrink-0 bg-panel2" /> : <div className="w-14 h-20 rounded-md bg-panel2 shrink-0" />}
                 <div className="min-w-0 flex-1">
                   <p className="text-xs line-clamp-2">{String(p.caption || "").split("\n")[0] || "(sem legenda)"}</p>
-                  <p className="text-[11px] text-mint mt-1">{pct(p.envios)} envios · {pct(p.salvos)} salvos</p>
-                  <p className="text-[10px] text-fog">{new Date(p.posted_at).toLocaleDateString("pt-BR")} · {fmt(p.reach)} de alcance{p.avg_watch_ms ? ` · ${(p.avg_watch_ms / 1000).toFixed(1)} s assistidos` : ""}</p>
+                  <p className="text-[0.6875rem] text-mint mt-1">{pct(p.envios)} envios · {pct(p.salvos)} salvos</p>
+                  <p className="text-[0.625rem] text-fog">{new Date(p.posted_at).toLocaleDateString("pt-BR")} · {fmt(p.reach)} de alcance{p.avg_watch_ms ? ` · ${(p.avg_watch_ms / 1000).toFixed(1)} s assistidos` : ""}</p>
                   <div className="flex gap-2 mt-1.5">
-                    <a href={p.permalink} target="_blank" rel="noreferrer" className="text-[11px] text-fog hover:text-mint">Ver post</a>
-                    {camp && <button disabled={busy} onClick={() => novoAnuncio(p)} className="text-[11px] text-mint hover:underline">Virar anúncio</button>}
+                    <a href={p.permalink} target="_blank" rel="noreferrer" className="text-[0.6875rem] text-fog hover:text-mint">Ver post</a>
+                    {camp && <button disabled={busy} onClick={() => novoAnuncio(p)} className="text-[0.6875rem] text-mint hover:underline">Virar anúncio</button>}
                   </div>
                 </div>
               </div>

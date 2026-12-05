@@ -38,7 +38,7 @@ export default function LogotypeStep({ d, set, go }: StepProps) {
             <SvgView svg={svg} className="w-full h-32" fonts={[lt.font]} />
           </div>
           {lt.svg && <div className="mt-4 rounded-xl bg-panel2 p-3 text-xs flex flex-wrap items-center gap-2"><span className="flex-1 min-w-48">Logotipo desenhado em vetor (fonte própria). Os ajustes abaixo valem só para um logotipo digitado.</span><button onClick={() => L({ svg: undefined })} className="btn btn-ghost btn-sm">Usar logotipo digitado</button></div>}
-          <p className="font-mono text-[10px] uppercase tracking-widest text-fog mt-4 mb-2">Ajuste entre pares (kerning óptico)</p>
+          <p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog mt-4 mb-2">Ajuste entre pares (kerning óptico)</p>
           <div className="flex flex-wrap gap-1.5">
             {chars.slice(0, -1).map((c, i) => (
               <button key={i} onClick={() => setPair(i)} className={`chip !px-2.5 !py-1 font-mono ${pair === i ? "chip-mint" : ""}`}>{c}{chars[i + 1]}{lt.kern[i] ? ` ${lt.kern[i] > 0 ? "+" : ""}${lt.kern[i]}` : ""}</button>
@@ -51,16 +51,16 @@ export default function LogotypeStep({ d, set, go }: StepProps) {
               <button onClick={() => L({ kern: [] })} className="btn btn-ghost btn-sm">Zerar</button>
             </div>
           )}
-          <p className="text-[11px] text-fog mt-2">Olhe o espaço branco entre as letras, não a distância entre elas: pares como AV, LT e TA costumam precisar aproximar.</p>
+          <p className="text-[0.6875rem] text-fog mt-2">Olhe o espaço branco entre as letras, não a distância entre elas: pares como AV, LT e TA costumam precisar aproximar.</p>
         </div>
         <div className="space-y-3">
           <div><label className="label">Nome</label><input value={lt.text} onChange={(e) => L({ text: e.target.value, kern: [] })} className="input" /></div>
           <div><label className="label">Fonte</label><FontSelect value={lt.font} onChange={pickFont} />
-            {logoVetada(lt.font) && !lt.svg && <p className="text-[11px] text-danger mt-1">{lt.font} é fonte padrão de IA e de template ({LOGO_VETADAS.slice(0, 4).join(", ")}…). Para sair do óbvio, use uma do sistema da marca:</p>}
-            {(logoVetada(lt.font) || !d.logotype) && !lt.svg && sugeridas.length > 0 && <div className="flex flex-wrap gap-1 mt-1">{sugeridas.filter((f) => f !== lt.font).map((f) => <button key={f} onClick={() => pickFont(f)} className="chip !text-[11px] hover:text-paper" style={{ fontFamily: `"${f}"` }}>{f}</button>)}</div>}
+            {logoVetada(lt.font) && !lt.svg && <p className="text-[0.6875rem] text-danger mt-1">{lt.font} é fonte padrão de IA e de template ({LOGO_VETADAS.slice(0, 4).join(", ")}…). Para sair do óbvio, use uma do sistema da marca:</p>}
+            {(logoVetada(lt.font) || !d.logotype) && !lt.svg && sugeridas.length > 0 && <div className="flex flex-wrap gap-1 mt-1">{sugeridas.filter((f) => f !== lt.font).map((f) => <button key={f} onClick={() => pickFont(f)} className="chip !text-[0.6875rem] hover:text-paper" style={{ fontFamily: `"${f}"` }}>{f}</button>)}</div>}
             {sf && !lt.svg && (sameAsSym
-              ? <p className="text-[11px] text-fog mt-1">Mesma letra do símbolo ({sf.font} {sf.weight}).</p>
-              : <button onClick={() => L({ font: sf.font, weight: nearWeight(sf.font, sf.weight), italic: sf.italic })} className="text-[11px] text-mint mt-1">Usar a letra do símbolo: {sf.font} {sf.weight}{sf.italic ? " itálico" : ""}</button>)}</div>
+              ? <p className="text-[0.6875rem] text-fog mt-1">Mesma letra do símbolo ({sf.font} {sf.weight}).</p>
+              : <button onClick={() => L({ font: sf.font, weight: nearWeight(sf.font, sf.weight), italic: sf.italic })} className="text-[0.6875rem] text-mint mt-1">Usar a letra do símbolo: {sf.font} {sf.weight}{sf.italic ? " itálico" : ""}</button>)}</div>
           <div className="grid grid-cols-2 gap-2">
             <div><label className="label">Peso</label><select value={lt.weight} onChange={(e) => L({ weight: +e.target.value })} className="input">{Array.from(new Set([...fontWeights(lt.font), lt.weight])).sort((a, b) => a - b).map((w) => <option key={w}>{w}</option>)}</select></div>
             <div><label className="label">Caixa</label><select value={lt.upper ? "a" : lt.lower ? "c" : "b"} onChange={(e) => L({ upper: e.target.value === "a", lower: e.target.value === "c", kern: [] })} className="input"><option value="a">ALTA</option><option value="c">minúscula</option><option value="b">Como digitado</option></select></div>
@@ -68,7 +68,7 @@ export default function LogotypeStep({ d, set, go }: StepProps) {
           <div><label className="label">Forma</label><div className="flex gap-1.5">{([["linha", "Linha"], ["empilhado", "Empilhado"], ["selo", "Selo"]] as const).map(([k, l]) => <button key={k} onClick={() => L({ form: k })} className={`chip !px-3 !py-1 ${(lt.form || "linha") === k ? "chip-mint" : ""}`}>{l}</button>)}
             {fontDef(lt.font)?.it && <button onClick={() => L({ italic: !lt.italic })} className={`chip !px-3 !py-1 italic ${lt.italic ? "chip-mint" : ""}`}>Itálico</button>}</div></div>
           {lt.form && lt.form !== "linha" && <div><label className="label">Entrelinha: {lt.lead ?? 86}%</label><input type="range" min={55} max={120} value={lt.lead ?? 86} onChange={(e) => L({ lead: +e.target.value })} className="w-full accent-[var(--color-mint)]" /></div>}
-          <div><label className="label">Gesto (variação de ângulo e altura): {lt.vary || 0}</label><input type="range" min={0} max={100} value={lt.vary || 0} onChange={(e) => L({ vary: +e.target.value })} className="w-full accent-[var(--color-mint)]" /><p className="text-[10px] text-fog mt-0.5">Um pouco de gesto tira a cara de "digitado". Use pouco em marcas sérias.</p></div>
+          <div><label className="label">Gesto (variação de ângulo e altura): {lt.vary || 0}</label><input type="range" min={0} max={100} value={lt.vary || 0} onChange={(e) => L({ vary: +e.target.value })} className="w-full accent-[var(--color-mint)]" /><p className="text-[0.625rem] text-fog mt-0.5">Um pouco de gesto tira a cara de "digitado". Use pouco em marcas sérias.</p></div>
           <div><label className="label">Espaçamento geral (tracking): {lt.tracking}</label><input type="range" min={-60} max={400} value={lt.tracking} onChange={(e) => L({ tracking: +e.target.value })} className="w-full accent-[var(--color-mint)]" /></div>
           <div><label className="label">Descritor abaixo (opcional)</label><input value={lt.sub || ""} onChange={(e) => L({ sub: e.target.value })} className="input" placeholder="Ex.: DESIGN MOBILIÁRIO" /></div>
           <div><label className="label">Cor</label><div className="flex gap-1.5">{Object.values(pal).map((c) => <button key={c} onClick={() => L({ color: c })} className={`w-6 h-6 rounded-md border ${lt.color === c ? "ring-2 ring-mint border-paper" : "border-line"}`} style={{ background: c }} aria-label={c} />)}</div></div>
@@ -77,7 +77,7 @@ export default function LogotypeStep({ d, set, go }: StepProps) {
       </section>
 
       <section className="rise">
-        <div className="flex items-baseline justify-between mb-3"><p className="font-mono text-[10px] uppercase tracking-widest text-fog">Assinaturas · a estrela marca a principal</p>{!hasSym && <button onClick={() => go("simbolo")} className="text-xs text-mint">Escolher um símbolo →</button>}</div>
+        <div className="flex items-baseline justify-between mb-3"><p className="font-mono text-[0.625rem] uppercase tracking-widest text-fog">Assinaturas · a estrela marca a principal</p>{!hasSym && <button onClick={() => go("simbolo")} className="text-xs text-mint">Escolher um símbolo →</button>}</div>
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {LOCKUPS.filter((k) => k.k !== "monograma" || d.monogram).filter((k) => hasSym || (k.k !== "horizontal" && k.k !== "vertical" && k.k !== "simbolo")).map((k) => {
             const on = (d.principal || "horizontal") === k.k;

@@ -261,17 +261,17 @@ export default function Prompter({ title, text, contentId, prefs, setPrefs, onCl
       {toast && <div className="absolute left-1/2 -translate-x-1/2 bottom-40 bg-panel border border-line rounded-xl px-4 py-2 text-sm">{toast}</div>}
 
       {/* barra de cima */}
-      <div className={`absolute inset-x-0 top-0 flex items-center gap-3 px-4 pt-[max(12px,env(safe-area-inset-top))] pb-3 transition-opacity ${ui ? "opacity-100" : "opacity-0 pointer-events-none"}`}>
+      <div className={`absolute inset-x-0 top-0 flex items-center gap-3 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 transition-opacity ${ui ? "opacity-100" : "opacity-0 pointer-events-none"}`}>
         <button onClick={onClose} className="btn btn-ghost btn-sm bg-black/60">Fechar</button>
         <div className="flex-1 min-w-0 text-center">
           <p className="text-sm font-semibold truncate">{title}</p>
-          <p className="font-mono text-[11px] text-fog">{playing && <span className="inline-block w-1.5 h-1.5 rounded-full bg-danger mr-1.5 align-middle" />}{fmt(elapsed)} · {Math.round(progress * 100)}%{prefs.voice ? " · seguindo a voz" : ""}</p>
+          <p className="font-mono text-[0.6875rem] text-fog">{playing && <span className="inline-block w-1.5 h-1.5 rounded-full bg-danger mr-1.5 align-middle" />}{fmt(elapsed)} · {Math.round(progress * 100)}%{prefs.voice ? " · seguindo a voz" : ""}</p>
         </div>
-        <span className="font-mono text-[11px] text-fog w-14 text-right">{takes.length ? `take ${takes.length + 1}` : "take 1"}</span>
+        <span className="font-mono text-[0.6875rem] text-fog w-14 text-right">{takes.length ? `take ${takes.length + 1}` : "take 1"}</span>
       </div>
 
       {/* controles */}
-      <div className={`absolute inset-x-0 bottom-0 px-3 pb-[max(12px,env(safe-area-inset-bottom))] transition-opacity ${ui ? "opacity-100" : "opacity-0 pointer-events-none"}`}>
+      <div className={`absolute inset-x-0 bottom-0 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] transition-opacity ${ui ? "opacity-100" : "opacity-0 pointer-events-none"}`}>
         {voiceErr && <p className="text-center text-xs text-danger mb-2">{voiceErr}</p>}
         <div className="mx-auto max-w-2xl bg-panel/95 border border-line rounded-2xl p-3 backdrop-blur">
           <div className="flex items-center justify-center gap-2">
@@ -283,7 +283,7 @@ export default function Prompter({ title, text, contentId, prefs, setPrefs, onCl
             <button onClick={() => speed(0.5)} className="w-11 h-11 rounded-full border border-line grid place-items-center text-lg" aria-label="Mais rápido" disabled={prefs.voice}>+</button>
             <button onClick={restart} className="w-11 h-11 rounded-full border border-line grid place-items-center text-xs" aria-label="Do começo">⏮</button>
           </div>
-          <p className="text-center font-mono text-[11px] text-fog mt-2">{prefs.voice ? "rolando pela voz" : `velocidade ${prefs.speed.toFixed(1)}`} · letra {font}px</p>
+          <p className="text-center font-mono text-[0.6875rem] text-fog mt-2">{prefs.voice ? "rolando pela voz" : `velocidade ${prefs.speed.toFixed(1)}`} · letra {font}px</p>
           <div className="flex flex-wrap items-center justify-center gap-1.5 mt-2">
             <button onClick={() => upd({ font: Math.max(18, font - 4) })} className="chip px-3 py-1.5">A−</button>
             <button onClick={() => upd({ font: Math.min(120, font + 4) })} className="chip px-3 py-1.5">A+</button>
@@ -293,7 +293,7 @@ export default function Prompter({ title, text, contentId, prefs, setPrefs, onCl
             <button onClick={() => take("ruim")} className="chip px-3 py-1.5" style={{ color: "var(--color-danger)" }}>Take ruim</button>
             <button onClick={() => take("bom")} className="chip chip-mint px-3 py-1.5">★ Take bom</button>
           </div>
-          <p className="hidden md:block text-center text-[11px] text-fog mt-2">Espaço pausa · ↑↓ velocidade · ←→ volta ou avança · B take bom · R take ruim · M espelha · Esc fecha</p>
+          <p className="hidden md:block text-center text-[0.6875rem] text-fog mt-2">Espaço pausa · ↑↓ velocidade · ←→ volta ou avança · B take bom · R take ruim · M espelha · Esc fecha</p>
         </div>
       </div>
     </div>
