@@ -25,11 +25,11 @@
   --radius-3xl: 1.375rem;
 }
 
-/* Escala de tela 80% (decisão do Vinícius, 01/12/2026): no computador a interface tem o tamanho que ele aprovou
-   com o zoom do navegador em 80%. A raiz vale 12,8 px e todo tamanho do HUB (texto, espaço, cantos, componentes)
-   é em rem, então tudo cai 20% junto sem usar zoom. Medidas novas: sempre em rem (px ÷ 16), nunca em px.
+/* Escala de tela 90% (decisão do Vinícius: 80% em 01/12/2026, ajustada para 90% em 05/12): no computador a interface tem o tamanho que ele aprovou
+   com o zoom do navegador (testou 80% e pediu 10% a mais). A raiz vale 14,4 px e todo tamanho do HUB (texto, espaço, cantos, componentes)
+   é em rem, então tudo cai 10% junto sem usar zoom. Medidas novas: sempre em rem (px ÷ 16), nunca em px.
    No celular quem faz a escala é o lib/compacto.ts (largura de 0,8); na impressão a raiz volta a 16 px. */
-@media screen and (min-width: 768px) { html { font-size: 80%; } }
+@media screen and (min-width: 768px) { html { font-size: 90%; } }
 
 html, body { background: var(--color-ink); color: var(--color-paper); }
 body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; overflow-x: clip; }
