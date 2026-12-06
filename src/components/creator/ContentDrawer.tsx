@@ -8,7 +8,7 @@ import { estimate, parseScript } from "@/lib/prompter";
 import ScriptSheet from "@/components/creator/ScriptSheet";
 import { apagarComLixeira } from "@/lib/lixeira";
 import { AD_BOTOES, AD_OBJETIVOS, AD_RULES, ANGULOS, FORMATOS_AD, IMAGEM_CLIENTE, checarAnuncio, comUtm, proximoCodigo } from "@/lib/anuncio";
-import { FUNCOES, GANCHOS, funcaoLabel, limparGanchos } from "@/lib/funcaoPost";
+import { FUNCOES, GANCHOS, GANCHO_PROMESSA, TODOS_GANCHOS, funcaoLabel, limparGanchos } from "@/lib/funcaoPost";
 import TermoBusca from "./TermoBusca";
 
 type Props = { item: any; statuses: any[]; accounts: any[]; clients: any[]; pillars: string[]; assignees: string[]; onClose: () => void; onSaved: () => void };
@@ -412,15 +412,18 @@ function GanchoTeste({ f, set }: { f: any; set: (k: string, v: any) => void }) {
     <div className="mt-3 rounded-2xl border border-line p-3">
       <div className="flex items-center justify-between gap-2 mb-1">
         <p className="label !mb-0">Teste de gancho · Trial Reels</p>
-        <button type="button" className="text-xs text-fog hover:text-mint" onClick={() => set("ganchos_teste", [])}>Tirar teste</button>
+        <span className="flex items-center gap-3">
+          {!lista.some((g) => g.tipo === GANCHO_PROMESSA.k) && <button type="button" className="text-xs text-fog hover:text-mint" title={GANCHO_PROMESSA.dica} onClick={() => set("ganchos_teste", [...lista, { tipo: GANCHO_PROMESSA.k, texto: "" }])}>+ Promessa no fim</button>}
+          <button type="button" className="text-xs text-fog hover:text-mint" onClick={() => set("ganchos_teste", [])}>Tirar teste</button>
+        </span>
       </div>
       <p className="text-xs text-fog mb-2">Mesma ideia, roteiro e chamada; só o gancho muda. Publique cada um como Trial Reel e cole o link: ganha o de mais envios por alcance. O Claude pode preencher pelo conector.</p>
       <div className="space-y-2">
         {lista.map((g, i) => (
           <div key={i} className="grid grid-cols-[5.25rem_1fr] gap-2 items-start">
-            <span className="text-xs font-semibold pt-2" title={GANCHOS.find((x) => x.k === g.tipo)?.dica}>{GANCHOS.find((x) => x.k === g.tipo)?.l || g.tipo}</span>
+            <span className="text-xs font-semibold pt-2" title={TODOS_GANCHOS.find((x) => x.k === g.tipo)?.dica}>{TODOS_GANCHOS.find((x) => x.k === g.tipo)?.l || g.tipo}</span>
             <div className="space-y-1 min-w-0">
-              <input className="input" value={g.texto || ""} onChange={(e) => upd(i, "texto", e.target.value)} placeholder={GANCHOS.find((x) => x.k === g.tipo)?.dica} />
+              <input className="input" value={g.texto || ""} onChange={(e) => upd(i, "texto", e.target.value)} placeholder={TODOS_GANCHOS.find((x) => x.k === g.tipo)?.dica} />
               <input className="input !text-xs !py-1" value={g.post_url || ""} onChange={(e) => upd(i, "post_url", e.target.value)} placeholder="Link do Trial Reel (depois de publicar)" />
               {g.texto && f.hook !== g.texto && <button type="button" className="text-[0.6875rem] text-fog hover:text-mint" onClick={() => set("hook", g.texto)}>Usar como gancho do post</button>}
             </div>

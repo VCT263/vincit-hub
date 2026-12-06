@@ -1,7 +1,7 @@
 import { regrasTexto, modeloDoPerfil, metasDoPerfil, compararMetas, escreverAprendizado, REGRAS_MODELO } from "@/lib/regrasMarketing";
 import { brandPrompt } from "@/lib/brandPrompt";
 import { GUIA_REFINAR_EDICAO, normalizeBrief } from "@/lib/briefs";
-import { BLOCO_MAX_S, conferirBlocos, preEdicao, referenciaDe } from "@/lib/editor/prontidao";
+import { BLOCO_MAX_S, conferirBlocos, lacunasDe, preEdicao, referenciaDe } from "@/lib/editor/prontidao";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { can, hubAllowed, type Access } from "@/lib/access";
 import { ESTILOS, estiloByNum, estiloTags } from "@/lib/editor/styles";
@@ -18,7 +18,7 @@ import { kitsComMarca } from "./kitMarca";
 import { HUB_URL, PAINEL_URI } from "@/lib/painelApp";
 import { SKILL_PAGINAS, slugify } from "@/lib/paginas";
 import { SKILL_SEO, checarFicha, checarTela, dadosEstruturados, fichaVazia, principais, slugSeo, INTENCOES, oportunidades, proximosPassos } from "@/lib/seo";
-import { FUNCAO_KEYS, GANCHOS, funcaoKey, funcaoLabel, limparGanchos } from "@/lib/funcaoPost";
+import { FUNCAO_KEYS, FUNCOES, GANCHOS_MAX, METRICA_NOME, TODOS_GANCHOS, funcaoKey, funcaoLabel, limparGanchos } from "@/lib/funcaoPost";
 
 /**
  * Ferramentas do conector VINCIT HUB para o Claude (MCP).
@@ -46,6 +46,14 @@ const ORIGIN = "Enviado pelo Claude";
 /** anéis da constelação de pauta; o anel fica numa linha do corpo do card ("**Constelação:** pessoas") */
 const ANEIS = ["nucleo", "pessoas", "temas", "fontes"];
 const anelDo = (body: any) => { const m = /\*\*Constelação:\*\* (nucleo|pessoas|temas|fontes)/.exec(String(body || "")); return m ? m[1] : null; };
+/** partes do corpo do card gravadas pelo conector ("**Roteiro:**", "**Legenda:**", "**CTA:**") */
+const parteDo = (body: any, nome: string) => {
+  const m = new RegExp(`\\*\\*${nome}:\\*\\*\\s*([\\s\\S]*?)(?=\\n\\n\\*\\*[A-ZÀ-Ú][^*]{1,30}:\\*\\*|\\n\\n_${ORIGIN}_|$)`).exec(String(body || ""));
+  const v = m?.[1]?.trim(); return v && v !== "-" ? v : null;
+};
+const roteiroDo = (body: any) => parteDo(body, "Roteiro") || (String(body || "").trim() || null);
+const legendaDo = (body: any) => parteDo(body, "Legenda");
+const ctaDo = (body: any) => parteDo(body, "CTA");
 
 class UserError extends Error {}
 const fail = (m: string): never => { throw new UserError(m); };
@@ -92,9 +100,11 @@ const date = { type: "string", description: "Data no formato AAAA-MM-DD" };
 const accountId = { type: "string", description: "id do perfil (de listar_perfis). Opcional." };
 const funcaoProp = { type: "string", enum: FUNCAO_KEYS, description: "Função única do post: alcancar (gente nova), provar (resultado real), conectar (quem já segue), salvar (consulta) ou proximo_passo (comprar, chamar, clicar)" };
 const ganchosProp = {
-  type: "array", maxItems: 5, description: "Teste de gancho (Trial Reels): a mesma ideia em 5 ganchos, um de cada tipo, com o resto do roteiro e a chamada iguais. Só na ideia mais forte de Reels",
-  items: { type: "object", required: ["tipo", "texto"], properties: { tipo: { type: "string", enum: GANCHOS.map((g) => g.k) }, texto: { type: "string", description: "o gancho falado, até 1,5 s" } } },
+  type: "array", maxItems: GANCHOS_MAX, description: "Teste de gancho (Trial Reels): a mesma ideia em 5 ganchos, um de cada tipo, com o resto do roteiro e a chamada iguais. Só na ideia mais forte de Reels. promessa_fim é um 6º tipo opcional: só quando o fim do roteiro entrega algo concreto (número, exemplo, antes e depois real)",
+  items: { type: "object", required: ["tipo", "texto"], properties: { tipo: { type: "string", enum: TODOS_GANCHOS.map((g) => g.k) }, texto: { type: "string", description: "o gancho falado, até 1,5 s" } } },
 };
+/** código do post no link do Instagram (/p/, /reel/, /tv/) */
+const codigoPost = (u?: string | null) => String(u || "").match(/\/(?:reels?|p|tv)\/([^/?#]+)/)?.[1] || null;
 const termoProp = { type: "string", description: "Termo de busca do post (da ficha de Busca e SEO, termos_de_busca do perfil): vai falado no gancho, na 1ª linha da legenda e no texto da capa. Opcional; use em posts de alcançar e salvar." };
 /** função, ganchos de teste e termo de busca vindos do conector → colunas do card */
 const funcaoCampos = (x: any) => {
@@ -222,7 +232,7 @@ export const TOOLS: Tool[] = [
       const pilarDe = new Map([...cardDe].filter(([, i]) => i.pillar).map(([k, i]) => [k, i.pillar]));
       const funcaoDe = new Map([...cardDe].filter(([, i]) => i.funcao).map(([k, i]) => [k, i.funcao]));
       const posts = (data || []).map(({ ig_media_id, avg_watch_ms, ...p }: any) => ({
-        ...p, caption: clip(p.caption, 300), compart_por_alcance_pct: rate(p, "shares"), salvos_por_alcance_pct: rate(p, "saved"), curtidas_por_alcance_pct: rate(p, "like_count"), views_por_alcance_pct: rate(p, "plays"),
+        ...p, caption: clip(p.caption, 300), compart_por_alcance_pct: rate(p, "shares"), salvos_por_alcance_pct: rate(p, "saved"), curtidas_por_alcance_pct: rate(p, "like_count"), comentarios_por_alcance_pct: rate(p, "comments_count"), views_por_alcance_pct: rate(p, "plays"),
         tempo_medio_assistido_s: avg_watch_ms != null ? Math.round(avg_watch_ms / 100) / 10 : null, pilar: pilarDe.get(ig_media_id) || null, funcao: funcaoDe.get(ig_media_id) || null,
       }));
       const media = (xs: (number | null)[]) => { const v = xs.filter((x): x is number => x != null); return v.length ? Math.round((v.reduce((a, b) => a + b, 0) / v.length) * 100) / 100 : null; };
@@ -293,7 +303,22 @@ export const TOOLS: Tool[] = [
           // posts com função marcada contra a média do perfil no período (envios e salvamentos por alcance)
           const base = { compart_por_alcance_pct: media(posts.map((p: any) => p.compart_por_alcance_pct)), salvos_por_alcance_pct: media(posts.map((p: any) => p.salvos_por_alcance_pct)) };
           const dif = (x: number | null, b: number | null) => (x != null && b ? Math.round(((x - b) / b) * 1000) / 10 : null);
-          const grupos = grupo((p) => p.funcao).map((g) => ({ ...g, funcao: funcaoLabel(g.grupo) || g.grupo, envios_vs_media_pct: dif(g.compart_por_alcance_pct, base.compart_por_alcance_pct), salvos_vs_media_pct: dif(g.salvos_por_alcance_pct, base.salvos_por_alcance_pct) }));
+          // cada função na sua métrica (método de conteúdo da VINCIT): principal e apoio contra a média do perfil
+          const naMetrica = (k: string | null, ps: any[]) => {
+            if (!k) return null;
+            const doGrupo = media(ps.map((p: any) => p[k])), doPerfil = media(posts.map((p: any) => p[k]));
+            return { metrica: METRICA_NOME[k as keyof typeof METRICA_NOME], valor: doGrupo, media_do_perfil: doPerfil, vs_media_pct: dif(doGrupo, doPerfil) };
+          };
+          const grupos = grupo((p) => p.funcao).map((g) => {
+            const def = FUNCOES.find((x) => x.k === g.grupo);
+            const ps = posts.filter((p: any) => p.funcao === g.grupo);
+            return {
+              ...g, funcao: funcaoLabel(g.grupo) || g.grupo, envios_vs_media_pct: dif(g.compart_por_alcance_pct, base.compart_por_alcance_pct), salvos_vs_media_pct: dif(g.salvos_por_alcance_pct, base.salvos_por_alcance_pct),
+              le_por: def?.metrica || null,
+              metrica_principal: def?.principal ? naMetrica(def.principal, ps) : { metrica: "cliques no link e direct", leitura: "Não existe por post: compare conta.resultados.profile_links_taps com o período anterior e as conversas do período." },
+              metrica_apoio: naMetrica(def?.apoio || null, ps),
+            };
+          });
           const com = posts.filter((p: any) => p.funcao);
           return {
             media_do_perfil: base,
@@ -326,6 +351,22 @@ export const TOOLS: Tool[] = [
               return { tipo: g.tipo, texto: g.texto, post_url: g.post_url || null, compart_por_alcance_pct: p?.compart_por_alcance_pct ?? null, salvos_por_alcance_pct: p?.salvos_por_alcance_pct ?? null, alcance: p?.reach ?? null, tempo_medio_assistido_s: p?.tempo_medio_assistido_s ?? null, sem_dados: p ? undefined : (g.post_url ? "post fora do período ou não sincronizado" : "sem link do Trial Reel") };
             }),
           }));
+        })(),
+        cards_sem_post: await (async () => {
+          // cards com data no período que já passou e sem post ligado: sem o link, função, gancho e constelação não entram na conta
+          const hoje = today();
+          const { data: cs } = await ctx.sb.from("content_ideas").select("id, title, planned_for, format, funcao, post_url, ig_media_id, is_ad, content_statuses(name, stage)")
+            .eq("account_id", a.perfil_id).is("archived_at", null).is("ig_media_id", null).or("is_ad.is.null,is_ad.eq.false")
+            .gte("planned_for", since.slice(0, 10)).lt("planned_for", hoje).order("planned_for").limit(60);
+          const brutos = (data || []) as any[];
+          const usados = new Set([...cardDe.keys()]);
+          const lista = (cs || []).filter((c: any) => !["ideia", "pauta"].includes(c.content_statuses?.stage)).map((c: any) => {
+            // sugestão: post do mesmo dia (ou do dia seguinte) que ainda não está ligado a nenhum card
+            const sug = brutos.filter((p: any) => !usados.has(p.ig_media_id) && p.posted_at && [c.planned_for, addDays(c.planned_for, 1)].includes(new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(new Date(p.posted_at))))
+              .map((p: any) => ({ link: p.permalink, data: p.posted_at?.slice(0, 10), tipo: p.media_type, legenda: clip(p.caption, 80) }));
+            return { conteudo_id: c.id, titulo: c.title, data: c.planned_for, formato: c.format, funcao: c.funcao || null, status: c.content_statuses?.name || null, link_colado: c.post_url || null, posts_do_dia: sug.length ? sug.slice(0, 3) : undefined };
+          });
+          return lista.length ? { quantidade: lista.length, cards: lista, como_ligar: "Confirme com a pessoa qual post é de cada card e chame ligar_post(conteudo_id, link). Card com link colado e sem post achado: sincronize o perfil no Desempenho do HUB." } : undefined;
         })(),
         tempo_medio_assistido_reels_s: media(posts.map((p: any) => p.tempo_medio_assistido_s)),
         conta,
@@ -360,19 +401,23 @@ export const TOOLS: Tool[] = [
   {
     name: "listar_conteudos",
     title: "Listar conteúdos do quadro",
-    description: "Lista os conteúdos do Quadro de produção (mais recentes primeiro), com filtro opcional por perfil.",
-    inputSchema: { type: "object", properties: { perfil_id: accountId, limite: { type: "integer", minimum: 1, maximum: 50, default: 20 }, de: { type: "string", description: "Só conteúdos com data a partir deste dia (AAAA-MM-DD). Opcional; com de/ate a lista vem em ordem de data." }, ate: { type: "string", description: "Só conteúdos com data até este dia (AAAA-MM-DD). Opcional." } } },
+    description: "Lista os conteúdos do Quadro de produção (mais recentes primeiro), com filtro opcional por perfil. Com completo = true, cada card traz também roteiro, legenda, CTA, hashtags, horário, link do post publicado e se o post está ligado (para revisar grafia, regras duras e fecho, e para medir).",
+    inputSchema: { type: "object", properties: { perfil_id: accountId, completo: { type: "boolean", default: false, description: "Traz roteiro, legenda, CTA, hashtags e link do post de cada card (use com limite menor)" }, limite: { type: "integer", minimum: 1, maximum: 50, default: 20 }, de: { type: "string", description: "Só conteúdos com data a partir deste dia (AAAA-MM-DD). Opcional; com de/ate a lista vem em ordem de data." }, ate: { type: "string", description: "Só conteúdos com data até este dia (AAAA-MM-DD). Opcional." } } },
     readOnly: true,
     needs: "creator",
     run: async (ctx, a) => {
       const periodo = Boolean(a.de || a.ate);
-      let q = ctx.sb.from("content_ideas").select("id, title, kind, format, pillar, funcao, termo_busca, ganchos_teste, hook, body, planned_for, created_at, content_statuses(name, stage)").is("archived_at", null).order(periodo ? "planned_for" : "created_at", { ascending: periodo }).limit(Math.min(50, Number(a.limite) || 20));
+      let q = ctx.sb.from("content_ideas").select("id, title, kind, format, pillar, funcao, termo_busca, ganchos_teste, hook, body, caption, hashtags, publish_time, post_url, ig_media_id, planned_for, created_at, content_statuses(name, stage)").is("archived_at", null).order(periodo ? "planned_for" : "created_at", { ascending: periodo }).limit(Math.min(50, Number(a.limite) || 20));
       if (a.perfil_id) q = q.eq("account_id", a.perfil_id);
       if (a.de) q = q.gte("planned_for", a.de);
       if (a.ate) q = q.lte("planned_for", a.ate);
       const { data, error } = await q;
       if (error) fail(error.message);
-      return { conteudos: (data || []).map((x: any) => ({ id: x.id, titulo: x.title, tipo: x.kind, formato: x.format, pilar: x.pillar, anel: anelDo(x.body), funcao: x.funcao || null, termo_busca: x.termo_busca || undefined, ganchos_teste: (x.ganchos_teste || []).length ? x.ganchos_teste : undefined, gancho: x.hook, data: x.planned_for, status: x.content_statuses?.name || null, criado_em: x.created_at })) };
+      const extra = (x: any) => !a.completo ? {} : {
+        roteiro: clip(roteiroDo(x.body), 6000), legenda: x.caption || legendaDo(x.body), cta: ctaDo(x.body), hashtags: x.hashtags || null, horario: x.publish_time || null,
+        post_url: x.post_url || null, post_ligado: !!x.ig_media_id, lacunas: lacunasDe(x.body).length ? lacunasDe(x.body) : undefined,
+      };
+      return { conteudos: (data || []).map((x: any) => ({ id: x.id, titulo: x.title, tipo: x.kind, formato: x.format, pilar: x.pillar, anel: anelDo(x.body), funcao: x.funcao || null, termo_busca: x.termo_busca || undefined, ganchos_teste: (x.ganchos_teste || []).length ? x.ganchos_teste : undefined, gancho: x.hook, data: x.planned_for, status: x.content_statuses?.name || null, criado_em: x.created_at, ...extra(x) })) };
     },
   },
   {
@@ -438,7 +483,8 @@ export const TOOLS: Tool[] = [
         direcao_editor: { type: "string", description: "Direção para o editor: ritmo, cortes, legenda na tela, trilha, zooms e onde entra cada B-roll. O Editor do HUB abre com ela no pedido" },
         direcao_motion: { type: "string", description: "Pedido para o Motion, se a peça precisar: o que animar, duração e em que momento entra. Vazio se não precisar" },
         anuncio: { type: "object", description: "Só quando a peça for anúncio (segue as regras de anúncio, não as de conteúdo).", properties: { objetivo: { type: "string", description: "Mensagens no WhatsApp, Vendas no site, Tráfego para o perfil ou Reconhecimento" }, publico: { type: "string" }, oferta: { type: "string", description: "oferta e motivo, com prazo" }, botao: { type: "string", description: "Enviar mensagem, Comprar agora, Saiba mais, Ver mais ou Cadastre-se" }, ganchos: { type: "string", description: "3 variações de gancho, uma por linha" }, texto: { type: "string", description: "texto principal, até 125 caracteres antes do 'mais'" }, titulo: { type: "string", description: "até 40 caracteres" } } },
-        data: date, pilar: { type: "string" }, anel: { type: "string", enum: ["nucleo", "pessoas", "temas", "fontes"], description: "Anel da constelação de pauta: nucleo (produto e cliente ideal), pessoas (quem vive com ele), temas (assuntos maiores que o produto) ou fontes (notícia, famoso, data, acontecimento). Opcional." }, funcao: funcaoProp, termo_busca: termoProp, ganchos_teste: ganchosProp, estilo: { type: "string", description: "Estilo de edição sugerido, número do catálogo '01' a '12' (veja catalogo_de_estilos em listar_edicoes_premiere). O Editor do HUB já abre com ele" } },
+        data: date, pilar: { type: "string" }, anel: { type: "string", enum: ["nucleo", "pessoas", "temas", "fontes"], description: "Anel da constelação de pauta: nucleo (produto e cliente ideal), pessoas (quem vive com ele), temas (assuntos maiores que o produto) ou fontes (notícia, famoso, data, acontecimento). Opcional." }, funcao: funcaoProp, termo_busca: termoProp, ganchos_teste: ganchosProp, estilo: { type: "string", description: "Estilo de edição sugerido, número do catálogo '01' a '12' (veja catalogo_de_estilos em listar_edicoes_premiere). O Editor do HUB já abre com ele" },
+        referencia: { type: "string", description: "Referência do vídeo para a pré-edição: link de um Reel real (do próprio perfil ou de outro) ou descrição do ritmo e da linguagem. Só cite link que existe; se não tiver, deixe vazio e diga à pessoa" } },
     },
     needs: "creator:producao",
     run: async (ctx, a) => {
@@ -454,7 +500,9 @@ export const TOOLS: Tool[] = [
       if (a.conteudo_id) {
         const { data: atual } = await ctx.sb.from("content_ideas").select("id, account_id, format, planned_for, pillar, hook").eq("id", a.conteudo_id).maybeSingle();
         if (!atual) fail("Card não encontrado. Use listar_conteudos para ver os ids.");
+        const ref = await comReferencia(ctx, a.conteudo_id, a.referencia);
         const patch: Record<string, any> = {
+          ...ref,
           title: clip(a.titulo, 120), body, kind: "copy",
           format: a.formato || atual!.format || "Reels", hook: clip(a.gancho, 300) || atual!.hook,
           planned_for: a.data || atual!.planned_for, pillar: clip(a.pilar, 80) || atual!.pillar,
@@ -470,7 +518,7 @@ export const TOOLS: Tool[] = [
       }
       const { data, error } = await ctx.sb.from("content_ideas").insert({
         account_id: a.perfil_id || null, kind: "copy", status_id, title: clip(a.titulo, 120), format: a.formato || "Reels", hook: clip(a.gancho, 300), planned_for: a.data || null, pillar: clip(a.pilar, 80),
-        body, caption: a.legenda || null, ...extras,
+        body, caption: a.legenda || null, ...extras, ...(await comReferencia(ctx, null, a.referencia)),
       }).select("id").single();
       if (error) fail(error.message);
       const folha = data?.id ? await refazerFolha(ctx, data.id, roteiro) : 0;
@@ -511,6 +559,79 @@ export const TOOLS: Tool[] = [
       const { data, error } = await ctx.sb.from("content_ideas").insert({ account_id: a.perfil_id, kind: "diagnostico", title, body: `${a.texto}\n\n_${ORIGIN}_` }).select("id").single();
       if (error) fail(error.message);
       return { ok: true, id: data?.id, onde: "CREATOR › Perfis & marca (desempenho do perfil)" };
+    },
+  },
+  {
+    name: "ler_analises",
+    title: "Ler análises salvas",
+    description: "Lê de volta as análises salvas de um perfil (salvar_analise), como a \"Constelação de pauta\" do Plano do mês, os fechamentos e diagnósticos anteriores. Use antes de planejar o mês ou de fechar, para partir do que já foi decidido em vez de refazer.",
+    inputSchema: { type: "object", required: ["perfil_id"], properties: { perfil_id: { type: "string", description: "id do perfil (de listar_perfis)" }, busca: { type: "string", description: "Parte do título (ex.: Constelação). Opcional" }, limite: { type: "integer", minimum: 1, maximum: 20, default: 5 } } },
+    readOnly: true,
+    needs: "creator",
+    run: async (ctx, a) => {
+      const acc: any = await account(ctx, a.perfil_id);
+      let q = ctx.sb.from("content_ideas").select("id, title, body, created_at").eq("account_id", a.perfil_id).eq("kind", "diagnostico").is("archived_at", null).order("created_at", { ascending: false }).limit(Math.min(20, Math.max(1, Number(a.limite) || 5)));
+      if (a.busca) q = q.ilike("title", `%${String(a.busca).replace(/[%_,()]/g, " ").trim().slice(0, 60)}%`);
+      const { data, error } = await q;
+      if (error) fail(error.message);
+      const analises = (data || []).map((x: any) => ({ id: x.id, titulo: x.title, salva_em: x.created_at, texto: clip(String(x.body || "").replace(new RegExp(`\\n*_${ORIGIN}_\\s*$`), ""), 12000) }));
+      return { perfil: `@${acc?.username}`, quantidade: analises.length, analises, aviso: analises.length ? undefined : "Nenhuma análise salva com esse filtro." };
+    },
+  },
+  {
+    name: "ligar_post",
+    title: "Ligar post publicado ao card",
+    description: "Liga o post publicado no Instagram ao card do Quadro: grava o link e acha o post entre os sincronizados do perfil, para que a função, o anel e o teste de gancho entrem na análise. Com gancho_tipo, grava o link como o Trial Reel daquele gancho do teste. Use os cards de cards_sem_post (ler_desempenho) e confirme com a pessoa qual post é de cada card antes de ligar.",
+    inputSchema: { type: "object", required: ["conteudo_id", "link"], properties: { conteudo_id: { type: "string", description: "id do card (de listar_conteudos ou cards_sem_post)" }, link: { type: "string", description: "link do post no Instagram (instagram.com/p/… ou /reel/…)" }, gancho_tipo: { type: "string", enum: TODOS_GANCHOS.map((g) => g.k), description: "Só para Trial Reel do teste de gancho: o tipo do gancho que este post testou" } } },
+    needs: "creator",
+    run: async (ctx, a) => {
+      const code = codigoPost(a.link);
+      if (!code) fail("Link inválido. Mande o link do post, por exemplo instagram.com/reel/…");
+      const { data: card } = await ctx.sb.from("content_ideas").select("id, title, account_id, ganchos_teste, ig_media_id").eq("id", a.conteudo_id).maybeSingle();
+      if (!card) fail("Card não encontrado. Use listar_conteudos para ver os ids.");
+      const link = String(a.link).trim().slice(0, 300);
+      let q = ctx.sb.from("ig_posts").select("ig_media_id, account_id, permalink, posted_at, media_type").ilike("permalink", `%/${code}%`).limit(5);
+      if (card!.account_id) q = q.eq("account_id", card!.account_id);
+      const { data: achados } = await q;
+      const post: any = (achados || []).find((p: any) => codigoPost(p.permalink) === code) || null;
+      if (a.gancho_tipo) {
+        const lista: any[] = Array.isArray(card!.ganchos_teste) ? card!.ganchos_teste : [];
+        if (!lista.some((g) => g.tipo === a.gancho_tipo)) fail(`O card não tem o gancho "${a.gancho_tipo}" no teste. Ganchos do card: ${lista.map((g) => g.tipo).join(", ") || "nenhum"}.`);
+        const { error } = await ctx.sb.from("content_ideas").update({ ganchos_teste: lista.map((g) => (g.tipo === a.gancho_tipo ? { ...g, post_url: link } : g)) }).eq("id", card!.id);
+        if (error) fail(error.message);
+        return { ok: true, card: card!.title, gancho: a.gancho_tipo, post_achado: !!post, aviso: post ? undefined : "Link gravado, mas o post ainda não está entre os sincronizados: os números entram depois da próxima sincronização (1x por dia ou pelo botão do Desempenho)." };
+      }
+      if (post) {
+        // um post só pode estar ligado a um card: avisa se outro card já usa este post
+        const { data: outro } = await ctx.sb.from("content_ideas").select("id, title").eq("ig_media_id", post.ig_media_id).neq("id", card!.id).maybeSingle();
+        if (outro) fail(`Este post já está ligado ao card "${outro.title}" (${outro.id}). Confira qual card é o certo.`);
+      }
+      const { error } = await ctx.sb.from("content_ideas").update({ post_url: link, ig_media_id: post?.ig_media_id || null }).eq("id", card!.id);
+      if (error) fail(error.message);
+      return { ok: true, card: card!.title, post_ligado: !!post, post: post ? { data: post.posted_at?.slice(0, 10), tipo: post.media_type } : undefined, aviso: post ? undefined : "Link gravado, mas o post não está entre os sincronizados do perfil. Abra o card no HUB e salve (o HUB procura o post na Meta) ou sincronize no Desempenho." };
+    },
+  },
+  {
+    name: "pre_edicao",
+    title: "Pré-edição do card",
+    description: "Antes da gravação, confere se um card do Quadro está pronto para editar no padrão da marca: kit (área segura, animações, legenda, som), roteiro sem lacunas, referência e storyboard. Diz o que falta e onde completar. A referência pode ser gravada pelo enviar_roteiro (campo referencia).",
+    inputSchema: { type: "object", required: ["conteudo_id"], properties: { conteudo_id: { type: "string", description: "id do card (de listar_conteudos)" }, kit_id: { type: "string", description: "kit de estilo a usar; sem ele, o kit mais recente do perfil do card" } } },
+    readOnly: true,
+    needs: "creator",
+    run: async (ctx, a) => {
+      const { data: ci } = await ctx.sb.from("content_ideas").select("id, title, account_id, body, tech_brief, format").eq("id", a.conteudo_id).maybeSingle();
+      if (!ci) fail("Card não encontrado. Use listar_conteudos para ver os ids.");
+      const kq = ctx.sb.from("av_style_kits").select("id, name, data, account_id").order("updated_at", { ascending: false }).limit(1);
+      const kitQ = a.kit_id ? kq.eq("id", a.kit_id) : ci!.account_id ? kq.eq("account_id", ci!.account_id) : Promise.resolve({ data: [] as any[] });
+      const [{ data: ks }, { data: shots }] = await Promise.all([kitQ, ctx.sb.from("av_shots").select("description").eq("content_id", ci!.id).order("position")]);
+      const kit: any = ks?.[0] ? (await kitsComMarca(ctx.sb, [ks[0] as any]))[0] : null;
+      const pe = preEdicao({ kit: kit?.data, kitId: kit?.id || null, conteudo: ci as any, decupagem: shots });
+      return {
+        card: ci!.title, formato: ci!.format, kit: kit ? { id: kit.id, nome: kit.name } : null, pronto: pe.ok,
+        itens: pe.itens.map((i) => ({ item: i.nome, ok: i.ok, falta: i.ok ? undefined : i.falta, onde: i.ok ? undefined : HUB_URL + i.onde })),
+        referencia: referenciaDe({ kit: kit?.data, conteudo: ci as any }),
+        proximo_passo: pe.ok ? "Pronto para gravar e editar." : "Complete o que falta antes da gravação; a referência pode ir pelo enviar_roteiro (campo referencia).",
+      };
     },
   },
   {
@@ -1218,6 +1339,14 @@ export function listTools(acc: Access) {
 }
 
 /** campos novos do card (28/11): publicação, direção de edição e Motion, anúncio */
+/** referência do vídeo (pré-edição) vai em tech_brief.referencia, sem apagar o resto da direção técnica */
+async function comReferencia(ctx: Ctx, id: string | null, referencia: any): Promise<Record<string, any>> {
+  const r = String(referencia || "").trim().slice(0, 600);
+  if (r.length < 4) return {};
+  const { data } = id ? await ctx.sb.from("content_ideas").select("tech_brief").eq("id", id).maybeSingle() : { data: null as any };
+  return { tech_brief: { ...((data as any)?.tech_brief || {}), referencia: r } };
+}
+
 function camposDoCard(a: any) {
   const out: Record<string, any> = {};
   const hhmm = String(a.horario || "").match(/^(\d{1,2})[:h](\d{2})?/);

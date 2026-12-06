@@ -26,6 +26,12 @@ type Entrada = {
 
 const temTexto = (v: any, min = 1) => typeof v === "string" && v.trim().length >= min;
 
+/** marcas de texto por preencher no roteiro ({{nome do prêmio}}, [[data]]): roteiro com lacuna não está pronto para gravar */
+export function lacunasDe(texto: any): string[] {
+  const achadas = String(texto || "").match(/\{\{[^{}]{1,60}\}\}|\[\[[^[\]]{1,60}\]\]/g) || [];
+  return [...new Set(achadas)].slice(0, 12);
+}
+
 /** referência do vídeo: link ou descrição em tech_brief.referencia, ou referências fixas do kit */
 export function referenciaDe(e: Entrada): string | null {
   const r = e.conteudo?.tech_brief?.referencia;
@@ -43,13 +49,14 @@ export function preEdicao(e: Entrada): PreEdicao {
   const r = k.regras || {};
   const temPaleta = r.paleta_som?.acoes && Object.keys(r.paleta_som.acoes).length > 0;
   const cenas = (e.decupagem || []).filter((s) => temTexto(s?.description, 3));
+  const lacunas = lacunasDe(e.conteudo?.body);
   const itens: ItemPreEdicao[] = [
     { id: "kit", grupo: "kit", nome: "Kit da marca escolhido", ok: !!e.kitId && !!e.kit, falta: "Escolha o kit de estilo da marca do vídeo.", onde: "/audiovisual/kit" },
     { id: "area_segura", grupo: "kit", nome: "Área segura", ok: Number(a.topo) > 0 && Number(a.base) > 0, falta: "Defina a área segura no kit (Identidade › Área segura): onde texto e legenda não podem entrar.", onde: kitLink },
     { id: "animacoes", grupo: "kit", nome: "Animações aprovadas", ok: animacoes.length > 0, falta: "Marque no kit os letterings e motions que a marca usa.", onde: kitLink },
     { id: "legenda", grupo: "kit", nome: "Padrão de legenda", ok: temTexto(k.legenda?.estilo) && Number(k.legenda?.palavras_por_tela) > 0, falta: "Escolha o estilo de legenda e quantas palavras por tela.", onde: kitLink },
     { id: "som", grupo: "kit", nome: "Som da marca", ok: !!temPaleta || temTexto(r.som_estilo), falta: "Defina o estilo de som ou a paleta de sons da marca no kit.", onde: kitLink },
-    { id: "roteiro", grupo: "processo", nome: "Roteiro", ok: temTexto(e.conteudo?.body, 80), falta: e.conteudo ? "O card não tem roteiro escrito." : "Escolha o conteúdo do Quadro com o roteiro.", onde: card },
+    { id: "roteiro", grupo: "processo", nome: "Roteiro", ok: temTexto(e.conteudo?.body, 80) && !lacunas.length, falta: !e.conteudo ? "Escolha o conteúdo do Quadro com o roteiro." : lacunas.length ? `O roteiro tem lacunas por preencher: ${lacunas.join(", ")}.` : "O card não tem roteiro escrito.", onde: card },
     { id: "referencia", grupo: "processo", nome: "Referência", ok: !!referenciaDe(e), falta: "Cole o link de um vídeo de referência (ou descreva) para este vídeo.", onde: card },
     { id: "storyboard", grupo: "processo", nome: "Storyboard", ok: cenas.length >= 2, falta: "Monte a decupagem (cena a cena) na folha do roteiro.", onde: card },
   ];
