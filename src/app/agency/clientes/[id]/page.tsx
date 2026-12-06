@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 import PageHead from "@/components/PageHead";
 import CopyButton from "@/components/CopyButton";
 import RelatorioView from "@/components/agency/RelatorioView";
+import Passagens from "@/components/agency/Passagens";
 import { Dinheiro, Pct, Ponto } from "@/components/agency/Num";
 import { I } from "@/components/icons";
 import { A } from "@/components/agency/icons";
@@ -17,8 +18,8 @@ import type { Contrato } from "@/lib/gestao";
 
 /** Cliente no Gestor (28/11): o mês (entregue × combinado, resultado e margem), contrato, cadastro e acesso, relatórios e dados. */
 
-type Aba = "mes" | "contrato" | "cadastro" | "relatorios" | "dados";
-const ABAS: [Aba, string][] = [["mes", "Mês"], ["contrato", "Contrato"], ["cadastro", "Cadastro e acesso"], ["relatorios", "Relatórios"], ["dados", "Dados"]];
+type Aba = "mes" | "contrato" | "passagens" | "cadastro" | "relatorios" | "dados";
+const ABAS: [Aba, string][] = [["mes", "Mês"], ["contrato", "Contrato"], ["passagens", "Passagens"], ["cadastro", "Cadastro e acesso"], ["relatorios", "Relatórios"], ["dados", "Dados"]];
 const proximo = (m: string) => { const [y, mm] = m.split("-").map(Number); return new Date(y, mm, 15).toISOString().slice(0, 7); };
 
 export default function Cliente() {
@@ -157,6 +158,8 @@ export default function Cliente() {
           <div className="flex justify-end"><button className="btn btn-mint" onClick={saveContract}>Salvar contrato</button></div>
         </div>
       )}
+
+      {aba === "passagens" && <Passagens clientId={id} marca={marca} />}
 
       {aba === "cadastro" && (
         <div className="grid lg:grid-cols-2 gap-4">
