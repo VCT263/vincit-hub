@@ -9,8 +9,11 @@ O HUB é a plataforma de gestão do grupo e tem DADO REAL de cliente. Supabase h
 
 ## Banco
 - Migração só aditiva (criar tabela, coluna, índice), sempre idempotente (`if not exists`). Apagar coluna, tabela ou dado pede o ok do Vinícius.
-- Guarde toda migração aplicada em `supabase/migrations/` no mesmo PR da mudança, para o repositório contar a história do banco.
-- O conector Palas Atena (tabelas `cerebro_*`) mora em outro repositório, VCT263/palas-atena. Não mexa nessas tabelas daqui.
+- Toda mudança de banco é migração registrada. Nunca rode DDL com `execute_sql` (SQL avulso): ele não fica em `supabase_migrations.schema_migrations` e o banco se afasta do repositório.
+- Como aplicar: `apply_migration` (nome em snake_case) → `list_migrations` para ver a versão que o banco deu → salve o SQL em `supabase/migrations/<essa versão>_<nome>.sql` no mesmo PR. Versão e nome do arquivo precisam ser iguais aos do banco.
+- A workflow "Migrações sem deriva" compara o repositório com o banco em todo PR, na main e todo dia às 7h17. Vermelho = há migração no banco sem arquivo, ou arquivo sem registro. Corrija antes do merge.
+- Arquivos com `select 1;` e o cabeçalho "aplicada em produção antes de o repositório guardar o SQL" são marcadores das migrações antigas (out/nov 2026). O SQL delas está só no banco. Não reaplique.
+- O conector Palas Atena (tabelas `cerebro_*`) mora em outro repositório, VCT263/palas-atena. Não mexa nessas tabelas daqui. As migrações `cerebro_*` ficam lá; a checagem daqui ignora esse prefixo.
 
 ## Onde fica o quê
 - Conector MCP do HUB: `src/lib/mcp.ts` e `src/app/api/mcp/route.ts`. OAuth: `/api/oauth/metadata` e `/api/oauth/register`.
