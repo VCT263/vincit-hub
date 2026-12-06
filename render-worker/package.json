@@ -1,0 +1,17 @@
+{
+  "name": "vincit-render-worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Renderiza o Reel do HUB em servidor (sem navegador aberto): composição HTML + GSAP, Playwright e FFmpeg.",
+  "scripts": {
+    "render": "node render.mjs",
+    "teste": "node teste.mjs"
+  },
+  "dependencies": {
+    "@fontsource/playfair-display": "5.2.8",
+    "@fontsource/poppins": "5.2.7",
+    "gsap": "3.13.0",
+    "playwright-core": "1.57.0"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "_aviso": "Job de teste do renderer: textos e logo são de mentira, só para provar o pipeline. O job real sai do card do HUB.",
+  "fps": 30,
+  "fonte": "/mnt/project-files/IMG_7857.mov",
+  "trechos": [{ "de": 10, "ate": 14 }, { "de": 30, "ate": 34 }, { "de": 60, "ate": 64 }],
+  "marca": { "cores": { "fundo": "#FFEDD9", "tinta": "#4F000B", "cor": "#CC261B", "sombra": "40,0,6" }, "logo": "logo-teste.svg" },
+  "gancho": { "kicker": "TESTE", "l1": "Texto de teste", "l2": "do gancho", "fim": 2.9 },
+  "titulos": [{ "start": 5, "end": 8, "partes": [{ "t": "Item" }, { "t": "de teste", "i": true }], "regua": 420 }],
+  "telas": [
+    { "start": 3, "end": 5, "palavras": [{ "t": "palavra", "at": 3.1 }, { "t": "um", "at": 3.5 }, { "t": "destaque", "at": 4, "hot": true }] },
+    { "start": 8.2, "end": 11.5, "palavras": [{ "t": "outra", "at": 8.3 }, { "t": "frase", "at": 8.8 }, { "t": "de", "at": 9.2 }, { "t": "teste", "at": 9.6, "hot": true }] }
+  ],
+  "cartao": { "start": 3, "end": 7.5, "kicker": "LISTA DE TESTE", "itens": [{ "n": "1º", "texto": "Item A", "sub": "detalhe", "at": 3.6 }, { "n": "2º", "texto": "Item B", "sub": "detalhe", "at": 5 }, { "n": "3º", "texto": "Item C", "at": 6.2 }] },
+  "fim": { "duracao": 4.6, "kicker": "MARCA DE TESTE", "l1": "Linha de teste,", "l2": "linha grande.", "info": [[{ "t": "Texto de apoio" }], [{ "t": "com " }, { "t": "destaque", "b": true }]], "cta": "Chama no WhatsApp" },
+  "sons": [{ "arquivo": "../../public/sons/marcas/isys/cortina.mp3", "at": 11.8, "vol": 0.5 }]
+}
