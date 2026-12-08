@@ -1,6 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { AI_FILA_LIGADA, AI_FILA_MSG } from "@/lib/aiFila";
 
 const SYSTEM = `Você é o CREATOR, estrategista sênior de conteúdo para Instagram do VINCIT HUB.
 A VINCIT é uma produtora audiovisual brasileira. Você ajuda a planejar conteúdo estratégico: análise de perfis, tendências, referências, ganchos, roteiros, legendas e automações por palavra-chave.
@@ -100,6 +101,7 @@ async function viaClaudeQueue(opts: { prompt: string; webSearch?: boolean; maxTo
 export function withAIQueue(endpoint: string, handler: (req: Request) => Promise<Response>) {
   return async (req: Request): Promise<Response> => {
     if (aiMode() === "api") return handler(req);
+    if (!AI_FILA_LIGADA) return NextResponse.json({ error: AI_FILA_MSG, ia_desligada: true }, { status: 503 });
     const raw = await req.text();
     let body: any = {};
     try { body = raw ? JSON.parse(raw) : {}; } catch {}

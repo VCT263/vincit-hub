@@ -8,6 +8,7 @@ import Ajuda from "@/components/ajuda/Ajuda";
 import { refazerTour } from "@/components/ajuda/Tour";
 import { useAccess } from "@/lib/useAccess";
 import { hubAllowed } from "@/lib/access";
+import { AI_FILA_LIGADA } from "@/lib/aiFila";
 import { CLAUDE_PANEL_URL } from "@/components/ClaudeSettings";
 
 type Estado = "ok" | "parcial" | "falta" | "sem";
@@ -64,6 +65,7 @@ export default function Configurar() {
           passos: ["No Claude: Configurações › Conectores › Adicionar conector personalizado.", "Nome VINCIT HUB e a URL que está em Minha conta › Usar no Claude.", "Clique em Conectar, entre com o login do HUB e clique em Permitir.", "Deixe o painel do HUB aberto numa aba do Claude com Responder automaticamente ligado."],
           acao: { href: "/conta#claude", label: "Ver a URL do conector" } },
       ];
+      if (!AI_FILA_LIGADA) lista.splice(0, lista.length, ...lista.filter((x) => x.id !== "claude")); // Fila de IA desligada (src/lib/aiFila.ts)
       if (creator) lista.push(
         { id: "perfis", nivel: "obrigatorio", titulo: "Perfis de trabalho com briefing", serve: "Sua marca, Vinst e ISYS. Sem briefing a IA cria no escuro.",
           estado: !perfis.length ? "falta" : comBriefing < perfis.length ? "parcial" : "ok",

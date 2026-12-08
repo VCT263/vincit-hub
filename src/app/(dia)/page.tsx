@@ -9,6 +9,7 @@ import { MAX_REVISIONS } from "@/lib/content";
 import { hubAllowed, type Access } from "@/lib/access";
 import TodayTasks from "@/components/dia/TodayTasks";
 import AgendaHoje, { type AgendaItem } from "@/components/dia/AgendaHoje";
+import { AI_FILA_LIGADA } from "@/lib/aiFila";
 import Avisos, { type Aviso } from "@/components/dia/Avisos";
 import { addDays, monday, todayBR, WD3 } from "@/components/dia/shared";
 
@@ -36,7 +37,7 @@ export default async function Resumo({ searchParams }: { searchParams: Promise<{
       supabase.from("hub_ai_seen").select("user_id").eq("user_id", eu.id).maybeSingle().then((r) => !!r.data),
       supabase.from("ai_requests").select("id", { count: "exact", head: true }).eq("status", "done").then((r) => (r.count || 0) > 0),
     ]);
-    if (!visto && !feito) falta.push("o Claude");
+    if (AI_FILA_LIGADA && !visto && !feito) falta.push("o Claude");
     if (!g.connected) falta.push("o Google Drive");
   }
 

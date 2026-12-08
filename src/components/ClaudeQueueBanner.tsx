@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { AI_QUEUE_EVENT, type AIQueueEvent } from "@/lib/aiFetch";
+import { AI_FILA_LIGADA } from "@/lib/aiFila";
 import { openClaudePopup, popupOpen } from "@/lib/claudePopup";
 
 type Item = AIQueueEvent & { at: number };
@@ -32,7 +33,7 @@ export default function ClaudeQueueBanner() {
     return () => clearInterval(t);
   }, [items.length]);
 
-  if (!items.length && !done) return null;
+  if (!AI_FILA_LIGADA || (!items.length && !done)) return null;
   const cur = items[0];
   const secs = cur ? Math.round((Date.now() - cur.at) / 1000) : 0;
   const elapsed = secs < 60 ? `${secs} s` : `${Math.floor(secs / 60)} min`;

@@ -1,4 +1,5 @@
 "use client";
+import { AI_FILA_LIGADA, AI_FILA_MSG } from "@/lib/aiFila";
 import { claudeRequestStarted, claudeRequestFinished, markDirectAI } from "@/lib/claudePopup";
 
 /**
@@ -13,6 +14,7 @@ const emit = (d: AIQueueEvent) => { try { window.dispatchEvent(new CustomEvent(A
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export async function aiFetch(url: string, body: any, opts: { maxWaitMs?: number } = {}): Promise<Response> {
+  if (!AI_FILA_LIGADA) return new Response(JSON.stringify({ error: AI_FILA_MSG, ia_desligada: true }), { status: 503, headers: { "content-type": "application/json" } });
   const post = (b: any) => fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(b) });
   claudeRequestStarted(); // abre o pop-up do Claude ainda dentro do clique
   let queued = false;
