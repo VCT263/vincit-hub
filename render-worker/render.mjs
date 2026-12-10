@@ -58,12 +58,17 @@ const segs = job.trechos.map((x) => {
 });
 const body = qAcum / FPS;
 const fonte = rel(job.fonte);
+/* Vídeo de iPhone costuma ser HDR (HLG/PQ, BT.2020): sem mapear para SDR BT.709 a cor sai lavada */
+const sonda = spawnSync("ffprobe", ["-v", "error", "-select_streams", "v:0", "-show_entries", "stream=color_transfer", "-of", "default=nw=1:nk=1", fonte], { encoding: "utf8" }).stdout.trim();
+const ehHDR = sonda === "arib-std-b67" || sonda === "smpte2084";
+const paraSDR = ehHDR ? "zscale=t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=pc,format=yuvj420p," : "";
+if (ehHDR) console.log("bruto em HDR (" + sonda + "): mapeando para SDR BT.709");
 
 /* 2. Quadros e áudio de cada trecho, um de cada vez (um filtro único com todos os trechos estoura a memória em vídeo HEVC) */
 const falaWav = path.join(trabalho, "fala.wav");
 const partes = [];
 for (const [i, sg] of segs.entries()) {
-  run("ffmpeg", ["-y", "-v", "error", "-ss", String(sg.de), "-i", fonte, "-frames:v", String(sg.nq), "-vf", `fps=${FPS},scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920`, "-q:v", "2", "-start_number", String(sg.q0 + 1), path.join(frames, "%05d.jpg")]);
+  run("ffmpeg", ["-y", "-v", "error", "-ss", String(sg.de), "-i", fonte, "-frames:v", String(sg.nq), "-vf", `${paraSDR}fps=${FPS},scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920`, "-q:v", "2", "-start_number", String(sg.q0 + 1), path.join(frames, "%05d.jpg")]);
   const wav = path.join(trabalho, `fala-${i}.wav`);
   run("ffmpeg", ["-y", "-v", "error", "-ss", String(sg.de), "-t", String(sg.nq / FPS), "-i", fonte, "-vn", "-af", `afade=t=in:d=0.02,afade=t=out:st=${Math.max(0, sg.nq / FPS - 0.02)}:d=0.02,apad=whole_dur=${sg.nq / FPS}`, "-t", String(sg.nq / FPS), "-ar", "48000", "-ac", "2", wav]);
   partes.push(wav);
@@ -164,6 +169,6 @@ run("ffmpeg", ["-y", "-v", "error", ...entradas, "-filter_complex", mix, "-map",
 
 /* 7. Montagem */
 await fsp.mkdir(path.dirname(saida), { recursive: true });
-run("ffmpeg", ["-y", "-v", "error", "-framerate", String(FPS), "-i", path.join(quadros, "%05d.jpg"), "-i", audio, "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "copy", "-shortest", "-movflags", "+faststart", saida]);
+run("ffmpeg", ["-y", "-v", "error", "-framerate", String(FPS), "-i", path.join(quadros, "%05d.jpg"), "-i", audio, "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv", "-c:a", "copy", "-shortest", "-movflags", "+faststart", saida]);
 console.log(`ok: ${saida} (${limite} quadros, ${Math.round((Date.now() - t0) / 1000)} s de render)`);
 if (!opt.manter) await fsp.rm(trabalho, { recursive: true, force: true }); else console.log("pasta de trabalho:", trabalho);

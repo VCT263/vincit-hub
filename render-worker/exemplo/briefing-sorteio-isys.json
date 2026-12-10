@@ -1,5 +1,5 @@
 {
-  "_nota": "Briefing de teste do Reel do sorteio anual da ISYS. As frases são o texto que a Isa leu, reconstruído da transcrição do bruto (o card aa49090c traz o roteiro de outro Reel). Fatos vêm da mecânica enviada pelo Vinícius em 01/12/2026.",
+  "_nota": "Briefing de teste do Reel do sorteio anual da ISYS. As frases são o texto que a Isa leu, reconstruído da transcrição do bruto (o card aa49090c traz o roteiro de outro Reel). Fatos vêm da mecânica enviada pelo Vinícius em 01/12/2026. Frases no mesmo conjunto do v3 aprovado (sem as 4 frases extras que o v3 também não usou).",
   "fonte": "/mnt/project-files/IMG_7857.mov",
   "marca": {
     "cores": {
@@ -12,17 +12,14 @@
   },
   "frases": [
     "Começa hoje a ação mais aguardada do ano aqui na ISYS, o nosso sorteio anual de final de ano que vai presentear quatro clientes maravilhosos",
-    "Todo ano a gente prepara algo especial pra presentear quem esteve com a gente durante todo o ano",
-    "E é claro que em 2026 não seria diferente",
-    "Os prêmios foram preparados com muito carinho e estão imperdíveis",
+    "Os prêmios foram preparados com muito carinho",
     "A primeira ganhadora vai ganhar R$ 400 em compras aqui na ISYS, a segunda, 300",
     "a terceira, 200",
     "e a quarta vai ganhar um jeans exclusivo da nossa nova linha ISYS Jeanswear da sua escolha",
     "E para participar é muito simples, a cada compra de R$ 100,00 feitas aqui na nossa loja física ou online",
+    "Você ganha um voucher",
     "Valem as compras feitas a partir de hoje até o dia 22, que vai ser o dia do nosso sorteio",
     "E quanto mais vouchers, mais chances de ganhar",
-    "Além de garantir os seus looks para as festividades de final de ano, você ainda concorre a prêmios imperdíveis",
-    "É o nosso jeito de retribuir todo o carinho, toda a preferência e confiança de vocês ao longo de 2026",
     "Então, chama a gente no WhatsApp",
     "ou corre pra loja física e vamos garantir os seus looks",
     "Um beijo e boa sorte"
@@ -65,15 +62,17 @@
     }
   ],
   "destaques": [
-    "sorteio",
-    "anual",
-    "quatro",
-    "jeans",
-    "vouchers",
-    "whatsapp",
-    "400",
+    "200",
     "300",
-    "200"
+    "400",
+    "anual",
+    "jeans",
+    "looks",
+    "online",
+    "quatro",
+    "sorteio",
+    "vouchers",
+    "whatsapp"
   ],
   "gancho": {
     "kicker": "ISYS",

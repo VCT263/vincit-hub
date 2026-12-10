@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Monta o job.json do render a partir da fala transcrita e do briefing do card.
- * Uso: node montar-job.mjs <tokens.json> <briefing.json> <job.json> [--duracao=SEGUNDOS_DO_BRUTO]
+ * Uso: node montar-job.mjs <tokens.json[,outro.json]> <briefing.json> <job.json> [--duracao=SEGUNDOS_DO_BRUTO]
  * Saída: job.json e relatorio.json (trechos escolhidos, avisos de fato e frases fora do corte) ao lado dele.
  */
 import fs from "node:fs";
@@ -12,14 +12,15 @@ import { escolherTrechos } from "./trechos.mjs";
 const args = process.argv.slice(2);
 const pos = args.filter((a) => !a.startsWith("--"));
 const opt = Object.fromEntries(args.filter((a) => a.startsWith("--")).map((a) => a.slice(2).split("=")));
-if (pos.length < 3) { console.error("Uso: node montar-job.mjs <tokens.json> <briefing.json> <job.json> [--duracao=N]"); process.exit(2); }
-const [tokensPath, briefingPath, jobPath] = pos.map((p) => path.resolve(p));
+if (pos.length < 3) { console.error("Uso: node montar-job.mjs <tokens.json[,outro.json]> <briefing.json> <job.json> [--duracao=N]"); process.exit(2); }
+const tokensPaths = pos[0].split(",").map((p) => path.resolve(p)); // uma ou mais transcrições (tamanhos de bloco diferentes)
+const [briefingPath, jobPath] = pos.slice(1).map((p) => path.resolve(p));
 const B = JSON.parse(fs.readFileSync(briefingPath, "utf8"));
-const palavras = juntarPalavras(JSON.parse(fs.readFileSync(tokensPath, "utf8")), opt.duracao ? Number(opt.duracao) : undefined);
+const passadas = tokensPaths.map((f) => juntarPalavras(JSON.parse(fs.readFileSync(f, "utf8")), opt.duracao ? Number(opt.duracao) : undefined));
 
 const norm = (s) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9$%]/g, "");
 const apelidos = B.apelidos || {};
-const { trechos, avisos } = escolherTrechos(palavras, B.frases, { fatos: B.fatos, apelidos });
+const { trechos, avisos } = escolherTrechos(passadas, B.frases, { fatos: B.fatos, apelidos });
 if (!trechos.length) { console.error("Nenhum trecho escolhido.", JSON.stringify(avisos, null, 1)); process.exit(1); }
 
 /* palavras na linha do tempo da saída; a grafia da marca entra aqui (ex.: "Isis" vira ISYS) */

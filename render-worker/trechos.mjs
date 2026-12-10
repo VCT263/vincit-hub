@@ -66,7 +66,7 @@ export function tomadas(palavras, frase, apelidos = {}, minimo = 0.7) {
   const unicas = [];
   for (const t of out) {
     const ant = unicas[unicas.length - 1];
-    if (ant && t.ini <= ant.fim) { if (t.completa > ant.completa) unicas[unicas.length - 1] = t; } else unicas.push(t);
+    if (ant && t.ini <= ant.fim) { if (t.completa >= ant.completa) unicas[unicas.length - 1] = t; } else unicas.push(t); // empate: fica a que começa depois (descarta o recomeço da frase)
   }
   return unicas.map((t) => ({ ...t, ok: t.completa >= minimo && t.chegouAoFim }));
 }
@@ -101,25 +101,32 @@ export function conferirFatos(usadas, fatos = [], apelidos = {}) {
  * Escolhe a última tomada completa e sem erro de fato para cada frase.
  * Devolve {trechos:[{de,ate,frase,palavras}], avisos:[...]} na ordem do roteiro.
  */
-export function escolherTrechos(palavras, frases, { fatos = [], apelidos = {}, folgaIni = 0.14, folgaFim = 0.2 } = {}) {
+export function escolherTrechos(passadas, frases, { fatos = [], apelidos = {}, folgaIni = 0.14, folgaFim = 0.2 } = {}) {
+  const listas = Array.isArray(passadas[0]) ? passadas : [passadas]; // cada passada = palavras de uma transcrição
   const trechos = [], avisos = [];
   frases.forEach((frase, idx) => {
-    const cands = tomadas(palavras, frase, apelidos);
-    if (!cands.length) { avisos.push({ frase: idx, nivel: "falta", msg: `não achei a frase na fala: "${frase.slice(0, 60)}"` }); return; }
-    for (const c of cands) c.problemas = conferirFatos(c.usadas, fatos, apelidos);
-    const boas = cands.filter((c) => c.ok && !c.problemas.length);
-    const escolhida = [...boas].reverse().find((c) => c.fimExato) || boas[boas.length - 1]; // prefere a última tomada que diz a frase até a última palavra
+    const todas = [];
+    listas.forEach((palavras, k) => { for (const c of tomadas(palavras, frase, apelidos)) { c.problemas = conferirFatos(c.usadas, fatos, apelidos); todas.push({ ...c, palavras, passada: k }); } });
+    if (!todas.length) { avisos.push({ frase: idx, nivel: "falta", msg: `não achei a frase na fala: "${frase.slice(0, 60)}"` }); return; }
+    const noTempo = (c) => c.usadas[0].s;
+    todas.sort((a, b) => noTempo(a) - noTempo(b));
+    const boas = todas.filter((c) => c.ok && !c.problemas.length);
+    // última tomada no tempo; entre passadas da mesma tomada (início a menos de 1,5 s), a que diz a frase até a última palavra e cobre mais
+    const ultimaHora = boas.length ? noTempo(boas[boas.length - 1]) : null;
+    const mesmaTomada = boas.filter((c) => ultimaHora - noTempo(c) < 1.5);
+    const escolhida = mesmaTomada.sort((a, b) => (b.fimExato - a.fimExato) || (b.completa - a.completa))[0];
     if (!escolhida) {
-      const completas = cands.filter((c) => c.ok);
-      const motivo = completas.length ? completas[completas.length - 1].problemas.join("; ") : `nenhuma tomada completa (melhor: ${Math.round(Math.max(...cands.map((c) => c.completa)) * 100)}% da frase)`;
+      const completas = todas.filter((c) => c.ok);
+      const motivo = completas.length ? completas[completas.length - 1].problemas.join("; ") : `nenhuma tomada completa (melhor: ${Math.round(Math.max(...todas.map((c) => c.completa)) * 100)}% da frase)`;
       avisos.push({ frase: idx, nivel: "regravar", msg: `frase fora do corte: ${motivo}. Frase: "${frase.slice(0, 70)}"` });
       return;
     }
+    const palavras = escolhida.palavras;
     const prox = palavras[escolhida.fim + 1];
     const anterior = palavras[escolhida.ini - 1];
     const de = Math.max(anterior ? (anterior.e + escolhida.usadas[0].s) / 2 : 0, escolhida.usadas[0].s - folgaIni);
     const ate = Math.min(prox ? (escolhida.usadas.at(-1).e + prox.s) / 2 : escolhida.usadas.at(-1).e + folgaFim, escolhida.usadas.at(-1).e + folgaFim);
-    trechos.push({ de: +de.toFixed(2), ate: +ate.toFixed(2), frase: idx, palavras: legendaDaTomada(escolhida, palavras, frase), falado: escolhida.usadas, tomadas: cands.length });
+    trechos.push({ de: +de.toFixed(2), ate: +ate.toFixed(2), frase: idx, palavras: legendaDaTomada(escolhida, palavras, frase), falado: escolhida.usadas, tomadas: todas.length });
   });
   return { trechos, avisos };
 }
