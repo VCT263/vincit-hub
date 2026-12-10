@@ -29,3 +29,18 @@ O áudio sai da fala do bruto (cortes com fade de 20 ms), mais os efeitos, norma
 
 ## O que este passo não faz ainda
 Escolha dos trechos pelo roteiro, transcrição com tempo por palavra, conferência de números e datas, e envio do bruto pela tela do Editor ficam nas etapas 1b, 2 e 4. O `job-teste.json` usa texto e logo de mentira, só para provar o pipeline.
+
+## Etapa 2: do bruto ao job (transcrição, trechos e fatos)
+
+```
+# 1) transcrever (Python; modelo parakeet-tdt-0.6b-v3 int8 do sherpa-onnx, baixado dos releases do GitHub)
+python3 transcrever.py bruto16k.wav <pasta-do-modelo> tokens.json
+# 2) montar o job: escolhe a última tomada boa de cada frase do roteiro e confere os fatos do card
+node montar-job.mjs tokens.json exemplo/briefing-sorteio-isys.json job.json --duracao=231.9
+# 3) renderizar
+node render.mjs job.json saida.mp4
+```
+
+- `trechos.mjs`: para cada frase do roteiro acha todas as tomadas na fala (comparação aproximada, aceita palavra do roteiro não dita) e fica com a última completa e sem erro de fato. A legenda usa o texto do roteiro, com a grafia da marca, no tempo da fala.
+- Fatos: `fatos: [{contexto: "terceira", numero: 200}]`. Se a fala diz outro número depois do contexto, a frase sai do corte e o `relatorio.json` pede regravação.
+- Limite: o reconhecedor dá só o início de cada palavra; o fim é estimado. Os efeitos de som e os destaques vêm do briefing.
