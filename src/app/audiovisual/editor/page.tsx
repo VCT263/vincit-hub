@@ -1,4 +1,5 @@
 "use client";
+import RenderServidor from "@/components/RenderServidor";
 import { briefEmTexto, normalizeBrief } from "@/lib/briefs";
 import { BLOCO_MAX_S, preEdicao, referenciaDe } from "@/lib/editor/prontidao";
 import { salvarNoDrive } from "@/lib/drive";
@@ -688,6 +689,7 @@ export default function Editor() {
                 <input type="file" accept={addAs === "broll" ? "video/*,image/*,.mov,.mp4" : "video/*,.mov,.mp4"} multiple className="hidden" onChange={(e) => { addFiles(e.target.files); e.target.value = ""; }} />
                 <I.plus className="w-5 h-5 mx-auto mb-1" />{addAs === "broll" ? "Adicionar B-roll (vídeo ou imagem)" : "Adicionar vídeos (computador ou celular)"}
               </label>
+              <RenderServidor contentId={contentId || undefined} kitId={kitId || undefined} />
               {selSeg && selMedia ? (
                 <div className="rounded-xl border border-line p-3 space-y-2">
                   <p className="text-sm font-semibold truncate">{selMedia.name}</p>

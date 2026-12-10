@@ -1,0 +1,32 @@
+name: Render do Reel
+on:
+  workflow_dispatch:
+    inputs:
+      job_id:
+        description: "id do job em av_render_jobs"
+        required: true
+concurrency:
+  group: render-reel
+  cancel-in-progress: false
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: FFmpeg e Chrome
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          which google-chrome || true
+      - run: npm ci --no-audit --no-fund
+        working-directory: render-worker
+      - name: Render
+        working-directory: render-worker
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          JOB_ID: ${{ inputs.job_id }}
+        run: node executar-job.mjs "$JOB_ID"
