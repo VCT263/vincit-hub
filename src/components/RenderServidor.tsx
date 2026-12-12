@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
-type Job = { id: string; status: "aguardando" | "renderizando" | "pronto" | "erro"; source_name: string | null; result_path: string | null; error: string | null; created_at: string };
+type Job = { id: string; status: "aguardando" | "renderizando" | "pronto" | "erro"; source_name: string | null; result_path: string | null; error: string | null; created_at: string; job?: { relatorio?: { avisos?: { nivel: string; msg: string }[] } } | null };
 const ROTULO: Record<Job["status"], string> = { aguardando: "Na fila", renderizando: "Renderizando", pronto: "Pronto", erro: "Erro" };
 
 /** Envia o bruto para o servidor montar o Reel (render-worker/): sem navegador aberto e sem o chat a cada edição. */
@@ -13,7 +13,7 @@ export default function RenderServidor({ contentId, kitId }: { contentId?: strin
 
   const carregar = useCallback(async () => {
     const s = createClient();
-    let q = s.from("av_render_jobs").select("id,status,source_name,result_path,error,created_at").order("created_at", { ascending: false }).limit(5);
+    let q = s.from("av_render_jobs").select("id,status,source_name,result_path,error,created_at,job").order("created_at", { ascending: false }).limit(5);
     if (contentId) q = q.eq("content_id", contentId);
     const { data } = await q;
     setJobs((data as Job[]) || []);
@@ -66,6 +66,12 @@ export default function RenderServidor({ contentId, kitId }: { contentId?: strin
           <span className="truncate flex-1">{j.source_name || j.id.slice(0, 8)}</span>
           <span className={j.status === "erro" ? "text-red-400" : j.status === "pronto" ? "text-mint" : "text-fog"} title={j.error || undefined}>{ROTULO[j.status]}</span>
           {j.status === "pronto" && <button onClick={() => baixar(j)} className="chip">Baixar</button>}
+        </div>
+      ))}
+      {jobs.filter((j) => j.job?.relatorio?.avisos?.length).slice(0, 1).map((j) => (
+        <div key={"av" + j.id} className="rounded-lg border border-line p-2 space-y-1">
+          <p className="text-xs font-semibold">O que conferir no último render</p>
+          {j.job!.relatorio!.avisos!.map((a, i) => <p key={i} className="text-xs text-fog">• {a.msg}</p>)}
         </div>
       ))}
     </div>

@@ -72,7 +72,7 @@ export function tomadas(palavras, frase, apelidos = {}, minimo = 0.7) {
 }
 
 const NUMEROS = { um: 1, uma: 1, dois: 2, duas: 2, tres: 3, quatro: 4, cinco: 5, cem: 100, cento: 100, duzentos: 200, trezentos: 300, quatrocentos: 400 };
-function numeroDe(token) {
+export function numeroDe(token) {
   const limpo = token.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9,.]/g, "");
   if (/^\d/.test(limpo)) return parseInt(limpo.replace(/[.,]\d{2}$/, "").replace(/\D/g, ""), 10);
   return NUMEROS[limpo] ?? null;
