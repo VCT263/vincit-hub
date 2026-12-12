@@ -1,0 +1,204 @@
+{
+  "_nota": "Briefing de teste do Reel do sorteio anual da ISYS. As frases são o texto que a Isa leu, reconstruído da transcrição do bruto (o card aa49090c traz o roteiro de outro Reel). Fatos vêm da mecânica enviada pelo Vinícius em 01/12/2026. Frases no mesmo conjunto do v3 aprovado (sem as 4 frases extras que o v3 também não usou).",
+  "fonte": "/mnt/project-files/IMG_7857.mov",
+  "marca": {
+    "cores": {
+      "fundo": "#FFEDD9",
+      "tinta": "#4F000B",
+      "cor": "#CC261B",
+      "sombra": "40,0,6"
+    },
+    "logo": "logo-teste.svg"
+  },
+  "frases": [
+    "Começa hoje a ação mais aguardada do ano aqui na ISYS, o nosso sorteio anual de final de ano que vai presentear quatro clientes maravilhosos",
+    "Os prêmios foram preparados com muito carinho",
+    "A primeira ganhadora vai ganhar R$ 400 em compras aqui na ISYS, a segunda, 300",
+    "a terceira, 200",
+    "e a quarta vai ganhar um jeans exclusivo da nossa nova linha ISYS Jeanswear da sua escolha",
+    "E para participar é muito simples, a cada compra de R$ 100,00 feitas aqui na nossa loja física ou online",
+    "Você ganha um voucher",
+    "Valem as compras feitas a partir de hoje até o dia 22, que vai ser o dia do nosso sorteio",
+    "E quanto mais vouchers, mais chances de ganhar",
+    "Então, chama a gente no WhatsApp",
+    "ou corre pra loja física e vamos garantir os seus looks",
+    "Um beijo e boa sorte"
+  ],
+  "fatos": [
+    {
+      "contexto": "primeira ganhadora vai ganhar",
+      "numero": 400
+    },
+    {
+      "contexto": "terceira",
+      "numero": 200
+    },
+    {
+      "contexto": "até o dia",
+      "numero": 22
+    },
+    {
+      "contexto": "cada compra de",
+      "numero": 100
+    }
+  ],
+  "apelidos": {
+    "isis": "isys",
+    "izzys": "isys",
+    "aises": "isys",
+    "nisis": "isys"
+  },
+  "grafia": {
+    "isys": "ISYS"
+  },
+  "fusoes": [
+    {
+      "seq": [
+        "isys",
+        "j",
+        "suer"
+      ],
+      "texto": "ISYS Jeanswear"
+    }
+  ],
+  "destaques": [
+    "200",
+    "300",
+    "400",
+    "anual",
+    "jeans",
+    "looks",
+    "online",
+    "quatro",
+    "sorteio",
+    "vouchers",
+    "whatsapp"
+  ],
+  "gancho": {
+    "kicker": "ISYS",
+    "l1": "Começou o sorteio",
+    "l2": "anual",
+    "fim": 2.9
+  },
+  "titulos": [
+    {
+      "ancora": "a cada compra",
+      "duracao": 5,
+      "partes": [
+        {
+          "t": "R$ 100"
+        },
+        {
+          "t": "= 1 voucher",
+          "i": true
+        }
+      ],
+      "regua": 520
+    },
+    {
+      "ancora": "e quanto mais vouchers",
+      "duracao": 3,
+      "partes": [
+        {
+          "t": "Sorteio em"
+        },
+        {
+          "t": "23/12",
+          "i": true
+        }
+      ],
+      "regua": 440
+    },
+    {
+      "ancora": "chama a gente no WhatsApp",
+      "duracao": 3.4,
+      "partes": [
+        {
+          "t": "Chama no"
+        },
+        {
+          "t": "WhatsApp",
+          "i": true
+        }
+      ],
+      "regua": 470
+    }
+  ],
+  "cartao": {
+    "kicker": "OS PRÊMIOS",
+    "ancora": "a primeira ganhadora",
+    "duracaoFinal": 3.5,
+    "itens": [
+      {
+        "n": "1º",
+        "texto": "R$ 400",
+        "sub": "em compras",
+        "ancora": "primeira ganhadora"
+      },
+      {
+        "n": "2º",
+        "texto": "R$ 300",
+        "sub": "em compras",
+        "ancora": "a segunda"
+      },
+      {
+        "n": "3º",
+        "texto": "R$ 200",
+        "sub": "em compras",
+        "ancora": "e a quarta"
+      },
+      {
+        "n": "4º",
+        "texto": "1 jeans ISYS Jeanswear",
+        "ancora": "jeans exclusivo"
+      }
+    ]
+  },
+  "fim": {
+    "duracao": 4.6,
+    "kicker": "SORTEIO ANUAL · ISYS",
+    "l1": "A cada R$ 100 em compras,",
+    "l2": "1 voucher.",
+    "info": [
+      [
+        {
+          "t": "Na loja física e no site"
+        }
+      ],
+      [
+        {
+          "t": "Compras de "
+        },
+        {
+          "t": "01 a 22/12",
+          "b": true
+        },
+        {
+          "t": " · Sorteio em "
+        },
+        {
+          "t": "23/12",
+          "b": true
+        }
+      ]
+    ],
+    "cta": "Chama no WhatsApp"
+  },
+  "sons": [
+    {
+      "arquivo": "../../public/sons/marcas/isys/etiqueta.mp3",
+      "at": "cartao",
+      "vol": 0.45
+    },
+    {
+      "arquivo": "../../public/sons/marcas/isys/cortina.mp3",
+      "at": "fim",
+      "vol": 0.5
+    },
+    {
+      "arquivo": "../../public/sons/marcas/isys/costura.mp3",
+      "at": "fimCostura",
+      "vol": 0.4
+    }
+  ]
+}
