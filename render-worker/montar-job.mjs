@@ -7,7 +7,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { juntarPalavras } from "./palavras.mjs";
-import { escolherTrechos } from "./trechos.mjs";
+import { escolherTrechos, numeroDe } from "./trechos.mjs";
 
 const args = process.argv.slice(2);
 const pos = args.filter((a) => !a.startsWith("--"));
@@ -21,6 +21,14 @@ const passadas = tokensPaths.map((f) => juntarPalavras(JSON.parse(fs.readFileSyn
 const norm = (s) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9$%]/g, "");
 const apelidos = B.apelidos || {};
 const { trechos, avisos } = escolherTrechos(passadas, B.frases, { fatos: B.fatos, apelidos });
+/* número dito que o card não autoriza: avisa (não tira do corte; quem tira é fato com contexto) */
+if (B.numerosPermitidos) {
+  const ok = new Set(B.numerosPermitidos);
+  for (const t of trechos) for (const p of t.falado) {
+    const n = /^(um|uma)$/i.test(p.w.replace(/[^\p{L}]/gu, "")) ? null : numeroDe(p.w); // "um" é artigo na maioria das falas
+    if (n != null && !ok.has(n)) avisos.push({ frase: t.frase, nivel: "conferir", msg: `a fala diz ${p.w} e o card não tem esse número: "${B.frases[t.frase].slice(0, 60)}"` });
+  }
+}
 if (!trechos.length) { console.error("Nenhum trecho escolhido.", JSON.stringify(avisos, null, 1)); process.exit(1); }
 
 /* palavras na linha do tempo da saída; a grafia da marca entra aqui (ex.: "Isis" vira ISYS) */

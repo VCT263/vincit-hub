@@ -23,10 +23,22 @@ jobs:
           which google-chrome || true
       - run: npm ci --no-audit --no-fund
         working-directory: render-worker
+      - name: Modelo de transcrição (sherpa-onnx parakeet-tdt-0.6b-v3 int8, dos releases do GitHub)
+        uses: actions/cache@v4
+        with:
+          path: ~/asr-modelo
+          key: asr-parakeet-tdt-0.6b-v3-int8
+      - name: Baixar o modelo se não estiver no cache
+        run: |
+          if [ ! -f ~/asr-modelo/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8/tokens.txt ]; then
+            mkdir -p ~/asr-modelo && curl -sL https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.tar.bz2 | tar xj -C ~/asr-modelo
+          fi
+      - run: pip install --quiet sherpa-onnx numpy soundfile
       - name: Render
         working-directory: render-worker
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           JOB_ID: ${{ inputs.job_id }}
+          MODELO_ASR: /home/runner/asr-modelo/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8
         run: node executar-job.mjs "$JOB_ID"
