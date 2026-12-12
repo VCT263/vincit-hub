@@ -44,3 +44,10 @@ node render.mjs job.json saida.mp4
 - `trechos.mjs`: para cada frase do roteiro acha todas as tomadas na fala (comparação aproximada, aceita palavra do roteiro não dita) e fica com a última completa e sem erro de fato. A legenda usa o texto do roteiro, com a grafia da marca, no tempo da fala.
 - Fatos: `fatos: [{contexto: "terceira", numero: 200}]`. Se a fala diz outro número depois do contexto, a frase sai do corte e o `relatorio.json` pede regravação.
 - Limite: o reconhecedor dá só o início de cada palavra; o fim é estimado. Os efeitos de som e os destaques vêm do briefing.
+
+## Etapa 3: o HUB monta sozinho (executar-job.mjs)
+Com o job da fila sem trechos, `executar-job.mjs` faz: baixa o bruto, lê o card (`content_ideas`), o kit (`av_style_kits`) e a marca do Design (logotipo em `design_projects.data.logotype.svg`, ligada ao perfil do card por `data.perfil_id`), transcreve, escolhe as tomadas, renderiza e devolve o mp4 ao Storage. Os avisos (frases fora do corte por fato errado, lacunas `{{...}}`, número que o card não tem, sons que a paleta não tem) ficam em `av_render_jobs.job.relatorio` e aparecem no Editor.
+
+- `kit.mjs`: cores do kit (fundo, texto, destaque) e sons da paleta (`regras.paleta_som.acoes`, volume = ganho x 0,75).
+- `briefing-do-card.mjs`: frases da coluna Fala da tabela Roteiro; números autorizados (fala, texto na tela e legenda). O desenho da peça vem de `tech_brief.render` do card: `fim` (obrigatório), `cartao`, `gancho`, `titulos`, `destaques`, `apelidos`, `grafia`, `fusoes`, `fatos`, `sons` (ver `exemplo/briefing-sorteio-isys.json`). Sem `fim` o job termina em erro dizendo o que falta.
+- Testado contra um servidor simulado do banco com o bruto da ISYS (4 min 28 s no total, 51 s de vídeo). Não testado: leitura real do banco e o workflow no GitHub.
