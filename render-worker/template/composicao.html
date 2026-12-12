@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<title>Reel</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root{--fundo:#FFEDD9;--tinta:#4F000B;--cor:#CC261B;--sombra:40,0,6}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:var(--titulo,"Playfair Display"),Georgia,serif;color:var(--tinta)}
+#cam{position:absolute;inset:0;transform-origin:50% 22%;will-change:transform}
+#vid{position:absolute;left:0;top:0;width:1080px;height:1920px;display:block}
+#vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 85% 70% at 50% 42%,rgba(var(--sombra),0) 55%,rgba(var(--sombra),.20) 100%)}
+#sombra{position:absolute;left:0;right:0;top:860px;height:760px;pointer-events:none;background:linear-gradient(180deg,rgba(var(--sombra),0) 0%,rgba(var(--sombra),.26) 45%,rgba(var(--sombra),.26) 60%,rgba(var(--sombra),0) 100%);opacity:0}
+.grain{position:absolute;inset:-50%;opacity:.06;pointer-events:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence baseFrequency='.9' numOctaves='2' seed='4'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+.dot{position:absolute;width:10px;height:10px;border-radius:50%;background:var(--cor);transform:translate(-50%,-50%) scale(0)}
+.diam{display:inline-block;width:22px;height:22px;background:var(--cor);transform:rotate(45deg) scale(0);flex:none}
+.kick{font-family:var(--texto,Poppins),sans-serif;font-weight:600;font-size:28px;letter-spacing:.42em;color:var(--cor);white-space:nowrap}
+.kick span{display:inline-block;opacity:0}
+.mask{overflow:hidden;padding:0 26px 20px 8px}
+.mask>div{white-space:nowrap}
+#bug{position:absolute;left:50%;top:268px;width:150px;margin-left:-75px;opacity:0}
+#bug svg{display:block;width:100%}
+#hook{position:absolute;left:0;right:0;top:282px;text-align:center}
+#hook .mask{display:block;margin:0 auto}
+#hook .l1{font-size:96px;font-weight:500;letter-spacing:-.02em;line-height:1.08}
+#hook .l2{font-size:124px;font-weight:500;font-style:italic;color:var(--cor);letter-spacing:-.02em;line-height:1.05}
+#hook .rule{width:0;height:2px;background:var(--tinta);margin:10px auto 0}
+.top{position:absolute;left:0;right:0;top:262px;text-align:center}
+.top .linha{display:inline-flex;align-items:center;gap:24px;font-size:80px;font-weight:500;letter-spacing:-.015em;line-height:1.1;white-space:nowrap}
+.top .linha i{font-style:italic;color:var(--cor)}
+.top .mask{display:inline-block;padding-bottom:14px}
+.top .rule{width:0;height:2px;background:var(--tinta);margin:2px auto 0}
+#caps{position:absolute;left:70px;right:70px;top:1229px;height:0}
+.scr{position:absolute;left:0;right:0;top:0;transform:translateY(-50%);display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 16px;visibility:hidden}
+.w{display:inline-block;font-family:var(--texto,Poppins),sans-serif;font-weight:700;font-size:58px;line-height:1.16;color:var(--fundo);letter-spacing:-.01em;text-shadow:0 3px 0 rgba(60,0,8,.35),0 6px 28px rgba(var(--sombra),.75),0 0 3px rgba(var(--sombra),.6);opacity:.3;white-space:nowrap}
+.w.hot{opacity:0;font-family:var(--titulo,"Playfair Display"),serif;font-style:italic;font-weight:600;font-size:72px;line-height:1.12;color:var(--cor);background:var(--fundo);padding:0 20px 6px 16px;border-radius:6px;text-shadow:none;box-shadow:0 10px 34px rgba(var(--sombra),.35);letter-spacing:-.015em}
+#card{position:absolute;left:96px;width:888px;top:1010px;background:var(--fundo);border-radius:26px;box-shadow:0 26px 70px rgba(var(--sombra),.45);opacity:0;transform:translateY(90px);overflow:hidden}
+#card .borda{position:absolute;inset:16px;border:3px dotted rgba(204,38,27,.75);border-radius:16px}
+#card .furo{position:absolute;left:50%;top:-17px;width:34px;height:34px;margin-left:-17px;background:var(--cor);transform:rotate(45deg)}
+#card .kick{position:absolute;left:0;right:0;top:54px;text-align:center}
+#card .row{position:absolute;left:74px;right:60px;height:84px;display:flex;align-items:center;gap:30px;opacity:0}
+#card .row b{font-family:var(--titulo,"Playfair Display"),serif;font-style:italic;font-weight:500;font-size:66px;color:var(--cor);width:96px;flex:none;line-height:1}
+#card .row span{font-family:var(--texto,Poppins),sans-serif;font-weight:600;font-size:46px;color:var(--tinta);white-space:nowrap}
+#card .row span em{font-style:normal;font-weight:500;opacity:.78}
+#fim{position:absolute;inset:0;background:var(--fundo)}
+#fim .costura{position:absolute;left:80px;top:290px;width:920px;height:1190px}
+#fim .logo{position:absolute;left:50%;top:410px;width:420px;margin-left:-210px;opacity:0}
+#fim .logo svg{display:block;width:100%}
+#fim .kick{position:absolute;left:0;right:0;top:740px;text-align:center}
+#fim .tit{position:absolute;left:0;right:0;top:806px;text-align:center}
+#fim .tit .mask{display:block;margin:0 auto}
+#fim .t1{font-size:66px;font-weight:500;letter-spacing:-.02em;line-height:1.1}
+#fim .t2{font-size:132px;font-weight:500;font-style:italic;color:var(--cor);letter-spacing:-.02em;line-height:1.08}
+#fim .rule{position:absolute;left:330px;right:330px;top:1108px;height:2px;background:var(--tinta);transform:scaleX(0)}
+#fim .info{position:absolute;left:0;right:0;top:1144px;text-align:center;font-family:var(--texto,Poppins),sans-serif;font-weight:500;font-size:40px;line-height:1.5;color:var(--tinta);opacity:0}
+#fim .info b{font-weight:600;color:var(--cor)}
+#fim .cta{position:absolute;left:0;right:0;top:1330px;text-align:center;opacity:0}
+#fim .cta span{display:inline-block;font-family:var(--texto,Poppins),sans-serif;font-weight:600;font-size:40px;color:var(--fundo);background:var(--cor);padding:20px 44px;border-radius:999px}
+</style>
+</head>
+<body>
+<div id="root">
+  <div id="cam"><img id="vid" alt=""></div>
+  <div id="vig"></div>
+  <div id="sombra"></div>
+  <div id="bug"></div>
+  <div id="hook">
+    <div class="kick" id="hk"></div>
+    <div class="mask" style="margin-top:14px"><div class="l1"></div></div>
+    <div class="mask" style="margin-top:-18px"><div class="l2"></div></div>
+    <div class="rule"></div>
+  </div>
+  <div id="tops"></div>
+  <div id="caps"></div>
+  <div id="card"><div class="borda"></div><div class="furo"></div><div class="kick" id="ck"></div></div>
+  <div id="fim">
+    <div class="costura"></div>
+    <div class="logo"></div>
+    <div class="kick" id="fk"></div>
+    <div class="tit">
+      <div class="mask"><div class="t1"></div></div>
+      <div class="mask" style="margin-top:-10px"><div class="t2"></div></div>
+    </div>
+    <div class="rule"></div>
+    <div class="info"></div>
+    <div class="cta"><span></span></div>
+  </div>
+  <div class="grain"></div>
+</div>
+<script src="gsap.min.js"></script>
+<script>
+/* Composição do Reel: tudo vem de data.json (gerado por render.mjs a partir do job). Nada de texto fixo aqui. */
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+async function build(){
+  const D=await (await fetch('data.json')).json();
+  const logo=await (await fetch('logo.svg')).text();
+  const r=document.documentElement.style;
+  Object.entries(D.marca.cores).forEach(function(kv){r.setProperty('--'+kv[0],kv[1])});
+  document.querySelectorAll('#bug,#fim .logo').forEach(function(e){e.innerHTML=logo});
+  await document.fonts.ready;
+  for(const f of ['500 80px "Playfair Display"','italic 500 80px "Playfair Display"','italic 600 80px "Playfair Display"','700 70px Poppins','600 40px Poppins','500 40px Poppins']) await document.fonts.load(f,'Começou º $ 1');
+  function letras(sel,s){var e=document.querySelector(sel);e.textContent='';return s.split('').map(function(ch){var x=document.createElement('span');x.textContent=ch===' '?' ':ch;e.appendChild(x);return x})}
+  function costura(box,W,H,step){var dots=[],per=2*(W+H),n=Math.floor(per/step);for(var i=0;i<n;i++){var d=i*step,x,y;if(d<W){x=d;y=0}else if(d<W+H){x=W;y=d-W}else if(d<2*W+H){x=W-(d-W-H);y=H}else{x=0;y=H-(d-2*W-H)}var e=document.createElement('div');e.className='dot';e.style.left=x+'px';e.style.top=y+'px';box.appendChild(e);dots.push(e)}return dots}
+  const tl=gsap.timeline({paused:true});
+  const S=D.segs, B=D.body, END=D.fim.duracao;
+  const FPS=D.fps;
+
+  /* ---- câmera: aproximação lenta por trecho, enquadramento alternado, desfoque nas viradas ---- */
+  S.forEach(function(s,i){
+    const d=s.end-s.start;
+    const base=i===0?1.0:(i%2?1.075:1.0);
+    tl.fromTo('#cam',{scale:base},{scale:base+(i===0?0.05:0.03),duration:d,ease:'none',immediateRender:false},s.start);
+  });
+  D.viradas.forEach(function(i){
+    const c=S[i].start;
+    tl.fromTo('#vid',{filter:'blur(0px)'},{filter:'blur(16px)',duration:.17,ease:'power2.in',immediateRender:false},c-.17);
+    tl.fromTo('#vid',{filter:'blur(16px)',scale:1.05},{filter:'blur(0px)',scale:1,duration:.34,ease:'power2.out',immediateRender:false},c);
+  });
+
+  /* ---- gancho ---- */
+  const H=D.gancho;
+  if(H){
+    document.querySelector('#hook .l1').textContent=H.l1;
+    document.querySelector('#hook .l2').textContent=H.l2;
+    gsap.set('#hook .mask>div',{yPercent:125});
+    const hk=letras('#hk',H.kicker);
+    tl.to(hk,{opacity:1,duration:.25,stagger:.03,ease:'power1.out'},0.08);
+    tl.to('#hook .l1',{yPercent:0,duration:.8,ease:'expo.out'},0.15);
+    tl.to('#hook .l2',{yPercent:0,duration:.9,ease:'expo.out'},0.3);
+    tl.to('#hook .rule',{width:340,duration:.7,ease:'expo.out'},0.5);
+    tl.to('#hook',{opacity:0,y:-30,duration:.3,ease:'power2.in'},H.fim-.35);
+  } else document.getElementById('hook').style.display='none';
+
+  /* ---- logo assinatura ---- */
+  D.logoJanelas.forEach(function(j){
+    tl.to('#bug',{opacity:.92,duration:.4,ease:'power1.out'},j[0]);
+    tl.to('#bug',{opacity:0,duration:.25,ease:'power1.in'},j[1]-.25);
+  });
+
+  /* ---- letterings de uma linha (partes: {t, i:true} em itálico vermelho) ---- */
+  D.titulos.forEach(function(t,k){
+    const id='T'+k, el=document.createElement('div');
+    el.className='top';el.id=id;
+    el.innerHTML='<div class="mask"><div class="linha"><span class="diam"></span><span>'+t.partes.map(function(p){return p.i?'<i>'+esc(p.t)+'</i>':esc(p.t)}).join(' ')+'</span></div></div><div class="rule"></div>';
+    document.getElementById('tops').appendChild(el);
+    gsap.set('#'+id+' .mask>div',{yPercent:125});
+    tl.to('#'+id+' .linha',{yPercent:0,duration:.7,ease:'expo.out'},t.start);
+    tl.fromTo('#'+id+' .diam',{scale:0,rotation:-90},{scale:1,rotation:45,duration:.55,ease:'back.out(2.5)'},t.start+.05);
+    tl.to('#'+id+' .rule',{width:t.regua||460,duration:.6,ease:'expo.out'},t.start+.2);
+    tl.to('#'+id,{opacity:0,y:-24,duration:.3,ease:'power2.in'},t.end-.3);
+  });
+
+  /* ---- legenda dinâmica (uma tela por vez; palavra em destaque no cartão da marca) ---- */
+  const caps=document.getElementById('caps');
+  D.sombra.forEach(function(j){
+    tl.to('#sombra',{opacity:1,duration:.3},j[0]);
+    tl.to('#sombra',{opacity:0,duration:.3},j[1]-.3);
+  });
+  D.telas.forEach(function(sc,i){const nx=D.telas[i+1];if(nx&&nx.start<sc.end+0.02)sc.end=nx.start-0.02;});
+  D.telas.forEach(function(sc){
+    const el=document.createElement('div');el.className='scr';
+    const ws=sc.palavras.map(function(w){const x=document.createElement('span');x.className='w'+(w.hot?' hot':'');x.textContent=w.t;el.appendChild(x);return x});
+    caps.appendChild(el);
+    tl.set(el,{visibility:'visible'},sc.start);
+    tl.fromTo(el,{opacity:0,y:26},{opacity:1,y:0,duration:.22,ease:'expo.out',immediateRender:false},sc.start);
+    sc.palavras.forEach(function(w,i){
+      const at=Math.max(sc.start,w.at-.04);
+      if(w.hot) tl.fromTo(ws[i],{opacity:0,y:0,scale:.8,rotation:0},{opacity:1,y:0,scale:1,rotation:-1.5,duration:.42,ease:'back.out(1.8)',immediateRender:false},at);
+      else tl.fromTo(ws[i],{opacity:.3,y:10},{opacity:1,y:0,duration:.26,ease:'expo.out',immediateRender:false},at);
+    });
+    tl.to(el,{opacity:0,y:-18,duration:.09,ease:'power1.in'},sc.end-.1);
+    tl.set(el,{visibility:'hidden'},sc.end);
+  });
+
+  /* ---- cartão-etiqueta (lista de itens com número) ---- */
+  const C=D.cartao;
+  if(C){
+    const card=document.getElementById('card');
+    const alturaLinha=86, topo=112;
+    card.style.height=(topo+C.itens.length*alturaLinha+60)+'px';
+    C.itens.forEach(function(it,i){
+      const row=document.createElement('div');row.className='row';row.id='R'+(i+1);row.style.top=(topo+i*alturaLinha)+'px';
+      row.innerHTML='<b>'+esc(it.n)+'</b><span>'+esc(it.texto)+(it.sub?' <em>'+esc(it.sub)+'</em>':'')+'</span>';
+      card.appendChild(row);
+    });
+    const ck=letras('#ck',C.kicker);
+    tl.to('#card',{opacity:1,y:0,duration:.6,ease:'expo.out'},C.start+.05);
+    tl.to(ck,{opacity:1,duration:.2,stagger:.03},C.start+.25);
+    const ids=C.itens.map(function(_,i){return '#R'+(i+1)});
+    ids.forEach(function(s,i){
+      const at=C.itens[i].at;
+      tl.fromTo(s,{opacity:0,x:-50},{opacity:1,x:0,duration:.55,ease:'expo.out',immediateRender:false},at);
+      tl.fromTo(s+' b',{scale:.6},{scale:1,duration:.5,ease:'back.out(2.2)',immediateRender:false},at);
+      if(i>0) tl.to(ids.slice(0,i),{opacity:.42,duration:.3},at);
+    });
+    tl.to(ids.slice(0,-1),{opacity:1,duration:.4},C.end-1.0);
+    tl.to('#card',{opacity:0,y:60,duration:.3,ease:'power2.in'},C.end-.3);
+  } else document.getElementById('card').style.display='none';
+
+  /* ---- cartão final ---- */
+  const F=D.fim;
+  document.querySelector('#fim .t1').textContent=F.l1;
+  document.querySelector('#fim .t2').textContent=F.l2;
+  document.querySelector('#fim .info').innerHTML=F.info.map(function(l){return l.map(function(p){return p.b?'<b>'+esc(p.t)+'</b>':esc(p.t)}).join('')}).join('<br>');
+  document.querySelector('#fim .cta span').textContent=F.cta;
+  gsap.set('#fim .mask>div',{yPercent:125});gsap.set('#fim',{yPercent:100});
+  const dots=costura(document.querySelector('#fim .costura'),920,1190,46);
+  const fk=letras('#fk',F.kicker);
+  tl.fromTo('#fim',{yPercent:100},{yPercent:0,immediateRender:false,duration:.45,ease:'expo.inOut'},B-.25);
+  tl.to(dots,{scale:1,duration:.3,stagger:{each:.008},ease:'back.out(2)'},B+.1);
+  tl.fromTo('#fim .logo',{opacity:0,scale:.9,y:20},{opacity:1,scale:1,y:0,duration:.8,ease:'expo.out',immediateRender:false},B+.25);
+  tl.to(fk,{opacity:1,duration:.2,stagger:.025},B+.7);
+  tl.to('#fim .t1',{yPercent:0,duration:.8,ease:'expo.out'},B+.9);
+  tl.to('#fim .t2',{yPercent:0,duration:.9,ease:'expo.out'},B+1.1);
+  tl.to('#fim .rule',{scaleX:1,duration:.7,ease:'expo.out'},B+1.4);
+  tl.to('#fim .info',{opacity:1,duration:.5},B+1.6);
+  tl.fromTo('#fim .cta',{opacity:0,y:24},{opacity:1,y:0,duration:.6,ease:'back.out(1.8)',immediateRender:false},B+2.0);
+  tl.fromTo('#fim .logo',{scale:1},{scale:1.03,duration:END-1.1,ease:'none',immediateRender:false},B+1.1);
+  tl.to({}, {duration:.01}, B+END);
+
+  tl.seek(0);
+  const img=document.getElementById('vid'); const NF=D.frames;
+  window.__seek=async function(i){
+    const k=Math.min(i,NF-1); const src='frames/'+String(k+1).padStart(5,'0')+'.jpg';
+    if(!img.src.endsWith(src)){img.src=src; await img.decode();}
+    tl.seek(i/FPS,false);
+    await new Promise(function(r){requestAnimationFrame(function(){requestAnimationFrame(r)})});
+  };
+  window.__total=Math.round((B+END)*FPS);
+  window.__ready=true;
+}
+build();
+</script>
+</body>
+</html>
