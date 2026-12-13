@@ -506,7 +506,7 @@ function buildSlides(d: any, x0: Ctx, t: any, mockups: Mockup[] = []): SlideDef[
               <span>{i === 0 ? "Tipografias" : bd.role}</span><span style={{ textAlign: "center" }}>{bd.font}</span><span style={{ textAlign: "right", opacity: .7 }}>{bd.why}</span>
             </div>
             <FitWord style={{ ...bd.st, position: "absolute", right: 56, bottom: -x.H * .05, whiteSpace: "nowrap" }} max={x.W - 56 - (i === 0 ? 300 : 56)}>{bd.word}</FitWord>
-            {i === 0 && <p style={x.B({ position: "absolute", left: 56, bottom: 22, fontSize: 12, opacity: .6 })}>escala {[4, 3, 2, 1, 0].map((n) => Math.round(base * ratio ** n)).join(" · ")} px</p>}
+            {i === 0 && <p style={x.B({ position: "absolute", left: 56, bottom: 22, fontSize: 12, opacity: .6 })}>escala {t.escala_v15 ? [t.escala_v15.h1, t.escala_v15.h2, t.escala_v15.frase, t.escala_v15.h3, t.escala_v15.lead, t.escala_v15.corpo].filter(Boolean).join(" · ") : [4, 3, 2, 1, 0].map((n) => Math.round(base * ratio ** n)).join(" · ")} px</p>}
           </div>
         ); })}
       </div>

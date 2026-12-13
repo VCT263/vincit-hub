@@ -7,6 +7,8 @@ import { corEscura, usa603010 } from "./corRegra";
 
 const arr = (v: any): string[] => (Array.isArray(v) ? v.filter(Boolean).map(String) : v ? String(v).split(/\n+/).filter(Boolean) : []);
 const norm = (s: string) => (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+/** escala de letras fixa da marca (ex.: Palas Brand System v1.5), quando não segue uma razão modular */
+const escalaFixaTexto = (t: any) => { const e = t?.escala_v15; if (!e) return ""; const n: [string, string][] = [["h1", "h1"], ["h1_celular", "h1 no celular"], ["h2", "h2"], ["frase", "frase"], ["h3", "h3"], ["lead", "lead"], ["corpo", "corpo"], ["rotulo", "rótulo"]]; return n.filter(([k]) => e[k]).map(([k, l]) => `${l} ${e[k]}`).join(", "); };
 const line = (label: string, v: any) => { const t = Array.isArray(v) ? v.filter(Boolean).join("; ") : (v || "").toString().trim(); return t ? `- ${label}: ${t}` : ""; };
 const block = (title: string, lines: (string | false | undefined | null)[]) => { const l = lines.filter(Boolean) as string[]; return l.length ? `## ${title}\n${l.join("\n")}` : ""; };
 
@@ -91,7 +93,7 @@ export function brandPrompt(d: any): string {
       pal.length ? `- Paleta:\n${pal.map((p) => `  - ${p.name || p.role} ${String(p.hex).toUpperCase()} (${role[p.role] || p.role})`).join("\n")}` : "",
       line("Proporção", b.proporcao), usa603010(d) ? "- Regra 60-30-10: 60% primária (fundos e grandes áreas), 30% apoio (o claro e o escuro: respiro, texto e contraste), 10% destaque (só ação e ênfase: botão, preço, palavra-chave)." : "", lead ? `- Fundo principal: ${lead.name} ${String(lead.hex).toUpperCase()}` : "",
       line("Títulos", t.title && `${t.title}${t.tw ? ` ${t.tw}` : ""}`), line("Texto", t.body), line("Gesto (usar pouco, só em assinatura ou selo)", t.accent),
-      line("Uso das letras", terr.tipo), line("Grafismo", [terr.forma, d.pattern?.nome].filter(Boolean).map((x: string) => x.replace(/\.$/, "")).join("; ")),
+      line("Escala de letras (px)", escalaFixaTexto(t)), line("Uso das letras", terr.tipo), line("Grafismo", [terr.forma, d.pattern?.nome].filter(Boolean).map((x: string) => x.replace(/\.$/, "")).join("; ")),
       line("Cor no território", terr.cor), line("Regras visuais", arr(b.regras_visuais)), line("Elementos recorrentes", arr(b.elementos)),
     ]),
     block("Posts e carrosséis", [
