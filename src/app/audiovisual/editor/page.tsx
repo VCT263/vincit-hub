@@ -14,6 +14,7 @@ import {
   type Format, type Kit, type Media, type Overlay, type OverlayMode, type Project, type Title, type Zoom,
 } from "@/lib/editor/model";
 import { CAMADA_LABEL, sugerir, type Sugestao } from "@/lib/editor/sugestoes";
+import { primeiroCorte } from "@/lib/editor/primeiroCorte";
 import { planoPremiere } from "@/lib/editor/premiere";
 import { ESTILOS, aplicarEstilo, estiloByNum, estiloTags, projetoDoEstilo } from "@/lib/editor/styles";
 import MotionStudio, { MotionThumb, fileToDataUrl, type MotionDoc } from "@/components/av/MotionStudio";
@@ -415,17 +416,49 @@ export default function Editor() {
   });
   const trim = (id: string, key: "in" | "out", v: number) => update((pp) => ({ ...pp, segments: pp.segments.map((s) => s.id !== id ? s : { ...s, [key]: key === "in" ? Math.min(v, s.out - 0.1) : Math.max(v, s.in + 0.1) }) }));
 
-  async function transcribeAll() {
+  async function transcribeAll(quiet = false): Promise<Media[] | null> {
     const pending = media.filter((m) => !m.words && !m.broll);
-    if (!pending.length) { setMsg("Todos os clipes já têm legenda."); return; }
+    if (!pending.length) { if (!quiet) setMsg("Todos os clipes já têm legenda."); return media; }
     const { transcribe } = await import("@/lib/editor/transcribe");
+    let mm = media;
     try {
       for (const [i, m] of pending.entries()) {
         const words = aplicarVocabulario(await transcribe(m.file, (f, msgx) => setBusy({ f, msg: `${msgx} (${i + 1}/${pending.length})` })), kit.vocabulario);
+        mm = mm.map((x) => (x.id === m.id ? { ...x, words } : x));
         setMedia((all) => all.map((x) => (x.id === m.id ? { ...x, words } : x)));
       }
-      setMsg("Legenda pronta. Confira o texto na aba Legenda.");
-    } catch (e: any) { setMsg(`Não deu para transcrever: ${e.message}`); }
+      if (!quiet) setMsg("Legenda pronta. Confira o texto na aba Legenda.");
+    } catch (e: any) { setMsg(`Não deu para transcrever: ${e.message}`); mm = null as any; }
+    if (!quiet) setBusy(null);
+    return mm;
+  }
+
+  /** bruto → vídeo pronto: transcreve, faz o primeiro corte, aplica o estilo e o kit do cliente e põe as sugestões; tudo continua editável */
+  const [antesPronto, setAntesPronto] = useState<{ p: Project } | null>(null);
+  async function montarPronto() {
+    if (!media.some((m) => !m.broll)) { setMsg("Adicione o vídeo bruto primeiro."); return; }
+    setPlaying(false);
+    setBusy({ f: 0, msg: "Preparando…" });
+    const mm = await transcribeAll(true);
+    if (!mm) { setBusy(null); return; }
+    try {
+      const { segments, relatorio } = primeiroCorte(p, mm, kit);
+      let next: Project = { ...p, segments };
+      const num = preset || baseKit?.estilo || "05";
+      const e = estiloByNum(num);
+      const c = contents.find((x) => x.id === contentId);
+      if (e) next = aplicarEstilo({ ...e, cut: false }, next, mm, kit, { titulo: c?.title, gancho: c?.hook || c?.title, cta: wide ? "Se inscreve e ativa o sininho" : undefined });
+      const out = sugerir(next, outputWords(next, mm), kit, { roteiro: c?.body, titulo: c?.hook || undefined, wide });
+      const ok = out.filter((x) => x.camada !== "insercao");
+      next = ok.reduce((acc, sg) => aplicarSug(sg, acc), next);
+      setAntesPronto({ p });
+      setSugs(out.filter((x) => x.camada === "insercao"));
+      if (e) { setPreset(e.num); setOverride((o) => ({ ...o, legenda: { ...(o.legenda || {}), ...e.legenda }, fontes: { ...(o.fontes || {}), ...e.fontes } })); }
+      update(() => next);
+      seek(0);
+      const n = relatorio.porMidia.reduce((a, x) => a + x.cortes.length, 0);
+      setMsg(`Vídeo montado: ${n} cortes (${relatorio.tirado.toFixed(1).replace(".", ",")} s a menos, de ${fmt(relatorio.antes)} para ${fmt(relatorio.depois)}), estilo ${e ? e.num + " · " + e.nome : "do kit"}, ${ok.length} letterings, motions e câmeras. Ajuste na timeline, ou toque em Voltar ao bruto.`);
+    } catch (err: any) { setMsg(`Não consegui montar: ${err.message}`); }
     setBusy(null);
   }
 
@@ -657,6 +690,8 @@ export default function Editor() {
               <button key={f} onClick={() => { update((pp) => ({ ...pp, format: f })); setPreset(""); }} className={`px-3 py-2 font-semibold ${(p.format || "9:16") === f ? "bg-mint/10 text-mint" : "text-fog"}`}>{f === "9:16" ? "Vertical 9:16" : "YouTube 16:9"}</button>
             ))}
           </div>
+          <button disabled={!media.length || !!busy} onClick={montarPronto} className="px-4 py-2 rounded-xl border border-mint text-mint font-semibold text-sm disabled:opacity-40">Montar vídeo pronto</button>
+          {antesPronto && <button disabled={!!busy} onClick={() => { update(() => antesPronto.p); setAntesPronto(null); setSugs(null); seek(0); }} className="chip self-center">Voltar ao bruto</button>}
           <button disabled={!total || !!busy} onClick={doExport} className="px-4 py-2 rounded-xl bg-mint text-ink font-semibold text-sm disabled:opacity-40 inline-flex items-center gap-2"><I.arrow className="w-4 h-4 rotate-90" />Exportar {wide ? "1920×1080" : "1080×1920"}</button>
         </div>
       </div>
@@ -735,7 +770,7 @@ export default function Editor() {
 
           {tab === "legenda" && (
             <div className="space-y-3">
-              <button disabled={!media.length || !!busy} onClick={transcribeAll} className="w-full px-3 py-2 rounded-xl border border-mint-dim text-mint text-sm font-semibold disabled:opacity-40">Gerar legenda automática</button>
+              <button disabled={!media.length || !!busy} onClick={() => transcribeAll()} className="w-full px-3 py-2 rounded-xl border border-mint-dim text-mint text-sm font-semibold disabled:opacity-40">Gerar legenda automática</button>
               <p className="text-xs text-fog">O Whisper roda no seu navegador, sem custo. Na primeira vez ele baixa o modelo (uns 80 MB).</p>
               <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={p.captionsOn} onChange={(e) => update((pp) => ({ ...pp, captionsOn: e.target.checked }))} />Mostrar legenda no vídeo</label>
               <div className="max-h-[26.25rem] overflow-y-auto space-y-1 pr-1">
