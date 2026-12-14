@@ -31,6 +31,10 @@ const SUB_HINT = TITLE_SUB_HINT;
 export default function Editor() {
   const [media, setMedia] = useState<Media[]>([]);
   const [p, setP] = useState<Project>(EMPTY);
+  const pRef = useRef<Project>(EMPTY);
+  const pastRef = useRef<Project[]>([]);
+  const futureRef = useRef<Project[]>([]);
+  const [tlZoom, setTlZoom] = useState(1);
   const [t, setT] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [grade, setGrade] = useState(false);
@@ -80,6 +84,7 @@ export default function Editor() {
     const k = mergeKit(baseKit);
     return { ...k, cores: { ...k.cores, ...(override.cores || {}) }, legenda: { ...k.legenda, ...(override.legenda || {}) }, fontes: { ...k.fontes, ...(override.fontes || {}) } };
   }, [baseKit, override]);
+  pRef.current = p;
   const total = totalDuration(p);
   const words = useMemo(() => outputWords(p, media), [p, media]);
   const screens = useMemo(() => captionScreens(words, kit.legenda?.palavras_por_tela || 3), [words, kit]);
@@ -395,13 +400,33 @@ export default function Editor() {
       if ((e.target as HTMLElement)?.closest("input,textarea,select")) return;
       if (e.code === "Space") { e.preventDefault(); setPlaying((x) => !x); }
       if (e.key === "s" && sel) split();
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z") { e.preventDefault(); if (e.shiftKey) redo(); else undo(); }
+      if ((e.key === "Delete" || e.key === "Backspace") && sel && p.segments.some((x) => x.id === sel)) { e.preventDefault(); removeSeg(sel); setSel(null); }
     };
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
   });
 
   /* ---------- edição ---------- */
-  const update = (fn: (pp: Project) => Project) => { setPlaying(false); setP(fn); };
+  const update = (fn: (pp: Project) => Project) => {
+    setPlaying(false);
+    const cur = pRef.current, n = fn(cur);
+    if (n === cur) return;
+    pastRef.current.push(cur); if (pastRef.current.length > 100) pastRef.current.shift();
+    futureRef.current = [];
+    pRef.current = n; setP(n);
+  };
+  /** durante o arraste: muda sem criar um passo de desfazer por movimento (o passo é criado uma vez, no começo) */
+  const liveSet = (n: Project) => { pRef.current = n; setP(n); };
+  const beginDrag = () => { setPlaying(false); pastRef.current.push(pRef.current); if (pastRef.current.length > 100) pastRef.current.shift(); futureRef.current = []; };
+  function undo() {
+    const prev = pastRef.current.pop(); if (!prev) return;
+    setPlaying(false); futureRef.current.push(pRef.current); pRef.current = prev; setP(prev);
+  }
+  function redo() {
+    const nx = futureRef.current.pop(); if (!nx) return;
+    setPlaying(false); pastRef.current.push(pRef.current); pRef.current = nx; setP(nx);
+  }
   function split() {
     const loc = locate(p, tRef.current);
     if (!loc || loc.src - loc.seg.in < 0.1 || loc.seg.out - loc.src < 0.1) return;
@@ -1066,7 +1091,7 @@ export default function Editor() {
 
         {/* ---------- timeline ---------- */}
         <div className="card p-3 lg:col-span-3 order-4 overflow-x-auto">
-          <div ref={tlRef} onClick={clickTl} className="relative min-w-[40rem] select-none cursor-pointer">
+          <div ref={tlRef} onClick={clickTl} className="relative select-none cursor-pointer" style={{ minWidth: `${40 * tlZoom}rem` }}>
             <Track name="TEXTO">{p.titles.map((x) => <Block key={x.id} left={pct(x.start)} width={pct(x.end - x.start)} cls="bg-purple-400 text-ink">{x.text}</Block>)}</Track>
             <Track name="LEGENDA">{p.captionsOn && screens.map((s, i) => <Block key={i} left={pct(s.start)} width={pct(s.end - s.start)} cls="bg-amber-300/80 text-ink">{s.words.map((w) => w.t).join(" ")}</Block>)}</Track>
             <Track name="ZOOM">{p.zooms.map((z) => <Block key={z.id} left={pct(z.start)} width={pct(z.end - z.start)} cls="border border-dashed border-mint text-mint">{CAMERA_MOVES.find((m) => m[0] === (z.tipo || "punch"))?.[1]} {z.scale}%</Block>)}</Track>
@@ -1075,15 +1100,19 @@ export default function Editor() {
             <Track name="CÂMERA">{cam.moves.map((m, i) => <Block key={i} left={pct(m.start)} width={pct(m.end - m.start)} cls={`border ${m.to >= m.from ? "border-sky-400/70 text-sky-300" : "border-orange-400/70 text-orange-300"}`}>{m.to >= m.from ? "zoom in" : "zoom out"} {Math.round(m.to * 100)}%</Block>)}{cam.hits.map((h, i) => <span key={`h${i}`} className="absolute top-2 w-2 h-2 -ml-1 rounded-full bg-sky-300 pointer-events-none" style={{ left: pct(h.t) }} />)}</Track>
             <Track name="VÍDEO">
               {L.map((l, i) => (
-                <Block key={l.seg.id} left={pct(l.start)} width={pct(l.end - l.start)} onClick={(e) => { e.stopPropagation(); setSel(l.seg.id); setTab("clipes"); seek(l.start + 0.01); }}
-                  cls={`${sel === l.seg.id ? "ring-2 ring-mint" : ""} ${i % 2 ? "bg-[#4f7366]" : "bg-[#5b7f72]"} text-ink`}>
-                  {media.find((m) => m.id === l.seg.mediaId)?.name} · {segLen(l.seg).toFixed(1)}s
-                </Block>
+                <SegBlock key={l.seg.id} l={l} i={i} sel={sel === l.seg.id} total={total} tlRef={tlRef} p={p} L={L}
+                  mediaDur={media.find((m) => m.id === l.seg.mediaId)?.duration || l.seg.out} label={`${media.find((m) => m.id === l.seg.mediaId)?.name} · ${segLen(l.seg).toFixed(1)}s`}
+                  pct={pct} onSelect={() => { setSel(l.seg.id); setTab("clipes"); seek(l.start + 0.01); }} beginDrag={beginDrag} liveSet={liveSet} />
               ))}
             </Track>
             <div className="absolute top-0 bottom-0 w-0.5 bg-red-400 pointer-events-none" style={{ left: `calc(64px + (100% - 64px) * ${total ? t / total : 0})` }} />
           </div>
-          <p className="text-[0.6875rem] text-fog mt-2">Espaço toca e pausa · clique na timeline para ir até o ponto · S divide o trecho no cursor.</p>
+          <div className="flex flex-wrap items-center gap-2 mt-2 text-[0.6875rem] text-fog">
+            <button onClick={undo} disabled={!pastRef.current.length} className="chip disabled:opacity-40">↶ Desfazer</button>
+            <button onClick={redo} disabled={!futureRef.current.length} className="chip disabled:opacity-40">↷ Refazer</button>
+            <label className="flex items-center gap-1">Zoom<input type="range" min={1} max={6} step={0.5} value={tlZoom} onChange={(e) => setTlZoom(+e.target.value)} className="accent-[var(--color-mint)]" /></label>
+            <span>Arraste as pontas de um trecho para aparar e o meio para mudar a ordem · Espaço toca · S divide · Delete apaga · Ctrl+Z desfaz.</span>
+          </div>
         </div>
       </div>
 
@@ -1120,6 +1149,51 @@ export default function Editor() {
 }
 
 const FONTS_LOAD = ['400 40px "Anton"', '900 40px "Inter"', '800 40px "Inter"', '400 40px "Archivo Black"', 'italic 400 40px "Instrument Serif"', '400 40px "Bebas Neue"', '900 40px "Montserrat"', '900 40px "Poppins"'];
+
+/** trecho da timeline: arrastar as pontas apara, arrastar o meio muda a ordem (mouse e toque) */
+function SegBlock({ l, i, sel, total, tlRef, p, L, mediaDur, label, pct, onSelect, beginDrag, liveSet }: {
+  l: ReturnType<typeof layout>[number]; i: number; sel: boolean; total: number; tlRef: React.RefObject<HTMLDivElement | null>; p: Project; L: ReturnType<typeof layout>;
+  mediaDur: number; label: string; pct: (x: number) => string; onSelect: () => void; beginDrag: () => void; liveSet: (n: Project) => void;
+}) {
+  function drag(mode: "in" | "out" | "move", e: React.PointerEvent) {
+    e.stopPropagation();
+    const el = e.currentTarget as HTMLElement;
+    el.setPointerCapture(e.pointerId);
+    const trackPx = Math.max(1, (tlRef.current?.getBoundingClientRect().width || 1) - 64);
+    const secPerPx = total / trackPx;
+    const x0 = e.clientX;
+    const base = p;
+    const order0 = base.segments.map((s) => s.id);
+    let moved = false;
+    const onMove = (ev: PointerEvent) => {
+      const dx = (ev.clientX - x0) * secPerPx;
+      if (!moved && Math.abs(ev.clientX - x0) < 4) return;
+      if (!moved) { moved = true; beginDrag(); }
+      if (mode === "in" || mode === "out") {
+        liveSet({ ...base, segments: base.segments.map((s) => s.id !== l.seg.id ? s : mode === "in"
+          ? { ...s, in: Math.max(0, Math.min(s.in + dx, s.out - 0.1)) }
+          : { ...s, out: Math.min(mediaDur, Math.max(s.out + dx, s.in + 0.1)) }) });
+      } else {
+        const centro = l.start + (l.end - l.start) / 2 + dx;
+        const alvo = Math.max(0, Math.min(L.length - 1, L.findIndex((x) => centro >= x.start && centro < x.end) === -1 ? (centro < 0 ? 0 : L.length - 1) : L.findIndex((x) => centro >= x.start && centro < x.end)));
+        const ids = order0.filter((id) => id !== l.seg.id);
+        ids.splice(alvo, 0, l.seg.id);
+        const byId = new Map(base.segments.map((s) => [s.id, s]));
+        liveSet({ ...base, segments: ids.map((id) => byId.get(id)!) });
+      }
+    };
+    const onUp = () => { el.removeEventListener("pointermove", onMove); el.removeEventListener("pointerup", onUp); el.removeEventListener("pointercancel", onUp); if (!moved) onSelect(); };
+    el.addEventListener("pointermove", onMove); el.addEventListener("pointerup", onUp); el.addEventListener("pointercancel", onUp);
+  }
+  return (
+    <div onClick={(e) => e.stopPropagation()} onPointerDown={(e) => drag("move", e)} style={{ left: pct(l.start), width: pct(l.end - l.start), touchAction: "none" }}
+      className={`absolute top-0 h-6 rounded-md text-[0.625rem] font-mono flex items-center overflow-hidden whitespace-nowrap text-ink cursor-grab ${sel ? "ring-2 ring-mint" : ""} ${i % 2 ? "bg-[#4f7366]" : "bg-[#5b7f72]"}`}>
+      <span onPointerDown={(e) => drag("in", e)} className="absolute left-0 top-0 h-full w-3 cursor-ew-resize bg-ink/30" style={{ touchAction: "none" }} />
+      <span className="px-3 truncate pointer-events-none">{label}</span>
+      <span onPointerDown={(e) => drag("out", e)} className="absolute right-0 top-0 h-full w-3 cursor-ew-resize bg-ink/30" style={{ touchAction: "none" }} />
+    </div>
+  );
+}
 
 function Track({ name, children }: { name: string; children: React.ReactNode }) {
   return (
