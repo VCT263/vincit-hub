@@ -1,7 +1,7 @@
 /**
  * Primeiro corte automático: tira pausas, gaguejo, vício de fala, falso começo e tomada repetida.
  * Tudo em tempo do ARQUIVO de origem, usando só a transcrição (palavra com início e fim).
- * A lógica espelha premiere-plugin/cortes.js (ideia do cut-mistakes do herk-edit-kit, MIT):
+ * A lógica espelha premiere-plugin/cortes.js (código próprio do HUB; a ideia de cortar tropeços pela transcrição é comum a vários kits de edição):
  * o plugin roda em UXP e não importa TypeScript, então as duas cópias ficam em sincronia pelo teste em scripts/testar-primeiro-corte.mjs.
  */
 import { segLen, uid, type Kit, type Media, type Project, type Segment, type Word } from "./model";

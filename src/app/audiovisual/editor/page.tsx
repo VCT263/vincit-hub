@@ -15,6 +15,7 @@ import {
 } from "@/lib/editor/model";
 import { CAMADA_LABEL, sugerir, type Sugestao } from "@/lib/editor/sugestoes";
 import { primeiroCorte } from "@/lib/editor/primeiroCorte";
+import { apagarRascunho, lerRascunho, salvarRascunho, type Rascunho } from "@/lib/editor/rascunho";
 import { planoPremiere } from "@/lib/editor/premiere";
 import { ESTILOS, aplicarEstilo, estiloByNum, estiloTags, projetoDoEstilo } from "@/lib/editor/styles";
 import MotionStudio, { MotionThumb, fileToDataUrl, type MotionDoc } from "@/components/av/MotionStudio";
@@ -85,6 +86,25 @@ export default function Editor() {
     return { ...k, cores: { ...k.cores, ...(override.cores || {}) }, legenda: { ...k.legenda, ...(override.legenda || {}) }, fontes: { ...k.fontes, ...(override.fontes || {}) } };
   }, [baseKit, override]);
   pRef.current = p;
+  /* ---------- rascunho neste aparelho: recarregar não perde a edição ---------- */
+  const [rasc, setRasc] = useState<Rascunho | null>(null);
+  const rascLido = useRef(false);
+  useEffect(() => { lerRascunho().then((r) => { if (r?.media?.length) setRasc(r); }).catch(() => {}).finally(() => { rascLido.current = true; }); }, []);
+  useEffect(() => {
+    if (!rascLido.current || rasc || !media.length) return;
+    const id = setTimeout(() => {
+      salvarRascunho({ p, kitId, contentId, preset, override, em: Date.now(), media: media.map(({ url, ...m }) => m) }).catch(() => {});
+    }, 1500);
+    return () => clearTimeout(id);
+  }, [p, media, kitId, contentId, preset, override, rasc]);
+  function retomarRascunho() {
+    if (!rasc) return;
+    setMedia(rasc.media.map((m) => ({ ...m, url: URL.createObjectURL(m.file) })));
+    pastRef.current = []; futureRef.current = [];
+    setP(rasc.p); setKitId(rasc.kitId || ""); setContentId(rasc.contentId || ""); setPreset(rasc.preset || ""); setOverride(rasc.override || {});
+    setRasc(null);
+    setMsg("Edição retomada de onde parou.");
+  }
   const total = totalDuration(p);
   const words = useMemo(() => outputWords(p, media), [p, media]);
   const screens = useMemo(() => captionScreens(words, kit.legenda?.palavras_por_tela || 3), [words, kit]);
@@ -1089,6 +1109,13 @@ export default function Editor() {
           </div>
         </aside>
 
+        {rasc && (
+          <div className="card p-3 lg:col-span-3 flex flex-wrap items-center gap-2 text-sm">
+            <span>Há uma edição guardada neste aparelho ({rasc.media.length} arquivo(s), {new Date(rasc.em).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}).</span>
+            <button onClick={retomarRascunho} className="px-3 py-1.5 rounded-lg bg-mint text-ink font-semibold">Retomar</button>
+            <button onClick={() => { apagarRascunho().catch(() => {}); setRasc(null); }} className="chip">Começar do zero</button>
+          </div>
+        )}
         {/* ---------- timeline ---------- */}
         <div className="card p-3 lg:col-span-3 order-4 overflow-x-auto">
           <div ref={tlRef} onClick={clickTl} className="relative select-none cursor-pointer" style={{ minWidth: `${40 * tlZoom}rem` }}>
