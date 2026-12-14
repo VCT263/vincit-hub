@@ -14,6 +14,8 @@ import {
   type Format, type Kit, type Media, type Overlay, type OverlayMode, type Project, type Title, type Zoom,
 } from "@/lib/editor/model";
 import { CAMADA_LABEL, sugerir, type Sugestao } from "@/lib/editor/sugestoes";
+import { primeiroCorte } from "@/lib/editor/primeiroCorte";
+import { apagarRascunho, lerRascunho, salvarRascunho, type Rascunho } from "@/lib/editor/rascunho";
 import { planoPremiere } from "@/lib/editor/premiere";
 import { ESTILOS, aplicarEstilo, estiloByNum, estiloTags, projetoDoEstilo } from "@/lib/editor/styles";
 import MotionStudio, { MotionThumb, fileToDataUrl, type MotionDoc } from "@/components/av/MotionStudio";
@@ -30,6 +32,10 @@ const SUB_HINT = TITLE_SUB_HINT;
 export default function Editor() {
   const [media, setMedia] = useState<Media[]>([]);
   const [p, setP] = useState<Project>(EMPTY);
+  const pRef = useRef<Project>(EMPTY);
+  const pastRef = useRef<Project[]>([]);
+  const futureRef = useRef<Project[]>([]);
+  const [tlZoom, setTlZoom] = useState(1);
   const [t, setT] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [grade, setGrade] = useState(false);
@@ -79,6 +85,26 @@ export default function Editor() {
     const k = mergeKit(baseKit);
     return { ...k, cores: { ...k.cores, ...(override.cores || {}) }, legenda: { ...k.legenda, ...(override.legenda || {}) }, fontes: { ...k.fontes, ...(override.fontes || {}) } };
   }, [baseKit, override]);
+  pRef.current = p;
+  /* ---------- rascunho neste aparelho: recarregar não perde a edição ---------- */
+  const [rasc, setRasc] = useState<Rascunho | null>(null);
+  const rascLido = useRef(false);
+  useEffect(() => { lerRascunho().then((r) => { if (r?.media?.length) setRasc(r); }).catch(() => {}).finally(() => { rascLido.current = true; }); }, []);
+  useEffect(() => {
+    if (!rascLido.current || rasc || !media.length) return;
+    const id = setTimeout(() => {
+      salvarRascunho({ p, kitId, contentId, preset, override, em: Date.now(), media: media.map(({ url, ...m }) => m) }).catch(() => {});
+    }, 1500);
+    return () => clearTimeout(id);
+  }, [p, media, kitId, contentId, preset, override, rasc]);
+  function retomarRascunho() {
+    if (!rasc) return;
+    setMedia(rasc.media.map((m) => ({ ...m, url: URL.createObjectURL(m.file) })));
+    pastRef.current = []; futureRef.current = [];
+    setP(rasc.p); setKitId(rasc.kitId || ""); setContentId(rasc.contentId || ""); setPreset(rasc.preset || ""); setOverride(rasc.override || {});
+    setRasc(null);
+    setMsg("Edição retomada de onde parou.");
+  }
   const total = totalDuration(p);
   const words = useMemo(() => outputWords(p, media), [p, media]);
   const screens = useMemo(() => captionScreens(words, kit.legenda?.palavras_por_tela || 3), [words, kit]);
@@ -394,13 +420,33 @@ export default function Editor() {
       if ((e.target as HTMLElement)?.closest("input,textarea,select")) return;
       if (e.code === "Space") { e.preventDefault(); setPlaying((x) => !x); }
       if (e.key === "s" && sel) split();
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z") { e.preventDefault(); if (e.shiftKey) redo(); else undo(); }
+      if ((e.key === "Delete" || e.key === "Backspace") && sel && p.segments.some((x) => x.id === sel)) { e.preventDefault(); removeSeg(sel); setSel(null); }
     };
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
   });
 
   /* ---------- edição ---------- */
-  const update = (fn: (pp: Project) => Project) => { setPlaying(false); setP(fn); };
+  const update = (fn: (pp: Project) => Project) => {
+    setPlaying(false);
+    const cur = pRef.current, n = fn(cur);
+    if (n === cur) return;
+    pastRef.current.push(cur); if (pastRef.current.length > 100) pastRef.current.shift();
+    futureRef.current = [];
+    pRef.current = n; setP(n);
+  };
+  /** durante o arraste: muda sem criar um passo de desfazer por movimento (o passo é criado uma vez, no começo) */
+  const liveSet = (n: Project) => { pRef.current = n; setP(n); };
+  const beginDrag = () => { setPlaying(false); pastRef.current.push(pRef.current); if (pastRef.current.length > 100) pastRef.current.shift(); futureRef.current = []; };
+  function undo() {
+    const prev = pastRef.current.pop(); if (!prev) return;
+    setPlaying(false); futureRef.current.push(pRef.current); pRef.current = prev; setP(prev);
+  }
+  function redo() {
+    const nx = futureRef.current.pop(); if (!nx) return;
+    setPlaying(false); pastRef.current.push(pRef.current); pRef.current = nx; setP(nx);
+  }
   function split() {
     const loc = locate(p, tRef.current);
     if (!loc || loc.src - loc.seg.in < 0.1 || loc.seg.out - loc.src < 0.1) return;
@@ -415,17 +461,49 @@ export default function Editor() {
   });
   const trim = (id: string, key: "in" | "out", v: number) => update((pp) => ({ ...pp, segments: pp.segments.map((s) => s.id !== id ? s : { ...s, [key]: key === "in" ? Math.min(v, s.out - 0.1) : Math.max(v, s.in + 0.1) }) }));
 
-  async function transcribeAll() {
+  async function transcribeAll(quiet = false): Promise<Media[] | null> {
     const pending = media.filter((m) => !m.words && !m.broll);
-    if (!pending.length) { setMsg("Todos os clipes já têm legenda."); return; }
+    if (!pending.length) { if (!quiet) setMsg("Todos os clipes já têm legenda."); return media; }
     const { transcribe } = await import("@/lib/editor/transcribe");
+    let mm = media;
     try {
       for (const [i, m] of pending.entries()) {
         const words = aplicarVocabulario(await transcribe(m.file, (f, msgx) => setBusy({ f, msg: `${msgx} (${i + 1}/${pending.length})` })), kit.vocabulario);
+        mm = mm.map((x) => (x.id === m.id ? { ...x, words } : x));
         setMedia((all) => all.map((x) => (x.id === m.id ? { ...x, words } : x)));
       }
-      setMsg("Legenda pronta. Confira o texto na aba Legenda.");
-    } catch (e: any) { setMsg(`Não deu para transcrever: ${e.message}`); }
+      if (!quiet) setMsg("Legenda pronta. Confira o texto na aba Legenda.");
+    } catch (e: any) { setMsg(`Não deu para transcrever: ${e.message}`); mm = null as any; }
+    if (!quiet) setBusy(null);
+    return mm;
+  }
+
+  /** bruto → vídeo pronto: transcreve, faz o primeiro corte, aplica o estilo e o kit do cliente e põe as sugestões; tudo continua editável */
+  const [antesPronto, setAntesPronto] = useState<{ p: Project } | null>(null);
+  async function montarPronto() {
+    if (!media.some((m) => !m.broll)) { setMsg("Adicione o vídeo bruto primeiro."); return; }
+    setPlaying(false);
+    setBusy({ f: 0, msg: "Preparando…" });
+    const mm = await transcribeAll(true);
+    if (!mm) { setBusy(null); return; }
+    try {
+      const { segments, relatorio } = primeiroCorte(p, mm, kit);
+      let next: Project = { ...p, segments };
+      const num = preset || baseKit?.estilo || "05";
+      const e = estiloByNum(num);
+      const c = contents.find((x) => x.id === contentId);
+      if (e) next = aplicarEstilo({ ...e, cut: false }, next, mm, kit, { titulo: c?.title, gancho: c?.hook || c?.title, cta: wide ? "Se inscreve e ativa o sininho" : undefined });
+      const out = sugerir(next, outputWords(next, mm), kit, { roteiro: c?.body, titulo: c?.hook || undefined, wide });
+      const ok = out.filter((x) => x.camada !== "insercao");
+      next = ok.reduce((acc, sg) => aplicarSug(sg, acc), next);
+      setAntesPronto({ p });
+      setSugs(out.filter((x) => x.camada === "insercao"));
+      if (e) { setPreset(e.num); setOverride((o) => ({ ...o, legenda: { ...(o.legenda || {}), ...e.legenda }, fontes: { ...(o.fontes || {}), ...e.fontes } })); }
+      update(() => next);
+      seek(0);
+      const n = relatorio.porMidia.reduce((a, x) => a + x.cortes.length, 0);
+      setMsg(`Vídeo montado: ${n} cortes (${relatorio.tirado.toFixed(1).replace(".", ",")} s a menos, de ${fmt(relatorio.antes)} para ${fmt(relatorio.depois)}), estilo ${e ? e.num + " · " + e.nome : "do kit"}, ${ok.length} letterings, motions e câmeras. Ajuste na timeline, ou toque em Voltar ao bruto.`);
+    } catch (err: any) { setMsg(`Não consegui montar: ${err.message}`); }
     setBusy(null);
   }
 
@@ -657,6 +735,8 @@ export default function Editor() {
               <button key={f} onClick={() => { update((pp) => ({ ...pp, format: f })); setPreset(""); }} className={`px-3 py-2 font-semibold ${(p.format || "9:16") === f ? "bg-mint/10 text-mint" : "text-fog"}`}>{f === "9:16" ? "Vertical 9:16" : "YouTube 16:9"}</button>
             ))}
           </div>
+          <button disabled={!media.length || !!busy} onClick={montarPronto} className="px-4 py-2 rounded-xl border border-mint text-mint font-semibold text-sm disabled:opacity-40">Montar vídeo pronto</button>
+          {antesPronto && <button disabled={!!busy} onClick={() => { update(() => antesPronto.p); setAntesPronto(null); setSugs(null); seek(0); }} className="chip self-center">Voltar ao bruto</button>}
           <button disabled={!total || !!busy} onClick={doExport} className="px-4 py-2 rounded-xl bg-mint text-ink font-semibold text-sm disabled:opacity-40 inline-flex items-center gap-2"><I.arrow className="w-4 h-4 rotate-90" />Exportar {wide ? "1920×1080" : "1080×1920"}</button>
         </div>
       </div>
@@ -735,7 +815,7 @@ export default function Editor() {
 
           {tab === "legenda" && (
             <div className="space-y-3">
-              <button disabled={!media.length || !!busy} onClick={transcribeAll} className="w-full px-3 py-2 rounded-xl border border-mint-dim text-mint text-sm font-semibold disabled:opacity-40">Gerar legenda automática</button>
+              <button disabled={!media.length || !!busy} onClick={() => transcribeAll()} className="w-full px-3 py-2 rounded-xl border border-mint-dim text-mint text-sm font-semibold disabled:opacity-40">Gerar legenda automática</button>
               <p className="text-xs text-fog">O Whisper roda no seu navegador, sem custo. Na primeira vez ele baixa o modelo (uns 80 MB).</p>
               <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={p.captionsOn} onChange={(e) => update((pp) => ({ ...pp, captionsOn: e.target.checked }))} />Mostrar legenda no vídeo</label>
               <div className="max-h-[26.25rem] overflow-y-auto space-y-1 pr-1">
@@ -1029,9 +1109,16 @@ export default function Editor() {
           </div>
         </aside>
 
+        {rasc && (
+          <div className="card p-3 lg:col-span-3 flex flex-wrap items-center gap-2 text-sm">
+            <span>Há uma edição guardada neste aparelho ({rasc.media.length} arquivo(s), {new Date(rasc.em).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}).</span>
+            <button onClick={retomarRascunho} className="px-3 py-1.5 rounded-lg bg-mint text-ink font-semibold">Retomar</button>
+            <button onClick={() => { apagarRascunho().catch(() => {}); setRasc(null); }} className="chip">Começar do zero</button>
+          </div>
+        )}
         {/* ---------- timeline ---------- */}
         <div className="card p-3 lg:col-span-3 order-4 overflow-x-auto">
-          <div ref={tlRef} onClick={clickTl} className="relative min-w-[40rem] select-none cursor-pointer">
+          <div ref={tlRef} onClick={clickTl} className="relative select-none cursor-pointer" style={{ minWidth: `${40 * tlZoom}rem` }}>
             <Track name="TEXTO">{p.titles.map((x) => <Block key={x.id} left={pct(x.start)} width={pct(x.end - x.start)} cls="bg-purple-400 text-ink">{x.text}</Block>)}</Track>
             <Track name="LEGENDA">{p.captionsOn && screens.map((s, i) => <Block key={i} left={pct(s.start)} width={pct(s.end - s.start)} cls="bg-amber-300/80 text-ink">{s.words.map((w) => w.t).join(" ")}</Block>)}</Track>
             <Track name="ZOOM">{p.zooms.map((z) => <Block key={z.id} left={pct(z.start)} width={pct(z.end - z.start)} cls="border border-dashed border-mint text-mint">{CAMERA_MOVES.find((m) => m[0] === (z.tipo || "punch"))?.[1]} {z.scale}%</Block>)}</Track>
@@ -1040,15 +1127,19 @@ export default function Editor() {
             <Track name="CÂMERA">{cam.moves.map((m, i) => <Block key={i} left={pct(m.start)} width={pct(m.end - m.start)} cls={`border ${m.to >= m.from ? "border-sky-400/70 text-sky-300" : "border-orange-400/70 text-orange-300"}`}>{m.to >= m.from ? "zoom in" : "zoom out"} {Math.round(m.to * 100)}%</Block>)}{cam.hits.map((h, i) => <span key={`h${i}`} className="absolute top-2 w-2 h-2 -ml-1 rounded-full bg-sky-300 pointer-events-none" style={{ left: pct(h.t) }} />)}</Track>
             <Track name="VÍDEO">
               {L.map((l, i) => (
-                <Block key={l.seg.id} left={pct(l.start)} width={pct(l.end - l.start)} onClick={(e) => { e.stopPropagation(); setSel(l.seg.id); setTab("clipes"); seek(l.start + 0.01); }}
-                  cls={`${sel === l.seg.id ? "ring-2 ring-mint" : ""} ${i % 2 ? "bg-[#4f7366]" : "bg-[#5b7f72]"} text-ink`}>
-                  {media.find((m) => m.id === l.seg.mediaId)?.name} · {segLen(l.seg).toFixed(1)}s
-                </Block>
+                <SegBlock key={l.seg.id} l={l} i={i} sel={sel === l.seg.id} total={total} tlRef={tlRef} p={p} L={L}
+                  mediaDur={media.find((m) => m.id === l.seg.mediaId)?.duration || l.seg.out} label={`${media.find((m) => m.id === l.seg.mediaId)?.name} · ${segLen(l.seg).toFixed(1)}s`}
+                  pct={pct} onSelect={() => { setSel(l.seg.id); setTab("clipes"); seek(l.start + 0.01); }} beginDrag={beginDrag} liveSet={liveSet} />
               ))}
             </Track>
             <div className="absolute top-0 bottom-0 w-0.5 bg-red-400 pointer-events-none" style={{ left: `calc(64px + (100% - 64px) * ${total ? t / total : 0})` }} />
           </div>
-          <p className="text-[0.6875rem] text-fog mt-2">Espaço toca e pausa · clique na timeline para ir até o ponto · S divide o trecho no cursor.</p>
+          <div className="flex flex-wrap items-center gap-2 mt-2 text-[0.6875rem] text-fog">
+            <button onClick={undo} disabled={!pastRef.current.length} className="chip disabled:opacity-40">↶ Desfazer</button>
+            <button onClick={redo} disabled={!futureRef.current.length} className="chip disabled:opacity-40">↷ Refazer</button>
+            <label className="flex items-center gap-1">Zoom<input type="range" min={1} max={6} step={0.5} value={tlZoom} onChange={(e) => setTlZoom(+e.target.value)} className="accent-[var(--color-mint)]" /></label>
+            <span>Arraste as pontas de um trecho para aparar e o meio para mudar a ordem · Espaço toca · S divide · Delete apaga · Ctrl+Z desfaz.</span>
+          </div>
         </div>
       </div>
 
@@ -1085,6 +1176,51 @@ export default function Editor() {
 }
 
 const FONTS_LOAD = ['400 40px "Anton"', '900 40px "Inter"', '800 40px "Inter"', '400 40px "Archivo Black"', 'italic 400 40px "Instrument Serif"', '400 40px "Bebas Neue"', '900 40px "Montserrat"', '900 40px "Poppins"'];
+
+/** trecho da timeline: arrastar as pontas apara, arrastar o meio muda a ordem (mouse e toque) */
+function SegBlock({ l, i, sel, total, tlRef, p, L, mediaDur, label, pct, onSelect, beginDrag, liveSet }: {
+  l: ReturnType<typeof layout>[number]; i: number; sel: boolean; total: number; tlRef: React.RefObject<HTMLDivElement | null>; p: Project; L: ReturnType<typeof layout>;
+  mediaDur: number; label: string; pct: (x: number) => string; onSelect: () => void; beginDrag: () => void; liveSet: (n: Project) => void;
+}) {
+  function drag(mode: "in" | "out" | "move", e: React.PointerEvent) {
+    e.stopPropagation();
+    const el = e.currentTarget as HTMLElement;
+    el.setPointerCapture(e.pointerId);
+    const trackPx = Math.max(1, (tlRef.current?.getBoundingClientRect().width || 1) - 64);
+    const secPerPx = total / trackPx;
+    const x0 = e.clientX;
+    const base = p;
+    const order0 = base.segments.map((s) => s.id);
+    let moved = false;
+    const onMove = (ev: PointerEvent) => {
+      const dx = (ev.clientX - x0) * secPerPx;
+      if (!moved && Math.abs(ev.clientX - x0) < 4) return;
+      if (!moved) { moved = true; beginDrag(); }
+      if (mode === "in" || mode === "out") {
+        liveSet({ ...base, segments: base.segments.map((s) => s.id !== l.seg.id ? s : mode === "in"
+          ? { ...s, in: Math.max(0, Math.min(s.in + dx, s.out - 0.1)) }
+          : { ...s, out: Math.min(mediaDur, Math.max(s.out + dx, s.in + 0.1)) }) });
+      } else {
+        const centro = l.start + (l.end - l.start) / 2 + dx;
+        const alvo = Math.max(0, Math.min(L.length - 1, L.findIndex((x) => centro >= x.start && centro < x.end) === -1 ? (centro < 0 ? 0 : L.length - 1) : L.findIndex((x) => centro >= x.start && centro < x.end)));
+        const ids = order0.filter((id) => id !== l.seg.id);
+        ids.splice(alvo, 0, l.seg.id);
+        const byId = new Map(base.segments.map((s) => [s.id, s]));
+        liveSet({ ...base, segments: ids.map((id) => byId.get(id)!) });
+      }
+    };
+    const onUp = () => { el.removeEventListener("pointermove", onMove); el.removeEventListener("pointerup", onUp); el.removeEventListener("pointercancel", onUp); if (!moved) onSelect(); };
+    el.addEventListener("pointermove", onMove); el.addEventListener("pointerup", onUp); el.addEventListener("pointercancel", onUp);
+  }
+  return (
+    <div onClick={(e) => e.stopPropagation()} onPointerDown={(e) => drag("move", e)} style={{ left: pct(l.start), width: pct(l.end - l.start), touchAction: "none" }}
+      className={`absolute top-0 h-6 rounded-md text-[0.625rem] font-mono flex items-center overflow-hidden whitespace-nowrap text-ink cursor-grab ${sel ? "ring-2 ring-mint" : ""} ${i % 2 ? "bg-[#4f7366]" : "bg-[#5b7f72]"}`}>
+      <span onPointerDown={(e) => drag("in", e)} className="absolute left-0 top-0 h-full w-3 cursor-ew-resize bg-ink/30" style={{ touchAction: "none" }} />
+      <span className="px-3 truncate pointer-events-none">{label}</span>
+      <span onPointerDown={(e) => drag("out", e)} className="absolute right-0 top-0 h-full w-3 cursor-ew-resize bg-ink/30" style={{ touchAction: "none" }} />
+    </div>
+  );
+}
 
 function Track({ name, children }: { name: string; children: React.ReactNode }) {
   return (

@@ -117,9 +117,12 @@
       for (let j = i + 1; j <= Math.min(fs.length - 1, i + 3); j++) {
         const a = fs[i], b = fs[j];
         const sim = jaccard(a.set, b.set);
-        const falso = a.ws.length <= 4 && b.ws.length > a.ws.length && norm(a.ws[0].t) === norm(b.ws[0].t);
+        // falso começo: só com a frase seguinte, e ela precisa recomeçar com as mesmas palavras (as 2 primeiras, ou a única)
+        const prefixo = Math.min(2, a.ws.length);
+        const falso = j === i + 1 && a.ws.length <= 4 && b.ws.length > a.ws.length && a.ws.slice(0, prefixo).every((w, k) => norm(w.t) === norm(b.ws[k].t)) && (prefixo === 2 || norm(a.ws[0].t).length >= 4);
         if ((a.ws.length >= 3 && sim >= 0.55) || falso) {
-          out.push({ inicio: r2(a.s), fim: r2(b.s), motivo: `${falso ? "Falso começo" : "Tomada repetida"}: "${curto(a.txt, 6)}"`, tipo: falso ? "falso" : "tomada" });
+          // sai só a tomada antiga; o que foi dito entre ela e a nova fica
+          out.push({ inicio: r2(a.s), fim: r2(fs[i + 1].s), motivo: `${falso ? "Falso começo" : "Tomada repetida"}: "${curto(a.txt, 6)}"`, tipo: falso ? "falso" : "tomada" });
           ate = j - 1;
           break;
         }
