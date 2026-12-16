@@ -55,7 +55,7 @@ export async function middleware(request: NextRequest) {
     };
     if (acc.role !== "superadmin") {
       if (acc.status !== "ativo") return go("/aguardando", "Conta " + acc.status);
-      if (path.startsWith("/admin")) return go("/", "Área exclusiva do administrador");
+      if (path.startsWith("/admin") || path === "/grupo" || path.startsWith("/grupo/")) return go("/", "Área exclusiva do administrador");
       if ((path.startsWith("/api/ai") || path.startsWith("/api/ref-profile")) && !can(acc.tools, "ia")) return go("/", "IA não incluída no seu plano");
       if (path.startsWith("/api/meta") && !hubAllowed(acc.tools, "creator")) return go("/", "Creator não incluído no seu plano");
       if (path.startsWith("/api/av/") && !hubAllowed(acc.tools, "audiovisual")) return go("/", "Audiovisual não incluído no seu plano");
