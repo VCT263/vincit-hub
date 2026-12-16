@@ -92,6 +92,7 @@ export default function TopBar() {
         <div className="hidden md:block">{nav}</div>
         <form action="/auth/signout" method="post" className="ml-auto flex items-center gap-1 sm:gap-2 min-w-0">
           <span data-tour="sino" className="inline-flex"><Bell /></span>
+          {acc?.role === "superadmin" && <Link href="/grupo" className="btn btn-ghost btn-sm">Grupo</Link>}
           {acc?.role === "superadmin" && <Link href="/admin" className="btn btn-ghost btn-sm text-mint">Admin</Link>}
           <Link href="/conta/lixeira" data-tour="lixeira" className="btn btn-ghost btn-sm" aria-label="Lixeira" title="Lixeira"><I.trash className="w-3.5 h-3.5" /></Link>
           <Link href="/conta" data-tour="conta" className="btn btn-ghost btn-sm"><I.user className="w-3.5 h-3.5" /><span className="hidden sm:inline">Minha conta</span></Link>
